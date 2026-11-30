@@ -18,5 +18,4 @@ cm_sloth_ore,sloth,magic,material,mat,iron_ore,4.3,900,1,lab_res,⚠임시 — �
 cm_sloth_timber,sloth,magic,material,mat,timber,8.4,900,1,lab_res,⚠임시 — 나태 매직 「목재 n개」 — 몫 약 0.56
 cm_sloth_herb,sloth,magic,material,mat,herb,2.1,900,1,lab_res,⚠임시 — 나태 매직 「약초 n개」 — 몫 약 0.14(분해로 거의 안 나와 연구소 몫이 크다)
 cm_glut_upgrade,gluttony,normal,upgrade,any,-,3,900,1,upgrade_item,⚠임시 — 폭식 일반 「강화 n번」 — 시도를 센다 · 문턱 upgrade_item(대장간 — R513)
-cm_glut_craft,gluttony,normal,craft,any,-,2,900,1,make,⚠임시 — 폭식 일반 「장비 제작 n개」 · 문턱 make(대장간 — R513)
 cm_glut_upgrade_hi,gluttony,magic,upgrade,up_min,4,3,900,1,upgrade_item,⚠임시 — 폭식 매직 「+4 이상으로 강화 n번」 — 강화 뒤 단계가 이 값 이상인 시도 (사용자 「추천대로」 — 높은 단계일수록 비싸고 잘 실패한다)

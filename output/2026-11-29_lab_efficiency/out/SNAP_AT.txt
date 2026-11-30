@@ -1,0 +1,83 @@
+2026-11-29 21:26:04 HEAD 6c308561
+M src/assets/art/README.md
+ M src/assets/art/fx_source/portrait_spell_sets/verify.py
+ M src/assets/art/icons/tactics/desperate_charge.webp
+ M src/assets/art/icons/tactics/guardian.webp
+ M src/assets/art/icons/tactics/hammer_anvil.webp
+ M src/assets/art/icons/tactics/iron_line.webp
+ M src/assets/art/icons/tactics/mutual_cover.webp
+ M src/assets/art/icons/tactics/open_order.webp
+ M src/assets/art/icons/tactics/shieldwall.webp
+ M src/assets/art/icons/tactics/vanguard_barrier.webp
+ M src/assets/art/icons/tactics/volley.webp
+ M src/assets/art/icons_source/tactics/desperate_charge.png
+ M src/assets/art/icons_source/tactics/guardian.png
+ M src/assets/art/icons_source/tactics/hammer_anvil.png
+ M src/assets/art/icons_source/tactics/iron_line.png
+ M src/assets/art/icons_source/tactics/mutual_cover.png
+ M src/assets/art/icons_source/tactics/open_order.png
+ M src/assets/art/icons_source/tactics/shieldwall.png
+ M src/assets/art/icons_source/tactics/source/formations_prompts.txt
+ M src/assets/art/icons_source/tactics/vanguard_barrier.png
+ M src/assets/art/icons_source/tactics/volley.png
+ M src/data/README.md
+ M src/data/armor_group.csv
+ M src/data/armor_sin_option.csv
+ M src/data/balance.csv
+ M src/data/building_effect.csv
+ M src/data/commission.csv
+ M src/data/commission_kind.csv
+ M src/data/lab_node.csv
+ M src/data/main_mission.csv
+ M src/data/make_recipe.csv
+ M src/data/tactic_card.csv
+ M src/dev/README.md
+ M src/dev/test.js
+ M src/game_logic/arena.js
+ M src/game_logic/commission.js
+ M src/game_logic/construction.js
+ M src/game_logic/state.js
+ M src/game_logic/tactic.js
+ M src/ui/app.js
+ M src/ui/battle.js
+ M src/ui/data.js
+ M src/ui/devcompare.js
+ M src/ui/fx.js
+ M src/ui/i18n.js
+ M src/ui/locales/de.js
+ M src/ui/locales/es.js
+ M src/ui/locales/fr.js
+ M src/ui/locales/ja.js
+ M src/ui/locales/pt-BR.js
+ M src/ui/locales/ru.js
+ M src/ui/locales/zh-TW.js
+ M src/ui/mobile.css
+ M src/ui/mock.js
+ M src/ui/skill_art.js
+ M src/ui/style.css
+?? src/assets/art/icons/tactics/aimed_fire.webp
+?? src/assets/art/icons/tactics/field_medics.webp
+?? src/assets/art/icons/tactics/grade_masks/
+?? src/assets/art/icons/tactics/guard.webp
+?? src/assets/art/icons/tactics/pursuit.webp
+?? src/assets/art/icons/tactics/rapid_deployment.webp
+?? src/assets/art/icons/tactics/turtle.webp
+?? src/assets/art/icons/tactics/wedge.webp
+?? src/assets/art/icons_source/tactics/aimed_fire.png
+?? src/assets/art/icons_source/tactics/field_medics.png
+?? src/assets/art/icons_source/tactics/grade_masks/
+?? src/assets/art/icons_source/tactics/guard.png
+?? src/assets/art/icons_source/tactics/pursuit.png
+?? src/assets/art/icons_source/tactics/rapid_deployment.png
+?? src/assets/art/icons_source/tactics/turtle.png
+?? src/assets/art/icons_source/tactics/wedge.png
+?? src/assets/art/skins/frame_brush_blue.webp
+?? src/assets/art/skins/frame_brush_orange.webp
+?? src/assets/art/skins/frame_brush_orange_thin.webp
+?? src/assets/art/skins/frame_corner_blue.webp
+?? src/assets/art/skins/frame_corner_orange.webp
+?? src/assets/art/skins/frame_corner_orange_thin.webp
+?? src/assets/art/skins/frame_worn_blue.webp
+?? src/assets/art/skins/frame_worn_orange.webp
+?? src/assets/art/skins/frame_worn_orange_thin.webp
+?? src/ui/skill_art_legacy.js

@@ -335,9 +335,9 @@ fx_source/stun_star_20261028/   그 원본(Codex 다크 카툰 2×2 · 왼쪽 �
 
 **스테이지 띠**(SCREEN_DESIGN §4-2 · ADR-0663)는 그림을 **모양(mask)으로만** 쓴다 — 색은 CSS 가 챕터 죄종 색으로 칠한다. 원본을 갈면 `python scripts/build_stage_banner.py`(먹의 짙기 → 알파 · 먹 둘레로 자르기 · 폭 1600 WebP).
 
-현재 스킬 이펙트는 천구도·성당 유리·망령불 세 벌이다. 기본은 천구도이며 도감 → 이펙트 → 나란히 보기에서 같은 초상에 세 벌을 동시에 재생한다. 원화 21장과 스킬별 프롬프트, 추출 및 검증 스크립트는 [스킬 이펙트 원본](fx_source/portrait_spell_sets/)에 있다. 실행용 그림은 `fx/skills/<style>/<file>.webp`, 연출의 접점과 박자는 `src/ui/skill_art.js`가 정한다.
+현재 스킬 이펙트는 여섯 벌이다 — 다크 카툰 · 금속박 · 거친 잉크(`fx/skills/<file>_<style>.webp` · 연출 표 `src/ui/skill_art_legacy.js` · 아래 제작 기록) + 천구도 · 성당 유리 · 망령불(`fx/skills/<style>/<file>.webp` · ADR-1448). 기본은 다크 카툰이며 도감 → 이펙트 → 나란히 보기에서 같은 초상에 여섯 벌을 동시에 재생한다. 천구도 셋의 원화 21장과 스킬별 프롬프트, 추출 및 검증 스크립트는 [스킬 이펙트 원본](fx_source/portrait_spell_sets/)에 있다. 실행용 그림은 `fx/skills/<style>/<file>.webp`, 연출의 접점과 박자는 `src/ui/skill_art.js`가 정한다.
 
-아래는 앞선 버전의 제작 기록이다.
+아래는 다크 카툰 · 금속박 · 거친 잉크의 제작 기록이다.
 
 **함성 여섯 교체 · 2026-11-15** — 워 오더스·배틀 오더스·워 크라이·배틀 크라이·호령·사자후는 `<skill_id>_shockwave_<style>.webp` 12장을 사용한다. 초상 밖으로 퍼지는 세 겹의 충격파이며 두 그림체의 크기·움직임이 같다. 이전 개별 함성 파일 10장은 삭제했다. 원본·프롬프트·설치·검사는 [`fx_source/shout_shockwave_20261115/`](fx_source/shout_shockwave_20261115/README.md)에 있으며, `export.py` → `install.py` → `verify_installed.py` 순으로 재현한다. 기존 누락 보완 내보내기는 새 함성을 옛 시트에서 복구하지 않는다. 다른 스킬과 함께 들어 있는 과거 원본 시트는 보존한다.
 
@@ -514,9 +514,11 @@ TheSevenRPG 원작 크롭 아트는 폐기(배경 팔레트와 안 맞아 붕 �
 
 작전 카드 원본은 512px PNG이고 게임은 같은 카드 ID의 256px WebP를 읽는다. 그림 목록은 `mock.js:TACTIC_ICON_FILES`에서 관리한다.
 
-일기토·방패벽·트로이 목마는 2026-11-25 비교판의 `codex_d_scene` 시안에서 가져왔다. 둥근 배지가 투명 캔버스 긴 변의 88%를 차지한다(SCREEN_DESIGN §15 · ADR-1395).
+`icons/tactics/grade_masks/<card_id>.webp`(배지 배경 알파 — 원본 `icons_source/tactics/grade_masks/` · `scripts/build_icons.py`)는 남아 있지만 **화면은 쓰지 않는다** — 카드 등급은 그림 배경색이 아니라 칸 테두리 색이다(SCREEN_DESIGN §15 · ADR-1450). 전용 삽화가 없는 카드는 회색 원판 위에 공통 전술 문양을 표시한다.
 
-진형 카드 여덟 장은 프롤로그의 불탄 마을과 1장 성채를 참고한 정사각형 전장 삽화다. 화면 위쪽이 적진이며, 바알이 지휘하는 용병 셋의 위치로 전열과 후열을 구분한다. 배수진·학익진·집중포화의 파일명은 각각 `iron_line`, `hammer_anvil`, `volley`다. [진형 카드 생성 프롬프트](icons_source/tactics/source/formations_prompts.txt)
+일기토·트로이 목마는 2026-11-25 비교판의 `codex_d_scene` 시안에서 가져왔다. 둥근 배지가 투명 캔버스 긴 변의 88%를 차지한다(SCREEN_DESIGN §15 · ADR-1395).
+
+진형 16장은 청회색 원형 배지 안에 아군 병사 최소 6명이 보인다. 쐐기진은 앞에서 뒤로 1·3·5명씩 넓어지고, 방패벽은 방패병과 창병이 네 명씩 두 줄로 선다. [진형 카드 16장 비교판](../../../output/2026-11-29_formation_cards/formation_cards.png) · [카드별 생성 프롬프트](icons_source/tactics/source/formations_prompts.txt)
 
 ## icons/classes/ — 직업 아이콘 [신설 2026-09-27]
 

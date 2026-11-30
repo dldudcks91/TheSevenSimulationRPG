@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>enchant sim</title>
+<pre id="out">running</pre>
+<script type="module">
+// 임시 측정 — 작전 카드 인챈트 추격 길이 (2026-11-29 · R607) · 측정이 끝나면 지운다
+import { loadData, buildSystems, D } from '../ui/data.js';
+import { makeRng, deriveSeed } from '../game_logic/rng.js';
+await loadData('../data/');
+const SYS = buildSystems(D);
+const T = SYS.tactic;
+const card = T.cards[0].id;
+const stats = arr => {
+    const s = [...arr].sort((a, b) => a - b), at = p => s[Math.min(s.length - 1, Math.floor(p * s.length))];
+    return { mean: Math.round(s.reduce((a, b) => a + b, 0) / s.length * 10) / 10, p50: at(0.5), p90: at(0.9), p99: at(0.99), max: s[s.length - 1] };
+};
+const CAP = 2000000;
+const RUNS = { magic: 5000, rare: 5000, epic: 3000, legendary: 1000 };
+const BUDGET = [10, 50, 100, 300, 1000, 3000, 10000];
+const out = { card, walk: T.walk, cost: T.enchantCost, runs: RUNS, grades: {} };
+for (const [gi, grade] of ['magic', 'rare', 'epic', 'legendary'].entries()) {
+    const one = [], both = [];
+    let startOne = 0, startBoth = 0, miss = 0;
+    for (let r = 0; r < RUNS[grade]; r++) {
+        const rng = makeRng(deriveSeed(20261129 + gi, r));
+        let lines = T.equipLines(rng, card, grade);
+        let first1 = lines.some(l => l.grade === grade) ? 0 : null, first2 = lines.every(l => l.grade === grade) ? 0 : null;
+        if (first1 === 0) startOne++;
+        if (first2 === 0) startBoth++;
+        let p = 0;
+        while (first2 === null && p < CAP) {
+            p++;
+            lines = T.enchantCard(rng, card, grade, lines);
+            if (first1 === null && lines.some(l => l.grade === grade)) first1 = p;
+            if (lines.every(l => l.grade === grade)) first2 = p;
+        }
+        if (first2 === null) miss++;
+        one.push(first1 ?? CAP); both.push(first2 ?? CAP);
+    }
+    const within = Object.fromEntries(BUDGET.map(n => [n, Math.round(both.filter(x => x <= n).length / both.length * 1000) / 10]));
+    const within1 = Object.fromEntries(BUDGET.map(n => [n, Math.round(one.filter(x => x <= n).length / one.length * 1000) / 10]));
+    out.grades[grade] = { one: stats(one), both: stats(both), startOne, startBoth, miss, withinBothPct: within, withinOnePct: within1 };
+}
+// 오래 굴린 등급 몫 — 레전더리 카드 한 장을 계속 굴린다 (줄 등급 분포 · 두 줄 동시 레전더리 몫)
+{
+    const rng = makeRng(deriveSeed(777, 1));
+    let lines = T.equipLines(rng, card, 'legendary');
+    const N = 2000000, cnt = Object.fromEntries(T.GRADES.map(g => [g, 0]));
+    let bothLeg = 0, moves = { up: 0, stay: 0, down: 0 };
+    for (let i = 0; i < N; i++) {
+        const next = T.enchantCard(rng, card, 'legendary', lines);
+        next.forEach((l, k) => {
+            const d = T.GRADES.indexOf(l.grade) - T.GRADES.indexOf(lines[k].grade);
+            moves[d > 0 ? 'up' : d < 0 ? 'down' : 'stay']++;
+            cnt[l.grade]++;
+        });
+        if (next.every(l => l.grade === 'legendary')) bothLeg++;
+        lines = next;
+    }
+    out.longRun = { presses: N, lineShare: Object.fromEntries(Object.entries(cnt).map(([g, n]) => [g, Math.round(n / (2 * N) * 100000) / 1000])), bothLegendaryPct: Math.round(bothLeg / N * 1e6) / 1e4, moves };
+}
+document.getElementById('out').textContent = 'RESULT ' + JSON.stringify(out);
+</script>

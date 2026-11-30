@@ -581,13 +581,13 @@ export const SKILL_ICON_FILES = [
 /** 죄종 아이콘 — 스킬 아이콘 규격의 회색 실루엣 7장. 화면은 마스크로 쓰고 판 색으로 칠한다 (SCREEN_DESIGN §7 · ADR-0368) */
 export const SIN_ICON_DIR = './assets/art/icons/sins/';
 export const sinIcon = sin => SINS[sin] ? SIN_ICON_DIR + sin + ICON_EXT : null;
-/** 작전 카드 그림 — 파일 이름 = `tactic_card.csv:card_id` · Codex 「배지 장면」 초안(2026-11-25 초안에서 사용자가 고름 · ADR-1395) ·
- *  그림이 없는 카드는 null — 화면은 그 카드의 죄종 그림을 대신 세운다 (SCREEN_DESIGN §15 「카드 그림」 · ADR-1391) */
+/** 작전 카드 원형 배지 — 파일 이름 = `tactic_card.csv:card_id` (SCREEN_DESIGN §15 · ADR-1395). */
 export const TACTIC_ICON_DIR = './assets/art/icons/tactics/';
 export const TACTIC_ICON_FILES = [
-    'duel', 'shieldwall', 'trojan',
-    'desperate_charge', 'iron_line', 'mutual_cover', 'hammer_anvil',
-    'guardian', 'vanguard_barrier', 'open_order', 'volley',
+    'duel', 'trojan',
+    'wedge', 'shieldwall', 'guard', 'turtle', 'guardian', 'desperate_charge',
+    'mutual_cover', 'open_order', 'iron_line', 'pursuit', 'hammer_anvil',
+    'field_medics', 'vanguard_barrier', 'aimed_fire', 'volley', 'rapid_deployment',
 ];
 export const tacticIcon = id => TACTIC_ICON_FILES.includes(id) ? TACTIC_ICON_DIR + id + ICON_EXT : null;
 /** 직업 아이콘 — 스킬 아이콘과 같은 Gemini 단색 실루엣 시트에서 잘랐다(`icons/classes/source/`). 마스터리 직업 판 머리가 판 색으로 칠한다 (SCREEN_DESIGN §7 · ADR-0375) */

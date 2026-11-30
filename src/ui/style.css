@@ -4257,7 +4257,7 @@ img[src*="/art/faces/"] { background: url('../assets/art/faces/backdrop.webp') c
 .cx-fx-select { color: var(--text-primary); background: var(--bg-input); border: 1px solid var(--border-secondary); padding: 3px 6px; }
 .cx-fx-comparison { container-type: inline-size; }
 .sub-bar.cx-fx-controls { justify-content: flex-start; gap: 8px; }
-.cx-fx-compare { padding-top: 12px; }
+.cx-fx-compare { padding-top: 12px; grid-template-columns: repeat(3, 226px); }   /* 여섯 그림체 = 앞 셋 한 줄 · 뒤 셋 한 줄 (ADR-1448) */
 .cx-fx-study { min-width: 0; }
 .cx-fx-drawing { display: block; width: 100%; height: 164px; object-fit: contain; margin: 0 auto 38px; cursor: pointer; }
 @container (max-width: 720px) {
@@ -5286,12 +5286,13 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .inv-check.book-tag { color: var(--info-fg); font-size: var(--fs-2xs); }
 .book-cell .inv-icon img { image-rendering: var(--face-render); }
 /* 작전 카드 칸 — 리포트 획득 격자 (§4-3 · ADR-1386) · 배지는 책 칸과 같은 자리 · 테두리 = 카드 등급 색 · 그림 = 죄종 그림(⚠임시) */
+.inv-cell.tc-drop { border-width: 3px; }   /* 등급은 그림 배경색이 아니라 이 테두리 — 굵게 (ADR-1450) */
 .inv-cell.tc-drop.tc-g-common { border-color: var(--rarity-normal); }
 .inv-cell.tc-drop.tc-g-magic { border-color: var(--rarity-magic); }
 .inv-cell.tc-drop.tc-g-rare { border-color: var(--rarity-rare); }
 .inv-cell.tc-drop.tc-g-epic { border-color: var(--rarity-epic); }
 .inv-cell.tc-drop.tc-g-legendary { border-color: var(--rarity-legendary); }
-.tc-drop .inv-icon img { padding: 14%; }
+.tc-drop .inv-icon .tc-badge { width: 72%; height: 72%; }
 /* 우편함 창 [ADR-0748] — 우편 한 통 = 카드 한 장(첨부 칸 · 이름 + 출처 · 받을 부대 + [받기]) · 카드 자리는 `--mail-cols` 줄 × `--mail-rows` 단이 늘 깔리고
    (`app.js:MAIL_SLOTS` · `MAIL_COLS` · ADR-0743) 넘치면 판 안에서 스크롤 · 카드 높이는 `--mail-h` 하나가 정한다 · 맨 아래 띠 = 개수 · [모두 받기]
    한 줄에 카드 한 장이라 판 폭은 카드 한 장 몫이다 (ADR-0989) */
@@ -5606,43 +5607,29 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .lr-chg { display: flex; flex-wrap: wrap; gap: 0 10px; }
 .lr-chg .down { color: var(--color-error); }
 .lr-main .hs-doing.chg { color: var(--text-accent); }   /* 로스터 · 칸 카드 둘 다 */
-/* 연구소 대장간 줄 — 등록 창 아래 판 셋(제작 · 장비 칸 · 펼치면 창고 · §8 「등록 창」 · ADR-1373) · 창 폭 끝까지 · 위 판과 가름선 */
+/* 연구소 대장간 줄 — 등록 창 아래 판 하나(영웅마다 담금질 시계 · §8 「등록 창」 · ADR-1446 — ~~제작 · 장비 칸 · 창고 판~~ ADR-1373) · 창 폭 끝까지 · 위 판과 가름선 */
 .lf-box { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--border-primary); }
 .lf-sec { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .lf-sub.sub-h { margin: 0; }
-.lf-sec-h { display: flex; align-items: center; gap: 8px; }
-.lf-acts { display: flex; gap: 6px; margin-left: auto; }
 .lf-rows { display: flex; flex-direction: column; gap: 6px; }
 .lf-empty { font-size: var(--fs-sm); }
-/* 영웅 한 줄 = 누구(얼굴 · 이름 · Lv) | 고르개 | 시계 | 비용 — 열은 줄마다 같은 자리 */
-.lf-row { display: grid; grid-template-columns: minmax(0, 150px) auto minmax(120px, 1fr) auto; align-items: center; column-gap: 12px; }
+/* 영웅 한 줄 = 누구(얼굴 · 이름) | 시계 | 붙일 곳 n — 열은 줄마다 같은 자리 */
+.lf-row { display: grid; grid-template-columns: minmax(0, 180px) minmax(120px, 1fr) auto; align-items: center; column-gap: 12px; }
 .lf-who { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .lf-face { flex: none; width: 34px; height: 34px; }
 .lf-face .hero-face { width: 100%; height: 100%; }
 .lf-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); }
-.lf-lv { flex: none; font-size: var(--fs-xs); color: var(--text-muted); }
-/* 고르개 칸 — 부위 실루엣 · 물약 그림 · 고른 칸 = 하늘색 3px 칸 안쪽(아이템 칸 고르기와 같다 · ADR-1307) · 안 열린 단계 = 흐림 + 자물쇠 */
-.lf-pick { display: flex; gap: 3px; }
-.lf-tg { position: relative; width: 30px; height: 30px; padding: 3px; background: var(--bg-input); border: 1px solid var(--border-dark); cursor: pointer; }
-.lf-tg img { display: block; width: 100%; height: 100%; object-fit: contain; opacity: .55; }
-.lf-tg:hover { border-color: var(--border-highlight); }
-.lf-tg:hover img, .lf-tg.on img { opacity: 1; }
-.lf-tg.on { outline: 3px solid var(--color-info); outline-offset: -3px; cursor: default; }
-.lf-tg.dim img { opacity: .2; }
-.lf-tg .lock-ico { position: absolute; right: 1px; bottom: 1px; display: inline-flex; color: var(--text-muted); }
-.lf-tg .lock-ico svg { width: 12px; height: 12px; }
 .lf-clock { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .lf-clock .dp-gauge.seg { flex: 1 1 auto; min-width: 60px; }
 .lf-left { flex: none; white-space: nowrap; font-size: var(--fs-xs); }
 .lf-rest { font-size: var(--fs-sm); white-space: nowrap; }
 .lf-rest.no { color: var(--color-error); }
-.lf-cost { flex-wrap: nowrap; justify-content: flex-end; gap: 6px; }   /* 재료 칸은 건설 · 연구소와 같은 크기 */
-/* 장비 칸 · 창고 칸 — 보관 칸과 같은 칸(크기만 정한다) */
-.lf-cells { grid-template-columns: repeat(auto-fill, 44px); }
+.lf-free { white-space: nowrap; font-size: var(--fs-sm); }
 /* 연구소 고른 줄 — 영웅이 있어야 도는 줄에 등록한 영웅이 없다 (ADR-1375) */
 .dp-side-idle { margin: -2px 0 6px; font-size: var(--fs-sm); }
-/* 줄 카드 이름 오른쪽 초록 점 — 대장간 줄 공용 칸에 장비가 있다 · 탭 점(`.nav button.todo::after`)과 같은 색 · 크기 (ADR-1373) */
-.dp-todo { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--color-success); }
+/* ~~`.dp-todo` 줄 카드 초록 점~~ — 대장간 줄 공용 칸과 함께 걷었다 (ADR-1446) */
+/* 강화 칸 담금질 판 — 연구소 대장간 줄이 붙인 담금질 한 줄(카드 셋 위 · 흐림 · 덮어쓸 수 있다 · §8-2 · ADR-1446) */
+.fg-tp-lab { font-size: var(--fs-sm); color: var(--text-muted); text-align: center; }
 /* Resource minigames — painted scenes, native illustrated objects (2026-10-16). */
 .modal-box.mg-modal { width: min(940px, 100%); padding: 16px; border-radius: 14px; border-color: var(--mg-line); background: var(--mg-ink); box-shadow: 0 24px 100px rgba(var(--shadow-rgb), .7); }
 .mg-modal .modal-head { padding-bottom: 12px; margin-bottom: 0; border: 0; }
@@ -6282,15 +6269,13 @@ html[lang="en"] .ng-role { line-height: 1.2; }
     flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 3px;
     padding: 6px 9px; background: var(--bg-card); border: 1px solid var(--border-dark);
 }
-.tv-low > .tv-gb > .gb-cell { margin-top: 0; margin-bottom: 0; }   /* 윗변 · 바닥 = 의뢰 카드 (ADR-1435) */
-/* 칸 가운데 = 심볼 일곱(죄종 일곱) 띠 — 남는 세로의 가운데에 선다(위아래 auto) · 바닥 = 「한 판 n G부터」 + [입장].
-   그 한 줄은 위 가는 선 · 작은 글 · 골드는 금색이다 (ADR-0601 — 짝이던 의뢰 카드 보상 줄은 걷혔다 · ADR-1153) */
+.tv-low > .tv-gb > .gb-cell { margin-top: 0; margin-bottom: 0; padding-bottom: 3px; }   /* 윗변 · 바닥 = 의뢰 카드 (ADR-1435) · 바닥 여백도 카드(`.cm-card` 3px)와 같아 [입장] = [수락] 바닥선 (ADR-1438) */
+/* 칸 가운데 = 심볼 일곱(죄종 일곱) 띠 — 남는 세로의 가운데에 선다(위아래 auto) · 바닥 = [입장] 하나(판돈 글은 안 적는다 · ADR-1438) */
 .gb-sins {
     margin: auto 0; align-self: center; display: flex; gap: 2px;
     padding: 4px 7px; background: var(--gb-reel); border: 1px solid var(--border-dark);
 }
 .gb-sins .gb-art .gb-ico { width: 25px; height: 25px; }
-.gb-from { padding-top: 4px; border-top: 1px solid var(--border-dark); font-size: var(--fs-xs); }
 .gb-gold { color: var(--color-warning); }
 .gb-go { align-self: stretch; }
 
@@ -6551,12 +6536,12 @@ html[lang="en"] .ng-role { line-height: 1.2; }
     color: var(--text-primary); font-variant-numeric: tabular-nums; text-shadow: 0 0 2px #000, 0 0 2px #000; pointer-events: none;
 }
 /* 파티 전술 = 작전 카드 세 칸 [2026-11-26 · R586 · §15 · ADR-1383] — 행 = 왼쪽 카드 + 오른쪽 옵션 줄 둘(위아래).
-   세로줄 다섯(카드 | 등급 | 효과 | 버프 몫 | 인챈트)은 **목록이 들고** 열 이름 줄 · 행 · 줄이 빌린다(subgrid) — 세 행의 줄 여섯이 같은 세로줄에 서야
+   세로줄 다섯(카드 | 등급 | 죄종 | 효과 | 버프 몫 — [인챈트]는 세로줄 없이 행 오른쪽 위 · ADR-1441)은 **목록이 들고** 열 이름 줄 · 행 · 줄이 빌린다(subgrid) — 세 행의 줄 여섯이 같은 세로줄에 서야
    위에서 아래로 훑어 견준다. **효과 칸만 남는 폭을 받는다**(축 이름 길이가 줄마다 다르다). 행 · 열 이름 줄은 좌우 여백이 같아야 세로줄이 안 어긋난다 */
 /* 카드 열 = 원형 배지 그림(61px) 둘레에 맞춘 좁은 폭(한 장 기준 약 112px — 사용자 「100정도로」 뒤 「약간만 늘려」) — 빈 칸 · 잠긴 칸의 글자는 이 폭에서 줄바꿈한다 (ADR-1397) */
-.tc-list { display: grid; grid-template-columns: 9.1em max-content minmax(0, 1fr) max-content max-content; column-gap: 12px; row-gap: 8px; }
+.tc-list { display: grid; grid-template-columns: 9.1em max-content max-content minmax(0, 1fr) max-content; column-gap: 12px; row-gap: 8px; }
 .tc-colh { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: end; padding: 0 11px; font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap; }
-.tc-colh .c-opt { grid-column: 2 / span 2; }
+.tc-colh .c-opt { grid-column: 2 / span 3; }
 .tc-row {
     grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-auto-rows: minmax(34px, auto); align-items: center; row-gap: 4px;
     padding: 8px 10px; border: 1px solid var(--border-secondary); border-radius: 4px; background: var(--bg-card);
@@ -6570,11 +6555,12 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .tc-card:not(:disabled):hover { border-color: var(--border-highlight); }
 .tc-card.empty { border-style: dashed; border-left-width: 1px; }
 .tc-card.locked { border-left-width: 1px; color: var(--text-muted); cursor: default; }   /* 잠긴 칸은 안 눌린다 (ADR-1415) */
-.tc-card.g-common { border-left-color: var(--rarity-normal); }
-.tc-card.g-magic { border-left-color: var(--rarity-magic); }
-.tc-card.g-rare { border-left-color: var(--rarity-rare); }
-.tc-card.g-epic { border-left-color: var(--rarity-epic); }
-.tc-card.g-legendary { border-left-color: var(--rarity-legendary); }
+/* 카드가 든 칸 — 네 변이 등급 색(왼쪽 변만 굵다 · ADR-1450) */
+.tc-card.g-common { border-color: var(--rarity-normal); }
+.tc-card.g-magic { border-color: var(--rarity-magic); }
+.tc-card.g-rare { border-color: var(--rarity-rare); }
+.tc-card.g-epic { border-color: var(--rarity-epic); }
+.tc-card.g-legendary { border-color: var(--rarity-legendary); }
 /* 카드가 든 칸 = 그림 한 장만 — 그림이 카드 칸을 채운다(비율 그대로 · 가운데) · 글자 없음 (§15 · ADR-1392) */
 .tc-card.art { align-items: center; justify-content: center; padding: 2px 6px; }
 .tc-art { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; contain: size; }   /* 그림이 행 높이를 안 밀고 카드 칸 높이를 채운다 */
@@ -6586,30 +6572,42 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 /* 카드 그림 ⚠임시 = 그 카드의 죄종 그림 (§15) — 카드 · 가방 창 · 툴팁 · 출정 창이 같은 칸 */
 .tc-ico { width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
 .tc-ico img { width: 100%; height: 100%; object-fit: contain; }
+/* 카드 그림 = 원화 그대로 — 배지 배경에 등급 색을 안 입힌다(등급은 칸 테두리 색 · ADR-1450) · 그림 없는 카드는 회색 원판 위 공통 전술 문양 */
+.tc-badge { position: relative; display: block; isolation: isolate; width: 100%; height: 100%; }
+.tc-badge > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.tc-badge-generic::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse at 48% 32%, #555659 8%, #38383e 100%);
+    -webkit-mask: radial-gradient(circle closest-side, #000 86%, transparent 88%) center / contain no-repeat;
+    mask: radial-gradient(circle closest-side, #000 86%, transparent 88%) center / contain no-repeat;
+}
+.tc-badge-generic > img { transform: scale(.78); }
 /* 등급 색 — 이름 글자 (카드 · 가방 줄 · 툴팁 이름 · 출정 창) · 일반은 밝은 글자 */
 .tc-g-common .tc-name, .tip-name.tc-g-common { color: var(--text-primary); }
 .tc-g-magic .tc-name, .tip-name.tc-g-magic { color: var(--rarity-magic); }
 .tc-g-rare .tc-name, .tip-name.tc-g-rare { color: var(--rarity-rare); }
 .tc-g-epic .tc-name, .tip-name.tc-g-epic { color: var(--rarity-epic); }
 .tc-g-legendary .tc-name, .tip-name.tc-g-legendary { color: var(--rarity-legendary); }
-/* 옵션 줄 — 등급 칩 | 효과(적용 값) | 버프 몫 % | [인챈트] — 행의 세로줄을 빌린다 */
+/* 옵션 줄 — 등급 칩 | 죄종 칩 | 효과(적용 값) | 버프 몫 % — 행의 세로줄을 빌린다 (ADR-1441) */
 .tc-line { grid-column: 2 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-width: 0; }
-.tc-line > .rs-grade { justify-self: start; }
+.tc-line > .rs-grade, .tc-line > .tc-sin { justify-self: start; }
 .tc-line > .rs-eff { font-size: calc(var(--fs-xs) + 1px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .btn.sm.tc-ench { white-space: nowrap; padding: 2px 8px; }
-/* 카드 효과 한 문장 — 옵션 줄 위 · 등급 칩 세로줄부터 인챈트 끝까지 · 길면 줄바꿈 · 카드가 든 칸만 (§15 · ADR-1431).
+/* 카드 효과 문장 줄 — 카드 등급 칩 | 태그 칩(옵션 줄 칩과 같은 세로줄 · ADR-1442) | 문장(남는 폭) + 오른쪽 끝 [인챈트](행 윗변에 붙어 문장 줄 수에 안 흔들린다 · ADR-1441) ·
+   칩은 문장 첫 줄에 맞춘다(첫 기준선) */
+.tc-top { grid-column: 2 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; min-width: 0; }
+.tc-top > .rs-grade, .tc-top > .tc-tag { justify-self: start; }
+.tc-top-r { grid-column: span 2; display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.tc-top-r > .tc-ench { flex: none; margin-left: auto; }
+/* 카드 효과 한 문장 — 옵션 줄 위 · 등급 칩 세로줄부터 [인챈트] 앞까지(`.tc-top` 안) · 길면 줄바꿈 · 카드가 든 칸만 (§15 · ADR-1431 · ADR-1441).
    글씨 = 옵션 줄 효과와 같은 크기 (ADR-1433) · 문장 칸은 제 높이만 쓰고 줄 칸의 최소가 34 → 22px(인챈트 버튼 높이) 로 준다 — 세로가 남으면 줄 칸이 늘어 지금과 같은 간격이다 ·
    세 행 모두 두 줄 문장이어도 한 장(1600×800)에서 판이 안 밀린다 */
 .tc-row.has-desc { grid-template-rows: min-content; grid-auto-rows: minmax(22px, auto); }
 .tc-row.has-desc > .tc-card { grid-row: 1 / span 3; }
-.tc-desc { grid-column: 2 / -1; min-width: 0; font-size: calc(var(--fs-xs) + 1px); line-height: 1.25; color: var(--text-secondary); word-break: keep-all; overflow-wrap: anywhere; }
-/* 진척 줄 오른쪽 끝 · 가방 창 머리 — 카드 조각 */
-.tc-shards { margin-left: auto; font-size: var(--fs-xs); color: var(--text-secondary); white-space: nowrap; }
-.tc-shards b { color: var(--text-primary); font-size: var(--fs-md); }
+.tc-desc { flex: 1 1 auto; min-width: 0; font-size: calc(var(--fs-xs) + 1px); line-height: 1.25; color: var(--text-secondary); word-break: keep-all; overflow-wrap: anywhere; }
 /* 가방 창 (§15 · ADR-1399 · ADR-1428) — 위 사용 중인 카드 · 등급 탭 · 가운데 사용한 카드 · 아래 새 카드(셋 다 인벤토리 같은 그림 칸 격자) · 맨 아래 고른 카드 줄 ·
    창 · 칸을 키웠다(창 폭 상한 680 → 880 · 칸 최소 42 → 64px) */
 .modal-box.tcb-modal { width: clamp(560px, 58em, 880px); max-width: 100%; }
-.modal-head .tc-shards { font-size: var(--fs-sm); margin-right: 10px; }
 .tcb-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .tcb-body .segmented { flex-wrap: wrap; }
 .tcb-cur-v { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
@@ -6635,16 +6633,48 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .tcb-cell.cur { cursor: default; }
 .tcb-cell .inv-icon { width: 100%; height: 100%; }   /* 그림이 칸을 따라 큰다(인벤토리 칸의 34px 고정을 안 쓴다 · 안쪽 여백은 `.tc-drop` 14%) */
 .inv-cells.tcb-cells { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; max-height: 30vh; overflow: auto; padding: 3px; }   /* 칸 = 인벤토리 `.inv-cells.wide` 를 키운 것 · 고른 칸 하늘색 3px 가 잘리지 않게 안쪽 여백 */
-/* 맨 아래 줄 = 고른 카드 — 그림 · 이름 · 등급 칩 · [장착] · [분해] */
+/* 맨 아래 줄 = 고른 카드 — 그림 · 이름 · 등급 칩 · [장착] · 사용한 카드면 [버리기] (ADR-1443) */
 .tcb-pick { display: flex; align-items: center; gap: 10px; min-height: 34px; padding-top: 8px; border-top: 1px solid var(--border-secondary); }
 .tcb-pick .tcb-cur-v { margin-right: auto; }
 .tcb-pick .btn { white-space: nowrap; }
+/* 합성 창 (§15 · ADR-1443 · R611) — 가방 창과 같은 창 폭 · 위 넣을 칸(합성 상한만큼 한 줄 · 빈 칸 점선) · 가운데 새 카드 격자(넣고 남은 ×n · 0 이면 흐림) · 아래 결과 확률 + [합성] */
+.tcs-in { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 80px)); gap: 6px; padding: 3px; }
+.tcs-in .tcb-cell.filled { cursor: pointer; }
+.tcb-cell.tcs-empty { border-style: dashed; background: transparent; cursor: default; }
+.tcb-cell.tcs-out { opacity: .35; cursor: default; }
+.tcs-foot .tcs-odds { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-right: auto; }
+.tcs-odd { display: inline-flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+/* 룰렛 (§15 · ADR-1443 · ADR-1447 · ADR-1449) — 폭을 채운 카드 칸 띠가 오른쪽에서 왼쪽으로 흘러 가운데 카드 한 장 크기 네모 창(노란 테두리)을 지나가다 느려지며
+   결과 칸(`--tcr-at` 번째)이 창에 꼭 맞게 멈춘다 · 처음엔 `--tcr-from` 번째 칸이 창 안(띠가 폭을 채운다) · 창 밖 좌우는 어둡고 흐리게 덮는다(::before · ::after) ·
+   띠 아래 = 글(「합성 중…」 → 결과 + [확인]) · 칸 폭 · 틈 · 창 여백은 띠의 이동 거리 계산과 짝(그림 칸이라 고정 px · 라벨 칸 아님) · 다시 그려도 음수 지연으로 이어 간다(app.js:tacticRoulette) */
+.tcr-view { --tcr-w: 120px; --tcr-gap: 10px; --tcr-pad: 5px; --tcr-top: 16px; --tcr-side: calc(50% + var(--tcr-w) / 2 + var(--tcr-pad));
+    position: relative; height: calc(var(--tcr-w) + var(--tcr-top) * 2); overflow: hidden; border: 1px solid var(--border-secondary); border-radius: 4px; background: var(--bg-card); }
+.tcr-view::before, .tcr-view::after { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; background: rgba(0, 0, 0, .6); backdrop-filter: blur(1.5px); pointer-events: none; }
+.tcr-view::before { left: 0; right: var(--tcr-side); }   /* 창 왼쪽 — 지나간 카드가 흐리게 */
+.tcr-view::after { right: 0; left: var(--tcr-side); }    /* 창 오른쪽 — 올 카드가 흐리게 */
+.tcr-strip { position: absolute; top: var(--tcr-top); left: 50%; display: flex; gap: var(--tcr-gap);
+    animation-name: tcr-spin; animation-timing-function: cubic-bezier(.3, .6, .4, 1); animation-fill-mode: both; will-change: transform; }
+.tcr-cell { flex: none; box-sizing: border-box; width: var(--tcr-w); height: var(--tcr-w); }
+.tcr-cell .inv-icon { width: 100%; height: 100%; }
+.tcr-mark { position: absolute; z-index: 2; left: 50%; top: calc(var(--tcr-top) - var(--tcr-pad)); box-sizing: border-box;
+    width: calc(var(--tcr-w) + var(--tcr-pad) * 2); height: calc(var(--tcr-w) + var(--tcr-pad) * 2); margin-left: calc((var(--tcr-w) / 2 + var(--tcr-pad)) * -1);
+    border: 3px solid var(--color-warning); border-radius: 6px; box-shadow: 0 0 8px var(--color-warning); pointer-events: none; transition: box-shadow .3s; }
+.tcr-view.done .tcr-mark { box-shadow: 0 0 24px var(--color-warning); }   /* 멈추면 창 테두리가 밝아진다 */
+@keyframes tcr-spin {
+    from { transform: translateX(calc((var(--tcr-w) + var(--tcr-gap)) * var(--tcr-from) * -1 - var(--tcr-w) / 2)); }
+    to { transform: translateX(calc((var(--tcr-w) + var(--tcr-gap)) * var(--tcr-at) * -1 - var(--tcr-w) / 2)); }
+}
+.tcr-msg { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 34px; padding-top: 10px; }
+.tcr-msg .tcb-cur-v { font-size: var(--fs-md); }
+.tcr-rolling { font-size: var(--fs-md); color: var(--text-secondary); }
 /* 카드 툴팁 — 사용한 카드의 옵션 줄 둘 (ADR-1399) */
 .tc-tip-lines { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-secondary); }
 .tc-tip-line { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); }
 /* 카드 툴팁 — 이름 줄에 그림 (§15) */
 .tip-card.tc-tip { max-width: 320px; }
-.tc-tip .tip-name { display: flex; align-items: center; gap: 6px; }
+.tc-tip .tip-name { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }   /* 이름 아래 「태그 · 죄종 · 등급」 줄이 걷힌 자리 — 그 줄이 쥐던 간격을 이름 줄이 든다 (ADR-1440) */
+.tc-tip .tc-tip-nm { flex: 0 1 auto; min-width: 0; }
+.tc-tip .tc-tip-tag { flex: none; margin-left: auto; padding-left: 10px; font-size: var(--fs-xs); font-weight: 400; color: var(--text-muted); white-space: nowrap; }   /* 이름 줄 오른쪽 끝 = 태그만 (§15 「카드 툴팁」 · ADR-1440) */
 .tc-tip .tc-ico { width: 20px; height: 20px; }
 .tc-tip .tip-effect-summary { white-space: normal; word-break: keep-all; }   /* 효과 문장은 접힌다 — 한글이 낱말 가운데서 안 끊긴다 */
 /* 버프 몫 칸 — 옵션 줄 효과 오른쪽 (§15 · ADR-1048 · ADR-1383) · 리더 몫 + 그 줄 죄종 점수 몫 % · 더하면 성공색 · 빼면 오류색 · 0 은 흐림 */
@@ -6715,7 +6745,6 @@ html[lang="en"] .ng-role { line-height: 1.2; }
     padding-bottom: 9px; margin-bottom: 11px; border-bottom: 1px solid var(--border-dark);
 }
 .rs-head b { color: var(--text-primary); font-size: var(--fs-md); }
-.rs-head .tc-shards b { font-size: var(--fs-md); }   /* 진척 줄 오른쪽 끝 카드 조각 (§15 · ADR-1383) */
 
 .rs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; }
 
@@ -6736,10 +6765,11 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .rs-no { font-size: var(--fs-xs); color: var(--text-muted); }
 .rs-state { font-size: var(--fs-xs); color: var(--text-muted); margin-left: auto; }
 /* 작전 카드 · 옵션 줄 등급 다섯 — 색은 아이템 희귀도에서 빌리되 축은 별개다 (SCREEN_DESIGN §15 · tactic_card_design §3-3) · 일반은 흐린 무채색 */
-.rs-grade {
+.rs-grade, .tc-sin, .tc-tag {
     font-size: var(--fs-xs); padding: 0 5px; border-radius: 3px; white-space: nowrap;
     border: 1px solid currentColor; color: var(--text-muted);
-}
+}   /* 옵션 줄의 죄종 칩(`.tc-sin`) · 카드 줄의 태그 칩(`.tc-tag`)은 등급 칩과 같은 크기 · 죄종 칩은 그 죄종 색을 인라인으로 덮는다 (ADR-1441 · ADR-1442) */
+.tc-tag { color: var(--text-secondary); }   /* 태그는 색 체계가 없다 — 무채색 · 일반 등급 칩(흐림)과 갈리게 한 단 밝다 (ADR-1442) */
 .rs-grade.magic { color: var(--rarity-magic); }
 .rs-grade.rare { color: var(--rarity-rare); }
 .rs-grade.epic { color: var(--rarity-epic); }
@@ -7453,10 +7483,10 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .cm-card > .cm-goal { margin-top: 10px; }   /* 칩 줄 ↔ 목표 문장은 카드 틈(4)보다 조금 넓다 */
 .cm-card > .cm-goal + .cm-prog { margin-top: 3px; }
 .cm-go { align-self: stretch; }
-/* 카드 바닥 버튼은 키가 크다 [2026-10-12 사용자 지시 「의뢰 수락버튼 높이를 좀 더 키우고」 · §14] — 위아래 여백만 공용 `.btn` 의 7px 로(글씨는 `.btn.sm` 그대로).
+/* 카드 바닥 버튼은 키가 크다 [2026-11-28 사용자 지시 「의뢰와 도박장의 수락, 입장버튼 높이 더 높게」 · §14 · ADR-1438] — 위아래 여백만 공용 `.btn` 의 7px 로(글씨는 `.btn.sm` 그대로).
    [수락] · [수령] · [포기]가 한 자리를 번갈아 쓰므로 셋 다 같은 키 · 옆 도박장 [입장](.gb-go)도 같은 바닥선이라 같은 키다.
    ⚠ `.btn.sm.cm-go` 로 건다 — 한 단(`.cm-go`)이면 `.btn.sm { padding }`(클래스 둘)에 진다(`.go-tree` 와 같은 사정) */
-.btn.sm.cm-go, .btn.sm.gb-go { padding-top: 3px; padding-bottom: 3px; }   /* 2026-11-14 카드를 낮추며 7 → 3 (ADR-1161) */
+.btn.sm.cm-go, .btn.sm.gb-go { padding-top: 7px; padding-bottom: 7px; }   /* 3 → 7 (ADR-1438 — 레벨 줄이 걷혀 카드에 세로가 남는다 · ADR-1435) */
 /* 의뢰 등급 칩 — 아이템 희귀도의 색 · 이름 사다리 그대로(같은 말이 두 색이 되지 않게 · ADR-0352) */
 .cm-grade { margin-left: 6px; padding: 0 5px; font-size: var(--fs-xs); border: 1px solid currentColor; border-radius: 2px; white-space: nowrap; }
 .cm-grade.g-normal { color: var(--rarity-normal); }
@@ -8280,3 +8310,36 @@ html[lang="en"] .ng-role { line-height: 1.2; }
     --sk-frame: url('../assets/art/skins/k200_frame.webp'); --sk-btn: url('../assets/art/skins/k200_btn.webp'); --sk-slot: url('../assets/art/skins/k200_slot.webp');
     --sk-chrome: url('../assets/art/skins/k200_chrome.webp'); --sk-fill: url('../assets/art/skins/k200_fill.webp'); --sk-lip: rgba(70, 55, 46, .30);
 }
+
+/* ───────── 낡은 네모 비교 — Frame (임시 · 2026-11-29 사용자 「시안켜봐」 · SCREEN_DESIGN §10-5 · 시안 output/2026-11-29_worn_frames) ─────────
+   `Frame` 줄이 `<html data-frame="worn|corner|brush">` 를 건다 — 선의 **결만** 그림(9-slice · 2배 해상도)으로 바꾼다. 색 · 자리 · 숨 쉬기는 그대로다.
+   그림은 `output/2026-11-29_worn_frames/gen_frames.py` 가 그린 것 — 색이 그림에 박혀 있다(하늘 = --color-info · 주황 = --color-warning 의 값).
+   변 조각은 `repeat`(크기 그대로) — `round` 는 긴 조각을 작은 칸 변에 욱여넣어 결이 자글자글해졌다.
+   변수 셋: `--wf-sel` 고른 표시 · `--wf-ring` 길 안내 테두리(+ 그림 바깥 여백 `--wf-ring-m`) · `--wf-thin` 말풍선 · 팻말.
+   고른 표시는 바깥선이라 그림을 못 단다 — devcompare.js 가 그 칸 안에 `.wf-sel` 하나를 넣어 칸 바깥선 자리에 그린다.
+   걷어낼 때는 이 절 · devcompare.js 의 Frame 부분 · `assets/art/skins/frame_*` 를 지운다 */
+:root[data-frame="worn"] {
+    --wf-sel: url('../assets/art/skins/frame_worn_blue.webp') 14 / 7px / 1px repeat;
+    --wf-ring: url('../assets/art/skins/frame_worn_orange.webp') 14 / 7px / 0 repeat; --wf-ring-m: 1px;
+    --wf-thin: url('../assets/art/skins/frame_worn_orange_thin.webp') 12 / 6px / 1px repeat;
+}
+:root[data-frame="corner"] {
+    --wf-sel: url('../assets/art/skins/frame_corner_blue.webp') 22 / 11px / 1px repeat;
+    --wf-ring: url('../assets/art/skins/frame_corner_orange.webp') 32 / 16px / 0 repeat; --wf-ring-m: 1px;
+    --wf-thin: url('../assets/art/skins/frame_corner_orange_thin.webp') 20 / 10px / 1px repeat;
+}
+:root[data-frame="brush"] {
+    --wf-sel: url('../assets/art/skins/frame_brush_blue.webp') 22 / 11px / 4px repeat;
+    --wf-ring: url('../assets/art/skins/frame_brush_orange.webp') 24 / 12px / 0 repeat; --wf-ring-m: 5px;
+    --wf-thin: url('../assets/art/skins/frame_brush_orange_thin.webp') 18 / 9px / 3px repeat;
+}
+/* 길 안내 — 3px 띄워 3px 선 · 숨 쉬기는 띄움 3 → 6px 그대로(그림 바깥 여백만 움직인다) */
+:root[data-frame] .mission-ring {
+    outline: none; border: 0 solid transparent; border-image: var(--wf-ring);
+    border-image-outset: calc(var(--wf-ring-m) + 6px); animation: wf-ring 1.6s ease-in-out infinite;
+}
+@keyframes wf-ring { 0%, 100% { border-image-outset: calc(var(--wf-ring-m) + 6px); } 50% { border-image-outset: calc(var(--wf-ring-m) + 9px); } }
+@media (prefers-reduced-motion: reduce) { :root[data-frame] .mission-ring { animation: none; } }
+:root[data-frame] :is(.mission-coach, .mission-tut-card) { border-color: transparent; border-image: var(--wf-thin); }
+/* 고른 표시 — 칸 안에 든 한 장 · 칸 바깥선(또는 테두리) 자리에 맞춰 `--wf-x` 만큼 벌어진다(devcompare.js 가 잰다) */
+.wf-sel { position: absolute; inset: calc(var(--wf-x, 0px) * -1); z-index: 5; pointer-events: none; border: 0 solid transparent; border-image: var(--wf-sel); }

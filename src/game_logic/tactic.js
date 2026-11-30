@@ -22,9 +22,9 @@
 
 /**
  * @param {object} data
- *   cards        — tactic_card.csv 파싱 행 (`card_id,tag,starter,sin,rule,p1,p2,p3,description_kr`) — **행 순서가 굴림 순서**다 (드랍 카드 · 층 AI 팀 카드)
+ *   cards        — tactic_card.csv 파싱 행 (`card_id,tag,starter,rule,p1,p2,p3,description_kr` — **카드는 죄종이 없다** · 2026-11-28 · R608) — **행 순서가 굴림 순서**다 (드랍 카드 · 층 AI 팀 카드)
  *   slotCount    — 칸 수 (balance.csv:tactic_slot_count) — 칸 번호 `'1'` ~ `'n'`
- *   options      — tactic_option.csv 파싱 행 (1행 = 옵션 종류 하나 = 죄종 + 효과 + 능력치 + 기준값 + 배수 몫 + 리더 몫) — 옵션 줄의 풀
+ *   options      — tactic_option.csv 파싱 행 (1행 = 옵션 종류 하나 = 죄종 + 효과 + 능력치 + 기준값 + 배수 몫 + 리더 몫) — **표 전체가 옵션 줄의 풀**(어느 카드든 같다 · 행의 죄종은 그 줄의 죄종 점수 몫만 정한다 · R608)
  *   sins         — 죄종 id 목록 (어휘 · 판 데이터의 순서)
  *   gearPct      — 죄종 점수 1점의 버프 몫 (balance.csv:tactic_sin_gear_pct) (§6-3)
  *   heroScore    — 파티 영웅 하나가 제 죄종에 더하는 점수 (balance.csv:tactic_sin_hero_score) (§6-3)
@@ -33,8 +33,8 @@
  *   lineWeights  — {등급: w} (balance.csv:tactic_line_weight_*) — 장착 때 줄 등급 · 카드 등급 이하만 다시 정규화 (§5-1)
  *   lineRange    — {등급: [lo, hi]} (balance.csv:tactic_line_lo_* · tactic_line_hi_*) — 줄 등급의 범위 배수 (§5-1)
  *   lineCount    — 카드 하나의 옵션 줄 수 (balance.csv:tactic_line_count)
- *   enchant      — {stay, up, gold, shard} (balance.csv:tactic_enchant_stay_pct · tactic_enchant_up_pct · tactic_enchant_gold · tactic_enchant_shard) (§5-3)
- *   shards       — {등급: n} (balance.csv:tactic_shard_*) — 카드 한 장을 분해한 조각 (§3-4)
+ *   enchant      — {up: {등급: p}, down, gold: {등급: G}} (balance.csv:tactic_enchant_up_<등급> — 레전더리 빼고 넷 · tactic_enchant_down_pct · tactic_enchant_gold_<등급> — 카드 등급의 한 번 값) (§5-3 · R607 · R611)
+ *   synth        — {max, ratio} (balance.csv:tactic_synth_max · tactic_synth_ratio) — 합성에 넣는 새 카드 수 상한 · 등급 점수 배수 (§3-4 · R611)
  *   drop         — {elite, boss} (balance.csv:tactic_drop_elite_pct · tactic_drop_boss_pct) — 정예 · 스테이지보스 한 마리의 드랍 확률 (§3-2)
  */
 export function createTacticSystem(data) {
@@ -142,11 +142,21 @@ export function createTacticSystem(data) {
     const lineCount = data.lineCount;
     if (!isInt(lineCount, 1)) throw new Error(`tactic: 줄 수 ${lineCount} — 1 이상 정수 (balance.csv:tactic_line_count)`);
     const EN = data.enchant ?? {};
-    if (!isFrac01(EN.stay) || !isFrac01(EN.up)) throw new Error(`tactic: 인챈트 걷기 그대로 ${EN.stay} · 오를 몫 ${EN.up} — 0 ~ 1 (balance.csv:tactic_enchant_stay_pct · tactic_enchant_up_pct)`);
-    if (!isInt(EN.gold) || !isInt(EN.shard)) throw new Error(`tactic: 인챈트 비용 골드 ${EN.gold} · 조각 ${EN.shard} — 0 이상 정수 (balance.csv:tactic_enchant_gold · tactic_enchant_shard)`);
-    const enchantCost = { gold: EN.gold, shard: EN.shard };
-    const walk = { stay: EN.stay, up: EN.up };
-    const shards = perGrade(data.shards, '분해 조각', v => isInt(v), 'tactic_shard_');
+    // 등급 걷기 — 오를 확률은 등급마다(맨 위는 오를 곳이 없어 없다) · 내릴 확률은 하나 · 한 등급에서 오름 + 내림 ≤ 1 (R607)
+    const upGrades = GRADES.slice(0, -1);
+    if (!isFrac01(EN.down)) throw new Error(`tactic: 인챈트 내릴 확률 ${EN.down} — 0 ~ 1 (balance.csv:tactic_enchant_down_pct)`);
+    for (const g of upGrades) {
+        const u = EN.up?.[g];
+        if (!isFrac01(u)) throw new Error(`tactic: 인챈트 오를 확률 '${g}' = ${u} — 0 ~ 1 (balance.csv:tactic_enchant_up_${g})`);
+        if (g !== GRADES[0] && u + EN.down > 1) throw new Error(`tactic: 인챈트 '${g}' 오름 ${u} + 내림 ${EN.down} > 1 (balance.csv:tactic_enchant_up_${g} · tactic_enchant_down_pct)`);
+    }
+    // 인챈트 비용 = 골드만 · 카드 등급마다 한 번 값 (R611 — 카드 조각 · 분해를 걷었다)
+    const enchantGold = perGrade(EN.gold, '인챈트 골드', v => isInt(v), 'tactic_enchant_gold_');
+    const walk = { up: Object.fromEntries(upGrades.map(g => [g, EN.up[g]])), down: EN.down };
+    // 합성 (R611) — 넣는 새 카드 수 상한 · 등급 점수 배수(한 등급 위 카드 한 장 = 아래 등급 `ratio` 장)
+    const synth = { max: data.synth?.max, ratio: data.synth?.ratio };
+    if (!isInt(synth.max, 1)) throw new Error(`tactic: 합성 장수 상한 ${synth.max} — 1 이상 정수 (balance.csv:tactic_synth_max)`);
+    if (!(typeof synth.ratio === 'number' && synth.ratio > 1)) throw new Error(`tactic: 합성 등급 점수 배수 ${synth.ratio} — 1 보다 큰 수 (balance.csv:tactic_synth_ratio)`);
     const dropPct = { elite: data.drop?.elite, boss: data.drop?.boss };
     if (!isFrac01(dropPct.elite) || !isFrac01(dropPct.boss)) throw new Error(`tactic: 드랍 확률 정예 ${dropPct.elite} · 보스 ${dropPct.boss} — 0 ~ 1 (balance.csv:tactic_drop_elite_pct · tactic_drop_boss_pct)`);
 
@@ -159,7 +169,7 @@ export function createTacticSystem(data) {
 
     const families = [];
     const famById = {};
-    /** 죄종마다 옵션 id — 행 순서(굴림 순서라 계약이다) */
+    /** 죄종마다 옵션 id — 행 순서 · 표를 죄종으로 거른 목록(`poolOf`)이다 — 굴림은 표 전체(`familyIds`)에서 한다 (R608) */
     const poolBySin = Object.fromEntries(SINS.map(s => [s, []]));
     for (const row of data.options ?? []) {
         const id = row.option_id;
@@ -185,6 +195,8 @@ export function createTacticSystem(data) {
         poolBySin[row.sin].push(id);
     }
     const familyIds = families.map(f => f.id);
+    // 옵션 줄은 표 전체에서 서로 다른 행으로 뽑는다 — 표가 줄 수보다 작으면 장착이 못 선다 (R608)
+    if (familyIds.length < lineCount) throw new Error(`tactic: 옵션 표 ${familyIds.length} 행 < 줄 수 ${lineCount} (tactic_option.csv)`);
 
     /* ── 카드 (tactic_card.csv — 1행 = 카드 한 종류) ── */
 
@@ -200,7 +212,6 @@ export function createTacticSystem(data) {
         if (!TAGS.includes(tag)) bad(`tag '${tag}' — 어휘는 ${TAGS.join('/')}`);
         const starter = dash(row.starter);
         if (starter !== null && !SLOTS.includes(String(starter))) bad(`starter '${row.starter}' — 칸 번호 ${SLOTS.join('/')} 또는 -`);
-        if (!SINS.includes(row.sin)) bad(`sin '${row.sin}' — 어휘는 ${SINS.join('/')}`);
         const kinds = RULE_PARAMS[row.rule];
         if (!kinds) bad(`rule '${row.rule}' — 어휘는 ${RULES.join('/')}`);
         // 같은 규칙이 한쪽에 두 번 오지 않는다 — 같은 카드는 한 편성에 한 장이라 표에서 한 번이면 충분하다 (PLAN §2 · PLAN_tactic_tags D3)
@@ -214,9 +225,7 @@ export function createTacticSystem(data) {
             if (kind === 'sec' && !(typeof v === 'number' && v > 0)) bad(`p${k + 1} '${v}' — 초는 0 보다 크다`);
             if (kind === 'frac' && !(typeof v === 'number' && v > 0 && v <= 1)) bad(`p${k + 1} '${v}' — 몫은 0 초과 1 이하`);
         });
-        // 옵션 줄은 그 카드 죄종의 풀에서 서로 다른 행으로 뽑는다 — 풀이 줄 수보다 작으면 장착이 못 선다
-        if (poolBySin[row.sin].length < lineCount) bad(`죄종 ${row.sin} 의 옵션 풀 ${poolBySin[row.sin].length} < 줄 수 ${lineCount} (tactic_option.csv)`);
-        const card = { id, tag, starter: starter === null ? null : String(starter), sin: row.sin, rule: row.rule, p1: ps[0], p2: ps[1], p3: ps[2] };
+        const card = { id, tag, starter: starter === null ? null : String(starter), rule: row.rule, p1: ps[0], p2: ps[1], p3: ps[2] };
         cards.push(card);
         cardById[id] = card;
     }
@@ -237,11 +246,11 @@ export function createTacticSystem(data) {
         if (!f || !GRADES.includes(ref.grade) || !Number.isFinite(ref.m)) return null;
         return { id: f.id, grade: ref.grade, m: ref.m, sin: f.sin, effect: f.effect, stat: f.stat, unit: f.unit, multShare: f.multShare, leaderBonus: f.leaderBonus, value: valueAt(f, ref.m) };
     }
-    /** 그 카드에 설 수 있는 줄인가 — 옵션이 그 죄종 풀 · 등급이 천장 이하 · m 이 그 등급 범위 안 (받은 팀 코드 검사 · INTERFACE §2-17) */
-    function lineFits(ref, sin, ceiling) {
+    /** 그 카드에 설 수 있는 줄인가 — 옵션 표에 있는 행 · 등급이 천장 이하 · m 이 그 등급 범위 안 (받은 팀 코드 검사 · INTERFACE §2-17 · 카드 죄종 인자는 R608 에 걷음) */
+    function lineFits(ref, ceiling) {
         const f = ref && famById[ref.id];
         const cap = GRADES.indexOf(ceiling), g = GRADES.indexOf(ref?.grade);
-        if (!f || f.sin !== sin || cap < 0 || g < 0 || g > cap || !Number.isFinite(ref.m)) return false;
+        if (!f || cap < 0 || g < 0 || g > cap || !Number.isFinite(ref.m)) return false;
         const [lo, hi] = lineRange[ref.grade];
         return ref.m >= lo - 1e-9 && ref.m <= hi + 1e-9;
     }
@@ -317,15 +326,15 @@ export function createTacticSystem(data) {
     };
 
     /**
-     * **장착 굴림** — 줄마다(줄 자리 순) ① 옵션(그 카드 죄종 풀 균등 · **앞 줄과 같은 행 제외**) ② 등급(`lineWeights` 가중 · **카드 등급 이하만** 다시 정규화)
+     * **장착 굴림** — 줄마다(줄 자리 순) ① 옵션(옵션 표 전체 균등 · **앞 줄과 같은 행 제외** · R608) ② 등급(`lineWeights` 가중 · **카드 등급 이하만** 다시 정규화)
      *   ③ m(그 등급 범위 균등) = 줄마다 3회 (§5-1 · INTERFACE §5-2)
      */
     function equipLines(rng, cardId, grade) {
-        const c = cardOrThrow(cardId, grade);
+        cardOrThrow(cardId, grade);
         const cap = GRADES.indexOf(grade) + 1;
         const out = [];
         for (let i = 0; i < lineCount; i++) {
-            const pool = poolBySin[c.sin].filter(id => !out.some(l => l.id === id));
+            const pool = familyIds.filter(id => !out.some(l => l.id === id));
             const id = pool[Math.floor(rng() * pool.length)];
             const g = pickGrade(rng, lineWeights, cap);
             out.push({ id, grade: g, m: rollM(rng, g) });
@@ -334,7 +343,7 @@ export function createTacticSystem(data) {
     }
 
     /**
-     * **한 단계 걷기** (D4 · §5-3) — 1회. 가운데 등급: 그대로 `stay` · 오름 `(1 − stay) × up` · 내림 `(1 − stay) × (1 − up)`.
+     * **한 단계 걷기** (D4 · §5-3 · R607) — 1회. 오름 = **그 등급의 오를 확률** `up[등급]` · 내림 = `down`(등급 무관) · 나머지 그대로.
      *   **바닥(`common`)은 내림 몫이 · 천장(카드 등급)은 오름 몫이 그대로에 붙는다** — 판정 = `r < 내림 몫` → 내림 · `r ≥ 1 − 오름 몫` → 오름 · 나머지 그대로
      */
     function walkGrade(rng, grade, ceiling) {
@@ -342,8 +351,8 @@ export function createTacticSystem(data) {
         if (cap < 0) throw new Error(`tactic: 모르는 천장 등급 '${ceiling}'`);
         let i = GRADES.indexOf(grade);
         if (i < 0) throw new Error(`tactic: 모르는 줄 등급 '${grade}'`);
-        const down = i <= 0 ? 0 : (1 - walk.stay) * (1 - walk.up);
-        const up = i >= cap ? 0 : (1 - walk.stay) * walk.up;
+        const down = i <= 0 ? 0 : walk.down;
+        const up = i >= cap ? 0 : walk.up[GRADES[i]];
         const r = rng();
         if (r < down) i -= 1;
         else if (r >= 1 - up) i += 1;
@@ -351,17 +360,21 @@ export function createTacticSystem(data) {
     }
 
     /**
-     * **인챈트 굴림** — 줄 `i` 하나: ① 옵션(그 죄종 풀 균등 · **다른 줄 제외 · 지금 것은 허용**) ② 등급 걷기(`walkGrade` · 천장 = 카드 등급) ③ m = 3회 (§5-3 · INTERFACE §5-2)
+     * **인챈트 굴림 — 카드째** [2026-11-28 · R605 — 옛 `enchantLine`(줄 하나) 대체] — 준 줄마다(순서대로) ① 옵션(옵션 표 전체 균등 · **이번에 앞 줄이 뽑은 행 제외 · 지금 것은 허용** · R608)
+     *   ② 등급 걷기(`walkGrade` · 그 줄의 지금 등급 · 천장 = 카드 등급) ③ m = 줄마다 3회 (§5-3 · INTERFACE §5-2) → 같은 길이 · 같은 순의 새 줄
      */
-    function enchantLine(rng, cardId, grade, lines, i) {
-        const c = cardOrThrow(cardId, grade);
-        const cur = lines?.[i];
-        if (!cur) throw new Error(`tactic: 없는 줄 자리 ${i}`);
-        const others = lines.filter((_, k) => k !== i).map(l => l?.id);
-        const pool = poolBySin[c.sin].filter(id => !others.includes(id));
-        const id = pool[Math.floor(rng() * pool.length)];
-        const g = walkGrade(rng, cur.grade, grade);
-        return { id, grade: g, m: rollM(rng, g) };
+    function enchantCard(rng, cardId, grade, lines) {
+        cardOrThrow(cardId, grade);
+        if (!Array.isArray(lines) || !lines.length || lines.some(l => !l)) throw new Error('tactic: 인챈트할 줄이 없다');
+        const out = [];
+        for (const cur of lines) {
+            const pool = familyIds.filter(id => !out.some(l => l.id === id));
+            if (!pool.length) throw new Error(`tactic: 옵션 표 ${familyIds.length} 행 < 줄 수 ${lines.length}`);
+            const id = pool[Math.floor(rng() * pool.length)];
+            const g = walkGrade(rng, cur.grade, grade);
+            out.push({ id, grade: g, m: rollM(rng, g) });
+        }
+        return out;
     }
 
     /**
@@ -374,6 +387,46 @@ export function createTacticSystem(data) {
         const c = cards[Math.floor(rng() * cards.length)];
         return { card: c.id, grade: pickGrade(rng, cardWeights) };
     }
+
+    /* ── 합성 (§3-4 · R611) ── */
+
+    /** 카드 한 장의 합성 점수 — `synth.ratio`^(등급 순번) (일반 1 · 매직 `ratio` · …) */
+    const synthScore = g => synth.ratio ** GRADES.indexOf(g);
+    /** 점수 합 → 아래 등급 `lo` · 위 등급 `hi`(없으면 null) · 위 등급 몫 `up` — 맨 위 등급 점수 이상이면 맨 위 하나 · 모르는 등급 · 장수가 1 ~ `synth.max` 밖이면 null */
+    function synthSplit(grades) {
+        if (!Array.isArray(grades) || grades.length < 1 || grades.length > synth.max || grades.some(g => !GRADES.includes(g))) return null;
+        const score = grades.reduce((a, g) => a + synthScore(g), 0);
+        let i = 0;
+        while (i < GRADES.length - 1 && synthScore(GRADES[i + 1]) <= score) i++;
+        if (i === GRADES.length - 1) return { score, lo: GRADES[i], hi: null, up: 0 };
+        const lo = synthScore(GRADES[i]), hi = synthScore(GRADES[i + 1]);
+        return { score, lo: GRADES[i], hi: GRADES[i + 1], up: (score - lo) / (hi - lo) };
+    }
+    /**
+     * **합성 확률** — 넣은 카드 등급 목록 → `{score, odds: {등급: p}}`(0 인 등급은 안 낸다 · 아래 등급 먼저) — 점수 합이 두 등급 점수 사이면 가까운 쪽일수록 그 등급
+     *   (위 등급 몫 = (합 − 아래 점수) ÷ (위 점수 − 아래 점수) · 평균 점수 = 합) · 잘못된 재료면 null · rng 0 (§3-4)
+     */
+    function synthOdds(grades) {
+        const s = synthSplit(grades);
+        if (!s) return null;
+        const odds = {};
+        if (s.up < 1) odds[s.lo] = 1 - s.up;
+        if (s.hi && s.up > 0) odds[s.hi] = s.up;
+        return { score: s.score, odds };
+    }
+    /**
+     * **합성 굴림** — ① 등급(`r < 위 등급 몫` → 위 · 한 등급만 나와도 1회) ② 카드(표 전체 균등 · 행 순) = 2회 (§3-4 · INTERFACE §5-2) → `{card, grade}` · 잘못된 재료면 던진다
+     */
+    function synthRoll(rng, grades) {
+        const s = synthSplit(grades);
+        if (!s) throw new Error(`tactic: 합성 재료 ${JSON.stringify(grades)} — 1 ~ ${synth.max} 장 · 아는 등급`);
+        const r = rng();
+        const grade = s.hi && r < s.up ? s.hi : s.lo;
+        const c = cards[Math.floor(rng() * cards.length)];
+        return { card: c.id, grade };
+    }
+    /** 합성 골드 — 넣은 카드마다 그 등급의 인챈트 한 번 값(`enchantGold`)을 더한다 */
+    const synthGold = grades => (grades ?? []).reduce((a, g) => a + (enchantGold[g] ?? 0), 0);
 
     /* ── 가방 키 · 규칙 ── */
 
@@ -415,11 +468,11 @@ export function createTacticSystem(data) {
         lineCount, rangeOf: g => (lineRange[g] ? lineRange[g].slice() : null),
         lineRange: Object.fromEntries(GRADES.map(g => [g, lineRange[g].slice()])),
         gearPct, heroScore, cardWeights: { ...cardWeights }, lineWeights: { ...lineWeights },
-        enchantCost: { ...enchantCost }, walk: { ...walk }, dropPct: { ...dropPct },
+        enchantGold: { ...enchantGold }, enchantGoldOf: g => enchantGold[g] ?? null, walk: { up: { ...walk.up }, down: walk.down }, dropPct: { ...dropPct },
+        synth: { ...synth }, synthScore, synthOdds, synthRoll, synthGold,
         valueOf: (id, m) => (famById[id] && Number.isFinite(m) ? valueAt(famById[id], m) : null),
         lineOf, lineFits, keyOf, parseKey, contextOf, measure, leadCurve, bonusOf,
-        equipLines, enchantLine, walkGrade, dropRoll,
-        shardsOf: grade => shards[grade] ?? 0,
+        equipLines, enchantCard, walkGrade, dropRoll,
         rulesOf,
     };
 }

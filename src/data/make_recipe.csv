@@ -1,5 +1,5 @@
 part,mat,salvage_mat,description_kr
-weapon,iron_ore,iron_ore,⚠임시 [2026-09-15 · R96 · 개정 2026-10-29 · R373 · **개정 2026-11-24 · R574 — 골드 · 개수 열 걷음**] — 한 행 = 부위 하나. mat = 연구소 대장간 줄 제작 · 강화가 먹는 부위 재료 줄의 뿌리 id(무기 철광석 · 방어구 목재 · 반지 · 목걸이 약초) · salvage_mat = 분해가 내는 재료 줄의 뿌리 id · 개수는 이 표가 아니다 — 제작 = 그 레벨 일반 분해량 × balance.csv:lab_forge_mat_mult · 골드 = 그 레벨 일반 장비 상단 기준가(D6) · 강화 = balance.csv:equip_upgrade_mat_* · 분해 = balance.csv:salvage_mat_* · 먹고 내는 단계는 지금 최하급(어느 자리가 어느 단계를 먹나는 GAME_DESIGN §10) · state.js 가 검증한다
+weapon,iron_ore,iron_ore,⚠임시 [2026-09-15 · R96 · 개정 2026-10-29 · R373 · **개정 2026-11-24 · R574 — 골드 · 개수 열 걷음**] — 한 행 = 부위 하나. mat = 강화 · 담금질 판돈이 먹는 부위 재료 줄의 뿌리 id(무기 철광석 · 방어구 목재 · 반지 · 목걸이 약초 — ~~연구소 대장간 줄 제작~~ 2026-11-29 · R612 걷음) · salvage_mat = 분해가 내는 재료 줄의 뿌리 id · 개수는 이 표가 아니다 — 강화 = balance.csv:equip_upgrade_mat_* · 분해 = balance.csv:salvage_mat_* · 먹고 내는 단계는 지금 최하급(어느 자리가 어느 단계를 먹나는 GAME_DESIGN §10) · state.js 가 검증한다
 helmet,timber,timber,⚠임시
 armor,timber,timber,⚠임시
 gloves,timber,timber,⚠임시

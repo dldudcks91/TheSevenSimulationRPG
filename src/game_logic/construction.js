@@ -13,10 +13,10 @@
  * 여는 것의 대상 — `kind` 는 켜기(`unlock`) · 더하기(`add`) 둘뿐이다(construction_draft §11-2).
  *   `live: false` = **준비 중** — 그 기능이 아직 없다. 표에 적어 두면 화면에 「준비 중」으로 보이고, 기능이 생기면 여기만 `true` 로 바꾼다.
  *   `build: true` = 준비 중이어도 **그 줄이 랭크를 지을 수 있게 한다** — 뒤 랭크로 가는 길을 막지 않는다(효과는 기능이 생길 때 먹는다)
- *   더하기는 **기본값에 더한다** — 이름이 `state.limitsOf` 의 키와 같은 대상은 그 상한에 붙는다(단계 둘 `potion_tier` · `tactic_slots` 는
- *   `potionTier` · `tacticSlots` 에 붙고 기본값이 0 이다 — `state.js:ADD_KEY` · ~~`make_level` → `makeLevels`~~ 2026-11-24 · R574 — 제작 레벨이 걷혀 붙을 상한이 없다).
+ *   더하기는 **기본값에 더한다** — 이름이 `state.limitsOf` 의 키와 같은 대상은 그 상한에 붙는다(단계 `tactic_slots` 는
+ *   `tacticSlots` 에 붙고 기본값이 0 이다 — `state.js:ADD_KEY` · ~~`make_level` → `makeLevels`~~ 2026-11-24 · R574 · ~~`potion_tier` → `potionTier` · 켜기 `make` · `potion`~~ 2026-11-29 · R612 — 물약 · 장비를 안 만든다).
  *   **첫 단계는 켜기가 심는다**(`seed` = 켜기 대상 id) — 그 켜기가 처음 나오는 랭크에서 이 더하기가 **1 씩 함께 선다**(표에 +1 줄을 따로 적지 않는다 ·
- *   제작 Lv1 은 제작(`make`) · 물약 1단계는 물약 제작(`potion`)과 함께 열린다 — 2026-09-24 사용자 지시 · INTERFACE §2-14). `opened` · `reach` 가 센다
+ *   도감 첫 구간은 도감(`codex`)과 함께 열린다 — 2026-09-24 사용자 지시 · INTERFACE §2-14). `opened` · `reach` 가 센다
  */
 const U = live => ({ kind: 'unlock', live });
 const A = (live, seed = null) => ({ kind: 'add', live, seed });
@@ -25,14 +25,14 @@ export const TARGETS = {
     //   ~~`repeat` · `stage_level`~~ 도 건물 밖이다 — 반복 원정은 처음부터 열린다 (2026-09-24 사용자 지시 · R152) · 던전 레벨 조절(위험도)은 2026-09-29 폐지됐다
     //   ~~`expedition`~~ 도 건물 밖이다 — 원정은 처음부터 열린다 (2026-09-25 사용자 지시 · R161 · 원정 건물은 2026-10-22 에 걷혔다 · R319)
     upgrade_item: U(true),   // 강화 — 대장간 r1 (+3 까지 · 그 위는 연구소 「대장간」 줄 「강화」 지점)
-    make: U(true),   // 제작(장비 · 물약) — 대장간 r2 · 연구소 대장간 줄의 장비 · 물약 생성을 연다 · 물약 1단계를 심는다 (2026-11-24 · R571 · 옛 r4 R566 · 버튼 제작 → 줄 R574 D12)
+    //   ~~`make` 제작(장비 · 물약 — 대장간 r2)~~ — 2026-11-29 · R612 걷음(연구소 대장간 줄 = 담금질 · 줄은 `lab_forge` 가 연다 · PLAN_lab_stats D7)
     enchant: U(true),   // 인챈트 — 대장간 r5 (2026-11-24 · R571 · 옛 r6 R566)
     // 담금질(옛 「손질」 — 2026-11-24 사용자 「그냥 담금질이라고 이름지어 전체를」) — 대장간 r4 에 셋이 함께 열린다 (R571 · 옛 막기 r5 R566 · 달구기 · 덧대기는 강화와 함께였다)
     temper: U(true),   // 달구기 · 덧대기
     temper_guard: U(true),   // 막기
     synth: U(true),   // 재료 합성 — 하급을 모아 위 단계 하나(대장간 r3 · 2026-10-27 · R359 · item_design §5-2)
     auto_salvage: U(true),   // 알아서 분해 — 창고 r3 · 손 분해 · 일괄 분해는 처음부터 (2026-11-24 사용자 「r3에 자동분해를 열어주는건어때?」 · R571 — 옛 「건물이 열지 않는다」 09-23)
-    potion: U(true),   // 물약 제작 — 물약 1단계를 심는다(`potion_tier` 의 seed) · 물약은 단계로만 잠겨 `hasFeature` 자리가 없다 (2026-09-24 사용자 지시 · 대장간 r2)
+    //   ~~`potion` 물약 제작~~ — 2026-11-29 · R612 걷음(물약은 상단에서 산다)
     //   ~~`search`~~ — 2026-10-19 수색 삭제(찾아온 영웅은 건물이 아니라 연구소 줄이 연다 · base_expedition §2-4)
     //   ~~`storage`~~ 도 건물 밖이다 — 가방 · 창고 칸은 처음부터 열린다 (2026-10-27 사용자 지시 · R361)
     codex: U(true), hire: U(true), shop: U(true), shop_special: U(true),
@@ -62,7 +62,7 @@ export const TARGETS = {
     // 고용 후보(`tavernCandidates`)는 여기 없다 — 명단은 `tavern_candidates` 고정이고 건물이 안 늘린다 [2026-09-24 사용자 지시] · ~~`searchSlots`~~ 2026-10-19 수색 삭제
     shopPerSlot: A(true), shopWeapon: A(true),
     //   `tactic_slots` = 작전 카드 칸(칸 1 → 2 → 3 · 갈래 없음 — 지휘 천막 r1 · r2 · r3 · 열린 칸은 `state` 가 `tactic_slot_count` 에서 자른다 · 2026-11-25 · R586 · 2026-11-27)
-    make_level: A(true, 'make'), potion_tier: A(true, 'make'), tactic_slots: A(true),   // 물약 단계의 첫 단계는 제작(`make` — 대장간 r2)이 심는다 — 물약 제작은 제작에 든다 (2026-11-24 사용자 · R566 · R571) · `make_level` 은 어휘만 남았다(붙을 상한 `makeLevels` 가 2026-11-24 · R574 걷혔다 — 표에 안 쓴다)
+    tactic_slots: A(true),   // ~~`make_level` · `potion_tier`~~ — 2026-11-29 · R612 걷음(제작 레벨 R574 · 물약 단계 — 물약 · 장비를 안 만든다)
     // 도감이 연 구간 수 — 도서관 r1 의 `codex` 가 첫 구간을 심고 뒤 랭크가 하나씩 더한다 · `state.limitsOf` 가 그 구간의 끝 레벨로 바꾼다(`codexLevel` · 2026-10-24 도감 건물을 도서관에 합침 · R339 · 2026-11-18 구간 셋 R539)
     codex_level: A(true, 'codex'),
     // ~~`chapters`~~ — 장은 건물이 안 연다(앞 장 보스가 연다 · `state.chapterGate` · 2026-10-22 원정 건물 삭제 · R319)
@@ -289,7 +289,7 @@ export function createConstruction(data) {
     /**
      * 그 대상이 **n 에 닿는 랭크** `{id, name, rank}` — 잠긴 자리가 「무엇을 지어야 열리나」를 말할 때 읽는다(`state.needOf`) · 못 닿으면 null.
      *   켜기 = 그 줄이 처음 나오는 랭크(n 은 안 본다) · 더하기 = 값을 쌓아 **n 이상**이 되는 랭크(기본값은 안 센다 — 부르는 쪽이 뺀다 ·
-     *   켜기가 심는 첫 단계는 센다 — `reach('make_level', 1)` = 대장간 r1). 한 대상을 여러 건물이 더하면 **표의 건물 순서 · 랭크 순서**로 쌓는다
+     *   켜기가 심는 첫 단계는 센다 — `reach('codex_level', 1)` = 도서관 r1). 한 대상을 여러 건물이 더하면 **표의 건물 순서 · 랭크 순서**로 쌓는다
      */
     function reach(target, n = 1) {
         let sum = 0;

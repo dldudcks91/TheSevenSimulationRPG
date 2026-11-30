@@ -66,9 +66,9 @@ import { makeRng, deriveSeed } from '../game_logic/rng.js';
 import { labFixResist, labRelabel } from './data.js';   // 개발 장치 — 실험실 결투의 측정 스위치 · uid 접두 (§18 · ADR-1070). 걷어내려면 이 줄 · `renderLabDuel` 묶음
 // 개발용 색 피커 — 게임 기능이 아니다 (SCREEN_DESIGN §10). 걷어내려면 이 줄과 devpalette.js 를 지운다
 import { mountDevPalette } from './devpalette.js';
-import { mountFocusCompare, mountSkinCompare } from './devcompare.js';   // 임시 — 공격자 포커스 · 겉모양 비교 버튼(⚙ 설정 탭 마지막 두 줄). 걷어내려면 이 줄 · settingsBody 의 호출 · devcompare.js
+import { mountFocusCompare, mountSkinCompare, mountFrameCompare } from './devcompare.js';   // 임시 — 공격자 포커스 · 겉모양 비교 · 낡은 네모 비교 버튼(⚙ 설정 탭 마지막 줄들). 걷어내려면 이 줄 · settingsBody 의 호출 · devcompare.js
 import { skillFxOn, basicFxOn, hitFxOn, lungeFxOn, setFxOn, SHAKE_LEVELS, shakeLevel, setShakeLevel, previewOf, fxPreview, fxPreload, fxArtStyle, setFxArtStyle, FX_ALPHA_STEPS, fxTransparency, setFxTransparency, skillArtUrl } from './fx.js';   // ⚙ 설정 · 도감 이펙트 세그먼트
-import { SKILL_ART, ART_STYLES, artFile } from './skill_art.js';
+import { SKILL_ART, ART_STYLES, artDrawing } from './skill_art.js';
 import { mountAdmin } from './devadmin.js';   // 개발 장치 — 관리자 모드(고르는 판 · Unlock = 건물로 막힌 것이 열린 척 · SCREEN_DESIGN §10-3). 걷어내려면 이 줄 · 아래 호출 · devadmin.js · data.js 주입
 import { saveSlotsTab } from './devsave.js';   // 개발 장치 — ⚙ 판 Save 탭 · 세이브 슬롯 셋(SCREEN_DESIGN §10-4 · ADR-0738). 걷어내려면 이 줄 · mountDevPalette 의 셋째 인자 · devsave.js · storage.js 슬롯 함수
 import { startPreload, preloadState } from './preload.js';   // 켜면 기본 화면 그림을 미리 받는다 — 메뉴는 1차(첫 화면 그림)만 막대를 세우고 나머지는 뒤에서 (SCREEN_DESIGN §3 · ADR-1080 · ADR-1097)
@@ -539,12 +539,13 @@ const state = {
     exResultNo: null,            // 결과 카드의 편성 번호 (ADR-1404)
     cmArm: null,                 // 의뢰 [포기]를 한 번 누른 카드 번호 — 두 번째 누름이 버린다(§3 · ADR-0352) · 탭을 떠나면 풀린다 · 세이브 아님
     tcSlot: null,                // 작전 카드 가방 창이 넣을 칸 번호(`'1'` · `'2'` · `'3'` — 갈래 없음 · 2026-11-27) — 편성 탭 카드를 누르면 선다 (SCREEN_DESIGN §15 · ADR-1384 · 세이브 아님)
-    tcArm: null,                 // 가방 창의 첫 누름 — `equip|<키>`(칸을 바꾸는 장착) · `dis|<키>`(분해) · 두 번째 누름이 한다(§3) · 창을 닫으면 풀린다 · 세이브 아님
+    tcSynth: [],                 // 합성 창의 넣을 카드 — 가방 키 배열(같은 키 여러 번 = 여러 장 · 최대 `tacticState.synthMax`) · 세이브 아님 (SCREEN_DESIGN §15 · ADR-1443)
+    tcRoll: null,                // 합성 룰렛 — `{card, grade, t0, n}`(에픽 이상 결과 · `t0` = 띠가 돌기 시작한 시각 — 다시 그려도 이어 간다) · 세이브 아님 (ADR-1443)
+    tcArm: null,                 // 가방 창의 첫 누름 — `equip|<키>`(칸을 바꾸는 장착) · `discard|<자리>`(사용한 카드 버리기 · R611) · 두 번째 누름이 한다(§3) · 창을 닫으면 풀린다 · 세이브 아님
     forgeItem: null,             // 대장간에서 직접 고른 장비 uid — 진입 시 비운다
     temperAct: null,             // 손질 — 고른 손질 id(없으면 첫 손질) · 세이브 아님 (SCREEN_DESIGN §8-2 · ADR-1200)
     // ~~makePart · makeLevel · makeLine~~ — 대장간 제작 탭과 함께 걷었다(2026-11-24 · R574 · ADR-1374 — 제작은 연구소 대장간 줄)
-    lfPick: null,                // 연구소 대장간 줄 등록 창 — 장비 칸에서 고른 장비 uid · 세이브 아님 (SCREEN_DESIGN §8 · ADR-1373)
-    lfStash: false,              // 같은 창 — [창고로]를 눌러 창고 판을 펼쳤나 · 창을 열 때 접힌다 (ADR-1373)
+    // ~~lfPick · lfStash~~ — 대장간 줄 장비 칸 · 창고 판과 함께 걷었다(2026-11-29 · R612 · ADR-1446)
     forgeTab: 'up',              // 대장간의 작업 탭 — 'up' | 'ench' | 'synth' | 'craft' (ADR-0142 · 합성 ADR-0856 · 인챈트 ADR-1293 · 제작 탭 걷음 ADR-1374 · `?fg=` 로도 연다) · 탭 버튼은 언제나 강화 (ADR-0962)
     synthPick: null,             // 합성 칸에서 고른 위 단계 재료 id — 없거나 합성 대상이 아니면 첫 줄 II (ADR-1309)
     synthQty: 1,                 // 합성 칸에서 고른 개수 — 그릴 때 1 ~ 지금 최대로 맞춘다 · 재료를 바꾸면 1 (ADR-1318)
@@ -851,20 +852,20 @@ const notifications = createNotifications({
         ? { owner: G, model: SYS.game.notificationState(G, now()) } : null,
     describe: item => {
         if (item.kind === 'offline') {
-            const { gained, gold, shards, books, gear = 0, potions = {}, awayMs, productionMs, materialProductionMs = productionMs } = item.receipt;
+            const { gained, gold, shards, books, tempers = 0, awayMs, productionMs, materialProductionMs = productionMs } = item.receipt;
             const materials = Object.entries(gained);
             const amounts = materials.map(([id, n]) => [resName(id), n]);
             amounts.push([t('res.gold'), gold], [t('dp.out.shard'), shards], [t('ch.bag.book'), books]);
-            // 대장간 줄 — 칸에 든 장비 수 · 재고에 든 물약 (R574 · §2 「재접속 생산 안내」)
-            amounts.push([t('lf.gear'), gear], ...Object.entries(potions).map(([id, n]) => [L(D.potions.find(p => p.id === id) ?? { ko: id, en: id }), n]));
+            // 대장간 줄 — 붙인 담금질 수 (R612 · §2 「재접속 생산 안내」 · ~~장비 · 물약~~ R574 — 옛 내역의 두 칸은 안 읽는다)
+            amounts.push([t('lf.tempers'), tempers]);
             const detail = amounts.filter(([, n]) => n > 0)
                 .map(([name, n]) => t('nt.offline.gain', { name, n: n.toLocaleString() })).join(' · ');
             const away = fmtDuration(awayMs);
             const limit = materials.length ? materialProductionMs : productionMs;
-            // 장비만 들어왔으면 시간 상한 줄을 안 쓴다 — 장비는 칸 수가 상한이다 (D11)
-            const timed = materials.length || gold || shards || books || Object.keys(potions).length;
+            // 담금질만 들어왔으면 시간 상한 줄을 안 쓴다 — 대장간 줄은 붙일 칸 수가 상한이다 (R612)
+            const timed = materials.length || gold || shards || books;
             let meta = timed && awayMs > limit ? t('nt.offline.capped', { away, time: fmtDuration(limit) }) : t('nt.offline.away', { away });
-            if (materials.length && (gold || shards || books || Object.keys(potions).length) && materialProductionMs !== productionMs) {
+            if (materials.length && (gold || shards || books) && materialProductionMs !== productionMs) {
                 meta = t('nt.offline.split', { away, material: fmtDuration(materialProductionMs), time: fmtDuration(productionMs) });
             }
             return { title: t('nt.kind.offline'), detail, meta };
@@ -1509,6 +1510,8 @@ const MODALS = {
     labDuelParty: { title: 'lab.duel.party.title', body: labDuelPartyBody, cls: 'lab-duel-party-modal', gone: () => !G || state.tab !== 'lab' || state.lab.tool !== 'duel' },
     // 작전 카드 가방 — 편성 탭 카드(든 칸 · 빈 칸)를 누르면 그 칸에 넣을 가방이 뜬다(어느 칸이든 같은 가방 · 2026-11-27) · 장착 · 분해 (SCREEN_DESIGN §15 · ADR-1384) · 편성 탭을 떠나면 닫힌다
     tacticBag: { head: tacticBagHead, body: tacticBagBody, cls: 'tcb-modal', gone: () => !G || state.tab !== 'party' || !state.tcSlot },
+    // 작전 카드 합성 — 가방 창 「새 카드」 머리의 [합성]이 연다 · 닫으면 가방 창으로 돌아간다(`modalBack`) · 에픽 이상은 룰렛 (SCREEN_DESIGN §15 · ADR-1443 · R611)
+    tacticSynth: { head: tacticSynthHead, body: tacticSynthBody, cls: 'tcb-modal tcs-modal', gone: () => !G || state.tab !== 'party' },
     // 친구와 전투 목록 — 콜로세움 레일의 [친구와 전투]가 연다 · 찾기 줄 + 목록(SCREEN_DESIGN §1 · ADR-1042) · 한 사람을 고르면 닫힌다(친선전 상대)
     arenaUsers: { title: 'ar.users', body: arenaUsersBody, cls: 'ar-users-modal' },
     // 리그 창 — 콜로세움 리그 카드의 [전체 리그]가 연다 · 보기 전용 (SCREEN_DESIGN §1 「리그 창」 · ADR-1046)
@@ -1710,6 +1713,7 @@ function settingsScreen(box) {
         logStyle(), id => { setLogStyle(id); box.replaceWith(settingsBody()); }));
     box.appendChild(logSet);
     mountSkinCompare(box);    // 임시 — `화면` 마지막 줄 Skin [Now | D2 Min] (devcompare.js · SCREEN_DESIGN §10-5 · ADR-0791)
+    mountFrameCompare(box);   // 임시 — 그 아래 Frame [Now | A | B | C] 낡은 네모 비교 · 개발 환경만 (devcompare.js · SCREEN_DESIGN §10-5)
 }
 
 /** `연출` 하위 탭 — 스킬 이펙트 · 이펙트 그림체 · 이펙트 투명도 · 기본 공격 이펙트 · 피격 반응 · 피격 시 흔들림 · 공격 시 흔들림 · Focus(임시) */
@@ -4131,12 +4135,12 @@ function potionBox(ps) {
     main.appendChild(beltSec);
     // 가진 물약 — **인벤토리 칸 줄**: 물약 **종류마다 한 칸**(표 순서 · 지금 다섯) · 칸 오른쪽 아래 `×n`(0 도 찍는다 · 0 은 흐린 글씨) ·
     //   **그림은 개수와 상관없이 제 그림 그대로** [2026-11-24 사용자 「실루엣 말고 그냥 보여줘도될거같은데 이미지」 · ADR-1353 — ~~0 개는 실루엣~~ ADR-1348 · ~~남는 칸은 빈 칸~~ ADR-1346] ·
-    //   넣기 · 끌기는 **가진 것과 만들 수 있는 것만**(잠긴 단계는 올리면 카드만 — 대장간이 연다 · §8-2)
+    //   넣기 · 끌기는 **가진 것과 상단이 파는 것만**(`potionState.list[].buyable` — 그 밖은 올리면 카드만 · R612 — ~~만들 수 있는 단계~~)
     const stock = el('div', 'pt-pot-sec pt-stock');
     stock.appendChild(el('div', 'pt-sec-h', t('pt.potion.stock')));
     const inv = el('div', 'pt-inv-row');
     for (const r of SYS.game.potionState(G).list) {
-        const usable = r.have > 0 || r.craftable;
+        const usable = r.have > 0 || r.buyable;
         const c = el('span', `p-slot full p-stock pt-inv${r.have ? '' : ' zero'}${usable ? '' : ' off'}`, `${potionImg(r.id)}<b class="p-cnt">×${r.have.toLocaleString()}</b>`);
         bindTipNode(c, () => potionTipCard(r.id, { heal: r.heal }));
         if (usable) {
@@ -4179,15 +4183,14 @@ function tacticsBlock() {
     const next = ts.slots.findIndex(s => !s.open);
     const box = el('div', 'pt-tactics');     // 오른쪽 열 — 왼쪽 열과는 세로 가림선 하나 (ADR-0260)
     box.appendChild(helpHeading('div', 'sub-h', t('rs.h'), 'tactics'));
-    // 진척 줄 — 열린 칸 n / 3 · 다음 칸을 여는 지휘 천막 랭크 · 오른쪽 끝 카드 조각 (ADR-1383 · ~~합산 레벨 · 잠근 칸 · 전체 리롤~~)
+    // 진척 줄 — 열린 칸 n / 3 · 다음 칸을 여는 지휘 천막 랭크 (ADR-1383 · ~~합산 레벨 · 잠근 칸 · 전체 리롤~~ · ~~카드 조각~~ ADR-1443)
     box.appendChild(el('div', 'rs-head', `
         <span>${t('rs.open')} <b>${ts.open}</b> <span class="muted">/ ${ts.count}</span></span>
-        <span class="muted">${next >= 0 ? lockLine(needText('tactic_slots', next + 1)) : t('rs.allOpen')}</span>
-        <span class="tc-shards">${t('rs.shards', { n: `<b>${ts.shards.toLocaleString()}</b>` })}</span>`));
+        <span class="muted">${next >= 0 ? lockLine(needText('tactic_slots', next + 1)) : t('rs.allOpen')}</span>`));
     const list = el('div', 'tc-list');
-    // 열 이름 줄 — 행과 같은 격자라 글자가 각 세로줄의 왼쪽 끝에 맞는다 · 「옵션」은 등급 · 효과 두 칸 위에 걸친다
+    // 열 이름 줄 — 행과 같은 격자라 글자가 각 세로줄의 왼쪽 끝에 맞는다 · 「옵션」은 등급 · 죄종 · 효과 세 칸 위에 걸친다 · [인챈트]는 행 오른쪽 위라 열 이름이 없다 (ADR-1441)
     list.appendChild(el('div', 'tc-colh', `<span class="c-card">${t('rs.col.card')}</span><span class="c-opt">${t('rs.col.opt')}</span>`
-        + `<span class="c-extra">${t('rs.col.extra')}</span><span class="c-ench">${t('rs.col.ench')}</span>`));
+        + `<span class="c-extra">${t('rs.col.extra')}</span>`));
     ts.slots.forEach((slot, k) => list.appendChild(tacticRow(ts, slot, k + 1)));
     box.appendChild(list);
     box.appendChild(tacticBoard(ts));        // 카드 아래 판 — 리더 통솔 · 죄종 일곱의 점수 (ADR-1339 · 그대로)
@@ -7635,13 +7638,17 @@ function skillTreeBody() {
 }
 
 /* ═══════════ 파티 전술 — 작전 카드 (SCREEN_DESIGN §15 · R586 · ADR-1383 · ADR-1384) ═══════════
-   칸은 지휘 천막 랭크가 열고(R137) 칸에 드는 것은 **드랍으로 얻는 소모품 카드**다 — 장착할 때 옵션 줄 둘을 굴리고 줄마다 인챈트로 다시 굴린다 (tactic_card_design §3 · §5).
+   칸은 지휘 천막 랭크가 열고(R137) 칸에 드는 것은 **드랍으로 얻는 소모품 카드**다 — 장착할 때 옵션 줄 둘을 굴리고 카드 인챈트로 줄 둘을 함께 다시 굴린다 (tactic_card_design §3 · §5 · R605).
    판정(열림 · 적용 값 · 버프 몫 · 인챈트 가능 · 가방)은 전부 `game.tacticState` 가 실어 온다 — 렌더러는 세지 않는다. */
 
 /** 카드 이름 — `tc.name.<카드>`(영어가 원본 · 한글은 직역 — CLAUDE.md 규칙 6) */
 const tacticCardName = id => t(`tc.name.${id}`);
-/** 카드 그림 — 그 카드의 그림(`mock.js:tacticIcon`) · 그림이 없는 카드는 ⚠임시로 죄종 그림 (§15 「카드 그림」 · ADR-1391) */
-const tacticImg = card => { const src = card ? (M.tacticIcon(card.id) ?? M.sinIcon(card.sin)) : null; return src ? `<img src="${src}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
+/** 카드 그림 — 원화 그대로(배지 배경에 등급 색을 안 입힌다 · 등급은 칸 테두리 색 — ADR-1450) · 그림 없는 카드는 회색 원판 위 공통 전술 문양 */
+function tacticImg(card) {
+    if (!card) return '';
+    const art = M.tacticIcon(card.id);
+    return `<span class="tc-badge${art ? '' : ' tc-badge-generic'}"><img src="${art ?? M.RUN_BUFF_ART.tactic}" alt="" loading="lazy" onerror="this.parentElement.remove()"></span>`;
+}
 /** 등급 칩 — 다섯 색(아이템 희귀도의 색을 빌린다 · 축은 별개 — §15) */
 const tacticGradeChip = g => `<span class="rs-grade ${g}">${t(`rs.grade.${g}`)}</span>`;
 /** 카드 효과 한 문장 — 규칙의 수치 p1 ~ p3 를 채운다: 초는 수(「4」 · 「1.5」) · 몫은 「30%」(`tactic.RULE_PARAMS` — 칸마다 `sec` · `frac`) · 효과만(CLAUDE.md 규칙 7) */
@@ -7650,12 +7657,11 @@ function tacticEffectText(card) {
     const fmt = (v, kind) => (v == null ? '' : kind === 'frac' ? `${Math.round(v * 100)}%` : `${Math.round(v * 10) / 10}`);
     return t(`tc.desc.${card.id}`, { p1: fmt(card.p1, kinds[0]), p2: fmt(card.p2, kinds[1]), p3: fmt(card.p3, kinds[2]) });
 }
-/** 카드 툴팁 — 이름(등급 색) · 「태그 · 죄종 · 등급」(태그 없으면 「죄종 · 등급」) · 효과 한 문장 (§15). 편성 탭 · 가방 창 · 출정 창 · 결투장 판 · 리포트가 같이 쓴다.
+/** 카드 툴팁 — 이름 줄(그림 · 이름 = 등급 색 · **오른쪽 끝에 태그만**) · 효과 한 문장 (§15 · ADR-1440). 편성 탭 · 가방 창 · 출정 창 · 결투장 판 · 리포트가 같이 쓴다.
  *  `lines` 를 주면(가방 창의 사용한 카드 · ADR-1399) 아래에 옵션 줄 둘 — 줄 등급 칩 + 적용 값 */
 function tacticTipCard(card, grade, lines = null) {
     const opt = lines?.length ? `<div class="tc-tip-lines">${lines.map(l => `<div class="tc-tip-line">${tacticGradeChip(l.grade)}<span class="rs-eff">${optionEffect(l.option, l.value)}</span></div>`).join('')}</div>` : '';
-    return el('div', 'tip-card tc-tip', `<div class="tip-name tc-g-${grade}"><span class="tc-ico">${tacticImg(card)}</span>${tacticCardName(card.id)}</div>`
-        + `<div class="tip-sub">${t('rs.tip.sub', { tag: t(`tc.tag.${card.tag}`), sin: sinName(card.sin), grade: t(`rs.grade.${grade}`) })}</div>`
+    return el('div', 'tip-card tc-tip', `<div class="tip-name tc-g-${grade}"><span class="tc-ico">${tacticImg(card)}</span><span class="tc-tip-nm">${tacticCardName(card.id)}</span><span class="tc-tip-tag">${t(`tc.tag.${card.tag}`)}</span></div>`
         + `<div class="tip-effect-summary">${tacticEffectText(card)}</div>${opt}`);
 }
 /** 카드 행 — 왼쪽 카드(누르면 가방 창 — 어느 칸이든 같은 가방 · 그 칸에 넣는다 · ADR-1384 · 2026-11-27) + 오른쪽 옵션 줄 둘 (§15 · ADR-1383) — 카드가 든 행은 줄 위에 효과 한 문장(ADR-1431).
@@ -7679,44 +7685,55 @@ function tacticRow(ts, slot, no) {
     if (slot.open) card.onclick = () => openTacticBag(slot.slot);
     else card.disabled = true;   // 잠긴 칸 — 눌러도 가방 창이 안 뜬다 (ADR-1415)
     row.appendChild(card);
-    if (filled) row.appendChild(el('div', 'tc-desc', tacticEffectText(slot.card)));   // 옵션 줄 위 = 카드 효과 한 문장 — 툴팁과 같은 글 (ADR-1431)
-    if (slot.open) for (const line of slot.lines) row.appendChild(tacticLine(ts, slot, line));
+    // 옵션 줄 위 = 카드 등급 칩 · 태그 칩(옵션 줄 등급 · 죄종 칩과 같은 세로줄 · ADR-1442) + 카드 효과 한 문장(툴팁과 같은 글 · ADR-1431) + 그 줄 오른쪽 끝 [인챈트](행 윗변에 붙는다 · ADR-1441)
+    if (filled) {
+        const top = el('div', 'tc-top', `${tacticGradeChip(slot.grade)}<span class="tc-tag">${t(`tc.tag.${slot.card.tag}`)}</span>`);
+        const right = el('div', 'tc-top-r');
+        right.appendChild(el('div', 'tc-desc', tacticEffectText(slot.card)));
+        if (slot.lines.length) right.appendChild(tacticEnchantBtn(ts, slot));
+        top.appendChild(right);
+        row.appendChild(top);
+    }
+    if (slot.open) for (const line of slot.lines) row.appendChild(tacticLine(line));
     return row;
 }
-/** 옵션 줄 한 줄 — 등급 칩 · 효과(적용 값 · ADR-0753) · 버프 몫 %(리더 몫 + 그 줄 죄종의 점수 몫 · ADR-1048) ·
- *  [인챈트 {골드}G · 조각 {n}] — 비용을 버튼에 적고 모자라면 꺼진다(`canEnchant`) · 누르면 그 줄만 바로 바뀐다 (§15 · ADR-1383) */
-function tacticLine(ts, slot, line) {
+/** 죄종 칩 — 옵션 줄의 죄종(그 옵션 행의 `sin` · R608) · 글자 · 테두리 = 그 죄종 색(카드 아래 판의 죄종 줄과 같은 색) · 등급 칩과 같은 크기 (ADR-1441) */
+const tacticSinChip = sin => (sin ? `<span class="tc-sin" style="color:${sinColor(sin)}">${sinName(sin)}</span>` : '<span></span>');
+/** 옵션 줄 한 줄 — 등급 칩 · 죄종 칩 · 효과(적용 값 · ADR-0753) · 버프 몫 %(리더 몫 + 그 줄 죄종의 점수 몫 · ADR-1048) (ADR-1441) */
+function tacticLine(line) {
     const share = (line.leadPart ?? 0) + (line.gearPart ?? 0);
-    const c = el('div', 'tc-line', `${tacticGradeChip(line.grade)}<span class="rs-eff">${optionEffect(line.option, line.value)}</span>`
+    return el('div', 'tc-line', `${tacticGradeChip(line.grade)}${tacticSinChip(line.option?.sin)}<span class="rs-eff">${optionEffect(line.option, line.value)}</span>`
         + `<span class="rs-lead ${signCls(share)}">${buffPct(share)}</span>`);
-    const b = el('button', 'btn sm tc-ench', t('rs.enchant', { g: ts.enchantCost.gold.toLocaleString(), s: ts.enchantCost.shard.toLocaleString() }));
-    b.disabled = !slot.canEnchant;
-    b.onclick = () => enchantTacticLine(slot.slot, line.i);
-    c.appendChild(b);
-    return c;
 }
-/** 줄 인챈트 — 그 줄만 다시 굴려 그 자리에서 바뀐다(`game.enchantTactic` · 고르기 없음 · D4). 플래시 = 새 줄(등급 · 적용 값 — 다시 읽은 `tacticState`) */
-function enchantTacticLine(slot, i) {
-    const r = SYS.game.enchantTactic(G, slot, i);
+/** [인챈트 {골드}G] — **카드마다 하나** · 행 오른쪽 위(카드 효과 문장 줄의 오른쪽 끝 · ADR-1441) · 값 = 그 카드 등급의 한 번 값(`enchantGold` · 골드만 · ADR-1443) ·
+ *  모자라면 꺼진다(`canEnchant`) · 누르면 그 카드의 줄 둘이 함께 바로 바뀐다 (§15 · ADR-1439) */
+function tacticEnchantBtn(ts, slot) {
+    const b = el('button', 'btn sm tc-ench', t('rs.enchant', { g: (slot.enchantGold ?? 0).toLocaleString() }));
+    b.disabled = !slot.canEnchant;
+    b.onclick = () => enchantTacticCard(slot.slot);
+    return b;
+}
+/** 카드 인챈트 — 그 카드의 줄을 모두 다시 굴려 그 자리에서 바뀐다(`game.enchantTactic` · 고르기 없음 · D4 · R605). 플래시 = 새 줄들(등급 · 적용 값 — 다시 읽은 `tacticState` · 줄 자리 순) */
+function enchantTacticCard(slot) {
+    const r = SYS.game.enchantTactic(G, slot);
     if (!r.ok) { flash(`pt.err.${r.err}`); render(); return; }
     save();
-    const now = SYS.game.tacticState(G).slots.find(s => s.slot === slot)?.lines.find(l => l.i === i);
-    if (now) flash('rs.ench.done', { grade: t(`rs.grade.${now.grade}`), eff: optionEffect(now.option, now.value) });
+    const now = (SYS.game.tacticState(G).slots.find(s => s.slot === slot)?.lines ?? []).filter(l => r.at.includes(l.i));
+    if (now.length) flash('rs.ench.done', { lines: now.map(l => `${t(`rs.grade.${l.grade}`)} ${optionEffect(l.option, l.value)}`).join(' · ') });
     render();
 }
 /** 가방 창을 연다 — 넣을 칸 · 첫 누름 · 고른 카드를 걷고 등급 탭은 「전체」로 (§15 · ADR-1384 · ADR-1399) */
 function openTacticBag(slot) { state.tcSlot = slot; state.tcArm = null; state.tcPick = null; state.tcGrade = 'all'; openModal('tacticBag'); }
-/** 가방 창 머리 — 「작전 카드」 + 카드 조각 (어느 칸을 눌러도 같은 가방 · 2026-11-27) */
+/** 가방 창 머리 — 「작전 카드」 (어느 칸을 눌러도 같은 가방 · 2026-11-27 · ~~카드 조각~~ ADR-1443) */
 function tacticBagHead() {
     const head = document.createDocumentFragment();
     head.appendChild(helpHeading('h2', '', t('rs.bag.h'), 'tactics'));
-    head.appendChild(el('span', 'tc-shards', t('rs.shards', { n: `<b>${SYS.game.tacticState(G).shards.toLocaleString()}</b>` })));
     return head;
 }
 /** 가방 창 본문 — 위 = **사용 중인 카드**(편성마다 칸 셋 · 넣을 칸 = 하늘색 · 고른 카드를 막는 칸 = 빨간 테두리 · 나가 있는 편성이면 자물쇠 한 줄) · **등급 탭**(전체 · 일반 ~ 레전더리 — 아래 두 덩어리를 같이 거른다) ·
  *  가운데 = **사용한 카드** · 아래 = **새 카드** — 셋 다 인벤토리 같은 그림 칸 격자(테두리 = 등급 색 · 새 카드는 ×n · 올리면 툴팁 · 사용한 카드는 옵션 줄 둘도) ·
- *  칸을 누르면 고른다(`state.tcPick` · 하늘색) · 맨 아래 줄 = 고른 카드 + [장착] · [분해 (조각 +n)] (§15 · ADR-1399 · ADR-1390 · R589).
- *  장착은 한 번(칸의 카드는 사용한 카드로 간다) · 분해는 두 번(§3 — 첫 누름은 `state.tcArm` 에 그 버튼을 걸고 글만 바꾼다) · 장착하면 창이 닫힌다.
+ *  칸을 누르면 고른다(`state.tcPick` · 하늘색) · 맨 아래 줄 = 고른 카드 + [장착] · 사용한 카드면 [버리기] (§15 · ADR-1399 · ADR-1390 · R589 · ADR-1443).
+ *  장착은 한 번(칸의 카드는 사용한 카드로 간다) · 버리기는 두 번(§3 — 첫 누름은 `state.tcArm` 에 그 버튼을 걸고 글만 바꾼다) · 장착하면 창이 닫힌다 · 「새 카드」 머리의 [합성] = 합성 창.
  *  꺼짐 판정은 `tacticState` 가 낸 것만 읽는다 — 칸의 `open` · `lock` · 카드의 `block`(같은 카드 · 같은 태그가 든 다른 칸 · 2026-11-27) · 판의 `usedFull` */
 function tacticBagBody() {
     const ts = SYS.game.tacticState(G);
@@ -7737,18 +7754,18 @@ function tacticBagBody() {
         };
         return b;
     };
-    // [분해] — 언제나 두 번 · 얻는 조각을 버튼에 적는다(`tactic.shardsOf`) · 창은 그대로
-    const disBtn = (arm, grade, run) => {
-        const n = SYS.tactic.shardsOf(grade);
-        const armD = state.tcArm === arm;
-        const b = el('button', `btn sm tcb-dis${armD ? ' danger' : ''}`, t(armD ? 'rs.bag.disConfirm' : 'rs.bag.dis', { n }));
+    // [버리기] — 사용한 카드만 · 언제나 두 번 · 돌려받는 것 없음 · 창은 그대로 (R611 · ADR-1443 — 옛 [분해])
+    const discardBtn = u => {
+        const arm = `discard|${u.i}`, armD = state.tcArm === arm;
+        const b = el('button', `btn sm tcb-dis${armD ? ' danger' : ''}`, t(armD ? 'rs.bag.discardConfirm' : 'rs.bag.discard'));
         b.onclick = () => {
             if (!armD) { state.tcArm = arm; render(); return; }
             state.tcArm = null;
-            const r = run();
+            const r = SYS.game.discardUsedTactic(G, u.i);
             if (!r.ok) { flash(`pt.err.${r.err}`); render(); return; }
             save();
-            flash('rs.dis.done', { n: r.got, total: r.shards.toLocaleString() });
+            state.tcPick = null;   // 자리 번호가 밀린다
+            flash('rs.discard.done', { card: tacticCardName(r.card) });
             render();
         };
         return b;
@@ -7831,27 +7848,141 @@ function tacticBagBody() {
     const pass = g => grade === 'all' || g === grade;
     // 가운데 = 사용한 카드 — 보관 수 · 가득 참 글자는 없다(가득 차면 새 카드의 [장착]이 꺼질 뿐 · ADR-1412)
     grid(section(t('rs.bag.used')), slot.used.filter(u => pass(u.grade)).map(u => cell('used', u.i, u.card, u.grade, 0, () => tacticTipCard(u.card, u.grade, u.lines))));
-    // 아래 = 새 카드
-    grid(section(t('rs.bag.new')), slot.bag.filter(b => pass(b.grade)).map(b => cell('new', b.key, b.card, b.grade, b.n, () => tacticTipCard(b.card, b.grade))));
-    // 맨 아래 줄 = 고른 카드 + [장착] · [분해] — 고른 카드가 있을 때만 선다(ADR-1410) · 새 카드는 칸에 카드가 있고 보관이 가득 찼으면 [장착]이 꺼진다(빠질 카드를 둘 자리가 없다) ·
+    // 아래 = 새 카드 — 머리 오른쪽 [합성](합성 창 · 새 카드가 없으면 꺼진다 · ADR-1443)
+    const synthBtn = el('button', 'btn sm tcb-synth', t('rs.bag.synth'));
+    synthBtn.disabled = !ts.bag.length;
+    synthBtn.onclick = openTacticSynth;
+    grid(section(t('rs.bag.new'), synthBtn), slot.bag.filter(b => pass(b.grade)).map(b => cell('new', b.key, b.card, b.grade, b.n, () => tacticTipCard(b.card, b.grade))));
+    // 맨 아래 줄 = 고른 카드 + [장착] · 사용한 카드면 [버리기] — 고른 카드가 있을 때만 선다(ADR-1410 · ADR-1443) · 새 카드는 칸에 카드가 있고 보관이 가득 찼으면 [장착]이 꺼진다(빠질 카드를 둘 자리가 없다) ·
     //   다른 칸이 막는 카드(`block` — 같은 카드 · 같은 태그)면 [장착]이 꺼진다 — 까닭은 위 사용 중인 카드의 빨간 테두리(글자 없음 · 2026-11-27)
     if (sel && pass(sel.grade)) {
         const bar = el('div', 'tcb-pick');
         const v = el('span', `tcb-cur-v tc-g-${sel.grade}`, `<span class="tc-ico">${tacticImg(sel.card)}</span><span class="tc-name">${tacticCardName(sel.card.id)}</span>${tacticGradeChip(sel.grade)}`);
         bindTipNode(v, () => tacticTipCard(sel.card, sel.grade, u?.lines));
         const blocked = !canOut || !!sel.block || (!u && !!slot.card && ts.usedFull);
-        // 분해 뒤 — 사용한 카드는 자리 번호가 밀려 고른 것을 푼다 · 새 카드는 마지막 한 장이었으면 푼다
-        bar.append(v,
-            equipBtn(blocked, () => (u ? SYS.game.equipUsedTactic(G, slot.slot, u.i) : SYS.game.equipTactic(G, slot.slot, b.key))),
-            disBtn(u ? `dis|used|${u.i}` : `dis|${b.key}`, sel.grade, () => {
-                const r = u ? SYS.game.dismantleUsedTactic(G, u.i) : SYS.game.dismantleTactic(G, b.key);
-                if (r.ok && (u || b.n <= 1)) state.tcPick = null;
-                return r;
-            }));
+        bar.append(v, equipBtn(blocked, () => (u ? SYS.game.equipUsedTactic(G, slot.slot, u.i) : SYS.game.equipTactic(G, slot.slot, b.key))));
+        if (u) bar.appendChild(discardBtn(u));
         body.appendChild(bar);
     }
     return body;
 }
+/* ── 작전 카드 합성 창 · 룰렛 (SCREEN_DESIGN §15 「합성 창」 · 「룰렛」 · ADR-1443 · R611) ── */
+
+/** 룰렛을 띄우는 결과 등급의 바닥 — 이 등급 이상이면 띠가 돈다(사용자 「에픽이상이 뜨면」) · 화면 규칙이라 CSV 가 아니다 */
+const TC_ROLL_FROM = 'epic';
+/** 룰렛 띠가 도는 시간(ms) · 칸 수 · 처음 창 안 칸 · 결과 칸 자리 — 연출 값(게임 결과와 무관 · CSS `.tcr-*` 와 짝) ·
+ *  지나가는 칸 = AT − START · 처음부터 창 왼쪽이 차도록 START 칸에서 시작 · 결과 오른쪽도 창 끝까지 칸이 찬다 (ADR-1449) */
+const TC_ROLL_MS = 10000, TC_ROLL_CELLS = 40, TC_ROLL_START = 5, TC_ROLL_AT = 35;
+/** 합성 창을 연다 — 넣을 칸 · 룰렛을 비우고 가방 창으로 돌아올 자리를 건다 */
+function openTacticSynth() { state.tcSynth = []; state.tcRoll = null; state.tcArm = null; state.modalBack = 'tacticBag'; openModal('tacticSynth'); }
+/** 넣을 카드 — 가방에 실제로 있는 만큼만 남긴다(다른 곳에서 쓴 카드 · 상한 · 순서는 넣은 순) */
+function tacticSynthPicks(ts) {
+    const have = Object.fromEntries(ts.bag.map(b => [b.key, b.n])), used = {};
+    state.tcSynth = (state.tcSynth ?? []).filter(k => (used[k] = (used[k] ?? 0) + 1) <= (have[k] ?? 0)).slice(0, ts.synthMax);
+    return state.tcSynth;
+}
+/** 합성 창 머리 — 「카드 합성」 */
+function tacticSynthHead() {
+    const head = document.createDocumentFragment();
+    head.appendChild(helpHeading('h2', '', t('rs.synth.h'), 'tactics'));
+    return head;
+}
+/** 확률 한 칸 — 1% 밑은 소수 한 자리 */
+const tacticPct = p => `${p >= 0.01 ? Math.round(p * 100) : Math.round(p * 1000) / 10}%`;
+/** 합성 창 본문 — 룰렛이 돌고 있으면 룰렛 · 아니면 위 넣을 칸 · 가운데 새 카드 격자 · 아래 결과 확률 + [합성 {골드}G] (ADR-1443) */
+function tacticSynthBody() {
+    if (state.tcRoll) return tacticRoulette(state.tcRoll);
+    const ts = SYS.game.tacticState(G);
+    const picks = tacticSynthPicks(ts);
+    const byKey = Object.fromEntries(ts.bag.map(b => [b.key, b]));
+    const body = el('div', 'tcb-body tcs-body');
+    const sec = (name) => { const x = el('div', 'tcb-sec'); x.appendChild(el('div', 'tcb-sec-h', `<span class="tcb-sec-name">${name}</span>`)); body.appendChild(x); return x; };
+    // 위 = 넣을 칸 — 상한만큼 한 줄 · 넣은 칸을 누르면 뺀다
+    const inRow = el('div', 'tcs-in');
+    for (let i = 0; i < ts.synthMax; i++) {
+        const b = byKey[picks[i]];
+        if (!b) { inRow.appendChild(el('div', 'inv-cell tcb-cell tcs-empty')); continue; }
+        const c = el('div', `inv-cell filled tc-drop tcb-cell tc-g-${b.grade}`, `<span class="inv-icon">${tacticImg(b.card)}</span>`);
+        c.setAttribute('aria-label', tacticCardName(b.card.id));
+        bindTipNode(c, () => tacticTipCard(b.card, b.grade));
+        c.onclick = () => { state.tcSynth.splice(i, 1); render(); };
+        inRow.appendChild(c);
+    }
+    sec(`${t('rs.synth.in')} <b>${picks.length}</b> <span class="muted">/ ${ts.synthMax}</span>`).appendChild(inRow);
+    // 가운데 = 새 카드 — ×n = 가방 수 − 넣은 수 · 0 이면 흐리고 안 눌린다 · 칸이 다 찼으면 안 넣는다
+    const cells = ts.bag.map(b => {
+        const left = b.n - picks.filter(k => k === b.key).length;
+        const c = el('div', `inv-cell filled tc-drop tcb-cell tc-g-${b.grade}${left > 0 ? '' : ' tcs-out'}`,
+            `<span class="inv-icon">${tacticImg(b.card)}</span><span class="inv-lv">×${left.toLocaleString()}</span>`);
+        c.setAttribute('aria-label', tacticCardName(b.card.id));
+        bindTipNode(c, () => tacticTipCard(b.card, b.grade));
+        if (left > 0) c.onclick = () => { if (picks.length < ts.synthMax) { state.tcSynth.push(b.key); render(); } };
+        return c;
+    });
+    if (cells.length) { const g = el('div', 'inv-cells wide tcb-cells'); g.append(...cells); sec(t('rs.bag.new')).appendChild(g); }
+    // 아래 줄 = 결과 확률(등급 칩 + % · 아래 등급부터) + [합성 {골드}G]
+    const grades = picks.map(k => byKey[k].grade);
+    const odds = grades.length ? SYS.tactic.synthOdds(grades)?.odds : null;
+    const gold = SYS.tactic.synthGold(grades);
+    const foot = el('div', 'tcb-pick tcs-foot');
+    foot.appendChild(el('span', 'tcs-odds-name muted', t('rs.synth.odds')));
+    foot.appendChild(el('span', 'tcs-odds', odds ? Object.entries(odds).map(([g, p]) => `<span class="tcs-odd">${tacticGradeChip(g)}<b>${tacticPct(p)}</b></span>`).join('') : '—'));
+    const go = el('button', 'btn sm primary tcs-go', t('rs.synth.go', { g: gold.toLocaleString() }));
+    go.disabled = !grades.length || ts.gold < gold;
+    go.onclick = runTacticSynth;
+    foot.appendChild(go);
+    body.appendChild(foot);
+    return body;
+}
+/** 합성 — `game.synthTactic` 한 번 · 에픽 이상이면 룰렛(`state.tcRoll`) · 아니면 플래시 · 넣을 칸을 비운다 */
+function runTacticSynth() {
+    const r = SYS.game.synthTactic(G, state.tcSynth);
+    if (!r.ok) { flash(`pt.err.${r.err}`); render(); return; }
+    save();
+    state.tcSynth = [];
+    if (SYS.tactic.GRADES.indexOf(r.grade) >= SYS.tactic.GRADES.indexOf(TC_ROLL_FROM)) state.tcRoll = { card: r.card, grade: r.grade, pool: Object.keys(r.odds ?? {}), t0: now(), n: G.counters.tacticSynth ?? 0 };
+    else flash('rs.synth.done', { grade: t(`rs.grade.${r.grade}`), card: tacticCardName(r.card) });
+    render();
+}
+/** 룰렛 — 폭을 채운 카드 그림 칸 띠가 가로로 흘러 가운데 카드 한 장 크기 네모 창을 지나가다 느려지며 결과 카드가 창에 꼭 맞게 멈춘다 · 창 밖 좌우는 흐리게 ·
+ *  띠 아래 글 = 도는 동안 「합성 중…」 · 멈추면 결과 이름 · 등급 칩 + [확인] · 지나가는 칸 = 이 합성에서 나올 수 있던 등급(`roll.pool`)의 카드(장식 — 결과는 로직이 이미 정했다) ·
+ *  다시 그려도 처음부터 안 돈다 — 지난 시간을 음수 지연으로 넘겨 이어 간다 (ADR-1443 · ADR-1447 · ADR-1449) */
+function tacticRoulette(roll) {
+    const cards = SYS.tactic.cards;
+    const pool = roll.pool?.length ? roll.pool : [roll.grade];
+    const deco = [0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0];   // 장식 칸의 등급 순환 — 나올 수 있던 등급 중 낮은 쪽이 많고 높은 쪽이 가끔 스친다
+    const spent = roll.hold ?? Math.max(0, now() - roll.t0), done = spent >= TC_ROLL_MS;   // `hold` = 개발용 정지(`&rollhold`)
+    const box = el('div', 'tcb-body tcr-box');
+    const view = el('div', `tcr-view${done ? ' done' : ''}`);
+    const strip = el('div', 'tcr-strip');
+    for (let i = 0; i < TC_ROLL_CELLS; i++) {
+        const hit = i === TC_ROLL_AT;
+        const card = hit ? SYS.tactic.cardById(roll.card) : cards[(i * 7 + roll.n) % cards.length];
+        const g = hit ? roll.grade : pool[Math.min(pool.length - 1, deco[(i + roll.n) % deco.length])];
+        strip.appendChild(el('div', `inv-cell filled tc-drop tcr-cell tc-g-${g}`, `<span class="inv-icon">${tacticImg(card)}</span>`));
+    }
+    strip.style.setProperty('--tcr-from', TC_ROLL_START);
+    strip.style.setProperty('--tcr-at', TC_ROLL_AT);
+    strip.style.animationDuration = `${TC_ROLL_MS}ms`;
+    strip.style.animationDelay = `-${Math.min(spent, TC_ROLL_MS)}ms`;
+    if (roll.hold != null) strip.style.animationPlayState = 'paused';
+    view.append(strip, el('div', 'tcr-mark'));
+    const msg = el('div', 'tcr-msg');
+    if (done) {
+        const card = SYS.tactic.cardById(roll.card);
+        const v = el('span', `tcb-cur-v tc-g-${roll.grade}`, `<span class="tc-name">${tacticCardName(card.id)}</span>${tacticGradeChip(roll.grade)}`);
+        bindTipNode(v, () => tacticTipCard(card, roll.grade));
+        const ok = el('button', 'btn sm primary', t('ui.ok'));
+        ok.onclick = () => { state.tcRoll = null; render(); };
+        msg.append(v, ok);
+    } else {
+        msg.appendChild(el('span', 'tcr-rolling', t('rs.synth.rolling')));
+        if (roll.hold == null) setTimeout(() => { if (state.tcRoll === roll && state.modal === 'tacticSynth') render(); }, TC_ROLL_MS - spent + 40);
+    }
+    box.append(view, msg);
+    return box;
+}
+
 /** 소수 한 자리 — 전술 값은 찍을 때만 한 자리로 반올림한다(정수는 그대로 · §15 · 2026-11-17 사용자 지시) */
 const oneDp = v => Math.round(v * 10) / 10;
 /** 효과 값을 한 자리로 — % 축은 **% 의 한 자리**(0.1059 → 10.6%) · 그 밖은 값의 한 자리. 전투가 쓰는 값은 `tacticState` 그대로다 */
@@ -8164,9 +8295,7 @@ const flashNeed = (target, n) => { const a = needArgs(target, n); flash(needKey(
 /** 연구소 「대장간」 줄의 그 지점 레벨이 여는 자리 — 줄이 닫혔으면 그 줄을 여는 대장간 랭크 · 열렸으면 「연구소 · {지점} Lv n」 · [키, 값] (R565 · R566) */
 const labForgeNeed = (node, n) => (!SYS.game.hasFeature(G, 'lab_forge') ? [needKey(needArgs('lab_forge')), needArgs('lab_forge') ?? {}] : ['fg.needLab', { b: t('nav.resource'), node: labNodeName(node), n }]);
 const labForgeNeedText = (node, n) => t(...labForgeNeed(node, n));
-/** 못 만드는 물약 단계 — 1단계는 제작을 여는 대장간 랭크 · 그 위는 연구소 「물약」 지점(단계 − 1 레벨) (R566) */
-const potionNeed = tier => (tier <= 1 ? [needKey(needArgs('potion_tier', 1)), needArgs('potion_tier', 1) ?? {}] : labForgeNeed('potion', tier - 1));
-const potionNeedText = tier => t(...potionNeed(tier));
+// ~~potionNeed · potionNeedText 못 만드는 물약 단계~~ — 물약을 안 만든다(2026-11-29 · R612)
 /** 거절 플래시 — 건물이 안 열어 막힌 것(`unbuilt`)은 그 기능을 여는 건물 · 랭크를 말한다(상단 · 도박장과 같다) · 나머지는 `<탭>.err.<코드>` (ADR-0699) */
 const flashErr = (pre, err, target, params) => (err === 'unbuilt' ? flashNeed(target) : flash(`${pre}.err.${err}`, params));
 /** 흐린 탭의 한 줄 — 그 탭에 붙은 건물 중 표 순서가 앞인 것을 말한다. 첫 랭크가 전부 준비 중이면 지을 수 없으니 「준비 중」 · 누르면 플래시 · 올리면 툴팁 (§1 · ADR-0311 · ADR-1181) */
@@ -8645,12 +8774,12 @@ function refreshDispatchBars(at) {
         const p = SYS.game.labState(G, at).lines.find(l => l.line === 'lib')?.production;
         if (p) for (const g of libBars) dpSegSet(g, p.frac);
     }
-    // 대장간 줄 등록 창 — 영웅마다 다음 하나 게이지 · 남은 시간(ADR-1373) · 시계가 쉬기 시작했으면(칸 가득 · 비용 부족) 다음 눈금에 다시 그린다
+    // 대장간 줄 등록 창 — 영웅마다 다음 하나 게이지 · 남은 시간(ADR-1446) · 시계가 쉬기 시작했으면(붙일 곳 없음) 다음 눈금에 다시 그린다
     const lfBars = document.querySelectorAll('[data-lfbar]'), lfRests = document.querySelectorAll('[data-lfrest]');
     if (lfBars.length || lfRests.length) {
         const rows = SYS.game.forgeLabState(G, at).rows;
-        // 쉬던 시계가 깼다(칸이 비었다 · 골드 · 재료가 생겼다) — 다시 그린다
-        for (const n of lfRests) if ((rows.find(x => x.uid === n.dataset.lfrest)?.clock.rest ?? 'none') !== n.dataset.rest) clockRender = true;
+        // 쉬던 시계가 깼다(붙일 곳이 생겼다) — 다시 그린다
+        for (const n of lfRests) if (!rows.find(x => x.uid === n.dataset.lfrest)?.clock.rest) clockRender = true;
         for (const g of lfBars) {
             const r = rows.find(x => x.uid === g.dataset.lfbar);
             if (!r || r.clock.rest) { clockRender = true; continue; }
@@ -8682,9 +8811,7 @@ function labValText(node, v, opens = null) {
         const r = (D.commissionFameRows ?? []).find(x => x.level === v);
         return r ? t('dp.val.cmMult', { n: r.need_mult, g: r.gold_mult }) : String(v);
     }
-    if (node === 'make') return `+${Math.round(v * 100) / 100}`;   // 대장간 줄 「제작」 = 레어 가중치에 더하는 수 그대로(`+4` — 무엇 열 「레어 가중치」 · R576 D13 — ~~제작 레벨~~ R574)
-    if (node === 'upgrade') return t('dp.val.upgrade', { n: v });   // 강화 상한 그대로(`labState` 가 기본값을 더해 낸다 · R566)
-    if (node === 'potion') { const p = D.potions.find(x => x.tier === v); return p ? L(p) : '—'; }   // 물약 단계 → 그 물약 이름 (R566)
+    if (node === 'upgrade') return t('dp.val.upgrade', { n: v });   // 강화 상한 그대로(`labState` 가 기본값을 더해 낸다 · R566 · ~~제작 · 물약 지점~~ R612 걷음)
     if (node === 'burst' || node === 'quality' || node === 'enchant' || node === 'salvage') return `+${M.pctNum(v)}%`;   // 인챈트 = 굴림 바닥(범위 비율) · 분해 = 분해량 덤 (R576 D13)
     return `+${M.pctNum(v - 1)}%`;
 }
@@ -8747,8 +8874,7 @@ function dpTreeLine(post, line) {
     const card = el('div', `dp-card${line.open ? ' open' : ''}${labPost() === post ? ' on' : ''}${state.labLineView && labPost() === post ? ' pick' : ''}`);
     card.dataset.post = post.id;   // 메인미션 [바로가기]가 그 줄의 등록 칸을 찾는다 (ADR-1251)
     card.innerHTML = `<div class="dp-card-h"><img class="dp-card-ico" src="${labLineIcon(post)}" alt="" draggable="false"><span class="dp-card-n">${t(post.label)}</span></div>`;
-    // 대장간 줄 공용 장비 칸에 장비가 있으면 이름 바로 오른쪽 초록 점 — 탭 점(§1)과 같은 점 · 숫자 없음 (ADR-1373 · R574 D10)
-    if (post.make && line.open && SYS.game.forgeLabState(G, now()).slots.uids.length) card.firstElementChild.appendChild(el('i', 'dp-todo'));
+    // ~~대장간 줄 공용 장비 칸의 초록 점~~ — 칸과 함께 걷었다(2026-11-29 · R612 · ADR-1446)
     if (!line.open) card.firstElementChild.appendChild(el('span', 'dp-card-lv', lockLine(dpNeedFull(line, line.nodes[0]))));
     // 영웅 칸 — 이름 오른쪽 같은 줄 · 카드 오른쪽 끝 (ADR-0683)
     const reg = dpRegRow(post, line);
@@ -8912,14 +9038,11 @@ function dpSideLine(post, line) {
             + dpKv(t('dp.out.cand'), p.skills.length ? p.skills.map(id => L(SYS.skill.defs[id].name)).join(' · ') : '—'));
     }
     else if (post.make) {
-        // 대장간 = 지금 만드는 것 — 공용 장비 칸 `n / 칸 수` · 등록 영웅마다 고른 것 · 간격(쉬면 이유) · 강화 상한(「강화」 지점 값과 같은 꼴) (R574 · ADR-1375 — ~~지금 상한 셋~~ R566)
+        // 대장간 = 담금질 — 등록 영웅마다 이름 | 붙일 곳 n(가운데 흐린 칸) | 간격 · 붙일 곳이 없어 쉬면 「붙일 곳 없음」 · 강화 상한(「강화」 지점 값과 같은 꼴) (R612 · ADR-1446)
         const F = SYS.game.forgeLabState(G, now());
-        // 한 줄 = 영웅 이름 | 고른 것(가운데 흐린 칸) | 간격 · 쉬면 이유 · 안 골랐으면 「목표 없음」(흐림)
         const rows = F.rows.map(r => dpKv(L(heroById(r.uid)?.name ?? { ko: r.uid, en: r.uid }),
-            !r.target ? t(LF_REST.none) : r.clock.rest ? t(LF_REST[r.clock.rest]) : t('lf.every', { h: dpRateNumber(r.hours) }),
-            r.target ? lfTargetName(r.target) : '', !r.target));
-        box.insertAdjacentHTML('beforeend', dpKv(t('dp.out.slots'), `${F.slots.uids.length} / ${F.slots.cap}`) + rows.join('')
-            + dpKv(t('dp.out.upMax'), t('dp.val.upgrade', { n: SYS.game.limitsOf(G).upgrade })));
+            r.clock.rest ? t('lf.rest.nowhere') : t('lf.every', { h: dpRateNumber(r.hours) }), t('lf.free', { n: r.free })));
+        box.insertAdjacentHTML('beforeend', rows.join('') + dpKv(t('dp.out.upMax'), t('dp.val.upgrade', { n: SYS.game.limitsOf(G).upgrade })));
     }
     return box;
 }
@@ -8971,21 +9094,20 @@ function dpFxBox(post, line) {
         .map(r => dpKv(r.name, labFxVal(r), r.mid, !(r.v > 1e-9))).join('')}</div>`);
     return box;
 }
-/** 효과 표의 줄 — {이름, 가운데 칸(미는 능력치), 비율(0 = 효과 없음), 깎는 쪽인가} · 오른쪽 「등록 효과」와 등록 창 미리보기(ADR-1162)가 같이 쓴다 ·
- *  대박 · 레어는 그 지점이 있는 줄에만(`labState` 가 다른 줄엔 0 을 낸다 · INTERFACE §5-3) ·
- *  인원 — 자원 · 도박장만(`heads` 가 null 이 아닌 줄) · 가운데 칸 = 「n명」(`n`) · 속도 줄은 힘 덤만 (ADR-1132) */
+/** 효과 표의 줄 — {이름, 가운데 칸, 값 v(0 = 효과 없음), 짧은 앞 값 n(미리보기 「n → 가운데」)} · 오른쪽 「등록 효과」와 등록 창 미리보기(ADR-1162)가 같이 쓴다 ·
+ *  인원 — 자원 · 도박장만(`heads` 가 null 이 아닌 줄) · 가운데 칸 = 「n명」 (ADR-1132 · ADR-1375) ·
+ *  그 아래 줄이 쓰는 능력치마다 한 줄 — 가운데 칸 = 「{능력치} {합} · {n}단계」 · 값 = 그 단계의 몫(`effects.stats` · 순서도 그대로 · R612 · ADR-1445 —
+ *  ~~힘 속도 덤 · 대박 · 레어 · 연구 속도 · 연구 비용~~) */
 function labFxRows(post, line, fx, n) {
-    const has = node => line.nodes.some(x => x.node === node);
     const attr = id => { const a = D.heroAttributes.find(x => x.id === id); return a ? L(a) : id; };
     // 인원 = 몫 그 자체라 부호 없는 % (`abs` · 영웅 하나 = 100% · 셋 = 300% · 없으면 0% — ADR-1375 · 11-26 — ~~+n%~~ 기본 1 이 사라졌다 · R574 D16)
     return [...(fx.heads != null ? [{ name: t('dp.fx.heads'), mid: t('dp.fx.headsN', { n }), n, v: fx.heads, abs: true }] : []),
-        { name: t(`dp.fx.speed.${post.id}`), mid: attr('str'), v: fx.strBonus },   // 대장간 줄도 — 힘 덤이 영웅마다 간격을 줄인다 (R574 D4 — ~~속도 줄 없음~~ R565)
-        ...(has('burst') ? [{ name: t('dp.fx.burst'), mid: attr('luck'), v: fx.burst }] : []),
-        ...(has('quality') ? [{ name: t('dp.fx.quality'), mid: attr('cha'), v: fx.quality }] : []),
-        { name: t('dp.fx.research'), mid: attr('int'), v: fx.research - 1 },
-        { name: t('dp.fx.cost'), mid: attr('agi'), v: fx.costCut, cut: true }];
+        ...(fx.stats ?? []).map(s => ({ name: t(`dp.fx.${post.id}.${s.fx}`), mid: t('dp.fx.tier', { attr: attr(s.stat), sum: s.sum, n: s.tier }), n: s.sum,
+            v: s.value, hours: s.fx === 'offline' }))];   // 오프라인 시간은 시간 몫(`+n시간`) · 나머지는 비율
 }
-const labFxVal = r => (r.abs ? `${Math.round(Math.max(0, r.v) * 100)}%` : `${r.cut ? '−' : '+'}${M.pctNum(Math.max(0, r.v))}%`);   // 인원 = 정수 %(ADR-1375)
+/** 효과 값 글 — 인원 = 부호 없는 정수 %(ADR-1375) · 시간 몫 = `+n시간` · 나머지 = `+n%` · `whole` = 정수 %(미리보기) */
+const labFxVal = (r, whole = false) => (r.hours ? `+${t('time.h', { h: +Math.max(0, r.v).toFixed(2) })}`
+    : r.abs ? `${Math.round(Math.max(0, r.v) * 100)}%` : `+${whole ? Math.round(Math.max(0, r.v) * 100) : M.pctNum(Math.max(0, r.v))}%`);
 
 function renderResource(main) {
     const S = SYS.game.labState(G, now());
@@ -9057,7 +9179,7 @@ function labRegHead() {
     return head;
 }
 /** 등록 창 열기 — 누른 칸의 줄 · 고른 것은 그 줄의 지금 영웅부터 다시 (ADR-1154) */
-function openLabReg(lineId) { state.labRegLine = lineId; state.labRegDraft = null; state.lfPick = null; state.lfStash = false; openModal('labReg'); }   // 대장간 줄의 고른 칸 · 창고 판은 창을 열 때마다 처음부터 (ADR-1373)
+function openLabReg(lineId) { state.labRegLine = lineId; state.labRegDraft = null; openModal('labReg'); }
 /** 등록 창에서 고른 영웅(`state.labRegDraft` · 화면 상태) — [적용] 전엔 게임 상태를 안 건드린다 · 처음엔 그 줄에 등록한 영웅 그대로 */
 function labRegDraftOf(post, line) {
     if (state.labRegDraft?.line !== post.id) state.labRegDraft = { line: post.id, uids: [...line.seats.uids] };
@@ -9069,11 +9191,11 @@ function labRegChanges(post, line, draft) {
     return G.heroes.filter(h => was.has(h.uid) !== pick.has(h.uid))
         .map(h => ({ h, from: SYS.game.labRegOf(G, h.uid), to: pick.has(h.uid) ? post.id : null }));
 }
-/** 사라지는 것을 적는 문턱 — 숙련은 찬 비율 · 수색 시계는 흐른 시간(ms). 이 아래면 「막 넣은 영웅」이라 안 적는다 (ADR-1154) */
-const LAB_LOSS_SKILL = 0.01, LAB_LOSS_VISIT_MS = 60000;
+/** 사라지는 것을 적는 문턱 — 수색 시계는 흐른 시간(ms). 이 아래면 「막 넣은 영웅」이라 안 적는다 (ADR-1154 · ~~숙련 찬 비율~~ R612 걷음) */
+const LAB_LOSS_VISIT_MS = 60000;
 /** 등록 창 속 (ADR-0677 · ADR-1154 · ADR-1173) — 왼쪽 로스터 카드(띠와 같은 얼굴) · 파란 겉 테두리 = **고른** 영웅 · 클릭은 고르기 · 풀기만(칸이 차면 `full` 플래시) ·
  *  가운데 » (대장간 판 사이 표지와 같은 그림) · 오른쪽 위 = 이 줄의 칸 — 고른 영웅 카드(고른 순서 · 누르면 풀기) + 남은 빈 칸 `+` · 그 아래 효과 미리보기 ·
- *  바뀔 카드는 위칸 왼쪽이 「지금 줄 → 이 줄」 · 아래 = 바뀌는 것 한 줄씩 + 그로써 사라지는 숙련 · 수색 시계(빨강 · `game.labRegLoss`) ·
+ *  바뀔 카드는 위칸 왼쪽이 「지금 줄 → 이 줄」 · 아래 = 바뀌는 것 한 줄씩 + 그로써 사라지는 수색 시계(빨강 · `game.labRegLoss`) ·
  *  제목 오른쪽에 고른 수 / 칸 · [적용](바뀐 게 없으면 꺼짐) [취소]. [적용]이 곧 두 번째 누름이라 따로 확인 창이 없다 */
 function labRegBody() {
     const post = labRegPost();
@@ -9119,7 +9241,6 @@ function labRegBody() {
                 : t('dp.reg.lose.out', { name, from: lineName(m.from) })));
             const loss = m.from ? SYS.game.labRegLoss(G, m.h.uid, now()) : null;
             const lost = [];
-            if (loss && loss.skill >= LAB_LOSS_SKILL) lost.push(t('dp.reg.lose.skill', { p: Math.floor(loss.skill * 100) }));
             if (loss && loss.visitMs >= LAB_LOSS_VISIT_MS) lost.push(t('dp.reg.lose.visit', { t: fmtDuration(loss.visitMs) }));
             if (lost.length) row.appendChild(el('span', 'down', t('dp.reg.lose.reset', { what: lost.join(' · ') })));
             // 찾아 들고 기다리던 영웅 — 떠나면 사라진다 (§8 · ADR-1201)
@@ -9130,18 +9251,18 @@ function labRegBody() {
     }
     main.prepend(roster);
     wrap.appendChild(main);
-    // 대장간 줄 — 그 아래 판 셋(제작 · 장비 칸 · 펼치면 창고) · [적용]을 기다리지 않는다 (§8 · ADR-1373 · R574)
+    // 대장간 줄 — 그 아래 판 하나(영웅마다 담금질 시계 · 보기만) (§8 · ADR-1446 · R612)
     if (post.make && line.open) wrap.appendChild(labForgeBox());
     return wrap;
 }
-/** 등록 창 오른쪽 미리보기 (ADR-1162) — 오른쪽 「등록 효과」 표와 같은 줄 · 고른 명단의 값(`game.labEffectsFor` — 적용 직후 · 새로 오는 영웅은 숙련 0) ·
- *  바뀐 줄 = 「지금 → 적용 후」(인원은 가운데 칸도 「1 → 2명」 — 앞 수는 숫자만) · 바뀐 것이 있으면 안 바뀐 줄은 흐림 · 없으면 오른쪽 표 그대로(0 만 흐림) */
+/** 등록 창 오른쪽 미리보기 (ADR-1162) — 오른쪽 「등록 효과」 표와 같은 줄 · 고른 명단의 값(`game.labEffectsFor` — 적용 직후 · 합 · 단계도 그 명단으로 · R612) ·
+ *  바뀐 줄 = 「지금 → 적용 후」(가운데 칸도 「1 → 2명」 · 「12 → 건강 23 · 2단계」 — 앞 수는 숫자만) · 바뀐 것이 있으면 안 바뀐 줄은 흐림 · 없으면 오른쪽 표 그대로(0 만 흐림) */
 function labRegPreview(post, line, draft, changed) {
     const box = el('div', 'lr-fx');
     box.appendChild(helpHeading('div', 'sub-h lr-fx-h', t('dp.fx.h'), 'resource_effects'));
-    const wholePct = r => `${r.abs ? '' : r.cut ? '−' : '+'}${Math.round(Math.max(0, r.v) * 100)}%`;   // 인원은 부호 없이 (ADR-1375)
+    const wholePct = r => labFxVal(r, true);   // 정수 % · 인원은 부호 없이 (ADR-1375) · 시간 몫은 `+n시간`
     const was = labFxRows(post, line, line.effects, line.seats.uids.length);
-    const will = labFxRows(post, line, SYS.game.labEffectsFor(G, post.id, draft.uids, now()), draft.uids.length);
+    const will = labFxRows(post, line, SYS.game.labEffectsFor(G, post.id, draft.uids), draft.uids.length);
     box.insertAdjacentHTML('beforeend', `<div class="dp-fx">${will.map((r, i) => {
         const o = was[i], a = wholePct(o), b = wholePct(r);
         const chg = a !== b || o.mid !== r.mid;
@@ -9173,152 +9294,38 @@ function labRegApply(post, line) {
     else if (err) flash(`dp.err.${err}`);
 }
 
-/* ── 연구소 「대장간」 줄 — 등록 창 아래 판 셋 (SCREEN_DESIGN §8 「등록 창」 · ADR-1373 · R574) ──
-   ① 제작 — 등록한(적용된) 영웅마다 한 줄: 얼굴 · 이름 · Lv(만들 장비 레벨) | 「무엇을 만들지」 고르개(부위 일곱 · 물약 단계) | 시계(게이지 · 남은 시간 / 쉬는 이유) | 하나의 비용
-   ② 장비 칸 — 줄 공용 칸(`slots.cap`) · 클릭 = 고르기(보관 칸과 같은 손 · ADR-1306 · 1307) · [창고로](고른 하나 · 안 골랐으면 [모두 창고로]) · [분해](고른 하나)
-   ③ 창고 — [창고로]를 누르면 펼쳐진다(`state.lfStash` · 창을 열 때 접힌다)
-   셋 다 [적용]을 기다리지 않는다. 목표 · 시계 · 비용 · 칸은 `game.forgeLabState` 가 낸다 — 화면은 세지 않는다 */
-const LF_REST = { full: 'lf.rest.full', gold: 'lf.rest.gold', materials: 'lf.rest.materials', none: 'lf.rest.none' };
-const LF_POTION = 'potion:';   // 물약 목표의 접두 (INTERFACE §2-7 `forgeLabState.targets`)
-/** 목표 이름 — 부위 = 부위 이름 · 물약 = 물약 이름 */
-function lfTargetName(id) {
-    if (id?.startsWith(LF_POTION)) { const p = D.potions.find(x => x.id === id.slice(LF_POTION.length)); return p ? L(p) : id; }
-    const s = D.slots.find(x => x.id === id);
-    return s ? L(s) : String(id ?? '');
-}
+/* ── 연구소 「대장간」 줄 — 등록 창 아래 판 하나 (SCREEN_DESIGN §8 「등록 창」 · ADR-1446 · R612 — ~~제작 · 장비 칸 · 창고 판~~ ADR-1373) ──
+   소제목 「담금질」 + 등록한(적용된) 영웅마다 한 줄: 얼굴 · 이름 | 시계(게이지 · 남은 시간 / 「붙일 곳 없음」) | 붙일 곳 n · 보기만 한다(누를 것이 없다).
+   시계 · 붙일 곳은 `game.forgeLabState` 가 낸다 — 화면은 세지 않는다 */
 function labForgeBox() {
     const S = SYS.game.forgeLabState(G, now());
-    if (state.lfPick && !S.slots.uids.includes(state.lfPick)) state.lfPick = null;   // 옮겼거나 분해한 장비 — 고르기가 풀린다
     const box = el('div', 'lf-box');
-    // ① 제작 — 영웅마다 한 줄 · 아직 [적용] 안 한 새 영웅은 줄이 없다(적용 뒤에 고른다)
-    const make = el('div', 'lf-sec');
-    make.appendChild(el('div', 'sub-h lf-sub', t('lf.h.make')));
+    const sec = el('div', 'lf-sec');
+    sec.appendChild(el('div', 'sub-h lf-sub', t('lf.h.temper')));
     const rows = el('div', 'lf-rows');
+    // 아직 [적용] 안 한 새 영웅은 줄이 없다 · 등록한 영웅이 없으면 한 줄 (ADR-1375)
     if (!S.rows.length) rows.appendChild(el('div', 'muted lf-empty', t('dp.out.needHero')));
-    const heal = Object.fromEntries(SYS.game.potionState(G).list.map(p => [p.id, p.heal]));
-    for (const r of S.rows) rows.appendChild(lfRow(r, S, heal));
-    make.appendChild(rows);
-    box.appendChild(make);
-    // ② 장비 칸 — 머리 줄 오른쪽 [창고로] · [분해]
-    const pick = state.lfPick;
-    const slots = el('div', 'lf-sec');
-    const head = el('div', 'lf-sec-h');
-    head.appendChild(el('div', 'sub-h lf-sub', t('lf.h.slots', { n: S.slots.uids.length, cap: S.slots.cap })));
-    const acts = el('div', 'lf-acts');
-    const take = el('button', 'btn sm lf-take', t(pick ? 'lf.take' : 'lf.takeAll'));
-    take.disabled = !S.slots.uids.length;
-    take.onclick = () => lfTake(pick ? [pick] : S.slots.uids);
-    const salv = el('button', 'btn sm lf-salvage', t('lf.salvage'));
-    salv.disabled = !pick;
-    salv.onclick = () => lfSalvage(pick);
-    acts.append(take, salv);
-    head.appendChild(acts);
-    slots.appendChild(head);
-    const grid = el('div', 'inv-cells lf-cells');
-    for (let i = 0; i < Math.max(S.slots.cap, S.slots.uids.length); i++) {
-        const it = itemOf(S.slots.uids[i]);
-        if (!it) { grid.appendChild(el('div', 'inv-cell')); continue; }
-        const cell = lfCell(it);
-        if (it.uid === pick) cell.classList.add('pick');
-        // 클릭 = 고르기 · 같은 칸을 다시 누르면 풀린다 — 보관 칸과 같은 손 (ADR-1306)
-        cell.onclick = () => { state.lfPick = state.lfPick === it.uid ? null : it.uid; render(); };
-        grid.appendChild(cell);
-    }
-    slots.appendChild(grid);
-    box.appendChild(slots);
-    // ③ 창고 — [창고로]를 눌렀을 때만
-    if (state.lfStash) {
-        const st = el('div', 'lf-sec lf-stash');
-        const items = (G.stash ?? []).map(itemOf).filter(Boolean);
-        const cap = SYS.game.limitsOf(G).stash;
-        st.appendChild(el('div', 'sub-h lf-sub', t('lf.h.stash', { n: items.length, cap })));
-        const sg = el('div', 'inv-cells lf-cells');
-        for (let i = 0; i < Math.max(cap, items.length); i++) sg.appendChild(items[i] ? lfCell(items[i]) : el('div', 'inv-cell'));
-        st.appendChild(sg);
-        box.appendChild(st);
-    }
+    for (const r of S.rows) rows.appendChild(lfRow(r));
+    sec.appendChild(rows);
+    box.appendChild(sec);
     return box;
 }
-/** 아이템 칸 하나 — 보관 칸과 같은 그림 · 배지(`+n` · 자물쇠 · 레벨) · 등급 테두리 · 툴팁(고른 영웅의 착용품과 비교 — §6) */
-function lfCell(it) {
-    const cell = el('div', `inv-cell filled${it.rarity === 'unique' ? ' shine' : ''}`);
-    cell.style.borderColor = rarity(it.rarity).color;
-    const up = upShown(it);
-    cell.innerHTML = `<span class="inv-icon">${itemImg(it)}</span>`
-        + (up > 0 ? `<span class="inv-up">+${up}</span>` : '')
-        + (it.locked ? '<span class="inv-lock">🔒</span>' : '')
-        + `<span class="inv-lv">${t('ch.itemLv', { n: it.ilvl })}</span>`;
-    const h = heroById(state.heroUid) ?? G.heroes[0] ?? null;
-    const target = h && !it.box ? SYS.game.equipTarget(h, it) : null;
-    bindTip(cell, it, h && target ? { compare: itemOf(h.equipped[target]), hero: h } : {});
-    return cell;
-}
-/** 영웅 한 줄 — 얼굴 · 이름 · Lv | 고르개 | 시계 | 비용 */
-function lfRow(r, S, heal) {
+/** 영웅 한 줄 — 얼굴 · 이름 | 시계 | 붙일 곳 n (ADR-1446) */
+function lfRow(r) {
     const h = heroById(r.uid);
     const row = el('div', 'lf-row');
-    row.appendChild(el('div', 'lf-who', `<span class="lf-face">${h ? heroFace(h) : ''}</span><span class="lf-name">${h ? L(h.name) : r.uid}</span><span class="lf-lv">${t('ch.lv', { n: r.level })}</span>`));
-    // 고르개 — 부위 실루엣(장비칸 빈 칸 그림) · 물약 그림 · 고른 칸 = 하늘색 3px · 안 열린 물약 단계 = 흐린 칸 + 자물쇠(올리면 · 누르면 여는 곳)
-    const pick = el('div', 'lf-pick');
-    for (const tg of S.targets) {
-        const on = tg.id === r.target, name = lfTargetName(tg.id);
-        const art = tg.kind === 'part' ? M.slotArt(tg.id) : (M.potionArt(tg.potion) ?? M.POTION_SLOT_ART);
-        const b = el('button', `lf-tg${on ? ' on' : ''}${tg.open ? '' : ' dim'}`,
-            `${art ? `<img src="${art}" alt="" draggable="false">` : ''}${tg.open ? '' : `<span class="lock-ico">${lockIcon(true)}</span>`}`);
-        b.setAttribute('aria-label', name);
-        if (tg.open && tg.kind === 'potion') bindTipNode(b, () => potionTipCard(tg.potion, { heal: heal[tg.potion] }));
-        else lockTip(b, tg.open ? name : tg.kind === 'potion' ? potionNeedText(tg.tier) : needText('make'));
-        b.onclick = () => {
-            if (on) return;   // 고른 칸을 다시 눌러도 안 풀린다 — 쌓인 진행을 실수로 버리지 않는다 (ADR-1373)
-            if (!tg.open) { if (tg.kind === 'potion') flash(...potionNeed(tg.tier)); else flashNeed('make'); return; }
-            const res = SYS.game.forgeSetTarget(G, r.uid, tg.id, now());
-            if (!res.ok) flash(res.err === 'notRegistered' ? 'lf.err.notRegistered' : 'dp.err.missing');
-            else save();
-            render();
-        };
-        pick.appendChild(b);
-    }
-    row.appendChild(pick);
-    // 시계 — 돌면 다음 하나 게이지 + 남은 시간(앱 시계가 간다 · `refreshDispatchBars`) · 쉬면 그 이유
+    row.appendChild(el('div', 'lf-who', `<span class="lf-face">${h ? heroFace(h) : ''}</span><span class="lf-name">${h ? L(h.name) : r.uid}</span>`));
+    // 시계 — 돌면 다음 하나 게이지 + 남은 시간(앱 시계가 간다 · `refreshDispatchBars`) · 붙일 곳이 없어 쉬면 「붙일 곳 없음」(붉다)
     const c = r.clock, clock = el('div', 'lf-clock');
     if (!c.rest) clock.innerHTML = dpSeg(c.frac, `data-lfbar="${r.uid}"`) + `<span class="lf-left muted" data-lfleft="1">${t('dp.res.left', { t: fmtDuration(c.remainMs ?? 0) })}</span>`;
     else {
-        // 정했는데 안 도는 것(안 열린 물약 단계 · 만들기가 닫혔다)은 여는 곳 · 고르지 않았으면 「목표 없음」 · 쉬면 이유(붉다)
-        const shut = r.target && c.rest === 'none';
-        const tg = shut ? S.targets.find(x => x.id === r.target) : null;
-        const text = shut ? lockLine(tg?.kind === 'potion' ? potionNeedText(tg.tier) : needText('make')) : t(LF_REST[c.rest] ?? LF_REST.none);
-        const n = el('span', `lf-rest${c.rest === 'none' ? ' muted' : ' no'}`, text);
+        const n = el('span', 'lf-rest no', t('lf.rest.nowhere'));
         n.dataset.lfrest = r.uid;
-        n.dataset.rest = c.rest;
         clock.appendChild(n);
     }
     row.appendChild(clock);
-    // 하나의 비용 — 재료 칸(모자라면 붉다 · 올리면 이름)
-    row.appendChild(bindMatTips(el('div', 'cn-mats lf-cost', r.cost.map(x => matTile({ res: x.id, need: x.need, have: x.have })).join(''))));
+    row.appendChild(el('div', 'lf-free muted', t('lf.free', { n: r.free })));
     return row;
-}
-/** [창고로] — 고른 하나 · 안 골랐으면 칸 앞에서부터 다(`forgeTake` · 창고가 차면 거기서 멈추고 「창고 가득 참」) · 그 아래 창고 판을 펼친다 */
-function lfTake(uids) {
-    state.lfStash = true;
-    let err = null;
-    for (const u of [...uids]) {
-        const r = SYS.game.forgeTake(G, u);
-        if (!r.ok) { err = r.err; break; }
-        if (state.lfPick === u) state.lfPick = null;
-    }
-    if (err) flash(`ch.err.${err}`);   // stashFull = 「창고 가득 참」 · missing = 「아이템을 찾을 수 없음」
-    save();
-    render();
-}
-/** [분해] — 고른 하나(`forgeSalvage`) · 플래시 = 받은 가루 · 재료(보관 칸 분해와 같은 문구) */
-function lfSalvage(uid) {
-    if (!uid) return;
-    const r = SYS.game.forgeSalvage(G, uid);
-    if (!r.ok) { flash(`ch.err.${r.err}`); render(); return; }
-    state.lfPick = null;
-    flash('ch.sel.salvagedMats', { n: 1, mats: salvageMaterialText({ dust: r.dust, ...(r.mat ? { [r.mat.id]: r.mat.n } : {}) }) });
-    save();
-    render();
 }
 
 /* ═══════════ 자원 미니게임 — 2026-10-16 전면 개편 ═══════════
@@ -10757,7 +10764,7 @@ let gbAnimSeq = 0;
 
 /**
  * 도박장 칸 (SCREEN_DESIGN §8-1 · ADR-0322) — 의뢰 오른쪽에 따로 선 패널 하나. 할 일은 창(`MODALS.gamble`)이 든다.
- * 가운데 심볼 일곱(= 죄종 일곱) 띠 · 바닥 버튼 위에 「한 판 n G부터」(가장 낮은 판돈 · ADR-0334 — 의뢰 카드의 보상 줄과 같은 자리 · ADR-0601).
+ * 가운데 심볼 일곱(= 죄종 일곱) 띠 · 바닥은 [입장] 하나 — 판돈 글은 안 적는다(창이 든다 · ADR-1438).
  * 안 열렸어도 칸은 열린 모양 그대로 서고 잠김 베일(`lockVeil`)이 덮는다
  */
 function gamblePanel() {
@@ -10767,7 +10774,6 @@ function gamblePanel() {
     // 안 열렸어도 칸은 열린 모양 그대로 그리고 그 위에 잠김 베일을 덮는다 (§8-1 · §13-1)
     const cell = el('div', `gb-cell${S.open ? '' : ' lock-host'}`);
     cell.appendChild(el('div', 'gb-sins', SYS.gamble.symbols.map(s => `<span class="gb-art">${M.gambleArt(s.id)}</span>`).join('')));
-    cell.appendChild(el('div', 'gb-from', t('gb.from', { g: `<b class="gb-gold">${S.stakes[0].gold.toLocaleString()}</b>` })));
     const b = el('button', 'btn sm gb-go', t('gb.enter'));
     b.onclick = () => openModal('gamble');
     cell.appendChild(b);
@@ -11325,41 +11331,45 @@ function forgeTemper(it, us) {
     if (!us.upgradeable || !tp || !acts.length) return mid;   // 상한 · 목걸이 · 반지 · 판돈 줄이 없다 — 빈 판
     mid.classList.add('fg-tp');
     const pend = tp.pending;
+    // 손으로 붙인 것만 잠근다 — 연구소 대장간 줄이 붙인 것(`pending.lab`)은 카드 위 한 줄로 알리고 덮어쓴다 (2026-11-29 · R612 · ADR-1446)
+    const hand = pend && !pend.lab ? pend : null;
     // 고른 카드 — 붙은 손질이 있으면 그것 · 아니면 고른 것(안전 구간에서 못 고르는 담금질이면 고를 수 있는 첫 카드 · ADR-1254)
-    const act = (pend ? acts.find(a => a.id === pend.act) : acts.find(a => a.id === state.temperAct && !a.noRisk && !a.locked)) ?? acts.find(a => !a.noRisk && !a.locked) ?? acts[0];
+    const act = (hand ? acts.find(a => a.id === hand.act) : acts.find(a => a.id === state.temperAct && !a.noRisk && !a.locked)) ?? acts.find(a => !a.noRisk && !a.locked) ?? acts[0];
     const pick = act.stake;
     // ① 손질 카드 셋 — 작은 그림 · 이름 · 장비가 정한 단계의 몫(초록) · 누르면 고른다 (이름 앞 재료 그림은 걷었다 — 낼 재료는 바닥 줄 재료 칸이 말한다 · ADR-1322) ·
     //   붙은 손질이 있으면 그 카드에 `적용됨`(몫 = 붙은 값) · 나머지는 흐리고 고르기가 잠긴다 — 강화 한 번에 손질 하나
     const cards = el('div', 'fg-tp-cards');
     for (const a of acts) {
-        const v = pend?.act === a.id ? pend.v : a.stake.v, shut = !pend && (a.noRisk || a.locked);   // 안전 구간의 막기 — 막을 것이 없다 (ADR-1254) · 대장간 r4 전의 담금질 셋 (R571 · ADR-1369)
+        const v = hand?.act === a.id ? hand.v : a.stake.v, shut = !hand && (a.noRisk || a.locked);   // 안전 구간의 막기 — 막을 것이 없다 (ADR-1254) · 대장간 r4 전의 담금질 셋 (R571 · ADR-1369)
         //   잠긴 카드는 고른 테두리를 안 단다 — 셋이 다 잠기면 고른 카드(첫 카드)도 잠긴 꼴 그대로
-        const c = el('button', `fg-tp-card${a === act && !shut ? ' on' : ''}${pend ? (pend.act === a.id ? ' done' : ' off') : shut ? ' off' : ''}`,
+        const c = el('button', `fg-tp-card${a === act && !shut ? ' on' : ''}${hand ? (hand.act === a.id ? ' done' : ' off') : shut ? ' off' : ''}`,
             `<img class="fg-tp-art" src="${M.forgeArt(a.id)}" alt="" draggable="false">`
             + `<span class="fg-tp-name">${t(`fg.act.${a.id}`)}</span>`
             + `<span class="fg-tp-eff">${temperEffText(a.effect, v)}</span>`
-            + (pend?.act === a.id ? `<span class="fg-tp-badge">${t('fg.applied')}</span>` : ''));
+            + (hand?.act === a.id ? `<span class="fg-tp-badge">${t('fg.applied')}</span>` : ''));
         c.type = 'button';
-        c.disabled = !!pend;
+        c.disabled = !!hand;
         //   못 고르는 카드는 `disabled` 대신 누름만 막는다 — 꺼진 버튼은 올림을 안 받아 이유 한 줄(`fg.noRisk`)이 안 뜬다
         if (shut) { c.setAttribute('aria-disabled', 'true'); lockTip(c, a.locked ? needText(a.door) : t('fg.noRisk')); if (a.locked) c.onclick = () => flashNeed(a.door); }   // 잠김 = 그 카드를 여는 대장간 랭크 (`actions[].door` · R571)
         else c.onclick = () => { state.temperAct = a.id; render(); };
         cards.appendChild(c);
     }
+    // 연구소 대장간 줄이 붙인 담금질 — 카드 셋 위 흐린 한 줄(지금 걸린 몫 · 오른쪽 확률 줄에 이미 든다 · 손 담금질이 덮어쓴다 · ADR-1446)
+    if (pend?.lab) mid.appendChild(el('div', 'fg-tp-lab', t('fg.tp.lab', { name: t(`fg.act.${pend.act}`), eff: temperEffText(pend.effect, pend.v) })));
     mid.appendChild(cards);
     // ② 판 바닥 줄 = 고른 손질의 재료 칸 하나 — 장비가 정한 단계(칸 왼쪽 위 글자) · 작업 판 · 건설과 같은 `matTile` 그림 칸 (데스크톱 · ADR-1177 · 1180 · 1209) ·
     //   위 한 줄(`.fg-tp-mat`)은 모바일만 · 붙은 손질이 있으면 낼 것이 없어 재료 칸이 빠진다(모자람 빨강이 오류로 읽히지 않게 · ADR-1200) —
     //   데스크톱은 자리를 남겨(`.gone` = 안 보임) 카드 셋이 내려앉지 않게 한다
-    if (!pend) {
+    if (!hand) {
         const icon = M.materialIcon(pick.id);
         mid.appendChild(el('div', `fg-tp-mat${pick.have < pick.need ? ' no' : ''}`,
             `${icon ? `<img src="${icon}" alt="" draggable="false">` : ''}<span>${resName(pick.id)}</span><b>${pick.need.toLocaleString()}/${pick.have.toLocaleString()}</b>`));
     }
-    mid.appendChild(bindMatTips(el('div', `fg-up-act fg-tp-cost${pend ? ' gone' : ''}`, `<div class="cn-mats">${matTile({ res: pick.id, need: pick.need, have: pick.have })}</div>`)));
+    mid.appendChild(bindMatTips(el('div', `fg-up-act fg-tp-cost${hand ? ' gone' : ''}`, `<div class="cn-mats">${matTile({ res: pick.id, need: pick.need, have: pick.have })}</div>`)));
     // ③ [담금질] — 버튼 글 = 고른 담금질 이름 · 고른 카드가 잠겼으면(대장간 r4 전) 흐리고 누르면 지을 랭크를 말한다 · 붙은 담금질이 있으면 「담금질됨」으로 잠긴다
     //   자리 = 판 바닥 줄 오른쪽 끝(재료 칸과 같은 줄 · ADR-1313 · ~~제목 줄 ADR-1163~~) · 모바일은 판 맨 아래
     const shutGo = !tp.open || act.locked;
-    const go = el('button', `btn primary fg-go-foot${shutGo ? ' dim' : ''}`, pend ? t('fg.temper.done') : t(`fg.act.${act.id}`));
+    const go = el('button', `btn primary fg-go-foot${shutGo ? ' dim' : ''}`, hand ? t('fg.temper.done') : t(`fg.act.${act.id}`));
     go.disabled = !shutGo && (!tp.canTemper || pick.have < pick.need);
     go.onclick = () => {
         if (shutGo) { flashNeed(act.door ?? 'temper'); return; }   // 담금질 — 대장간 r4 (R571 · 옛 강화 문 `upgrade_item`)
@@ -11614,7 +11624,7 @@ function toggleShopSell(it) {
 /** 구매 오른쪽 판매 패널 — 선택한 장비·개별 가격, 총액과 실행 버튼. */
 function shopSellPanel() {
     const p = el('div', 'panel td-sale');
-    const head = helpHeading('h2', '', t('td.sell'), 'shop_sell');
+    const head = helpHeading('h2', '', t('td.sell'), 'shop_sell', { n: D.balance.shop_sell_divisor });
     const clear = el('button', 'btn sm', t('td.sell.clear'));
     clear.disabled = !state.shopSell.size;
     clear.onclick = () => { state.shopSell.clear(); render(); };
@@ -12832,8 +12842,11 @@ function codexFx(p) {
         const controls = el('div', 'sub-bar cx-fx-controls');
         controls.append(select, replay);
         const grid = el('div', 'cx-fx-grid cx-fx-compare');
-        const drawing = Object.values(SKILL_ART[c.id])[0].file;
-        grid.innerHTML = ART_STYLES.map((s, i) => `<div class="cx-fx-study"><img class="cx-fx-drawing" src="${skillArtUrl(artFile(drawing, s))}" alt="">${card(c, 0, i, s)}</div>`).join('');
+        // 큰 그림 = 그 그림체 표의 첫 그림 — 다크 카툰 · 금속박 · 거친 잉크에 그림이 없는 스킬은 빈 칸이다(카드는 코드 조합 · ADR-1448)
+        grid.innerHTML = ART_STYLES.map((s, i) => {
+            const drawing = artDrawing(c.id, s);
+            return `<div class="cx-fx-study">${drawing ? `<img class="cx-fx-drawing" src="${skillArtUrl(drawing)}" alt="" onerror="this.style.visibility='hidden'">` : '<div class="cx-fx-drawing"></div>'}${card(c, 0, i, s)}</div>`;
+        }).join('');
         box.append(controls, grid);
         p.appendChild(box);
         const units = [...grid.querySelectorAll('.unit')].map(node => ({ key: c.id, side: 'enemy', node }));
@@ -13018,6 +13031,8 @@ function helpSections() {
         'library.advance': { level: B.advance_unlock_level, gold: B.advance_gold.toLocaleString() },
         'library.points': { row: B.advance_row_points },
         'resource.production': { hours: B.dispatch_offline_cap_hours },
+        // 단계 문턱 — 2 ~ 5단계가 시작하는 합 (R612 · ADR-1445 · `[balance.csv:lab_tier_sum_*]`)
+        'resource.hero_effects': { t2: B.lab_tier_sum_2, t3: B.lab_tier_sum_3, t4: B.lab_tier_sum_4, t5: B.lab_tier_sum_5 },
         'colosseum.floors': { total: SYS.game.endlessFloors.length,
             difficulty: harderFloor ? t('cs.monsterDifficulty', { n: harderFloor.no, diff: L(D.difficulties[harderFloor.difficulty].name) }) : '' },
         // 처치 하나 = 단 몫 × 등급 배율 — 배율 1 인 등급(일반)은 안 적는다 (monster_design §8 · R539)
@@ -13265,8 +13280,8 @@ function labDuelPartyBody() {
     const classes = [blank, ...SYS.hero.mainClasses.map(id => [id, className(id)])];
     const sins = [blank, ...SYS.tactic.sinList.map(id => [id, sinName(id)])];
     const none = ['', t('lab.duel.party.empty')];
-    /** 그 카드 죄종의 옵션 풀 — 줄 고르개의 선택지(`tactic.poolOf`) */
-    const poolOf = cardId => (SYS.tactic.cardById(cardId) ? SYS.tactic.poolOf(SYS.tactic.cardById(cardId).sin) : []);
+    /** 옵션 줄의 풀 — 줄 고르개의 선택지 · 옵션 표 전체(`tactic.familyIds` — 카드는 죄종이 없다 · R608) */
+    const poolOf = cardId => (SYS.tactic.cardById(cardId) ? SYS.tactic.familyIds.slice() : []);
     const optionName = id => { const f = SYS.tactic.families.find(x => x.id === id); return f ? L(M.statLabel(f.stat, statRow(f.stat))) : id; };
     const grades = SYS.tactic.GRADES.map(id => [id, t(`rs.grade.${id}`)]);
     const field = (name, label, choices, value, change) => {
@@ -13299,7 +13314,7 @@ function labDuelPartyBody() {
         heroes.appendChild(row);
     });
 
-    // 작전 카드 — 칸마다 카드 · 등급 · 옵션 줄(그 카드 죄종의 풀) · 아래에 카드 효과 한 문장 (§18 · R586 — 줄 값은 그 등급 범위의 가운데 · `labDuelSlot`)
+    // 작전 카드 — 칸마다 카드 · 등급 · 옵션 줄(옵션 표 전체 · R608) · 아래에 카드 효과 한 문장 (§18 · R586 — 줄 값은 그 등급 범위의 가운데 · `labDuelSlot`)
     const cardLabel = t('lab.duel.party.card'), gradeLabel = t('lab.duel.party.grade');
     const lineLabels = Array.from({ length: SYS.tactic.lineCount }, (_, i) => t('lab.duel.party.line', { n: i + 1 }));
     const tactics = group(t('rs.h'), [cardLabel, gradeLabel, ...lineLabels], 'tactics');
@@ -14092,13 +14107,12 @@ async function boot() {
         const tq = new URLSearchParams(location.search);
         if (tq.get('pcfg') === '1') state.potCfgOpen = true;
         // `&cards=1` — 작전 카드를 갖춘 채(카드는 정예 · 보스 드랍으로만 들어온다 · §15 · R586): 가방에 카드마다 두 장(행 순으로 등급을 돌려 가며) ·
-        //   조각 · 골드 · 칸마다 그 갈래 가방 첫 카드를 장착(`game.equipTactic` — 장착 굴림은 로직이 한다)
+        //   골드 · 칸마다 그 갈래 가방 첫 카드를 장착(`game.equipTactic` — 장착 굴림은 로직이 한다)
         if (tq.get('cards') === '1') {
             SYS.tactic.cards.forEach((c, i) => {
                 const key = SYS.tactic.keyOf(c.id, SYS.tactic.GRADES[i % SYS.tactic.GRADES.length]);
                 G.tacticBag[key] = (G.tacticBag[key] ?? 0) + 2;
             });
-            G.tacticShards = Math.max(G.tacticShards ?? 0, 30);
             G.resources.gold = Math.max(G.resources.gold, 99999);
             // 칸마다 그 칸에 넣을 수 있는(다른 칸이 막지 않는) 첫 카드 — 칸을 채울 때마다 막힘이 바뀌어 칸마다 다시 읽는다 (2026-11-27)
             for (const slot of SYS.tactic.SLOTS) {
@@ -14120,25 +14134,32 @@ async function boot() {
         if (tq.get('out') === '1') SYS.game.departRun(G, D.stageList[0].stage_id, now(), 1);
         // `&bag=<칸>` — 그 칸의 가방 창을 연 채(카드 클릭으로만 열린다 · §15 · ADR-1384)
         if (SYS.tactic.SLOTS.includes(tq.get('bag'))) { state.tcSlot = tq.get('bag'); state.modal = 'tacticBag'; }
+        // `&synth=n` — 합성 창을 연 채 가방 앞 n 장을 넣어 둔다(합성 창은 가방 창의 [합성]으로만 열린다 · ADR-1443) ·
+        //   `&roll=<등급>` — 그 등급의 결과로 룰렛이 멈춘 채(`&rollms=<ms>` 면 그만큼 돈 순간 — 헤드리스가 띠를 본다 · `&rollhold` 면 그 순간에 띠를 세운다)
+        if (tq.has('synth') || tq.has('roll')) {
+            state.tcSlot = state.tcSlot ?? SYS.tactic.SLOTS[0];
+            state.modal = 'tacticSynth'; state.modalBack = 'tacticBag';
+            state.tcSynth = SYS.game.tacticState(G).bag.flatMap(b => Array(b.n).fill(b.key)).slice(0, Math.max(0, Math.floor(Number(tq.get('synth')) || 0)));
+            const rg = tq.get('roll');
+            const ms = tq.has('rollms') ? Number(tq.get('rollms')) || 0 : TC_ROLL_MS;
+            const gi = SYS.tactic.GRADES.indexOf(rg);   // 지나가는 칸 = 결과 등급과 그 아래 등급(합성 확률의 두 등급 흉내)
+            if (gi >= 0) state.tcRoll = { card: SYS.tactic.cards[0].id, grade: rg, pool: SYS.tactic.GRADES.slice(Math.max(0, gi - 1), gi + 1), t0: now() - ms, n: 0, ...(tq.has('rollhold') ? { hold: ms } : {}) };
+        }
     }
-    if (dev === 'mats') {   // 연구소 대장간 줄이 도는 판 — 등록 · 고르개 · 칸은 클릭으로만 서서 헤드리스가 못 닿는다 (SCREEN_DESIGN §8 · §10 · ADR-1373 · R574)
+    if (dev === 'mats') {   // 연구소 대장간 줄이 도는 판 — 등록은 클릭으로만 서서 헤드리스가 못 닿는다 (SCREEN_DESIGN §8 · §10 · ADR-1446 · R612)
         if (!G) startGame();
-        devBuild('forge', 'resource');   // 대장간 · 연구소를 끝까지 — 줄 · 만들기 · 물약 단계가 열린다 (R137 · R574)
+        devBuild('forge', 'resource');   // 대장간 · 연구소를 끝까지 — 대장간 줄이 열린다 (R137 · R612)
         for (const m of SYS.game.materialsState(G).items) G.materials[m.id] = Math.max(G.materials[m.id] ?? 0, 9999);   // 줄 × 단계 전부 (R359)
         G.resources.gold = Math.max(G.resources.gold, 9999999);
         const mq = new URLSearchParams(location.search);
-        // `&hrs=n` — 목표를 n시간 전에 고른 채 정산한다(칸에 장비가 쌓인 판) · 없으면 지금
+        // `&hrs=n` — n시간 전에 등록한 채 정산한다(줄 담금질이 붙은 판 · R612) · 없으면 지금
         const hrs = Math.max(0, Number(mq.get('hrs')) || 0), at = now() - hrs * 3600000;
         const cap = SYS.game.labState(G, at).lines.find(l => l.line === LAB_FORGE.id)?.seats.cap ?? 0;
-        const heroes = G.heroes.slice(0, cap);
-        for (const h of heroes) SYS.game.labRegister(G, h.uid, LAB_FORGE.id, at);
-        // 부위를 차례로 · `&pot=1` 이면 마지막 영웅은 열린 첫 물약
-        const S = SYS.game.forgeLabState(G, at), parts = S.targets.filter(x => x.kind === 'part'), pot = S.targets.find(x => x.kind === 'potion' && x.open);
-        heroes.forEach((h, i) => SYS.game.forgeSetTarget(G, h.uid, mq.get('pot') === '1' && pot && i === heroes.length - 1 ? pot.id : parts[i % parts.length].id, at));
+        for (const h of G.heroes.slice(0, cap)) SYS.game.labRegister(G, h.uid, LAB_FORGE.id, at);
         SYS.game.labSettle(G, now());
         state.tab = 'resource'; state.post = LAB_FORGE.id; state.labLineView = true;
-        // `&lfs=1` — 창고 판을 펼친 채 · `&open=0` — 창 없이 연구소 탭(고른 줄 = 대장간)
-        if (mq.get('open') !== '0') Object.assign(state, { modal: 'labReg', labRegLine: LAB_FORGE.id, labRegDraft: null, lfPick: null, lfStash: mq.get('lfs') === '1' });
+        // `&open=0` — 창 없이 연구소 탭(고른 줄 = 대장간)
+        if (mq.get('open') !== '0') Object.assign(state, { modal: 'labReg', labRegLine: LAB_FORGE.id, labRegDraft: null });
         save();
     }
     // ~~`?dev=watch` 파견 관전 창~~ — 2026-10-18 창째 걷었다 (ADR-0665)

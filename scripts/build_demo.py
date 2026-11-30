@@ -266,6 +266,9 @@ def build_resources(out, tables, scope, manifest):
     skills = [r["skill_id"] for r in tables["skill"]]
     add("icons/difficulty", scope)
     add("icons/skills", skills)
+    cards = [r["card_id"] for r in tables["tactic_card"]]
+    add("icons/tactics", cards)
+    add("icons/tactics/grade_masks", cards)
     for r in tables["weapon_base"]:
         add("icons/items/weapon_base/" + r["group_id"], [r["base_id"]])
     for group, stems in manifest["legacy_weapon_art"].items():
@@ -354,8 +357,11 @@ def build(out, tables, scope, manifest):
             elif path.name in {"skill_art.js", "skill_looks.js"}:
                 s = re.sub(r"^    (mon_\w+): .*?$", lambda m: m[0] if m[1] in skills else "", s, flags=re.M)
                 if path.name == "skill_art.js":
-                    style = re.search(r"const ART_STYLES = \['(\w+)'", s)[1]
-                    s = array(s, "ART_STYLES", [style])
+                    # The demo ships one folder style; the suffixed sets (skill_art_legacy.js) stay out (ADR-1448).
+                    style = re.search(r"const FOLDER_STYLES = \['(\w+)'", s)[1]
+                    s = array(s, "LEGACY_STYLES", [])
+                    s = array(s, "FOLDER_STYLES", [style])
+                    s = replace_one(s, r"(?<=const ART_DEFAULT = )[^;]+;", f"'{style}';")
                     for name in set(re.findall(r"\bfile: '([\w-]+)'", s)):
                         art.add(ART / f"fx/skills/{style}/{name}.webp")
             elif path.name == "i18n.js":

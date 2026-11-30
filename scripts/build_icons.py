@@ -55,6 +55,7 @@ GAME_DIRS = [
     "party",
     "difficulty",
     "tactics",
+    "tactics/grade_masks",
 ]
 
 

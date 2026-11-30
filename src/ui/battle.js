@@ -1557,8 +1557,8 @@ const strikeLabel = id => id ? L(srcInfo(id).name) : t('bt.basicAttack');
    스킬 id 가 아니라 카드다 — 이름은 카드 이름(`tc.name.<카드>`) · 그림은 그 카드의 죄종 그림(⚠임시 — SCREEN_DESIGN §15). 로그 · 창 칩 · 누적 판이 같이 쓴다 */
 /** 출처가 카드면 그 카드 id · 아니면 null */
 const tacticSrc = s => (typeof s === 'string' && s.startsWith('tactic:') ? s.slice(7) : null);
-/** 카드 그림 — 그 카드의 그림(`mock.js:tacticIcon`) · 그림이 없으면 죄종 그림 · 모르는 카드는 빈 칸 (SCREEN_DESIGN §15 · ADR-1391) */
-const tacticImg = card => { const c = SYS.tactic?.cardById?.(card); const src = c ? (M.tacticIcon(c.id) ?? M.sinIcon(c.sin)) : null; return src ? `<img src="${src}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
+/** 카드 그림 — 그 카드의 그림(`mock.js:tacticIcon`) · 그림이 없으면 ⚠임시로 전술 그림(카드는 죄종이 없다) · 모르는 카드는 빈 칸 (SCREEN_DESIGN §15 · ADR-1440) */
+const tacticImg = card => { const c = SYS.tactic?.cardById?.(card); const src = c ? (M.tacticIcon(c.id) ?? M.RUN_BUFF_ART.tactic) : null; return src ? `<img src="${src}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
 /** 출처 풀이 — 카드면 `{id, name(현재 언어 글), card}` · 아니면 스킬(`skillInfo` — 정예 강화 포함) */
 const srcInfo = id => { const c = tacticSrc(id); return c ? { id, name: t(`tc.name.${c}`), cd: 0, icon: '', desc: null, card: c } : skillInfo(id); };
 /** 출처 그림 — 카드면 그 카드 그림 · 아니면 스킬 그림 */

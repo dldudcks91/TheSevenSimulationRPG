@@ -491,7 +491,7 @@ export function createArenaSystem({ hero, item, skill, battle, tactic = null, ba
 
     /**
      * 받은 작전 카드 칸 셋이 틀렸나 (판 3 · 4 · R586 · INTERFACE §2-17 `tactic` — 판 3 은 `slotsOf` 가 칸 번호로 바꾼 뒤) — 모르는 칸 키 · 끝값(`tacticCap`) 밖 칸에 카드 · 모르는 카드 ·
-     *   **앞 칸과 같은 카드 · 같은 태그**(`tactic.blockOf` · 2026-11-27) · 모르는 등급 · 줄이 `lineCount` 개가 아니다 · 줄이 `tactic.lineFits`(그 카드 죄종 풀 · 천장 이하 · 범위 안 m)가 아니다 ·
+     *   **앞 칸과 같은 카드 · 같은 태그**(`tactic.blockOf` · 2026-11-27) · 모르는 등급 · 줄이 `lineCount` 개가 아니다 · 줄이 `tactic.lineFits`(옵션 표의 행 · 천장 이하 · 범위 안 m · R608)가 아니다 ·
      *   같은 옵션 줄 둘 · 시스템 없이 카드가 있다
      */
     function tacticBad(slots) {
@@ -505,7 +505,7 @@ export function createArenaSystem({ hero, item, skill, battle, tactic = null, ba
             const card = TC.cardById(x.card);
             if (!card || !TC.GRADES.includes(x.grade)) return true;
             if (!Array.isArray(x.lines) || x.lines.length !== TC.lineCount) return true;
-            if (x.lines.some(l => !TC.lineFits(l, card.sin, x.grade))) return true;
+            if (x.lines.some(l => !TC.lineFits(l, x.grade))) return true;
             if (new Set(x.lines.map(l => l.id)).size !== x.lines.length) return true;
         }
         return false;

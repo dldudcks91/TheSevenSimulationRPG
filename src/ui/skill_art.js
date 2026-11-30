@@ -1,3 +1,6 @@
+/** 스킬의 이미지 연출 표 — 천구도 · 성당 유리 · 망령불이 쓴다. 다크 카툰 · 금속박 · 거친 잉크는 skill_art_legacy.js 의 표를 쓴다 (ADR-1448). */
+import { legacyArt } from './skill_art_legacy.js';
+
 /** 단일 다단은 타격마다 해당 칼날 또는 투사체 한 줄을 드러낸다. */
 const X_BLADES = [
     { mask: 'linear-gradient(45deg, transparent 33%, #000 41%, #000 55%, transparent 63%)', mx: '-14px', my: '-14px' },    // 「\」 — 왼쪽 위에서 그어 내린다
@@ -159,10 +162,35 @@ export const SKILL_ART = {
     pri_counter: { buff: { file: 'pri_counter', motion: 'burst', size: 132, duration: 560 } },
 };
 
-export const ART_STYLES = ['orrery', 'vitrail', 'wraith'];
-export const ART_DEFAULT = ART_STYLES[0];
+/* 다크 카툰 · 금속박 · 거친 잉크의 표 — 2026-11-26 그대로 · 다단 조각은 위의 것을 같이 쓴다 (ADR-1448) */
+const LEGACY_ART = legacyArt({ X_BLADES, THREE_ARROWS, TWO_SPEARS });
+
+/* 그림체 — 관전은 설정 탭이 고른 그림체로 서고(fx.js:fxArtStyle · ADR-0561), 도감의 이펙트 세그먼트는 같은 스킬을 그림체별로 견준다(§9-1 · ADR-0559).
+   버튼 · 탭 순서 = 앞 셋(`LEGACY_STYLES` · 표 LEGACY_ART · 파일 `<file>_<style>.webp`) → 뒤 셋(`FOLDER_STYLES` · 표 SKILL_ART · 파일 `<style>/<file>.webp`) ·
+   기본값 = 한 번도 안 고른 사람의 관전(다크 카툰 · ADR-0621 · ADR-1448) */
+const LEGACY_STYLES = ['darktoon', 'foil', 'roughink'];
+const FOLDER_STYLES = ['orrery', 'vitrail', 'wraith'];
+export const ART_STYLES = [...LEGACY_STYLES, ...FOLDER_STYLES];
+export const ART_DEFAULT = 'darktoon';
+/* 모으기의 기운 — 모으는 동안 쓰는 쪽 초상 둘레에서 안으로 빨려 든다(ADR-1252). 스킬마다가 아니라 시전 방식(`channel_charge`)이 부른다 · 그림체는 `chargeFile` */
 export const CHARGE_ART = { file: 'charge_gather', size: 80, duration: 1400 };
 
+const legacy = style => LEGACY_STYLES.includes(style);
+/* 앞 셋에서 그림체를 가려 그린 그림 — 파일 → 그 그림을 가진 그림체(`styles`) */
+const LEGACY_FILE_STYLES = new Map(Object.values(LEGACY_ART).flatMap(events =>
+    Object.values(events).flatMap(def => [def, def.then]).filter(def => def?.styles).map(def => [def.file, def.styles])));
+/** 그 그림체가 쓰는 연출 표 */
+export const artTable = style => legacy(style) ? LEGACY_ART : SKILL_ART;
+/** 그 그림체의 파일 이름 — 없는 그림체 · 그 그림체에 그림이 없는 그림은 null(부른 쪽이 기존 조각 조합을 쓴다) */
 export function artFile(file, style) {
-    return file && ART_STYLES.includes(style) ? `${style}/${file}` : null;
+    if (!file || !ART_STYLES.includes(style)) return null;
+    if (!legacy(style)) return `${style}/${file}`;
+    const available = LEGACY_FILE_STYLES.get(file);
+    return !available || available.includes(style) ? `${file}_${style}` : null;
 }
+/** 모으기 기운 그림 — 뒤 셋 · 거친 잉크는 제 판 · 다크 카툰 · 금속박은 금속박 한 장 (ADR-1270 · ADR-1379 · ADR-1448) */
+export const chargeFile = style => artFile(CHARGE_ART.file, legacy(style) && style !== 'roughink' ? 'foil' : style);
+/** 강화 · 회복 그림에 코드의 훑어 오름이 같이 서나 — 앞 셋만 (ADR-0551 · ADR-1448) */
+export const artSweeps = style => legacy(style);
+/** 그 그림체로 그 스킬을 대표하는 그림 한 장(표의 첫 사건) — 도감 「나란히 보기」의 큰 그림 · 없으면 null */
+export const artDrawing = (s, style) => artFile(Object.values(artTable(style)[s] ?? {})[0]?.file, style);

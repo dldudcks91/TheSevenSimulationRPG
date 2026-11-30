@@ -77,7 +77,7 @@ export const D = {
     makeRecipes: {},          // make_recipe.csv — {part: {mat, salvageMat}} · 연구소 대장간 줄 제작 · 강화 · 분해의 부위 재료 ⚠임시 (item_design §7-1 · R96 · R373 · 골드 · 개수 열 걷음 R574)
     potions: [],              // potion.csv — [{id, kind, tier, ko, en, heal, craftGold, startOwned(시작 개수)}] · CSV 행 순서 · 물약 단계 ⚠임시값 (battle_design §7-1 · item_design §7-4 · R103) · 만들 수 있는 단계는 대장간 랭크(R137)
     shrines: [],              // shrine.csv — [{id, sin, ko, en, fx:{stat: value}}] · shrine_id 로 묶음 · 첫 줄 순서 = 뽑기 순서 ⚠임시값 (base_expedition_design §1-2 · 2026-09-29)
-    tacticCards: [],          // tactic_card.csv 원시 행 — 작전 카드 11장(칸 · 죄종 · 규칙 · 수치) · 행 순서 = 굴림 순서 (정규화·검증은 game_logic/tactic.js · 2026-11-25 · R586)
+    tacticCards: [],          // tactic_card.csv 원시 행 — 작전 카드(태그 · 첫 카드 · 규칙 · 수치 — 죄종 없음 · R608) · 행 순서 = 굴림 순서 (정규화·검증은 game_logic/tactic.js · 2026-11-25 · R586)
     tacticOptions: [],        // tactic_option.csv 원시 행 — 1행 = 옵션 종류 하나(죄종 + 효과 + 능력치 + 기준값 + 배수 몫) · 작전 카드 옵션 줄의 풀 (tactic_card_design §5-2)
                               //   ~~tactic_slot.csv · tactic_condition.csv~~ — 2026-11-25 삭제(R586 — 칸 조건이 사라졌다)
     slots: [],                // equip_slot.csv — 장비 **부위** 8 [{id, ko, en, icon}] · part_order 순
@@ -624,9 +624,9 @@ export function tacticBalance(B) {
         lineRange: Object.fromEntries(Object.entries(byGrade('tactic_line_lo_')).map(([g, lo]) => [g, [lo, B[`tactic_line_hi_${g}`]]])),
         lineCount: B.tactic_line_count,
         slotCount: B.tactic_slot_count,                  // 칸 수 — 칸 번호 1 ~ n · 갈래 없음 (2026-11-27 · PLAN_tactic_tags D1)
-        // 인챈트 — 등급 걷기 몫 둘 · 비용 둘 (§5-3)
-        enchant: { stay: B.tactic_enchant_stay_pct, up: B.tactic_enchant_up_pct, gold: B.tactic_enchant_gold, shard: B.tactic_enchant_shard },
-        shards: byGrade('tactic_shard_'),                // 분해 조각 (§3-4)
+        // 인챈트 — 등급마다 오를 확률(레전더리 빼고 넷) · 내릴 확률 하나 · 카드 등급마다 골드 (§5-3 · R607 · R611)
+        enchant: { up: Object.fromEntries(['common', 'magic', 'rare', 'epic'].map(g => [g, B[`tactic_enchant_up_${g}`]])), down: B.tactic_enchant_down_pct, gold: byGrade('tactic_enchant_gold_') },
+        synth: { max: B.tactic_synth_max, ratio: B.tactic_synth_ratio },   // 합성 — 넣는 새 카드 수 상한 · 등급 점수 배수 (§3-4 · R611)
         drop: { elite: B.tactic_drop_elite_pct, boss: B.tactic_drop_boss_pct },   // 정예 · 스테이지보스 한 마리의 드랍 확률 (§3-2)
     };
 }
@@ -697,7 +697,7 @@ export function buildSystems(d, dev = {}) {
         // ~~classSkills · starterSkills~~ — 무기가 스킬을 안 담는다 (2026-09-29 · R179 · skill_design §2-1)
     });
     // 전술은 규칙만 든다(무상태) — 가방 · 칸에 무엇이 들었는지는 세이브가 들고 state 가 묻는다
-    // 표가 둘이다 — 작전 카드(칸 · 죄종 · 규칙 · 수치) · 옵션 풀(죄종 × 효과) · 등급 · 굴림 · 비용은 balance (tactic_card_design §3 · §5 · 2026-11-25 · R586)
+    // 표가 둘이다 — 작전 카드(태그 · 첫 카드 · 규칙 · 수치 — 죄종 없음 · R608) · 옵션 풀(죄종 × 효과 — 표 전체가 풀) · 등급 · 굴림 · 비용은 balance (tactic_card_design §3 · §5 · 2026-11-25 · R586)
     const tactic = createTacticSystem({ cards: d.tacticCards ?? [], options: d.tacticOptions ?? [], sins, ...tacticBalance(d.balance) });
     const places = new Set(Object.values(d.stages).map(s => `${s.chapter}-${s.stage_num}`));
     const stageTactics = new Map();

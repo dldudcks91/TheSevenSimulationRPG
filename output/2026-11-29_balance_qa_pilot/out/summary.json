@@ -1,0 +1,2221 @@
+{
+ "bronze": {
+  "lv": 5,
+  "N": 280,
+  "nFights": 22400,
+  "fps": 208.5,
+  "secMed": 21.5,
+  "secP90": 39.7,
+  "timeout": 0.004151785714285715,
+  "attackerWin": 0.5286,
+  "sideIndependent": 0.784,
+  "teamWr": {
+   "p10": 0.138,
+   "p50": 0.512,
+   "p90": 0.813
+  },
+  "compShare": 0.596,
+  "splitHalfR": 0.822,
+  "beta": {
+   "warrior": 0.188,
+   "knight": 0.23,
+   "mage": 0.154,
+   "archer": 0.256,
+   "priest": 0.004
+  },
+  "presence": {
+   "warrior": [
+    0.505,
+    0.497
+   ],
+   "knight": [
+    0.551,
+    0.462
+   ],
+   "mage": [
+    0.488,
+    0.509
+   ],
+   "archer": [
+    0.597,
+    0.427
+   ],
+   "priest": [
+    0.325,
+    0.631
+   ]
+  },
+  "frontN": {
+   "0": 0.455,
+   "1": 0.447,
+   "2": 0.528,
+   "3": 0.71
+  },
+  "dealtShare": {
+   "warrior": 0.332,
+   "knight": 0.345,
+   "mage": 0.467,
+   "archer": 0.446,
+   "priest": 0.045
+  },
+  "compTop": [
+   [
+    0.873,
+    "knight+knight+knight"
+   ],
+   [
+    0.764,
+    "knight+archer+archer"
+   ],
+   [
+    0.698,
+    "warrior+warrior+warrior"
+   ],
+   [
+    0.69,
+    "warrior+knight+archer"
+   ],
+   [
+    0.681,
+    "warrior+warrior+archer"
+   ]
+  ],
+  "compBottom": [
+   [
+    0.063,
+    "priest+priest+priest"
+   ],
+   [
+    0.125,
+    "warrior+priest+priest"
+   ],
+   [
+    0.173,
+    "knight+priest+priest"
+   ],
+   [
+    0.234,
+    "warrior+mage+priest"
+   ],
+   [
+    0.259,
+    "knight+mage+priest"
+   ]
+  ],
+  "compAll": {
+   "warrior+warrior+warrior": 0.698,
+   "warrior+warrior+knight": 0.623,
+   "warrior+warrior+mage": 0.559,
+   "warrior+warrior+archer": 0.681,
+   "warrior+warrior+priest": 0.277,
+   "warrior+knight+knight": 0.647,
+   "warrior+knight+mage": 0.603,
+   "warrior+knight+archer": 0.69,
+   "warrior+knight+priest": 0.323,
+   "warrior+mage+mage": 0.461,
+   "warrior+mage+archer": 0.596,
+   "warrior+mage+priest": 0.234,
+   "warrior+archer+archer": 0.638,
+   "warrior+archer+priest": 0.412,
+   "warrior+priest+priest": 0.125,
+   "knight+knight+knight": 0.873,
+   "knight+knight+mage": 0.592,
+   "knight+knight+archer": 0.647,
+   "knight+knight+priest": 0.375,
+   "knight+mage+mage": 0.492,
+   "knight+mage+archer": 0.604,
+   "knight+mage+priest": 0.259,
+   "knight+archer+archer": 0.764,
+   "knight+archer+priest": 0.603,
+   "knight+priest+priest": 0.173,
+   "mage+mage+mage": 0.504,
+   "mage+mage+archer": 0.607,
+   "mage+mage+priest": 0.27,
+   "mage+archer+archer": 0.673,
+   "mage+archer+priest": 0.477,
+   "mage+priest+priest": 0.387,
+   "archer+archer+archer": 0.673,
+   "archer+archer+priest": 0.621,
+   "archer+priest+priest": 0.273,
+   "priest+priest+priest": 0.063
+  },
+  "compSpread": [
+   0.063,
+   0.873
+  ],
+  "adv": null,
+  "innate": {
+   "warrior": {
+    "war_bash": [
+     0.12,
+     11
+    ],
+    "war_battlecry": [
+     -0.099,
+     19
+    ],
+    "war_battleorders": [
+     -0.019,
+     13
+    ],
+    "war_doubleswing": [
+     -0.082,
+     16
+    ],
+    "war_frenzy": [
+     -0.033,
+     14
+    ],
+    "war_ironskin": [
+     -0.011,
+     19
+    ],
+    "war_leap": [
+     0.012,
+     22
+    ],
+    "war_recovery": [
+     0.069,
+     21
+    ],
+    "war_shout": [
+     -0.002,
+     18
+    ],
+    "war_warcry": [
+     0.073,
+     15
+    ]
+   },
+   "knight": {
+    "kni_charge": [
+     0.005,
+     27
+    ],
+    "kni_defiance": [
+     -0.039,
+     10
+    ],
+    "kni_enchant": [
+     0.034,
+     18
+    ],
+    "kni_fanaticism": [
+     0.002,
+     21
+    ],
+    "kni_holyfire": [
+     0.052,
+     18
+    ],
+    "kni_holyshield": [
+     -0.041,
+     21
+    ],
+    "kni_might": [
+     -0.079,
+     11
+    ],
+    "kni_resistshield": [
+     -0.012,
+     18
+    ],
+    "kni_rush": [
+     0.017,
+     13
+    ],
+    "kni_sweep": [
+     0.035,
+     11
+    ]
+   },
+   "mage": {
+    "mag_chain": [
+     0.042,
+     32
+    ],
+    "mag_fireball": [
+     0.144,
+     19
+    ],
+    "mag_frostnova": [
+     -0.15,
+     35
+    ],
+    "mag_iceblast": [
+     -0.003,
+     33
+    ],
+    "mag_inferno": [
+     -0.103,
+     22
+    ],
+    "mag_lightning": [
+     0.131,
+     27
+    ]
+   },
+   "archer": {
+    "arc_coldarrow": [
+     0.07,
+     9
+    ],
+    "arc_eagleeye": [
+     -0.065,
+     14
+    ],
+    "arc_evade": [
+     -0.053,
+     50
+    ],
+    "arc_guided": [
+     0.114,
+     16
+    ],
+    "arc_multishot": [
+     0.024,
+     15
+    ],
+    "arc_pierce": [
+     -0.084,
+     13
+    ],
+    "arc_poison": [
+     0.059,
+     12
+    ],
+    "arc_quickhands": [
+     -0.01,
+     14
+    ],
+    "arc_rapid": [
+     0.077,
+     11
+    ],
+    "arc_snipe": [
+     0.032,
+     14
+    ]
+   },
+   "priest": {
+    "pri_bind": [
+     0.005,
+     23
+    ],
+    "pri_cure": [
+     0.068,
+     10
+    ],
+    "pri_doom": [
+     -0.096,
+     17
+    ],
+    "pri_grace": [
+     -0.005,
+     23
+    ],
+    "pri_haste": [
+     0.079,
+     16
+    ],
+    "pri_heal": [
+     0.106,
+     21
+    ],
+    "pri_judgment": [
+     -0.008,
+     17
+    ],
+    "pri_penitence": [
+     -0.067,
+     25
+    ],
+    "pri_regen": [
+     -0.046,
+     16
+    ]
+   }
+  }
+ },
+ "silver": {
+  "lv": 15,
+  "N": 280,
+  "nFights": 22400,
+  "fps": 130.2,
+  "secMed": 20.1,
+  "secP90": 42.6,
+  "timeout": 0.010089285714285714,
+  "attackerWin": 0.5291,
+  "sideIndependent": 0.786,
+  "teamWr": {
+   "p10": 0.159,
+   "p50": 0.516,
+   "p90": 0.819
+  },
+  "compShare": 0.42,
+  "splitHalfR": 0.753,
+  "beta": {
+   "warrior": 0.173,
+   "knight": 0.201,
+   "mage": 0.183,
+   "archer": 0.246,
+   "priest": 0.03
+  },
+  "presence": {
+   "warrior": [
+    0.508,
+    0.494
+   ],
+   "knight": [
+    0.527,
+    0.479
+   ],
+   "mage": [
+    0.512,
+    0.491
+   ],
+   "archer": [
+    0.583,
+    0.438
+   ],
+   "priest": [
+    0.357,
+    0.607
+   ]
+  },
+  "frontN": {
+   "0": 0.485,
+   "1": 0.474,
+   "2": 0.493,
+   "3": 0.632
+  },
+  "dealtShare": {
+   "warrior": 0.314,
+   "knight": 0.329,
+   "mage": 0.485,
+   "archer": 0.444,
+   "priest": 0.075
+  },
+  "compTop": [
+   [
+    0.772,
+    "warrior+knight+knight"
+   ],
+   [
+    0.688,
+    "mage+archer+archer"
+   ],
+   [
+    0.675,
+    "knight+archer+archer"
+   ],
+   [
+    0.669,
+    "archer+archer+archer"
+   ],
+   [
+    0.666,
+    "warrior+archer+archer"
+   ]
+  ],
+  "compBottom": [
+   [
+    0.15,
+    "knight+priest+priest"
+   ],
+   [
+    0.166,
+    "priest+priest+priest"
+   ],
+   [
+    0.188,
+    "warrior+priest+priest"
+   ],
+   [
+    0.218,
+    "warrior+warrior+priest"
+   ],
+   [
+    0.297,
+    "mage+priest+priest"
+   ]
+  ],
+  "compAll": {
+   "warrior+warrior+warrior": 0.512,
+   "warrior+warrior+knight": 0.599,
+   "warrior+warrior+mage": 0.611,
+   "warrior+warrior+archer": 0.617,
+   "warrior+warrior+priest": 0.218,
+   "warrior+knight+knight": 0.772,
+   "warrior+knight+mage": 0.554,
+   "warrior+knight+archer": 0.652,
+   "warrior+knight+priest": 0.299,
+   "warrior+mage+mage": 0.476,
+   "warrior+mage+archer": 0.556,
+   "warrior+mage+priest": 0.351,
+   "warrior+archer+archer": 0.666,
+   "warrior+archer+priest": 0.548,
+   "warrior+priest+priest": 0.188,
+   "knight+knight+knight": 0.644,
+   "knight+knight+mage": 0.561,
+   "knight+knight+archer": 0.58,
+   "knight+knight+priest": 0.349,
+   "knight+mage+mage": 0.58,
+   "knight+mage+archer": 0.558,
+   "knight+mage+priest": 0.383,
+   "knight+archer+archer": 0.675,
+   "knight+archer+priest": 0.555,
+   "knight+priest+priest": 0.15,
+   "mage+mage+mage": 0.611,
+   "mage+mage+archer": 0.566,
+   "mage+mage+priest": 0.44,
+   "mage+archer+archer": 0.688,
+   "mage+archer+priest": 0.451,
+   "mage+priest+priest": 0.297,
+   "archer+archer+archer": 0.669,
+   "archer+archer+priest": 0.611,
+   "archer+priest+priest": 0.349,
+   "priest+priest+priest": 0.166
+  },
+  "compSpread": [
+   0.15,
+   0.772
+  ],
+  "adv": null,
+  "innate": {
+   "warrior": {
+    "war_bash": [
+     0.037,
+     19
+    ],
+    "war_battlecry": [
+     -0.009,
+     21
+    ],
+    "war_battleorders": [
+     -0.085,
+     11
+    ],
+    "war_doubleswing": [
+     0.01,
+     15
+    ],
+    "war_frenzy": [
+     -0.007,
+     18
+    ],
+    "war_ironskin": [
+     0.033,
+     15
+    ],
+    "war_leap": [
+     0.051,
+     21
+    ],
+    "war_recovery": [
+     -0.04,
+     25
+    ],
+    "war_shout": [
+     0.039,
+     8
+    ],
+    "war_warcry": [
+     -0.033,
+     15
+    ]
+   },
+   "knight": {
+    "kni_charge": [
+     0.092,
+     17
+    ],
+    "kni_defiance": [
+     -0.054,
+     14
+    ],
+    "kni_enchant": [
+     0.069,
+     18
+    ],
+    "kni_fanaticism": [
+     -0.202,
+     17
+    ],
+    "kni_holyfire": [
+     0.004,
+     13
+    ],
+    "kni_holyshield": [
+     -0.03,
+     19
+    ],
+    "kni_might": [
+     -0.012,
+     13
+    ],
+    "kni_resistshield": [
+     0.056,
+     27
+    ],
+    "kni_rush": [
+     -0.043,
+     14
+    ],
+    "kni_sweep": [
+     0.072,
+     16
+    ]
+   },
+   "mage": {
+    "mag_chain": [
+     0.068,
+     26
+    ],
+    "mag_fireball": [
+     0.044,
+     35
+    ],
+    "mag_frostnova": [
+     -0.05,
+     27
+    ],
+    "mag_iceblast": [
+     -0.021,
+     28
+    ],
+    "mag_inferno": [
+     -0.056,
+     31
+    ],
+    "mag_lightning": [
+     0.017,
+     21
+    ]
+   },
+   "archer": {
+    "arc_coldarrow": [
+     -0.008,
+     10
+    ],
+    "arc_eagleeye": [
+     -0.06,
+     10
+    ],
+    "arc_evade": [
+     -0.034,
+     48
+    ],
+    "arc_guided": [
+     0.053,
+     7
+    ],
+    "arc_multishot": [
+     -0.015,
+     17
+    ],
+    "arc_pierce": [
+     0.033,
+     10
+    ],
+    "arc_poison": [
+     0.107,
+     16
+    ],
+    "arc_quickhands": [
+     -0.033,
+     14
+    ],
+    "arc_rapid": [
+     0.04,
+     18
+    ],
+    "arc_snipe": [
+     -0.006,
+     18
+    ]
+   },
+   "priest": {
+    "pri_bind": [
+     -0.027,
+     32
+    ],
+    "pri_cure": [
+     0.112,
+     16
+    ],
+    "pri_doom": [
+     -0.015,
+     15
+    ],
+    "pri_grace": [
+     0.027,
+     21
+    ],
+    "pri_haste": [
+     -0.033,
+     16
+    ],
+    "pri_heal": [
+     0.004,
+     17
+    ],
+    "pri_judgment": [
+     -0.011,
+     17
+    ],
+    "pri_penitence": [
+     -0.049,
+     19
+    ],
+    "pri_regen": [
+     0.02,
+     15
+    ]
+   }
+  }
+ },
+ "gold": {
+  "lv": 25,
+  "N": 280,
+  "nFights": 22400,
+  "fps": 119.9,
+  "secMed": 20.2,
+  "secP90": 45.1,
+  "timeout": 0.013214285714285715,
+  "attackerWin": 0.534,
+  "sideIndependent": 0.774,
+  "teamWr": {
+   "p10": 0.131,
+   "p50": 0.539,
+   "p90": 0.795
+  },
+  "compShare": 0.388,
+  "splitHalfR": 0.781,
+  "beta": {
+   "warrior": 0.19,
+   "knight": 0.181,
+   "mage": 0.208,
+   "archer": 0.212,
+   "priest": 0.042
+  },
+  "presence": {
+   "warrior": [
+    0.516,
+    0.488
+   ],
+   "knight": [
+    0.526,
+    0.481
+   ],
+   "mage": [
+    0.561,
+    0.454
+   ],
+   "archer": [
+    0.537,
+    0.472
+   ],
+   "priest": [
+    0.385,
+    0.586
+   ]
+  },
+  "frontN": {
+   "0": 0.472,
+   "1": 0.485,
+   "2": 0.517,
+   "3": 0.576
+  },
+  "dealtShare": {
+   "warrior": 0.299,
+   "knight": 0.342,
+   "mage": 0.5,
+   "archer": 0.44,
+   "priest": 0.045
+  },
+  "compTop": [
+   [
+    0.733,
+    "warrior+warrior+warrior"
+   ],
+   [
+    0.723,
+    "knight+mage+archer"
+   ],
+   [
+    0.699,
+    "mage+archer+archer"
+   ],
+   [
+    0.656,
+    "warrior+knight+mage"
+   ],
+   [
+    0.648,
+    "warrior+archer+archer"
+   ]
+  ],
+  "compBottom": [
+   [
+    0.116,
+    "priest+priest+priest"
+   ],
+   [
+    0.166,
+    "warrior+priest+priest"
+   ],
+   [
+    0.168,
+    "knight+priest+priest"
+   ],
+   [
+    0.3,
+    "warrior+warrior+priest"
+   ],
+   [
+    0.33,
+    "archer+priest+priest"
+   ]
+  ],
+  "compAll": {
+   "warrior+warrior+warrior": 0.733,
+   "warrior+warrior+knight": 0.555,
+   "warrior+warrior+mage": 0.6,
+   "warrior+warrior+archer": 0.487,
+   "warrior+warrior+priest": 0.3,
+   "warrior+knight+knight": 0.555,
+   "warrior+knight+mage": 0.656,
+   "warrior+knight+archer": 0.564,
+   "warrior+knight+priest": 0.52,
+   "warrior+mage+mage": 0.527,
+   "warrior+mage+archer": 0.581,
+   "warrior+mage+priest": 0.452,
+   "warrior+archer+archer": 0.648,
+   "warrior+archer+priest": 0.397,
+   "warrior+priest+priest": 0.166,
+   "knight+knight+knight": 0.463,
+   "knight+knight+mage": 0.552,
+   "knight+knight+archer": 0.447,
+   "knight+knight+priest": 0.53,
+   "knight+mage+mage": 0.633,
+   "knight+mage+archer": 0.723,
+   "knight+mage+priest": 0.506,
+   "knight+archer+archer": 0.642,
+   "knight+archer+priest": 0.373,
+   "knight+priest+priest": 0.168,
+   "mage+mage+mage": 0.465,
+   "mage+mage+archer": 0.563,
+   "mage+mage+priest": 0.6,
+   "mage+archer+archer": 0.699,
+   "mage+archer+priest": 0.513,
+   "mage+priest+priest": 0.345,
+   "archer+archer+archer": 0.632,
+   "archer+archer+priest": 0.463,
+   "archer+priest+priest": 0.33,
+   "priest+priest+priest": 0.116
+  },
+  "compSpread": [
+   0.116,
+   0.733
+  ],
+  "adv": null,
+  "innate": {
+   "warrior": {
+    "war_bash": [
+     0.014,
+     12
+    ],
+    "war_battlecry": [
+     -0.093,
+     7
+    ],
+    "war_battleorders": [
+     -0.004,
+     19
+    ],
+    "war_doubleswing": [
+     0.027,
+     20
+    ],
+    "war_frenzy": [
+     0.042,
+     10
+    ],
+    "war_ironskin": [
+     0.031,
+     21
+    ],
+    "war_leap": [
+     0.075,
+     16
+    ],
+    "war_recovery": [
+     -0.081,
+     13
+    ],
+    "war_shout": [
+     0.048,
+     19
+    ],
+    "war_warcry": [
+     -0.069,
+     31
+    ]
+   },
+   "knight": {
+    "kni_charge": [
+     -0.038,
+     21
+    ],
+    "kni_defiance": [
+     -0.013,
+     13
+    ],
+    "kni_enchant": [
+     0.007,
+     23
+    ],
+    "kni_fanaticism": [
+     0.078,
+     16
+    ],
+    "kni_holyfire": [
+     0.03,
+     13
+    ],
+    "kni_holyshield": [
+     0.024,
+     22
+    ],
+    "kni_might": [
+     0.007,
+     15
+    ],
+    "kni_resistshield": [
+     -0.137,
+     18
+    ],
+    "kni_rush": [
+     -0.03,
+     14
+    ],
+    "kni_sweep": [
+     0.11,
+     13
+    ]
+   },
+   "mage": {
+    "mag_chain": [
+     -0.018,
+     28
+    ],
+    "mag_fireball": [
+     0.047,
+     36
+    ],
+    "mag_frostnova": [
+     -0.069,
+     20
+    ],
+    "mag_iceblast": [
+     -0.036,
+     21
+    ],
+    "mag_inferno": [
+     -0.012,
+     31
+    ],
+    "mag_lightning": [
+     0.041,
+     32
+    ]
+   },
+   "archer": {
+    "arc_coldarrow": [
+     -0.023,
+     8
+    ],
+    "arc_eagleeye": [
+     -0.107,
+     17
+    ],
+    "arc_evade": [
+     -0.009,
+     49
+    ],
+    "arc_guided": [
+     0.112,
+     14
+    ],
+    "arc_multishot": [
+     0.11,
+     17
+    ],
+    "arc_pierce": [
+     -0.037,
+     16
+    ],
+    "arc_poison": [
+     0.062,
+     14
+    ],
+    "arc_quickhands": [
+     -0.085,
+     8
+    ],
+    "arc_rapid": [
+     -0.004,
+     10
+    ],
+    "arc_snipe": [
+     -0.037,
+     15
+    ]
+   },
+   "priest": {
+    "pri_bind": [
+     0.001,
+     25
+    ],
+    "pri_cure": [
+     0.085,
+     21
+    ],
+    "pri_doom": [
+     -0.099,
+     22
+    ],
+    "pri_grace": [
+     0.06,
+     20
+    ],
+    "pri_haste": [
+     -0.017,
+     7
+    ],
+    "pri_heal": [
+     0.015,
+     18
+    ],
+    "pri_judgment": [
+     -0.02,
+     13
+    ],
+    "pri_penitence": [
+     0.007,
+     30
+    ],
+    "pri_regen": [
+     -0.076,
+     12
+    ]
+   }
+  }
+ },
+ "platinum": {
+  "lv": 35,
+  "N": 280,
+  "nFights": 22400,
+  "fps": 143.3,
+  "secMed": 14.4,
+  "secP90": 33.6,
+  "timeout": 0.004866071428571429,
+  "attackerWin": 0.544,
+  "sideIndependent": 0.777,
+  "teamWr": {
+   "p10": 0.159,
+   "p50": 0.506,
+   "p90": 0.832
+  },
+  "compShare": 0.418,
+  "splitHalfR": 0.596,
+  "beta": {
+   "warrior": 0.182,
+   "knight": 0.155,
+   "mage": 0.267,
+   "archer": 0.162,
+   "priest": 0.066
+  },
+  "presence": {
+   "warrior": [
+    0.504,
+    0.497
+   ],
+   "knight": [
+    0.496,
+    0.503
+   ],
+   "mage": [
+    0.628,
+    0.404
+   ],
+   "archer": [
+    0.491,
+    0.507
+   ],
+   "priest": [
+    0.399,
+    0.576
+   ]
+  },
+  "frontN": {
+   "0": 0.494,
+   "1": 0.49,
+   "2": 0.534,
+   "3": 0.469
+  },
+  "dealtShare": {
+   "warrior": 0.298,
+   "knight": 0.315,
+   "mage": 0.517,
+   "archer": 0.387,
+   "priest": 0.122
+  },
+  "compTop": [
+   [
+    0.82,
+    "knight+mage+mage"
+   ],
+   [
+    0.816,
+    "warrior+mage+mage"
+   ],
+   [
+    0.756,
+    "warrior+warrior+mage"
+   ],
+   [
+    0.754,
+    "mage+archer+archer"
+   ],
+   [
+    0.695,
+    "knight+knight+mage"
+   ]
+  ],
+  "compBottom": [
+   [
+    0.154,
+    "priest+priest+priest"
+   ],
+   [
+    0.186,
+    "knight+priest+priest"
+   ],
+   [
+    0.248,
+    "warrior+priest+priest"
+   ],
+   [
+    0.308,
+    "warrior+archer+priest"
+   ],
+   [
+    0.341,
+    "knight+archer+priest"
+   ]
+  ],
+  "compAll": {
+   "warrior+warrior+warrior": 0.602,
+   "warrior+warrior+knight": 0.531,
+   "warrior+warrior+mage": 0.756,
+   "warrior+warrior+archer": 0.48,
+   "warrior+warrior+priest": 0.407,
+   "warrior+knight+knight": 0.377,
+   "warrior+knight+mage": 0.594,
+   "warrior+knight+archer": 0.434,
+   "warrior+knight+priest": 0.499,
+   "warrior+mage+mage": 0.816,
+   "warrior+mage+archer": 0.553,
+   "warrior+mage+priest": 0.5,
+   "warrior+archer+archer": 0.448,
+   "warrior+archer+priest": 0.308,
+   "warrior+priest+priest": 0.248,
+   "knight+knight+knight": 0.366,
+   "knight+knight+mage": 0.695,
+   "knight+knight+archer": 0.523,
+   "knight+knight+priest": 0.418,
+   "knight+mage+mage": 0.82,
+   "knight+mage+archer": 0.664,
+   "knight+mage+priest": 0.522,
+   "knight+archer+archer": 0.473,
+   "knight+archer+priest": 0.341,
+   "knight+priest+priest": 0.186,
+   "mage+mage+mage": 0.549,
+   "mage+mage+archer": 0.584,
+   "mage+mage+priest": 0.586,
+   "mage+archer+archer": 0.754,
+   "mage+archer+priest": 0.512,
+   "mage+priest+priest": 0.511,
+   "archer+archer+archer": 0.498,
+   "archer+archer+priest": 0.343,
+   "archer+priest+priest": 0.449,
+   "priest+priest+priest": 0.154
+  },
+  "compSpread": [
+   0.154,
+   0.82
+  ],
+  "adv": {
+   "barbarian": {
+    "beta": 0.164,
+    "n": 63
+   },
+   "berserker": {
+    "beta": 0.177,
+    "n": 54
+   },
+   "bishop": {
+    "beta": 0.124,
+    "n": 49
+   },
+   "black_priest": {
+    "beta": 0.057,
+    "n": 56
+   },
+   "bowmaster": {
+    "beta": 0.125,
+    "n": 54
+   },
+   "crusader": {
+    "beta": 0.153,
+    "n": 54
+   },
+   "fire_mage": {
+    "beta": 0.232,
+    "n": 70
+   },
+   "frost_mage": {
+    "beta": 0.271,
+    "n": 49
+   },
+   "guardian": {
+    "beta": 0.152,
+    "n": 63
+   },
+   "monk": {
+    "beta": 0.034,
+    "n": 63
+   },
+   "paladin": {
+    "beta": 0.148,
+    "n": 51
+   },
+   "ranger": {
+    "beta": 0.215,
+    "n": 57
+   },
+   "sniper": {
+    "beta": 0.144,
+    "n": 57
+   },
+   "thunder_mage": {
+    "beta": 0.318,
+    "n": 49
+   },
+   "vanguard": {
+    "beta": 0.214,
+    "n": 51
+   }
+  },
+  "innate": {
+   "warrior": {
+    "war_bash": [
+     0.017,
+     22
+    ],
+    "war_battlecry": [
+     -0.004,
+     16
+    ],
+    "war_battleorders": [
+     0.037,
+     19
+    ],
+    "war_doubleswing": [
+     0.018,
+     18
+    ],
+    "war_frenzy": [
+     0.021,
+     10
+    ],
+    "war_ironskin": [
+     -0.026,
+     14
+    ],
+    "war_leap": [
+     0.075,
+     18
+    ],
+    "war_recovery": [
+     0.007,
+     20
+    ],
+    "war_shout": [
+     -0.09,
+     11
+    ],
+    "war_warcry": [
+     -0.084,
+     20
+    ]
+   },
+   "knight": {
+    "kni_charge": [
+     0.124,
+     10
+    ],
+    "kni_defiance": [
+     -0.024,
+     20
+    ],
+    "kni_enchant": [
+     -0.006,
+     24
+    ],
+    "kni_fanaticism": [
+     -0.014,
+     12
+    ],
+    "kni_holyfire": [
+     0.043,
+     20
+    ],
+    "kni_holyshield": [
+     0.008,
+     17
+    ],
+    "kni_might": [
+     -0.046,
+     15
+    ],
+    "kni_resistshield": [
+     -0.087,
+     17
+    ],
+    "kni_rush": [
+     0.007,
+     14
+    ],
+    "kni_sweep": [
+     0.033,
+     19
+    ]
+   },
+   "mage": {
+    "mag_chain": [
+     -0.008,
+     22
+    ],
+    "mag_fireball": [
+     0.061,
+     30
+    ],
+    "mag_frostnova": [
+     0.029,
+     23
+    ],
+    "mag_iceblast": [
+     -0.05,
+     28
+    ],
+    "mag_inferno": [
+     -0.092,
+     25
+    ],
+    "mag_lightning": [
+     0.034,
+     40
+    ]
+   },
+   "archer": {
+    "arc_coldarrow": [
+     0.055,
+     13
+    ],
+    "arc_eagleeye": [
+     -0.09,
+     11
+    ],
+    "arc_evade": [
+     0.012,
+     48
+    ],
+    "arc_guided": [
+     -0.089,
+     8
+    ],
+    "arc_multishot": [
+     0.12,
+     15
+    ],
+    "arc_pierce": [
+     0.028,
+     22
+    ],
+    "arc_poison": [
+     0.088,
+     14
+    ],
+    "arc_quickhands": [
+     -0.125,
+     14
+    ],
+    "arc_rapid": [
+     -0.036,
+     9
+    ],
+    "arc_snipe": [
+     -0.083,
+     14
+    ]
+   },
+   "priest": {
+    "pri_bind": [
+     0.021,
+     18
+    ],
+    "pri_cure": [
+     0.01,
+     19
+    ],
+    "pri_doom": [
+     -0.038,
+     17
+    ],
+    "pri_grace": [
+     -0.104,
+     13
+    ],
+    "pri_haste": [
+     0.009,
+     15
+    ],
+    "pri_heal": [
+     -0.009,
+     23
+    ],
+    "pri_judgment": [
+     0.044,
+     15
+    ],
+    "pri_penitence": [
+     0.066,
+     31
+    ],
+    "pri_regen": [
+     -0.069,
+     17
+    ]
+   }
+  }
+ },
+ "diamond": {
+  "lv": 45,
+  "N": 280,
+  "nFights": 22400,
+  "fps": 137.3,
+  "secMed": 14.3,
+  "secP90": 35.4,
+  "timeout": 0.007410714285714286,
+  "attackerWin": 0.5391,
+  "sideIndependent": 0.777,
+  "teamWr": {
+   "p10": 0.156,
+   "p50": 0.509,
+   "p90": 0.82
+  },
+  "compShare": 0.377,
+  "splitHalfR": 0.698,
+  "beta": {
+   "warrior": 0.169,
+   "knight": 0.154,
+   "mage": 0.276,
+   "archer": 0.122,
+   "priest": 0.113
+  },
+  "presence": {
+   "warrior": [
+    0.499,
+    0.5
+   ],
+   "knight": [
+    0.479,
+    0.516
+   ],
+   "mage": [
+    0.639,
+    0.396
+   ],
+   "archer": [
+    0.461,
+    0.529
+   ],
+   "priest": [
+    0.447,
+    0.54
+   ]
+  },
+  "frontN": {
+   "0": 0.512,
+   "1": 0.493,
+   "2": 0.512,
+   "3": 0.465
+  },
+  "dealtShare": {
+   "warrior": 0.268,
+   "knight": 0.319,
+   "mage": 0.525,
+   "archer": 0.404,
+   "priest": 0.134
+  },
+  "compTop": [
+   [
+    0.804,
+    "warrior+warrior+mage"
+   ],
+   [
+    0.782,
+    "warrior+mage+mage"
+   ],
+   [
+    0.759,
+    "knight+knight+mage"
+   ],
+   [
+    0.7,
+    "mage+mage+archer"
+   ],
+   [
+    0.695,
+    "knight+mage+mage"
+   ]
+  ],
+  "compBottom": [
+   [
+    0.241,
+    "knight+priest+priest"
+   ],
+   [
+    0.299,
+    "knight+knight+priest"
+   ],
+   [
+    0.317,
+    "warrior+priest+priest"
+   ],
+   [
+    0.323,
+    "warrior+archer+priest"
+   ],
+   [
+    0.326,
+    "archer+priest+priest"
+   ]
+  ],
+  "compAll": {
+   "warrior+warrior+warrior": 0.448,
+   "warrior+warrior+knight": 0.51,
+   "warrior+warrior+mage": 0.804,
+   "warrior+warrior+archer": 0.461,
+   "warrior+warrior+priest": 0.4,
+   "warrior+knight+knight": 0.459,
+   "warrior+knight+mage": 0.545,
+   "warrior+knight+archer": 0.398,
+   "warrior+knight+priest": 0.387,
+   "warrior+mage+mage": 0.782,
+   "warrior+mage+archer": 0.64,
+   "warrior+mage+priest": 0.684,
+   "warrior+archer+archer": 0.333,
+   "warrior+archer+priest": 0.323,
+   "warrior+priest+priest": 0.317,
+   "knight+knight+knight": 0.442,
+   "knight+knight+mage": 0.759,
+   "knight+knight+archer": 0.553,
+   "knight+knight+priest": 0.299,
+   "knight+mage+mage": 0.695,
+   "knight+mage+archer": 0.497,
+   "knight+mage+priest": 0.542,
+   "knight+archer+archer": 0.342,
+   "knight+archer+priest": 0.518,
+   "knight+priest+priest": 0.241,
+   "mage+mage+mage": 0.561,
+   "mage+mage+archer": 0.7,
+   "mage+mage+priest": 0.677,
+   "mage+archer+archer": 0.485,
+   "mage+archer+priest": 0.543,
+   "mage+priest+priest": 0.668,
+   "archer+archer+archer": 0.377,
+   "archer+archer+priest": 0.412,
+   "archer+priest+priest": 0.326,
+   "priest+priest+priest": 0.369
+  },
+  "compSpread": [
+   0.241,
+   0.804
+  ],
+  "adv": {
+   "barbarian": {
+    "beta": 0.166,
+    "n": 45
+   },
+   "berserker": {
+    "beta": 0.146,
+    "n": 61
+   },
+   "bishop": {
+    "beta": 0.163,
+    "n": 56
+   },
+   "black_priest": {
+    "beta": 0.088,
+    "n": 57
+   },
+   "bowmaster": {
+    "beta": 0.073,
+    "n": 52
+   },
+   "crusader": {
+    "beta": 0.199,
+    "n": 59
+   },
+   "fire_mage": {
+    "beta": 0.22,
+    "n": 54
+   },
+   "frost_mage": {
+    "beta": 0.288,
+    "n": 54
+   },
+   "guardian": {
+    "beta": 0.149,
+    "n": 47
+   },
+   "monk": {
+    "beta": 0.076,
+    "n": 55
+   },
+   "paladin": {
+    "beta": 0.117,
+    "n": 62
+   },
+   "ranger": {
+    "beta": 0.189,
+    "n": 55
+   },
+   "sniper": {
+    "beta": 0.101,
+    "n": 61
+   },
+   "thunder_mage": {
+    "beta": 0.324,
+    "n": 60
+   },
+   "vanguard": {
+    "beta": 0.194,
+    "n": 62
+   }
+  },
+  "innate": {
+   "warrior": {
+    "war_bash": [
+     0.1,
+     13
+    ],
+    "war_battlecry": [
+     -0.068,
+     15
+    ],
+    "war_battleorders": [
+     0.071,
+     23
+    ],
+    "war_doubleswing": [
+     0.011,
+     20
+    ],
+    "war_frenzy": [
+     -0.093,
+     17
+    ],
+    "war_ironskin": [
+     0.053,
+     17
+    ],
+    "war_leap": [
+     -0.044,
+     21
+    ],
+    "war_recovery": [
+     -0.004,
+     16
+    ],
+    "war_shout": [
+     0.022,
+     14
+    ],
+    "war_warcry": [
+     -0.063,
+     12
+    ]
+   },
+   "knight": {
+    "kni_charge": [
+     -0.052,
+     15
+    ],
+    "kni_defiance": [
+     -0.019,
+     19
+    ],
+    "kni_enchant": [
+     -0.032,
+     13
+    ],
+    "kni_fanaticism": [
+     0.004,
+     17
+    ],
+    "kni_holyfire": [
+     -0.028,
+     25
+    ],
+    "kni_holyshield": [
+     0.036,
+     21
+    ],
+    "kni_might": [
+     0.03,
+     18
+    ],
+    "kni_resistshield": [
+     -0.028,
+     12
+    ],
+    "kni_rush": [
+     0.043,
+     15
+    ],
+    "kni_sweep": [
+     0.045,
+     13
+    ]
+   },
+   "mage": {
+    "mag_chain": [
+     0.0,
+     38
+    ],
+    "mag_fireball": [
+     -0.001,
+     29
+    ],
+    "mag_frostnova": [
+     -0.047,
+     32
+    ],
+    "mag_iceblast": [
+     -0.022,
+     24
+    ],
+    "mag_inferno": [
+     0.004,
+     20
+    ],
+    "mag_lightning": [
+     0.079,
+     25
+    ]
+   },
+   "archer": {
+    "arc_coldarrow": [
+     -0.025,
+     9
+    ],
+    "arc_eagleeye": [
+     -0.061,
+     6
+    ],
+    "arc_evade": [
+     0.024,
+     54
+    ],
+    "arc_guided": [
+     0.022,
+     10
+    ],
+    "arc_multishot": [
+     0.079,
+     21
+    ],
+    "arc_pierce": [
+     0.061,
+     16
+    ],
+    "arc_poison": [
+     -0.086,
+     14
+    ],
+    "arc_quickhands": [
+     -0.112,
+     11
+    ],
+    "arc_rapid": [
+     -0.064,
+     15
+    ],
+    "arc_snipe": [
+     -0.016,
+     12
+    ]
+   },
+   "priest": {
+    "pri_bind": [
+     0.024,
+     17
+    ],
+    "pri_cure": [
+     0.114,
+     16
+    ],
+    "pri_doom": [
+     -0.184,
+     11
+    ],
+    "pri_grace": [
+     -0.142,
+     22
+    ],
+    "pri_haste": [
+     -0.115,
+     14
+    ],
+    "pri_heal": [
+     0.047,
+     17
+    ],
+    "pri_judgment": [
+     0.006,
+     19
+    ],
+    "pri_penitence": [
+     0.13,
+     36
+    ],
+    "pri_regen": [
+     -0.066,
+     16
+    ]
+   }
+  }
+ },
+ "champion": {
+  "lv": 50,
+  "N": 280,
+  "nFights": 22400,
+  "fps": 151.4,
+  "secMed": 13.3,
+  "secP90": 33.0,
+  "timeout": 0.004464285714285714,
+  "attackerWin": 0.5467,
+  "sideIndependent": 0.767,
+  "teamWr": {
+   "p10": 0.15,
+   "p50": 0.519,
+   "p90": 0.812
+  },
+  "compShare": 0.387,
+  "splitHalfR": 0.554,
+  "beta": {
+   "warrior": 0.169,
+   "knight": 0.16,
+   "mage": 0.276,
+   "archer": 0.136,
+   "priest": 0.091
+  },
+  "presence": {
+   "warrior": [
+    0.5,
+    0.5
+   ],
+   "knight": [
+    0.477,
+    0.517
+   ],
+   "mage": [
+    0.631,
+    0.402
+   ],
+   "archer": [
+    0.472,
+    0.521
+   ],
+   "priest": [
+    0.431,
+    0.552
+   ]
+  },
+  "frontN": {
+   "0": 0.515,
+   "1": 0.481,
+   "2": 0.514,
+   "3": 0.49
+  },
+  "dealtShare": {
+   "warrior": 0.277,
+   "knight": 0.319,
+   "mage": 0.522,
+   "archer": 0.388,
+   "priest": 0.143
+  },
+  "compTop": [
+   [
+    0.722,
+    "warrior+mage+mage"
+   ],
+   [
+    0.713,
+    "warrior+warrior+mage"
+   ],
+   [
+    0.702,
+    "knight+mage+mage"
+   ],
+   [
+    0.7,
+    "mage+mage+priest"
+   ],
+   [
+    0.689,
+    "mage+mage+mage"
+   ]
+  ],
+  "compBottom": [
+   [
+    0.201,
+    "warrior+archer+priest"
+   ],
+   [
+    0.208,
+    "knight+priest+priest"
+   ],
+   [
+    0.238,
+    "priest+priest+priest"
+   ],
+   [
+    0.325,
+    "knight+archer+priest"
+   ],
+   [
+    0.327,
+    "warrior+priest+priest"
+   ]
+  ],
+  "compAll": {
+   "warrior+warrior+warrior": 0.404,
+   "warrior+warrior+knight": 0.482,
+   "warrior+warrior+mage": 0.713,
+   "warrior+warrior+archer": 0.584,
+   "warrior+warrior+priest": 0.489,
+   "warrior+knight+knight": 0.509,
+   "warrior+knight+mage": 0.5,
+   "warrior+knight+archer": 0.376,
+   "warrior+knight+priest": 0.439,
+   "warrior+mage+mage": 0.722,
+   "warrior+mage+archer": 0.654,
+   "warrior+mage+priest": 0.622,
+   "warrior+archer+archer": 0.479,
+   "warrior+archer+priest": 0.201,
+   "warrior+priest+priest": 0.327,
+   "knight+knight+knight": 0.566,
+   "knight+knight+mage": 0.666,
+   "knight+knight+archer": 0.48,
+   "knight+knight+priest": 0.377,
+   "knight+mage+mage": 0.702,
+   "knight+mage+archer": 0.668,
+   "knight+mage+priest": 0.485,
+   "knight+archer+archer": 0.377,
+   "knight+archer+priest": 0.325,
+   "knight+priest+priest": 0.208,
+   "mage+mage+mage": 0.689,
+   "mage+mage+archer": 0.608,
+   "mage+mage+priest": 0.7,
+   "mage+archer+archer": 0.495,
+   "mage+archer+priest": 0.665,
+   "mage+priest+priest": 0.576,
+   "archer+archer+archer": 0.362,
+   "archer+archer+priest": 0.478,
+   "archer+priest+priest": 0.336,
+   "priest+priest+priest": 0.238
+  },
+  "compSpread": [
+   0.201,
+   0.722
+  ],
+  "adv": {
+   "barbarian": {
+    "beta": 0.166,
+    "n": 58
+   },
+   "berserker": {
+    "beta": 0.123,
+    "n": 54
+   },
+   "bishop": {
+    "beta": 0.159,
+    "n": 53
+   },
+   "black_priest": {
+    "beta": 0.096,
+    "n": 64
+   },
+   "bowmaster": {
+    "beta": 0.145,
+    "n": 48
+   },
+   "crusader": {
+    "beta": 0.176,
+    "n": 58
+   },
+   "fire_mage": {
+    "beta": 0.209,
+    "n": 41
+   },
+   "frost_mage": {
+    "beta": 0.284,
+    "n": 70
+   },
+   "guardian": {
+    "beta": 0.134,
+    "n": 49
+   },
+   "monk": {
+    "beta": 0.022,
+    "n": 51
+   },
+   "paladin": {
+    "beta": 0.174,
+    "n": 61
+   },
+   "ranger": {
+    "beta": 0.139,
+    "n": 66
+   },
+   "sniper": {
+    "beta": 0.125,
+    "n": 54
+   },
+   "thunder_mage": {
+    "beta": 0.315,
+    "n": 57
+   },
+   "vanguard": {
+    "beta": 0.203,
+    "n": 56
+   }
+  },
+  "innate": {
+   "warrior": {
+    "war_bash": [
+     0.031,
+     16
+    ],
+    "war_battlecry": [
+     0.071,
+     13
+    ],
+    "war_battleorders": [
+     0.035,
+     18
+    ],
+    "war_doubleswing": [
+     0.077,
+     19
+    ],
+    "war_frenzy": [
+     -0.062,
+     18
+    ],
+    "war_ironskin": [
+     -0.04,
+     19
+    ],
+    "war_leap": [
+     0.061,
+     18
+    ],
+    "war_recovery": [
+     -0.109,
+     15
+    ],
+    "war_shout": [
+     0.026,
+     11
+    ],
+    "war_warcry": [
+     -0.067,
+     21
+    ]
+   },
+   "knight": {
+    "kni_charge": [
+     0.033,
+     15
+    ],
+    "kni_defiance": [
+     -0.028,
+     11
+    ],
+    "kni_enchant": [
+     0.023,
+     25
+    ],
+    "kni_fanaticism": [
+     -0.092,
+     19
+    ],
+    "kni_holyfire": [
+     -0.073,
+     16
+    ],
+    "kni_holyshield": [
+     -0.039,
+     22
+    ],
+    "kni_might": [
+     0.043,
+     21
+    ],
+    "kni_resistshield": [
+     0.032,
+     14
+    ],
+    "kni_rush": [
+     0.078,
+     8
+    ],
+    "kni_sweep": [
+     0.06,
+     17
+    ]
+   },
+   "mage": {
+    "mag_chain": [
+     -0.018,
+     26
+    ],
+    "mag_fireball": [
+     0.055,
+     28
+    ],
+    "mag_frostnova": [
+     -0.017,
+     30
+    ],
+    "mag_iceblast": [
+     -0.004,
+     27
+    ],
+    "mag_inferno": [
+     -0.107,
+     24
+    ],
+    "mag_lightning": [
+     0.064,
+     33
+    ]
+   },
+   "archer": {
+    "arc_coldarrow": [
+     0.024,
+     15
+    ],
+    "arc_eagleeye": [
+     -0.041,
+     14
+    ],
+    "arc_evade": [
+     0.009,
+     48
+    ],
+    "arc_guided": [
+     -0.07,
+     11
+    ],
+    "arc_multishot": [
+     0.077,
+     21
+    ],
+    "arc_pierce": [
+     0.076,
+     15
+    ],
+    "arc_poison": [
+     -0.104,
+     15
+    ],
+    "arc_quickhands": [
+     -0.08,
+     8
+    ],
+    "arc_rapid": [
+     -0.05,
+     9
+    ],
+    "arc_snipe": [
+     0.037,
+     12
+    ]
+   },
+   "priest": {
+    "pri_bind": [
+     0.063,
+     20
+    ],
+    "pri_cure": [
+     0.005,
+     17
+    ],
+    "pri_doom": [
+     0.03,
+     22
+    ],
+    "pri_grace": [
+     -0.03,
+     17
+    ],
+    "pri_haste": [
+     -0.124,
+     12
+    ],
+    "pri_heal": [
+     0.071,
+     13
+    ],
+    "pri_judgment": [
+     -0.056,
+     15
+    ],
+    "pri_penitence": [
+     0.07,
+     34
+    ],
+    "pri_regen": [
+     -0.137,
+     18
+    ]
+   }
+  }
+ },
+ "_rankStability": {
+  "bronze->silver": 0.856,
+  "silver->gold": 0.573,
+  "gold->platinum": 0.657,
+  "platinum->diamond": 0.769,
+  "diamond->champion": 0.845,
+  "bronze->champion": 0.057
+ }
+}

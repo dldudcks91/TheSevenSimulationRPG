@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 SOURCE = Path(__file__).resolve().parent
 SRC = SOURCE.parents[3]
 STYLES = ("orrery", "vitrail", "wraith")
+ALL_STYLES = ("darktoon", "foil", "roughink") + STYLES  # in-game order (ADR-1448)
 
 
 def verify(url):
@@ -78,8 +79,8 @@ def verify(url):
         for skill in ("war_doubleswing", "pri_resurrection", "mon_swarm", "mag_meteor"):
             select.select_option(skill)
             page.wait_for_function("() => document.querySelectorAll('.cx-fx .unit img.fx-skill-stamp').length >= 3")
-            assert page.locator(".cx-fx .unit").count() == 3
-            assert page.locator(".cx-fx-drawing").count() == 3
+            assert page.locator(".cx-fx .unit").count() == len(ALL_STYLES)
+            assert page.locator(".cx-fx-drawing").count() == len(ALL_STYLES)
         page.locator(".dp-btn").click()
         panel = page.locator(".dp-panel")
         panel.get_by_role("button", name="연출", exact=True).click()

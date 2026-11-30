@@ -1,0 +1,1286 @@
+{
+ "bronze": {
+  "lv": 5,
+  "mismatchTeams": 0,
+  "nFights": 22400,
+  "fightMs": 166561,
+  "buildMs": 8401,
+  "base": {
+   "secMed": 21.5,
+   "timeout": 0.0042,
+   "attackerWin": 0.5286,
+   "sideIndependent": 0.784,
+   "compShare": 0.596,
+   "splitHalfR": 0.822,
+   "compSpread": [
+    0.063,
+    0.873
+   ],
+   "beta": {
+    "warrior": 0.188,
+    "knight": 0.23,
+    "mage": 0.154,
+    "archer": 0.256,
+    "priest": 0.004
+   },
+   "sinBeta": {
+    "wrath": 0.162,
+    "envy": 0.158,
+    "greed": 0.136,
+    "sloth": 0.167,
+    "gluttony": 0.173,
+    "lust": 0.179,
+    "pride": 0.195
+   },
+   "adv": null
+  },
+  "opt": {
+   "secMed": 17.0,
+   "timeout": 0.0042,
+   "attackerWin": 0.5382,
+   "sideIndependent": 0.772,
+   "compShare": 0.68,
+   "splitHalfR": 0.874,
+   "compSpread": [
+    0.077,
+    0.866
+   ],
+   "beta": {
+    "warrior": 0.189,
+    "knight": 0.231,
+    "mage": 0.161,
+    "archer": 0.259,
+    "priest": -0.007
+   },
+   "sinBeta": {
+    "wrath": 0.151,
+    "envy": 0.166,
+    "greed": 0.116,
+    "sloth": 0.169,
+    "gluttony": 0.195,
+    "lust": 0.19,
+    "pride": 0.184
+   },
+   "adv": null
+  },
+  "compRankBaseVsOpt": 0.952,
+  "gearUp": {
+   "warrior": {
+    "hp": 0.998,
+    "dps": 1.459
+   },
+   "knight": {
+    "hp": 0.99,
+    "dps": 1.426
+   },
+   "mage": {
+    "hp": 1.034,
+    "dps": 1.455
+   },
+   "archer": {
+    "hp": 1.02,
+    "dps": 1.447
+   },
+   "priest": {
+    "hp": 1.024,
+    "dps": 1.577
+   }
+  },
+  "ownSin": {
+   "base": 0.59,
+   "opt": 5.23,
+   "opt6": 0.871,
+   "base6": 0.0
+  },
+  "ownBySin": {
+   "wrath": 6.0,
+   "envy": 6.0,
+   "greed": 6.0,
+   "sloth": 6.0,
+   "gluttony": 6.0,
+   "lust": 6.0,
+   "pride": 0.0
+  },
+  "sinRanks": {
+   "base": 0.0,
+   "opt": 0.0
+  },
+  "compMoveTop": [
+   [
+    0.109,
+    "mage+archer+priest"
+   ],
+   [
+    0.08,
+    "knight+knight+archer"
+   ],
+   [
+    0.071,
+    "warrior+mage+mage"
+   ],
+   [
+    0.07,
+    "warrior+warrior+warrior"
+   ],
+   [
+    0.046,
+    "mage+mage+archer"
+   ]
+  ],
+  "compMoveBottom": [
+   [
+    -0.152,
+    "mage+priest+priest"
+   ],
+   [
+    -0.067,
+    "warrior+warrior+archer"
+   ],
+   [
+    -0.055,
+    "warrior+mage+priest"
+   ],
+   [
+    -0.052,
+    "warrior+knight+mage"
+   ],
+   [
+    -0.042,
+    "archer+archer+priest"
+   ]
+  ],
+  "optTop": [
+   [
+    0.866,
+    "knight+knight+knight"
+   ],
+   [
+    0.767,
+    "warrior+warrior+warrior"
+   ],
+   [
+    0.727,
+    "knight+knight+archer"
+   ],
+   [
+    0.723,
+    "knight+archer+archer"
+   ],
+   [
+    0.696,
+    "warrior+knight+archer"
+   ]
+  ],
+  "optBottom": [
+   [
+    0.077,
+    "priest+priest+priest"
+   ],
+   [
+    0.099,
+    "warrior+priest+priest"
+   ],
+   [
+    0.171,
+    "knight+priest+priest"
+   ],
+   [
+    0.179,
+    "warrior+mage+priest"
+   ],
+   [
+    0.235,
+    "mage+priest+priest"
+   ]
+  ]
+ },
+ "silver": {
+  "lv": 15,
+  "mismatchTeams": 0,
+  "nFights": 22400,
+  "fightMs": 233459,
+  "buildMs": 15934,
+  "base": {
+   "secMed": 20.1,
+   "timeout": 0.0101,
+   "attackerWin": 0.5291,
+   "sideIndependent": 0.786,
+   "compShare": 0.42,
+   "splitHalfR": 0.753,
+   "compSpread": [
+    0.15,
+    0.772
+   ],
+   "beta": {
+    "warrior": 0.173,
+    "knight": 0.201,
+    "mage": 0.183,
+    "archer": 0.246,
+    "priest": 0.03
+   },
+   "sinBeta": {
+    "wrath": 0.18,
+    "envy": 0.165,
+    "greed": 0.153,
+    "sloth": 0.146,
+    "gluttony": 0.209,
+    "lust": 0.155,
+    "pride": 0.157
+   },
+   "adv": null
+  },
+  "opt": {
+   "secMed": 14.7,
+   "timeout": 0.0058,
+   "attackerWin": 0.5456,
+   "sideIndependent": 0.764,
+   "compShare": 0.526,
+   "splitHalfR": 0.845,
+   "compSpread": [
+    0.062,
+    0.777
+   ],
+   "beta": {
+    "warrior": 0.188,
+    "knight": 0.192,
+    "mage": 0.186,
+    "archer": 0.255,
+    "priest": 0.012
+   },
+   "sinBeta": {
+    "wrath": 0.159,
+    "envy": 0.169,
+    "greed": 0.133,
+    "sloth": 0.166,
+    "gluttony": 0.211,
+    "lust": 0.17,
+    "pride": 0.16
+   },
+   "adv": null
+  },
+  "compRankBaseVsOpt": 0.89,
+  "gearUp": {
+   "warrior": {
+    "hp": 1.066,
+    "dps": 1.418
+   },
+   "knight": {
+    "hp": 1.057,
+    "dps": 1.458
+   },
+   "mage": {
+    "hp": 0.992,
+    "dps": 1.545
+   },
+   "archer": {
+    "hp": 0.977,
+    "dps": 1.662
+   },
+   "priest": {
+    "hp": 0.97,
+    "dps": 1.759
+   }
+  },
+  "ownSin": {
+   "base": 0.84,
+   "opt": 5.39,
+   "opt6": 0.877,
+   "base6": 0.0
+  },
+  "ownBySin": {
+   "wrath": 6.0,
+   "envy": 6.0,
+   "greed": 6.0,
+   "sloth": 6.0,
+   "gluttony": 6.0,
+   "lust": 6.0,
+   "pride": 1.0
+  },
+  "sinRanks": {
+   "base": 2.46,
+   "opt": 2.55
+  },
+  "compMoveTop": [
+   [
+    0.128,
+    "mage+archer+priest"
+   ],
+   [
+    0.114,
+    "warrior+mage+priest"
+   ],
+   [
+    0.089,
+    "mage+archer+archer"
+   ],
+   [
+    0.07,
+    "warrior+warrior+warrior"
+   ],
+   [
+    0.069,
+    "knight+mage+archer"
+   ]
+  ],
+  "compMoveBottom": [
+   [
+    -0.116,
+    "warrior+knight+knight"
+   ],
+   [
+    -0.11,
+    "knight+mage+priest"
+   ],
+   [
+    -0.104,
+    "priest+priest+priest"
+   ],
+   [
+    -0.089,
+    "knight+knight+knight"
+   ],
+   [
+    -0.088,
+    "mage+mage+mage"
+   ]
+  ],
+  "optTop": [
+   [
+    0.777,
+    "mage+archer+archer"
+   ],
+   [
+    0.693,
+    "archer+archer+archer"
+   ],
+   [
+    0.686,
+    "knight+archer+archer"
+   ],
+   [
+    0.675,
+    "warrior+warrior+archer"
+   ],
+   [
+    0.669,
+    "warrior+knight+archer"
+   ]
+  ],
+  "optBottom": [
+   [
+    0.062,
+    "priest+priest+priest"
+   ],
+   [
+    0.158,
+    "knight+priest+priest"
+   ],
+   [
+    0.187,
+    "warrior+priest+priest"
+   ],
+   [
+    0.239,
+    "warrior+warrior+priest"
+   ],
+   [
+    0.256,
+    "mage+priest+priest"
+   ]
+  ]
+ },
+ "gold": {
+  "lv": 25,
+  "mismatchTeams": 0,
+  "nFights": 22400,
+  "fightMs": 278576,
+  "buildMs": 18397,
+  "base": {
+   "secMed": 20.2,
+   "timeout": 0.0132,
+   "attackerWin": 0.534,
+   "sideIndependent": 0.774,
+   "compShare": 0.388,
+   "splitHalfR": 0.781,
+   "compSpread": [
+    0.116,
+    0.733
+   ],
+   "beta": {
+    "warrior": 0.19,
+    "knight": 0.181,
+    "mage": 0.208,
+    "archer": 0.212,
+    "priest": 0.042
+   },
+   "sinBeta": {
+    "wrath": 0.179,
+    "envy": 0.175,
+    "greed": 0.152,
+    "sloth": 0.138,
+    "gluttony": 0.202,
+    "lust": 0.146,
+    "pride": 0.178
+   },
+   "adv": null
+  },
+  "opt": {
+   "secMed": 15.0,
+   "timeout": 0.0089,
+   "attackerWin": 0.5435,
+   "sideIndependent": 0.769,
+   "compShare": 0.474,
+   "splitHalfR": 0.808,
+   "compSpread": [
+    0.064,
+    0.732
+   ],
+   "beta": {
+    "warrior": 0.198,
+    "knight": 0.156,
+    "mage": 0.22,
+    "archer": 0.221,
+    "priest": 0.037
+   },
+   "sinBeta": {
+    "wrath": 0.164,
+    "envy": 0.179,
+    "greed": 0.128,
+    "sloth": 0.171,
+    "gluttony": 0.206,
+    "lust": 0.154,
+    "pride": 0.164
+   },
+   "adv": null
+  },
+  "compRankBaseVsOpt": 0.889,
+  "gearUp": {
+   "warrior": {
+    "hp": 1.063,
+    "dps": 1.442
+   },
+   "knight": {
+    "hp": 1.053,
+    "dps": 1.352
+   },
+   "mage": {
+    "hp": 0.973,
+    "dps": 1.605
+   },
+   "archer": {
+    "hp": 0.967,
+    "dps": 1.682
+   },
+   "priest": {
+    "hp": 0.974,
+    "dps": 1.762
+   }
+  },
+  "ownSin": {
+   "base": 1.02,
+   "opt": 5.3,
+   "opt6": 0.86,
+   "base6": 0.0
+  },
+  "ownBySin": {
+   "wrath": 6.0,
+   "envy": 6.0,
+   "greed": 6.0,
+   "sloth": 6.0,
+   "gluttony": 6.0,
+   "lust": 6.0,
+   "pride": 1.0
+  },
+  "sinRanks": {
+   "base": 5.0,
+   "opt": 7.13
+  },
+  "compMoveTop": [
+   [
+    0.181,
+    "warrior+mage+mage"
+   ],
+   [
+    0.113,
+    "warrior+warrior+priest"
+   ],
+   [
+    0.095,
+    "warrior+warrior+mage"
+   ],
+   [
+    0.062,
+    "archer+archer+archer"
+   ],
+   [
+    0.06,
+    "knight+mage+mage"
+   ]
+  ],
+  "compMoveBottom": [
+   [
+    -0.142,
+    "warrior+knight+knight"
+   ],
+   [
+    -0.097,
+    "mage+mage+mage"
+   ],
+   [
+    -0.084,
+    "warrior+knight+archer"
+   ],
+   [
+    -0.077,
+    "warrior+knight+mage"
+   ],
+   [
+    -0.068,
+    "knight+knight+priest"
+   ]
+  ],
+  "optTop": [
+   [
+    0.732,
+    "knight+mage+archer"
+   ],
+   [
+    0.728,
+    "mage+archer+archer"
+   ],
+   [
+    0.708,
+    "warrior+mage+mage"
+   ],
+   [
+    0.702,
+    "warrior+warrior+warrior"
+   ],
+   [
+    0.695,
+    "warrior+warrior+mage"
+   ]
+  ],
+  "optBottom": [
+   [
+    0.064,
+    "priest+priest+priest"
+   ],
+   [
+    0.171,
+    "knight+priest+priest"
+   ],
+   [
+    0.183,
+    "warrior+priest+priest"
+   ],
+   [
+    0.28,
+    "archer+priest+priest"
+   ],
+   [
+    0.329,
+    "mage+priest+priest"
+   ]
+  ]
+ },
+ "platinum": {
+  "lv": 35,
+  "mismatchTeams": 0,
+  "nFights": 22400,
+  "fightMs": 269865,
+  "buildMs": 20469,
+  "base": {
+   "secMed": 14.4,
+   "timeout": 0.0049,
+   "attackerWin": 0.544,
+   "sideIndependent": 0.777,
+   "compShare": 0.418,
+   "splitHalfR": 0.596,
+   "compSpread": [
+    0.154,
+    0.82
+   ],
+   "beta": {
+    "warrior": 0.182,
+    "knight": 0.155,
+    "mage": 0.267,
+    "archer": 0.162,
+    "priest": 0.066
+   },
+   "sinBeta": {
+    "wrath": 0.165,
+    "envy": 0.192,
+    "greed": 0.138,
+    "sloth": 0.186,
+    "gluttony": 0.164,
+    "lust": 0.134,
+    "pride": 0.183
+   },
+   "adv": {
+    "barbarian": 0.164,
+    "berserker": 0.177,
+    "bishop": 0.124,
+    "black_priest": 0.057,
+    "bowmaster": 0.125,
+    "crusader": 0.153,
+    "fire_mage": 0.232,
+    "frost_mage": 0.271,
+    "guardian": 0.152,
+    "monk": 0.034,
+    "paladin": 0.148,
+    "ranger": 0.215,
+    "sniper": 0.144,
+    "thunder_mage": 0.318,
+    "vanguard": 0.214
+   }
+  },
+  "opt": {
+   "secMed": 12.1,
+   "timeout": 0.004,
+   "attackerWin": 0.5482,
+   "sideIndependent": 0.767,
+   "compShare": 0.454,
+   "splitHalfR": 0.72,
+   "compSpread": [
+    0.143,
+    0.814
+   ],
+   "beta": {
+    "warrior": 0.19,
+    "knight": 0.143,
+    "mage": 0.259,
+    "archer": 0.172,
+    "priest": 0.07
+   },
+   "sinBeta": {
+    "wrath": 0.188,
+    "envy": 0.194,
+    "greed": 0.127,
+    "sloth": 0.168,
+    "gluttony": 0.157,
+    "lust": 0.152,
+    "pride": 0.176
+   },
+   "adv": {
+    "barbarian": 0.187,
+    "berserker": 0.16,
+    "bishop": 0.155,
+    "black_priest": 0.054,
+    "bowmaster": 0.161,
+    "crusader": 0.152,
+    "fire_mage": 0.213,
+    "frost_mage": 0.303,
+    "guardian": 0.128,
+    "monk": 0.022,
+    "paladin": 0.136,
+    "ranger": 0.191,
+    "sniper": 0.163,
+    "thunder_mage": 0.289,
+    "vanguard": 0.224
+   }
+  },
+  "compRankBaseVsOpt": 0.885,
+  "gearUp": {
+   "warrior": {
+    "hp": 1.089,
+    "dps": 1.415
+   },
+   "knight": {
+    "hp": 1.098,
+    "dps": 1.373
+   },
+   "mage": {
+    "hp": 1.026,
+    "dps": 1.527
+   },
+   "archer": {
+    "hp": 1.026,
+    "dps": 1.687
+   },
+   "priest": {
+    "hp": 1.028,
+    "dps": 1.744
+   }
+  },
+  "ownSin": {
+   "base": 1.34,
+   "opt": 5.55,
+   "opt6": 0.85,
+   "base6": 0.0
+  },
+  "ownBySin": {
+   "wrath": 6.0,
+   "envy": 6.0,
+   "greed": 6.0,
+   "sloth": 6.0,
+   "gluttony": 6.0,
+   "lust": 6.0,
+   "pride": 3.0
+  },
+  "sinRanks": {
+   "base": 5.0,
+   "opt": 9.24
+  },
+  "compMoveTop": [
+   [
+    0.091,
+    "warrior+mage+priest"
+   ],
+   [
+    0.088,
+    "archer+archer+archer"
+   ],
+   [
+    0.083,
+    "warrior+priest+priest"
+   ],
+   [
+    0.082,
+    "knight+archer+priest"
+   ],
+   [
+    0.07,
+    "warrior+warrior+archer"
+   ]
+  ],
+  "compMoveBottom": [
+   [
+    -0.1,
+    "mage+mage+priest"
+   ],
+   [
+    -0.093,
+    "archer+priest+priest"
+   ],
+   [
+    -0.089,
+    "knight+knight+knight"
+   ],
+   [
+    -0.084,
+    "mage+archer+priest"
+   ],
+   [
+    -0.077,
+    "knight+knight+archer"
+   ]
+  ],
+  "optTop": [
+   [
+    0.814,
+    "knight+mage+mage"
+   ],
+   [
+    0.795,
+    "warrior+mage+mage"
+   ],
+   [
+    0.785,
+    "warrior+warrior+mage"
+   ],
+   [
+    0.755,
+    "mage+archer+archer"
+   ],
+   [
+    0.687,
+    "knight+knight+mage"
+   ]
+  ],
+  "optBottom": [
+   [
+    0.143,
+    "priest+priest+priest"
+   ],
+   [
+    0.215,
+    "knight+priest+priest"
+   ],
+   [
+    0.252,
+    "warrior+archer+priest"
+   ],
+   [
+    0.277,
+    "knight+knight+knight"
+   ],
+   [
+    0.331,
+    "warrior+priest+priest"
+   ]
+  ]
+ },
+ "diamond": {
+  "lv": 45,
+  "mismatchTeams": 0,
+  "nFights": 22400,
+  "fightMs": 281452,
+  "buildMs": 21949,
+  "base": {
+   "secMed": 14.3,
+   "timeout": 0.0074,
+   "attackerWin": 0.5391,
+   "sideIndependent": 0.777,
+   "compShare": 0.377,
+   "splitHalfR": 0.698,
+   "compSpread": [
+    0.241,
+    0.804
+   ],
+   "beta": {
+    "warrior": 0.169,
+    "knight": 0.154,
+    "mage": 0.276,
+    "archer": 0.122,
+    "priest": 0.113
+   },
+   "sinBeta": {
+    "wrath": 0.152,
+    "envy": 0.178,
+    "greed": 0.158,
+    "sloth": 0.175,
+    "gluttony": 0.186,
+    "lust": 0.193,
+    "pride": 0.123
+   },
+   "adv": {
+    "barbarian": 0.166,
+    "berserker": 0.146,
+    "bishop": 0.163,
+    "black_priest": 0.088,
+    "bowmaster": 0.073,
+    "crusader": 0.199,
+    "fire_mage": 0.22,
+    "frost_mage": 0.288,
+    "guardian": 0.149,
+    "monk": 0.076,
+    "paladin": 0.117,
+    "ranger": 0.189,
+    "sniper": 0.101,
+    "thunder_mage": 0.324,
+    "vanguard": 0.194
+   }
+  },
+  "opt": {
+   "secMed": 12.3,
+   "timeout": 0.0032,
+   "attackerWin": 0.5482,
+   "sideIndependent": 0.778,
+   "compShare": 0.422,
+   "splitHalfR": 0.742,
+   "compSpread": [
+    0.244,
+    0.816
+   ],
+   "beta": {
+    "warrior": 0.179,
+    "knight": 0.146,
+    "mage": 0.264,
+    "archer": 0.152,
+    "priest": 0.092
+   },
+   "sinBeta": {
+    "wrath": 0.15,
+    "envy": 0.187,
+    "greed": 0.147,
+    "sloth": 0.201,
+    "gluttony": 0.183,
+    "lust": 0.174,
+    "pride": 0.127
+   },
+   "adv": {
+    "barbarian": 0.191,
+    "berserker": 0.154,
+    "bishop": 0.133,
+    "black_priest": 0.094,
+    "bowmaster": 0.11,
+    "crusader": 0.198,
+    "fire_mage": 0.191,
+    "frost_mage": 0.305,
+    "guardian": 0.15,
+    "monk": 0.034,
+    "paladin": 0.096,
+    "ranger": 0.226,
+    "sniper": 0.123,
+    "thunder_mage": 0.302,
+    "vanguard": 0.195
+   }
+  },
+  "compRankBaseVsOpt": 0.86,
+  "gearUp": {
+   "warrior": {
+    "hp": 1.111,
+    "dps": 1.445
+   },
+   "knight": {
+    "hp": 1.102,
+    "dps": 1.381
+   },
+   "mage": {
+    "hp": 0.996,
+    "dps": 1.572
+   },
+   "archer": {
+    "hp": 1.01,
+    "dps": 1.741
+   },
+   "priest": {
+    "hp": 1.01,
+    "dps": 1.842
+   }
+  },
+  "ownSin": {
+   "base": 1.58,
+   "opt": 5.85,
+   "opt6": 0.85,
+   "base6": 0.002
+  },
+  "ownBySin": {
+   "wrath": 6.0,
+   "envy": 6.0,
+   "greed": 6.0,
+   "sloth": 6.0,
+   "gluttony": 6.0,
+   "lust": 6.0,
+   "pride": 5.0
+  },
+  "sinRanks": {
+   "base": 5.02,
+   "opt": 13.5
+  },
+  "compMoveTop": [
+   [
+    0.148,
+    "mage+archer+archer"
+   ],
+   [
+    0.141,
+    "archer+archer+priest"
+   ],
+   [
+    0.122,
+    "archer+archer+archer"
+   ],
+   [
+    0.102,
+    "knight+archer+archer"
+   ],
+   [
+    0.078,
+    "warrior+knight+mage"
+   ]
+  ],
+  "compMoveBottom": [
+   [
+    -0.155,
+    "mage+priest+priest"
+   ],
+   [
+    -0.115,
+    "mage+mage+priest"
+   ],
+   [
+    -0.107,
+    "knight+knight+archer"
+   ],
+   [
+    -0.107,
+    "priest+priest+priest"
+   ],
+   [
+    -0.099,
+    "knight+knight+knight"
+   ]
+  ],
+  "optTop": [
+   [
+    0.816,
+    "warrior+mage+mage"
+   ],
+   [
+    0.788,
+    "warrior+warrior+mage"
+   ],
+   [
+    0.774,
+    "knight+knight+mage"
+   ],
+   [
+    0.746,
+    "knight+mage+mage"
+   ],
+   [
+    0.716,
+    "warrior+mage+priest"
+   ]
+  ],
+  "optBottom": [
+   [
+    0.244,
+    "archer+priest+priest"
+   ],
+   [
+    0.252,
+    "knight+priest+priest"
+   ],
+   [
+    0.263,
+    "priest+priest+priest"
+   ],
+   [
+    0.277,
+    "knight+knight+priest"
+   ],
+   [
+    0.305,
+    "warrior+archer+archer"
+   ]
+  ]
+ },
+ "champion": {
+  "lv": 50,
+  "mismatchTeams": 0,
+  "nFights": 22400,
+  "fightMs": 242706,
+  "buildMs": 24213,
+  "base": {
+   "secMed": 13.3,
+   "timeout": 0.0045,
+   "attackerWin": 0.5467,
+   "sideIndependent": 0.767,
+   "compShare": 0.387,
+   "splitHalfR": 0.554,
+   "compSpread": [
+    0.201,
+    0.722
+   ],
+   "beta": {
+    "warrior": 0.169,
+    "knight": 0.16,
+    "mage": 0.276,
+    "archer": 0.136,
+    "priest": 0.091
+   },
+   "sinBeta": {
+    "wrath": 0.125,
+    "envy": 0.164,
+    "greed": 0.197,
+    "sloth": 0.197,
+    "gluttony": 0.133,
+    "lust": 0.171,
+    "pride": 0.173
+   },
+   "adv": {
+    "barbarian": 0.166,
+    "berserker": 0.123,
+    "bishop": 0.159,
+    "black_priest": 0.096,
+    "bowmaster": 0.145,
+    "crusader": 0.176,
+    "fire_mage": 0.209,
+    "frost_mage": 0.284,
+    "guardian": 0.134,
+    "monk": 0.022,
+    "paladin": 0.174,
+    "ranger": 0.139,
+    "sniper": 0.125,
+    "thunder_mage": 0.315,
+    "vanguard": 0.203
+   }
+  },
+  "opt": {
+   "secMed": 11.2,
+   "timeout": 0.0015,
+   "attackerWin": 0.547,
+   "sideIndependent": 0.765,
+   "compShare": 0.416,
+   "splitHalfR": 0.563,
+   "compSpread": [
+    0.154,
+    0.745
+   ],
+   "beta": {
+    "warrior": 0.195,
+    "knight": 0.146,
+    "mage": 0.26,
+    "archer": 0.165,
+    "priest": 0.069
+   },
+   "sinBeta": {
+    "wrath": 0.113,
+    "envy": 0.182,
+    "greed": 0.189,
+    "sloth": 0.177,
+    "gluttony": 0.114,
+    "lust": 0.183,
+    "pride": 0.196
+   },
+   "adv": {
+    "barbarian": 0.211,
+    "berserker": 0.131,
+    "bishop": 0.093,
+    "black_priest": 0.092,
+    "bowmaster": 0.187,
+    "crusader": 0.178,
+    "fire_mage": 0.218,
+    "frost_mage": 0.28,
+    "guardian": 0.126,
+    "monk": 0.017,
+    "paladin": 0.134,
+    "ranger": 0.151,
+    "sniper": 0.162,
+    "thunder_mage": 0.269,
+    "vanguard": 0.227
+   }
+  },
+  "compRankBaseVsOpt": 0.793,
+  "gearUp": {
+   "warrior": {
+    "hp": 1.109,
+    "dps": 1.352
+   },
+   "knight": {
+    "hp": 1.105,
+    "dps": 1.367
+   },
+   "mage": {
+    "hp": 1.018,
+    "dps": 1.597
+   },
+   "archer": {
+    "hp": 1.009,
+    "dps": 1.714
+   },
+   "priest": {
+    "hp": 1.005,
+    "dps": 1.814
+   }
+  },
+  "ownSin": {
+   "base": 1.85,
+   "opt": 6.0,
+   "opt6": 1.0,
+   "base6": 0.002
+  },
+  "ownBySin": {
+   "wrath": 6.0,
+   "envy": 6.0,
+   "greed": 6.0,
+   "sloth": 6.0,
+   "gluttony": 6.0,
+   "lust": 6.0,
+   "pride": 6.0
+  },
+  "sinRanks": {
+   "base": 5.02,
+   "opt": 15.0
+  },
+  "compMoveTop": [
+   [
+    0.215,
+    "archer+archer+archer"
+   ],
+   [
+    0.189,
+    "warrior+warrior+warrior"
+   ],
+   [
+    0.139,
+    "mage+archer+archer"
+   ],
+   [
+    0.126,
+    "warrior+knight+mage"
+   ],
+   [
+    0.067,
+    "knight+archer+priest"
+   ]
+  ],
+  "compMoveBottom": [
+   [
+    -0.169,
+    "knight+knight+knight"
+   ],
+   [
+    -0.168,
+    "mage+mage+priest"
+   ],
+   [
+    -0.157,
+    "mage+priest+priest"
+   ],
+   [
+    -0.104,
+    "warrior+knight+knight"
+   ],
+   [
+    -0.098,
+    "mage+mage+mage"
+   ]
+  ],
+  "optTop": [
+   [
+    0.745,
+    "knight+mage+mage"
+   ],
+   [
+    0.744,
+    "warrior+warrior+mage"
+   ],
+   [
+    0.743,
+    "warrior+mage+mage"
+   ],
+   [
+    0.707,
+    "knight+mage+archer"
+   ],
+   [
+    0.647,
+    "warrior+mage+archer"
+   ]
+  ],
+  "optBottom": [
+   [
+    0.154,
+    "priest+priest+priest"
+   ],
+   [
+    0.219,
+    "warrior+archer+priest"
+   ],
+   [
+    0.237,
+    "knight+priest+priest"
+   ],
+   [
+    0.271,
+    "archer+priest+priest"
+   ],
+   [
+    0.312,
+    "warrior+knight+archer"
+   ]
+  ]
+ },
+ "_rankStability": {
+  "base": {
+   "bronze->silver": 0.856,
+   "silver->gold": 0.573,
+   "gold->platinum": 0.657,
+   "platinum->diamond": 0.769,
+   "diamond->champion": 0.845,
+   "bronze->champion": 0.057
+  },
+  "opt": {
+   "bronze->silver": 0.801,
+   "silver->gold": 0.643,
+   "gold->platinum": 0.778,
+   "platinum->diamond": 0.825,
+   "diamond->champion": 0.822,
+   "bronze->champion": 0.177
+  }
+ }
+}

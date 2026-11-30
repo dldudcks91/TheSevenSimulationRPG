@@ -1,0 +1,1109 @@
+{
+ "skill_ladder": {
+  "per_step": [
+   1,
+   3,
+   10,
+   20,
+   50,
+   100,
+   300,
+   1000,
+   3000
+  ],
+  "cum_to_lv": {
+   "Lv2": 1,
+   "Lv3": 4,
+   "Lv4": 14,
+   "Lv5": 34,
+   "Lv6": 84,
+   "Lv7": 184,
+   "Lv8": 484,
+   "Lv9": 1484,
+   "Lv10": 4484
+  }
+ },
+ "xp_cum": {
+  "1->10": 23080,
+  "1->20": 214990,
+  "1->25": 656130,
+  "1->28": 1281520,
+  "1->30": 1865410,
+  "1->40": 6908310,
+  "1->45": 11611000,
+  "1->50": 18846670
+ },
+ "xp_need": {
+  "5": 2520,
+  "10": 5770,
+  "15": 17610,
+  "20": 53750,
+  "25": 164040,
+  "28": 279370,
+  "30": 331920,
+  "35": 510710,
+  "40": 785780,
+  "45": 1209030,
+  "49": 1706640
+ },
+ "building_total": {
+  "gold": 555600,
+  "iron_ore": 2390,
+  "timber": 2390
+ },
+ "building_by_chapter": {
+  "1": {
+   "gold": 9600,
+   "iron_ore": 60,
+   "timber": 60
+  },
+  "2": {
+   "gold": 18000,
+   "iron_ore": 180,
+   "timber": 180
+  },
+  "2N": {
+   "gold": 96000,
+   "iron_ore": 300,
+   "timber": 300
+  },
+  "3": {
+   "gold": 48000,
+   "iron_ore": 415,
+   "timber": 415
+  },
+  "4": {
+   "gold": 72000,
+   "iron_ore": 475,
+   "timber": 475
+  },
+  "4N": {
+   "gold": 192000,
+   "iron_ore": 360,
+   "timber": 360
+  },
+  "5": {
+   "gold": 120000,
+   "iron_ore": 600,
+   "timber": 600
+  }
+ },
+ "lab_research_by_line_rank": {
+  "res": {
+   "1": {
+    "gold": 1000,
+    "herb": 15,
+    "min": 50.0
+   },
+   "2": {
+    "gold": 2500,
+    "herb": 21,
+    "min": 118.0
+   },
+   "3": {
+    "gold": 3150,
+    "herb": 33,
+    "min": 137.2
+   },
+   "4": {
+    "gold": 4725,
+    "herb": 48,
+    "min": 192.07999999999996
+   },
+   "5": {
+    "gold": 7089,
+    "herb": 69,
+    "min": 268.9119999999999
+   },
+   "6": {
+    "gold": 7595,
+    "herb": 105,
+    "min": 268.9119999999999
+   },
+   "7": {
+    "gold": 11394,
+    "herb": 156,
+    "min": 376.4767999999999
+   }
+  },
+  "visit": {
+   "1": {
+    "gold": 900,
+    "herb": 0,
+    "min": 70.0
+   },
+   "2": {
+    "gold": 1350,
+    "herb": 0,
+    "min": 105.0
+   },
+   "3": {
+    "gold": 7625,
+    "herb": 0,
+    "min": 442.5
+   },
+   "4": {
+    "gold": 9439,
+    "herb": 0,
+    "min": 438.75
+   },
+   "5": {
+    "gold": 4557,
+    "herb": 0,
+    "min": 354.375
+   },
+   "6": {
+    "gold": 6837,
+    "herb": 0,
+    "min": 531.5625
+   },
+   "7": {
+    "gold": 10254,
+    "herb": 0,
+    "min": 797.34375
+   }
+  },
+  "train": {
+   "2": {
+    "gold": 750,
+    "herb": 0,
+    "min": 48.0
+   },
+   "3": {
+    "gold": 675,
+    "herb": 0,
+    "min": 39.199999999999996
+   },
+   "4": {
+    "gold": 13013,
+    "herb": 0,
+    "min": 542.38
+   },
+   "5": {
+    "gold": 1519,
+    "herb": 0,
+    "min": 76.83199999999998
+   },
+   "6": {
+    "gold": 2279,
+    "herb": 0,
+    "min": 107.56479999999996
+   },
+   "7": {
+    "gold": 3418,
+    "herb": 0,
+    "min": 150.59071999999995
+   }
+  },
+  "gamble": {
+   "1": {
+    "gold": 300,
+    "herb": 0,
+    "min": 20.0
+   },
+   "2": {
+    "gold": 1450,
+    "herb": 0,
+    "min": 76.0
+   },
+   "3": {
+    "gold": 1575,
+    "herb": 0,
+    "min": 78.39999999999999
+   },
+   "4": {
+    "gold": 2363,
+    "herb": 0,
+    "min": 109.75999999999998
+   },
+   "5": {
+    "gold": 3544,
+    "herb": 0,
+    "min": 153.66399999999996
+   },
+   "6": {
+    "gold": 5317,
+    "herb": 0,
+    "min": 215.12959999999993
+   },
+   "7": {
+    "gold": 7975,
+    "herb": 0,
+    "min": 301.1814399999999
+   }
+  },
+  "lib": {
+   "1": {
+    "gold": 300,
+    "herb": 0,
+    "min": 20.0
+   },
+   "2": {
+    "gold": 1450,
+    "herb": 0,
+    "min": 76.0
+   },
+   "3": {
+    "gold": 1575,
+    "herb": 0,
+    "min": 78.39999999999999
+   },
+   "4": {
+    "gold": 2363,
+    "herb": 0,
+    "min": 109.75999999999998
+   },
+   "5": {
+    "gold": 3544,
+    "herb": 0,
+    "min": 153.66399999999996
+   },
+   "6": {
+    "gold": 5317,
+    "herb": 0,
+    "min": 215.12959999999993
+   },
+   "7": {
+    "gold": 7975,
+    "herb": 0,
+    "min": 301.1814399999999
+   }
+  },
+  "forge": {
+   "3": {
+    "gold": 1900,
+    "herb": 0,
+    "min": 142.5
+   },
+   "4": {
+    "gold": 7850,
+    "herb": 0,
+    "min": 588.75
+   },
+   "5": {
+    "gold": 6075,
+    "herb": 0,
+    "min": 455.625
+   },
+   "6": {
+    "gold": 3038,
+    "herb": 0,
+    "min": 227.8125
+   }
+  }
+ },
+ "lab_research_by_rank": {
+  "1": {
+   "gold": 2500,
+   "herb": 15,
+   "min": 160.0
+  },
+  "2": {
+   "gold": 7500,
+   "herb": 21,
+   "min": 423.0
+  },
+  "3": {
+   "gold": 16500,
+   "herb": 33,
+   "min": 918.2
+  },
+  "4": {
+   "gold": 39753,
+   "herb": 48,
+   "min": 1981.48
+  },
+  "5": {
+   "gold": 26328,
+   "herb": 69,
+   "min": 1463.072
+  },
+  "6": {
+   "gold": 30383,
+   "herb": 105,
+   "min": 1566.1109999999999
+  },
+  "7": {
+   "gold": 41016,
+   "herb": 156,
+   "min": 1926.7741499999995
+  }
+ },
+ "upgrade_cost": {
+  "5": [
+   {
+    "up": 0,
+    "mat": 1.0,
+    "dust": 1.0,
+    "gold": 758
+   },
+   {
+    "up": 1,
+    "mat": 2.0,
+    "dust": 2.0,
+    "gold": 1023
+   },
+   {
+    "up": 2,
+    "mat": 3.0,
+    "dust": 3.0,
+    "gold": 1381
+   },
+   {
+    "up": 3,
+    "mat": 4.0,
+    "dust": 4.0,
+    "gold": 1864
+   },
+   {
+    "up": 4,
+    "mat": 5.0,
+    "dust": 5.0,
+    "gold": 2516
+   },
+   {
+    "up": 5,
+    "mat": 6.0,
+    "dust": 6.0,
+    "gold": 3397
+   },
+   {
+    "up": 6,
+    "mat": 7.0,
+    "dust": 7.0,
+    "gold": 4586
+   },
+   {
+    "up": 7,
+    "mat": 8.0,
+    "dust": 8.0,
+    "gold": 6191
+   },
+   {
+    "up": 8,
+    "mat": 9.0,
+    "dust": 9.0,
+    "gold": 8357
+   }
+  ],
+  "15": [
+   {
+    "up": 0,
+    "mat": 2.0,
+    "dust": 2.0,
+    "gold": 1357
+   },
+   {
+    "up": 1,
+    "mat": 4.0,
+    "dust": 4.0,
+    "gold": 1832
+   },
+   {
+    "up": 2,
+    "mat": 6.0,
+    "dust": 6.0,
+    "gold": 2473
+   },
+   {
+    "up": 3,
+    "mat": 8.0,
+    "dust": 8.0,
+    "gold": 3338
+   },
+   {
+    "up": 4,
+    "mat": 10.0,
+    "dust": 10.0,
+    "gold": 4506
+   },
+   {
+    "up": 5,
+    "mat": 12.0,
+    "dust": 12.0,
+    "gold": 6083
+   },
+   {
+    "up": 6,
+    "mat": 14.0,
+    "dust": 14.0,
+    "gold": 8212
+   },
+   {
+    "up": 7,
+    "mat": 16.0,
+    "dust": 16.0,
+    "gold": 11086
+   },
+   {
+    "up": 8,
+    "mat": 18.0,
+    "dust": 18.0,
+    "gold": 14966
+   }
+  ],
+  "25": [
+   {
+    "up": 0,
+    "mat": 3.0,
+    "dust": 3.0,
+    "gold": 2430
+   },
+   {
+    "up": 1,
+    "mat": 6.0,
+    "dust": 6.0,
+    "gold": 3280
+   },
+   {
+    "up": 2,
+    "mat": 9.0,
+    "dust": 9.0,
+    "gold": 4428
+   },
+   {
+    "up": 3,
+    "mat": 12.0,
+    "dust": 12.0,
+    "gold": 5978
+   },
+   {
+    "up": 4,
+    "mat": 15.0,
+    "dust": 15.0,
+    "gold": 8070
+   },
+   {
+    "up": 5,
+    "mat": 18.0,
+    "dust": 18.0,
+    "gold": 10894
+   },
+   {
+    "up": 6,
+    "mat": 21.0,
+    "dust": 21.0,
+    "gold": 14707
+   },
+   {
+    "up": 7,
+    "mat": 24.0,
+    "dust": 24.0,
+    "gold": 19854
+   },
+   {
+    "up": 8,
+    "mat": 27.0,
+    "dust": 27.0,
+    "gold": 26802
+   }
+  ],
+  "35": [
+   {
+    "up": 0,
+    "mat": 4.0,
+    "dust": 4.0,
+    "gold": 4351
+   },
+   {
+    "up": 1,
+    "mat": 8.0,
+    "dust": 8.0,
+    "gold": 5874
+   },
+   {
+    "up": 2,
+    "mat": 12.0,
+    "dust": 12.0,
+    "gold": 7929
+   },
+   {
+    "up": 3,
+    "mat": 16.0,
+    "dust": 16.0,
+    "gold": 10705
+   },
+   {
+    "up": 4,
+    "mat": 20.0,
+    "dust": 20.0,
+    "gold": 14451
+   },
+   {
+    "up": 5,
+    "mat": 24.0,
+    "dust": 24.0,
+    "gold": 19509
+   },
+   {
+    "up": 6,
+    "mat": 28.0,
+    "dust": 28.0,
+    "gold": 26337
+   },
+   {
+    "up": 7,
+    "mat": 32.0,
+    "dust": 32.0,
+    "gold": 35554
+   },
+   {
+    "up": 8,
+    "mat": 36.0,
+    "dust": 36.0,
+    "gold": 47998
+   }
+  ],
+  "45": [
+   {
+    "up": 0,
+    "mat": 5.0,
+    "dust": 5.0,
+    "gold": 7792
+   },
+   {
+    "up": 1,
+    "mat": 10.0,
+    "dust": 10.0,
+    "gold": 10519
+   },
+   {
+    "up": 2,
+    "mat": 15.0,
+    "dust": 15.0,
+    "gold": 14200
+   },
+   {
+    "up": 3,
+    "mat": 20.0,
+    "dust": 20.0,
+    "gold": 19170
+   },
+   {
+    "up": 4,
+    "mat": 25.0,
+    "dust": 25.0,
+    "gold": 25879
+   },
+   {
+    "up": 5,
+    "mat": 30.0,
+    "dust": 30.0,
+    "gold": 34937
+   },
+   {
+    "up": 6,
+    "mat": 35.0,
+    "dust": 35.0,
+    "gold": 47165
+   },
+   {
+    "up": 7,
+    "mat": 40.0,
+    "dust": 40.0,
+    "gold": 63672
+   },
+   {
+    "up": 8,
+    "mat": 45.0,
+    "dust": 45.0,
+    "gold": 85957
+   }
+  ]
+ },
+ "temper_values": {
+  "heat": {
+   "1": 0.05,
+   "2": 0.1,
+   "3": 0.15,
+   "4": 0.2,
+   "5": 0.25
+  },
+  "reinforce": {
+   "1": 0.1,
+   "2": 0.2,
+   "3": 0.3,
+   "4": 0.4,
+   "5": 0.5
+  },
+  "quench": {
+   "1": 0.2,
+   "2": 0.3,
+   "3": 0.4,
+   "4": 0.5,
+   "5": 0.6
+  }
+ },
+ "manual_temper": {
+  "ilvl5": {
+   "magic": [
+    {
+     "up": 0,
+     "tier": 1,
+     "need": 1.0,
+     "lowest_equiv": 1.0,
+     "synth_gold": 0.0
+    },
+    {
+     "up": 3,
+     "tier": 1,
+     "need": 4.0,
+     "lowest_equiv": 4.0,
+     "synth_gold": 0.0
+    },
+    {
+     "up": 6,
+     "tier": 1,
+     "need": 7.0,
+     "lowest_equiv": 7.0,
+     "synth_gold": 0.0
+    }
+   ],
+   "rare": [
+    {
+     "up": 0,
+     "tier": 1,
+     "need": 1.0,
+     "lowest_equiv": 1.0,
+     "synth_gold": 0.0
+    },
+    {
+     "up": 3,
+     "tier": 1,
+     "need": 4.0,
+     "lowest_equiv": 4.0,
+     "synth_gold": 0.0
+    },
+    {
+     "up": 6,
+     "tier": 1,
+     "need": 7.0,
+     "lowest_equiv": 7.0,
+     "synth_gold": 0.0
+    }
+   ],
+   "epic": [
+    {
+     "up": 0,
+     "tier": 2,
+     "need": 1.0,
+     "lowest_equiv": 5.0,
+     "synth_gold": 20.0
+    },
+    {
+     "up": 3,
+     "tier": 2,
+     "need": 4.0,
+     "lowest_equiv": 20.0,
+     "synth_gold": 80.0
+    },
+    {
+     "up": 6,
+     "tier": 2,
+     "need": 7.0,
+     "lowest_equiv": 35.0,
+     "synth_gold": 140.0
+    }
+   ],
+   "legendary": [
+    {
+     "up": 0,
+     "tier": 3,
+     "need": 1.0,
+     "lowest_equiv": 25.0,
+     "synth_gold": 180.0
+    },
+    {
+     "up": 3,
+     "tier": 3,
+     "need": 4.0,
+     "lowest_equiv": 100.0,
+     "synth_gold": 720.0
+    },
+    {
+     "up": 6,
+     "tier": 3,
+     "need": 7.0,
+     "lowest_equiv": 175.0,
+     "synth_gold": 1260.0
+    }
+   ]
+  },
+  "ilvl15": {
+   "magic": [
+    {
+     "up": 0,
+     "tier": 2,
+     "need": 2.0,
+     "lowest_equiv": 10.0,
+     "synth_gold": 40.0
+    },
+    {
+     "up": 3,
+     "tier": 2,
+     "need": 8.0,
+     "lowest_equiv": 40.0,
+     "synth_gold": 160.0
+    },
+    {
+     "up": 6,
+     "tier": 2,
+     "need": 14.0,
+     "lowest_equiv": 70.0,
+     "synth_gold": 280.0
+    }
+   ],
+   "rare": [
+    {
+     "up": 0,
+     "tier": 2,
+     "need": 2.0,
+     "lowest_equiv": 10.0,
+     "synth_gold": 40.0
+    },
+    {
+     "up": 3,
+     "tier": 2,
+     "need": 8.0,
+     "lowest_equiv": 40.0,
+     "synth_gold": 160.0
+    },
+    {
+     "up": 6,
+     "tier": 2,
+     "need": 14.0,
+     "lowest_equiv": 70.0,
+     "synth_gold": 280.0
+    }
+   ],
+   "epic": [
+    {
+     "up": 0,
+     "tier": 3,
+     "need": 2.0,
+     "lowest_equiv": 50.0,
+     "synth_gold": 360.0
+    },
+    {
+     "up": 3,
+     "tier": 3,
+     "need": 8.0,
+     "lowest_equiv": 200.0,
+     "synth_gold": 1440.0
+    },
+    {
+     "up": 6,
+     "tier": 3,
+     "need": 14.0,
+     "lowest_equiv": 350.0,
+     "synth_gold": 2520.0
+    }
+   ],
+   "legendary": [
+    {
+     "up": 0,
+     "tier": 4,
+     "need": 2.0,
+     "lowest_equiv": 250.0,
+     "synth_gold": 2440.0
+    },
+    {
+     "up": 3,
+     "tier": 4,
+     "need": 8.0,
+     "lowest_equiv": 1000.0,
+     "synth_gold": 9760.0
+    },
+    {
+     "up": 6,
+     "tier": 4,
+     "need": 14.0,
+     "lowest_equiv": 1750.0,
+     "synth_gold": 17080.0
+    }
+   ]
+  },
+  "ilvl25": {
+   "magic": [
+    {
+     "up": 0,
+     "tier": 3,
+     "need": 3.0,
+     "lowest_equiv": 75.0,
+     "synth_gold": 540.0
+    },
+    {
+     "up": 3,
+     "tier": 3,
+     "need": 12.0,
+     "lowest_equiv": 300.0,
+     "synth_gold": 2160.0
+    },
+    {
+     "up": 6,
+     "tier": 3,
+     "need": 21.0,
+     "lowest_equiv": 525.0,
+     "synth_gold": 3780.0
+    }
+   ],
+   "rare": [
+    {
+     "up": 0,
+     "tier": 3,
+     "need": 3.0,
+     "lowest_equiv": 75.0,
+     "synth_gold": 540.0
+    },
+    {
+     "up": 3,
+     "tier": 3,
+     "need": 12.0,
+     "lowest_equiv": 300.0,
+     "synth_gold": 2160.0
+    },
+    {
+     "up": 6,
+     "tier": 3,
+     "need": 21.0,
+     "lowest_equiv": 525.0,
+     "synth_gold": 3780.0
+    }
+   ],
+   "epic": [
+    {
+     "up": 0,
+     "tier": 4,
+     "need": 3.0,
+     "lowest_equiv": 375.0,
+     "synth_gold": 3660.0
+    },
+    {
+     "up": 3,
+     "tier": 4,
+     "need": 12.0,
+     "lowest_equiv": 1500.0,
+     "synth_gold": 14640.0
+    },
+    {
+     "up": 6,
+     "tier": 4,
+     "need": 21.0,
+     "lowest_equiv": 2625.0,
+     "synth_gold": 25620.0
+    }
+   ],
+   "legendary": [
+    {
+     "up": 0,
+     "tier": 5,
+     "need": 3.0,
+     "lowest_equiv": 1875.0,
+     "synth_gold": 22140.0
+    },
+    {
+     "up": 3,
+     "tier": 5,
+     "need": 12.0,
+     "lowest_equiv": 7500.0,
+     "synth_gold": 88560.0
+    },
+    {
+     "up": 6,
+     "tier": 5,
+     "need": 21.0,
+     "lowest_equiv": 13125.0,
+     "synth_gold": 154980.0
+    }
+   ]
+  },
+  "ilvl35": {
+   "magic": [
+    {
+     "up": 0,
+     "tier": 4,
+     "need": 4.0,
+     "lowest_equiv": 500.0,
+     "synth_gold": 4880.0
+    },
+    {
+     "up": 3,
+     "tier": 4,
+     "need": 16.0,
+     "lowest_equiv": 2000.0,
+     "synth_gold": 19520.0
+    },
+    {
+     "up": 6,
+     "tier": 4,
+     "need": 28.0,
+     "lowest_equiv": 3500.0,
+     "synth_gold": 34160.0
+    }
+   ],
+   "rare": [
+    {
+     "up": 0,
+     "tier": 4,
+     "need": 4.0,
+     "lowest_equiv": 500.0,
+     "synth_gold": 4880.0
+    },
+    {
+     "up": 3,
+     "tier": 4,
+     "need": 16.0,
+     "lowest_equiv": 2000.0,
+     "synth_gold": 19520.0
+    },
+    {
+     "up": 6,
+     "tier": 4,
+     "need": 28.0,
+     "lowest_equiv": 3500.0,
+     "synth_gold": 34160.0
+    }
+   ],
+   "epic": [
+    {
+     "up": 0,
+     "tier": 5,
+     "need": 4.0,
+     "lowest_equiv": 2500.0,
+     "synth_gold": 29520.0
+    },
+    {
+     "up": 3,
+     "tier": 5,
+     "need": 16.0,
+     "lowest_equiv": 10000.0,
+     "synth_gold": 118080.0
+    },
+    {
+     "up": 6,
+     "tier": 5,
+     "need": 28.0,
+     "lowest_equiv": 17500.0,
+     "synth_gold": 206640.0
+    }
+   ],
+   "legendary": [
+    {
+     "up": 0,
+     "tier": 5,
+     "need": 4.0,
+     "lowest_equiv": 2500.0,
+     "synth_gold": 29520.0
+    },
+    {
+     "up": 3,
+     "tier": 5,
+     "need": 16.0,
+     "lowest_equiv": 10000.0,
+     "synth_gold": 118080.0
+    },
+    {
+     "up": 6,
+     "tier": 5,
+     "need": 28.0,
+     "lowest_equiv": 17500.0,
+     "synth_gold": 206640.0
+    }
+   ]
+  },
+  "ilvl45": {
+   "magic": [
+    {
+     "up": 0,
+     "tier": 5,
+     "need": 5.0,
+     "lowest_equiv": 3125.0,
+     "synth_gold": 36900.0
+    },
+    {
+     "up": 3,
+     "tier": 5,
+     "need": 20.0,
+     "lowest_equiv": 12500.0,
+     "synth_gold": 147600.0
+    },
+    {
+     "up": 6,
+     "tier": 5,
+     "need": 35.0,
+     "lowest_equiv": 21875.0,
+     "synth_gold": 258300.0
+    }
+   ],
+   "rare": [
+    {
+     "up": 0,
+     "tier": 5,
+     "need": 5.0,
+     "lowest_equiv": 3125.0,
+     "synth_gold": 36900.0
+    },
+    {
+     "up": 3,
+     "tier": 5,
+     "need": 20.0,
+     "lowest_equiv": 12500.0,
+     "synth_gold": 147600.0
+    },
+    {
+     "up": 6,
+     "tier": 5,
+     "need": 35.0,
+     "lowest_equiv": 21875.0,
+     "synth_gold": 258300.0
+    }
+   ],
+   "epic": [
+    {
+     "up": 0,
+     "tier": 5,
+     "need": 5.0,
+     "lowest_equiv": 3125.0,
+     "synth_gold": 36900.0
+    },
+    {
+     "up": 3,
+     "tier": 5,
+     "need": 20.0,
+     "lowest_equiv": 12500.0,
+     "synth_gold": 147600.0
+    },
+    {
+     "up": 6,
+     "tier": 5,
+     "need": 35.0,
+     "lowest_equiv": 21875.0,
+     "synth_gold": 258300.0
+    }
+   ],
+   "legendary": [
+    {
+     "up": 0,
+     "tier": 5,
+     "need": 5.0,
+     "lowest_equiv": 3125.0,
+     "synth_gold": 36900.0
+    },
+    {
+     "up": 3,
+     "tier": 5,
+     "need": 20.0,
+     "lowest_equiv": 12500.0,
+     "synth_gold": 147600.0
+    },
+    {
+     "up": 6,
+     "tier": 5,
+     "need": 35.0,
+     "lowest_equiv": 21875.0,
+     "synth_gold": 258300.0
+    }
+   ]
+  }
+ }
+}

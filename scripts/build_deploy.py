@@ -419,8 +419,6 @@ def plan(with_dev: bool) -> list[tuple[Path, str]]:
     files += [(p, f"src/ui/locales/{p.name}") for p in sorted((SRC / "ui/locales").glob("*.js"))]
     files += [(p, f"src/data/{p.name}") for p in sorted((SRC / "data").glob("*.csv"))]
     for p in sorted((SRC / "assets/art").rglob("*")):
-        if p.parent == SRC / "assets/art/fx/skills":
-            continue  # The retired flat sprite sets are kept in the source checkout.
         if p.is_file() and not is_art_original(p) and (p.suffix.lower() in ART_EXT or p.suffix == ".js"):
             files.append((p, p.relative_to(ROOT).as_posix()))
     # 간체 글꼴 서브셋 + 라이선스 (docs/client/LOCALIZATION_ZH.md D6 · scripts/build_zh_font.py) — 그대로 복사

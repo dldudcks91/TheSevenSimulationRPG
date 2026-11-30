@@ -1,5 +1,5 @@
 /**
- * 의뢰 — **게시판 카드 한 장을 굴리고, 사건 하나(처치 · 분해 · 재료 · 강화 · 제작 · 스킬북 · 고용 · 드롭)가 그 카드를 채우는지 답한다.** 세이브를 모른다
+ * 의뢰 — **게시판 카드 한 장을 굴리고, 사건 하나(처치 · 분해 · 재료 · 강화 · 스킬북 · 고용 · 드롭)가 그 카드를 채우는지 답한다.** 세이브를 모른다
  *   [신설 2026-09-24 · R153 · **개정 2026-11-13 · R457** — 카드마다 죄종 · 새 미션 · 카드 등급 = 대상의 좁기 ·
  *    **개정 2026-11-16 · R513** — 죄종은 장이 아니라 틀의 문턱(`requires`)이 연다 · 분노 = 처치 · 시기 = 스킬북 · 고용 · 탐욕 = 분해 · 획득 ·
  *    base_expedition_design §1-3 「게시판 · 굴림 · 수령」 · 「죄종 = 미션」 · 「카드 등급」 · INTERFACE §2-16].
@@ -8,7 +8,7 @@
  * 받기 · 세기 · 수령 · 빈 자리 채우기는 `state.js`(`commissionState` · `commissionTake` …)가 한다 — 여기는 「어떤 카드가 서나 · 무엇이 그것을 채우나」까지다.
  *
  * **무엇이 서는가는 표가 정한다** — 틀(`commission.csv` — 죄종 × 등급 × 종류 · 대상 어휘 · 기본 수 · 기본 골드 · 가중치) ·
- *   종류(`commission_kind.csv` — 토벌 · 현상금 · 보스 토벌 · 스킬 수련 · 영입 · 분해 · 수집 · 재료 획득 · 강화 · 제작 · 그 종류가 어느 사건을 세나) · 카드 등급(`commission_grade.csv` — 일반 · 매직 · 레어 · 드물기 · 골드 배수) ·
+ *   종류(`commission_kind.csv` — 토벌 · 현상금 · 보스 토벌 · 스킬 수련 · 영입 · 분해 · 수집 · 재료 획득 · 강화 · 그 종류가 어느 사건을 세나 · ~~제작~~ 2026-11-29 · R612 걷음) · 카드 등급(`commission_grade.csv` — 일반 · 매직 · 레어 · 드물기 · 골드 배수) ·
  *   종족(`monster_type.csv`) · 의뢰 레벨(`commission_level.csv` — 2026-11-26 · R592 · 옛 명성 레벨 R375) · 장(`chapter.csv:sin` — 죄종의 차례만 · R457 · R513).
  *   **코드가 아는 것은 대상 어휘(`AXES`)와 코드 문턱 토큰(`CODE_REQUIRES`)뿐이다** — 무엇을 세는지 · 무엇이 열렸나는 코드라서다(construction 의 `TARGETS` 와 같은 자리).
  *
@@ -43,8 +43,8 @@ const PARTS = { weapon: ['weapon'], armor: ['helmet', 'armor', 'gloves', 'boots'
 const RARITY_ORDER = ['normal', 'magic', 'rare', 'craft', 'epic', 'legendary', 'unique', 'set'];
 /** 종류가 거는 처치 등급 — 현상금은 정예만 (R457) · 보스 토벌은 스테이지 · 챕터 보스만 (R513) */
 const KIND_GRADE = { elite: ['elite'], boss: KILL_GRADES.boss };
-/** 종류가 얹히는 사건 — `book` = 스킬북 읽기 · `hire` = 고용 (R513) · `yield` = 이긴 라운드에 들어온 드롭(수집) */
-const RIDES = ['battle', 'salvage', 'material', 'upgrade', 'craft', 'book', 'hire', 'yield'];
+/** 종류가 얹히는 사건 — `book` = 스킬북 읽기 · `hire` = 고용 (R513) · `yield` = 이긴 라운드에 들어온 드롭(수집) · ~~`craft` 제작~~(장비를 만드는 곳이 없다 · 2026-11-29 · R612) */
+const RIDES = ['battle', 'salvage', 'material', 'upgrade', 'book', 'hire', 'yield'];
 /**
  * 건물 켜기가 아닌 문턱 토큰 — 값은 부르는 쪽(`state.commissionCtx`)이 낸다 (R513 · INTERFACE §5-3).
  *   `learn` = 도서관(`skillbook`)이 열렸고 `[balance.csv:skillbook_learn_level]` 에 닿은 영웅이 있다. 나머지 토큰은 건물 켜기(`construction.js:TARGETS` 의 `unlock`)
@@ -56,7 +56,7 @@ export const CODE_REQUIRES = ['learn'];
  *   `narrow` = 좁히는 어휘 — 풀이 하나뿐이면 넓은 대상과 같아 안 굴린다(R457) · `legacy` = 옛 카드만(틀은 안 쓴다) · `hit(ref, ev)` = 그 사건이 채우나
  */
 export const AXES = {
-    any: { on: ['battle', 'salvage', 'material', 'upgrade', 'craft', 'book', 'hire'], pool: null, hit: () => true },
+    any: { on: ['battle', 'salvage', 'material', 'upgrade', 'book', 'hire'], pool: null, hit: () => true },
     chapter: { on: ['battle'], pool: ctx => ctx.chapters, narrow: true, hit: (ref, ev) => ev.chapter === ref },
     race: { on: ['battle'], pool: ctx => ctx.races, narrow: true, hit: (ref, ev) => ev.race === ref },
     place: { on: ['battle'], pool: ctx => ctx.places, narrow: true, hit: (ref, ev) => ev.place === ref },
@@ -271,7 +271,7 @@ export function createCommission(data) {
 
     /**
      * 사건 하나가 이 카드를 채우나 — 카드 종류가 `on` 사건에 얹히고 · 종류가 거는 처치 등급을 지나고 · 어휘가 받는가 · rng 0 (R457).
-     *   `on` = `battle`(`ev = {chapter, place, monster, race, grade}`) · `salvage`(아이템) · `material`(`{family}`) · `upgrade`(`{to}`) · `craft`(아이템) ·
+     *   `on` = `battle`(`ev = {chapter, place, monster, race, grade}`) · `salvage`(아이템) · `material`(`{family}`) · `upgrade`(`{to}`) ·
      *   `book` · `hire`(`{}` — R513) · `yield`(수집 — 들어온 드롭 아이템)
      */
     function match(card, on, ev) {

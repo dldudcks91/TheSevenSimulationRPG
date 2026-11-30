@@ -20,7 +20,7 @@
  * **스킬마다 생김새가 다르다** — 이미지 표는 skill_art.js, 코드 조각(`PIECES`)의 표는 skill_looks.js다(ADR-0511 · ADR-0515).
  */
 import { SKILL_LOOKS } from './skill_looks.js';
-import { SKILL_ART, CHARGE_ART, ART_STYLES, ART_DEFAULT, artFile } from './skill_art.js';
+import { SKILL_ART, CHARGE_ART, ART_STYLES, ART_DEFAULT, artFile, artTable, chargeFile, artSweeps } from './skill_art.js';
 
 /* ═══ 켜고 끄기 — `⚙` 판의 설정 탭이 건다 (SCREEN_DESIGN §2-2 · ADR-0413 · ADR-0414) ═══ */
 
@@ -499,12 +499,12 @@ const loadSkillArt = file => {
     return skillLoad.get(file);
 };
 /** 스킬 그림을 읽어 둔다 — `skills` = 그 스킬들만(관전 — 그 전투에 나오는 스킬) · 안 주면 전부(도감 이펙트 세그먼트가 그림체 하나를 다 깐다). 종류 공통 그림은 ART_ON을 따른다 */
-export function fxPreload(style = artPref, skills = Object.keys(SKILL_ART), charge = false) {
-    const files = new Set(skills.flatMap(s => Object.values(SKILL_ART[s] ?? {}).flatMap(x => {
+export function fxPreload(style = artPref, skills = Object.keys(artTable(style)), charge = false) {
+    const files = new Set(skills.flatMap(s => Object.values(artTable(style)[s] ?? {}).flatMap(x => {
         const d = styled(x, style);
         return [d.file, d.then?.file];
     })).filter(Boolean));
-    if (charge) files.add(artFile(CHARGE_ART.file, style));
+    if (charge) files.add(chargeFile(style));   // 모으기의 기운 — 시전 방식이 부른다 · 그림체는 chargeFile 이 정한다 (ADR-1252 · ADR-1448)
     files.delete(null);
     if (!preloaded && ART_ON) {
         preloaded = true;
@@ -525,7 +525,7 @@ export function fxPreloadSkills(ids, charge = false) {
 }
 /** 준비된 스킬 그림을 초상 위에 띄운다 — 없으면 기존 조각을 부르는 쪽으로 돌아간다(코드 모양 그림체도 이쪽이다) */
 function skillStamp(L, s, kind, x) {
-    const def = styled(SKILL_ART[s]?.[kind], artStyle);
+    const def = styled(artTable(artStyle)[s]?.[kind], artStyle);
     if (!def?.file || !skillArt.has(def.file)) return false;
     // 다단 — k 번째 타격은 k × `beat` 늦게 · 그림의 k 번째 조각만 (더블스윙 「\」 → 「/」 · 래피드 샷 한 발씩 · ADR-0778).
     //   `jitter` 가 있으면 조각을 무작위로 고르고 각도 · 자리를 흔든다(러시 — 한 대씩 이곳저곳 · ADR-0780). 씨앗은 사건마다라 다시 재생해도 같다.
@@ -547,6 +547,11 @@ function skillStamp(L, s, kind, x) {
         for (let d = def, dl = pulse * (def.beat ?? 0); d && skillArt.has(d.file); dl += d.duration, d = d.then) {
             stampArt(L, s, d, x.crit, dl);
         }
+    }
+    // 다크 카툰 · 금속박 · 거친 잉크는 강화 · 회복엔 같은 색의 훑음도 선다. 함성은 세 겹의 충격파만 띄운다 (ADR-0551 · ADR-1185 · ADR-1448)
+    if (artSweeps(artStyle) && (kind === 'buff' || kind === 'heal') && def.motion !== 'shout') {
+        const look = SKILL_LOOKS[s]?.[kind] ?? SKILL_LOOKS[s]?.buff ?? [];
+        PIECES.sweep(L, { c: (look.find(([name]) => name === 'sweep') ?? look[0])?.[1]?.c ?? 'gold' }, x);
     }
     // 두 장이면 흔들림은 둘째 그림(터짐)이 설 때 — 메테오 · 토르의 분노 (ADR-0550)
     if (def.quake) PIECES.quake(L, { dl: def.then && skillArt.has(def.then.file) ? def.duration : 0 }, x);
@@ -676,7 +681,7 @@ export function fxCharge(state, u, p) {
     if (!card?.isConnected) return;
     const on = p != null && state.motion !== false;
     let g = chargeGather(card);
-    const file = artFile(CHARGE_ART.file, artStyle);
+    const file = chargeFile(artStyle);
     if (!on || !fxShown(state, 'skill') || !file || !skillArt.has(file)) { g?.remove(); return; }
     if (g && g.dataset.file !== file) { g.remove(); g = null; }
     if (!g) {

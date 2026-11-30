@@ -116,6 +116,7 @@ export const PORTRAIT_FILES = {
     "monster/3401_elite.webp",
     "monster/3402.webp",
     "monster/3403.webp",
+    "monster/3403_elite.webp",
     "monster/3450.webp",
     "monster/3800.webp",
     "monster/3900.webp",

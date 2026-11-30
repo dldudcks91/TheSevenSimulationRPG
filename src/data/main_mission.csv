@@ -13,7 +13,7 @@ c1_forge,1,build,forge,1,gold:1000|iron_ore:5|timber:5|dust:10,proposed,⚠제�
 c1_salvage,1,event,salvage,1,iron_ore:3,proposed,⚠제안 — 장비 분해(강화 가루) · 보상 철광석 = 바로 다음 강화 [사용자 11-25 「일단 이대로 바꿔봐」] [2026-11-25 · R583]
 c1_upgrade,1,count,upgrade,1,gold:1000|herb:5,proposed,⚠제안 — 장비 처음 강화
 c1_command,1,build,command,1,gold:1000|dust:10,proposed,⚠제안 — 지휘 천막 짓기 · 전술 리롤 가루
-c1_tactic,1,count,tacticEquip,1,gold:500,proposed,⚠제안 — 작전 카드 장착 한 번(지휘 천막 r1 이 칸 1 을 열 때 첫 카드 일기토 한 장이 가방에 든다 — counters.tacticEquip) · 보상 골드 = 옵션 줄 인챈트 한 번(balance.csv:tactic_enchant_gold) [사용자 11-25 「일단 이대로 바꿔봐」 · R583 · 카드 장착으로 2026-11-25 · R586]
+c1_tactic,1,count,tacticEquip,1,gold:500,proposed,⚠제안 — 작전 카드 장착 한 번(지휘 천막 r1 이 칸 1 을 열 때 첫 카드 일기토 한 장이 가방에 든다 — counters.tacticEquip) · 보상 골드 = 카드 인챈트 한 번(balance.csv:tactic_enchant_gold) [사용자 11-25 「일단 이대로 바꿔봐」 · R583 · 카드 장착으로 2026-11-25 · R586]
 c1_potion,1,event,potion,1,minor_healing:10,proposed,⚠제안 — 물약 구매(상단) · 보상 물약 = 1-1 보스 [사용자 11-25 「일단 이대로 바꿔봐」] [2026-11-25 · R583]
 c1_p1,1,clear,1013,1,box_weapon:1,proposed,⚠제안 — 1-1 장소 보스(옛 첫 클리어 상자 자리)
 c1_commission,1,fame,-,1,gold:500,proposed,⚠제안 — 의뢰 하나 채워 받기
@@ -27,7 +27,7 @@ c2_hire,2,event,hire,1,gold:500,proposed,⚠제안 — 영웅 고용(선술집 r
 c2_p1,2,clear,2013,1,box_armor:1,proposed,⚠제안 — 2-1 장소 보스
 c2_train,2,reg,train,1,herb:10,proposed,⚠제안 — 훈련 줄에 영웅 등록(연구소 r2)
 c2_p2,2,clear,2023,1,box_weapon:1,proposed,⚠제안 — 2-2 장소 보스
-c2_forge2,2,build,forge,2,herb:10,proposed,⚠제안 — 대장간 2랭크(물약 제작)
+c2_forge2,2,build,forge,2,herb:10,proposed,⚠제안 — 대장간 2랭크(연구소 대장간 줄)
 c2_p3,2,clear,2033,1,box_armor:1,proposed,⚠제안 — 2-3 장소 보스
 c2_shop2,2,build,shop,2,gold:500,proposed,⚠제안 — 상단 2랭크(교역소)
 c2_p4,2,clear,2043,1,box_weapon:1,proposed,⚠제안 — 2-4 장소 보스

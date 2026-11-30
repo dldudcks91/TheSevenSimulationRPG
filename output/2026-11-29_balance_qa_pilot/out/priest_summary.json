@@ -1,0 +1,1014 @@
+{
+ "bronze": {
+  "lv": 5,
+  "nTeams": 80,
+  "nFights": 25600,
+  "ms": 114693,
+  "winRate": {
+   "as_is": 0.387,
+   "scarecrow": 0.279,
+   "archer": 0.607,
+   "mage": 0.592
+  },
+  "secMed": 19.5,
+  "healOverPct": 61.0,
+  "healOfTakenPct": 31.9,
+  "perCast": {
+   "pri_cure": {
+    "effPerCastPctTeam": 11.4,
+    "castsPerFight": 4.93
+   },
+   "pri_heal": {
+    "effPerCastPctTeam": 11.5,
+    "castsPerFight": 3.99
+   },
+   "pri_regen": {
+    "effPerCastPctTeam": 0.0,
+    "castsPerFight": 1.54
+   }
+  },
+  "priestDiesPct": 70.4,
+  "priestFirstDeathPct": 24.8,
+  "priestDieAtMed": 14.7,
+  "priestDmgPerFight": 5.0,
+  "castRate": {
+   "arc_evade": NaN,
+   "kni_holyshield": NaN,
+   "pri_bind": 1.3,
+   "pri_cure": 4.93,
+   "pri_doom": 1.39,
+   "pri_grace": 1.34,
+   "pri_haste": 1.31,
+   "pri_heal": 3.88,
+   "pri_judgment": 2.17,
+   "pri_penitence": 1.38,
+   "pri_regen": 1.54,
+   "war_warcry": NaN
+  },
+  "bySkill": {
+   "innate:pri_bind": {
+    "n": 15,
+    "vsScare": 0.052,
+    "vsArcher": -0.234,
+    "vsMage": -0.19
+   },
+   "innate:pri_cure": {
+    "n": 5,
+    "vsScare": 0.24,
+    "vsArcher": -0.074,
+    "vsMage": -0.154
+   },
+   "innate:pri_doom": {
+    "n": 8,
+    "vsScare": 0.074,
+    "vsArcher": -0.24,
+    "vsMage": -0.276
+   },
+   "innate:pri_grace": {
+    "n": 11,
+    "vsScare": 0.075,
+    "vsArcher": -0.257,
+    "vsMage": -0.232
+   },
+   "innate:pri_haste": {
+    "n": 13,
+    "vsScare": 0.114,
+    "vsArcher": -0.245,
+    "vsMage": -0.206
+   },
+   "innate:pri_heal": {
+    "n": 9,
+    "vsScare": 0.198,
+    "vsArcher": -0.148,
+    "vsMage": -0.078
+   },
+   "innate:pri_judgment": {
+    "n": 7,
+    "vsScare": 0.174,
+    "vsArcher": -0.144,
+    "vsMage": -0.162
+   },
+   "innate:pri_penitence": {
+    "n": 6,
+    "vsScare": 0.059,
+    "vsArcher": -0.267,
+    "vsMage": -0.301
+   },
+   "innate:pri_regen": {
+    "n": 6,
+    "vsScare": 0.061,
+    "vsArcher": -0.311,
+    "vsMage": -0.276
+   }
+  }
+ },
+ "silver": {
+  "lv": 15,
+  "nTeams": 80,
+  "nFights": 25600,
+  "ms": 131683,
+  "winRate": {
+   "as_is": 0.462,
+   "scarecrow": 0.247,
+   "archer": 0.65,
+   "mage": 0.592
+  },
+  "secMed": 17.1,
+  "healOverPct": 68.2,
+  "healOfTakenPct": 41.4,
+  "perCast": {
+   "pri_cure": {
+    "effPerCastPctTeam": 13.1,
+    "castsPerFight": 7.0
+   },
+   "pri_heal": {
+    "effPerCastPctTeam": 13.0,
+    "castsPerFight": 5.69
+   },
+   "pri_regen": {
+    "effPerCastPctTeam": 0.0,
+    "castsPerFight": 1.48
+   }
+  },
+  "priestDiesPct": 59.2,
+  "priestFirstDeathPct": 12.5,
+  "priestDieAtMed": 14.1,
+  "priestDmgPerFight": 24.0,
+  "castRate": {
+   "arc_evade": NaN,
+   "kni_holyshield": NaN,
+   "mag_deepfreeze": NaN,
+   "pri_bind": 1.65,
+   "pri_cure": 6.65,
+   "pri_doom": 1.74,
+   "pri_grace": 1.74,
+   "pri_haste": 1.44,
+   "pri_heal": 5.46,
+   "pri_judgment": 1.97,
+   "pri_penitence": 1.46,
+   "pri_regen": 1.45,
+   "war_battlecry": NaN,
+   "war_battleorders": NaN,
+   "war_shout": NaN,
+   "war_warcry": NaN
+  },
+  "bySkill": {
+   "book:pri_bind": {
+    "n": 16,
+    "vsScare": 0.163,
+    "vsArcher": -0.228,
+    "vsMage": -0.141
+   },
+   "book:pri_cure": {
+    "n": 5,
+    "vsScare": 0.229,
+    "vsArcher": -0.141,
+    "vsMage": -0.159
+   },
+   "book:pri_doom": {
+    "n": 6,
+    "vsScare": 0.172,
+    "vsArcher": -0.243,
+    "vsMage": -0.176
+   },
+   "book:pri_grace": {
+    "n": 11,
+    "vsScare": 0.253,
+    "vsArcher": -0.113,
+    "vsMage": -0.146
+   },
+   "book:pri_haste": {
+    "n": 7,
+    "vsScare": 0.17,
+    "vsArcher": -0.229,
+    "vsMage": -0.055
+   },
+   "book:pri_heal": {
+    "n": 12,
+    "vsScare": 0.265,
+    "vsArcher": -0.166,
+    "vsMage": -0.07
+   },
+   "book:pri_judgment": {
+    "n": 8,
+    "vsScare": 0.211,
+    "vsArcher": -0.148,
+    "vsMage": -0.08
+   },
+   "book:pri_penitence": {
+    "n": 8,
+    "vsScare": 0.276,
+    "vsArcher": -0.07,
+    "vsMage": -0.114
+   },
+   "book:pri_regen": {
+    "n": 7,
+    "vsScare": 0.187,
+    "vsArcher": -0.386,
+    "vsMage": -0.271
+   },
+   "innate:pri_bind": {
+    "n": 14,
+    "vsScare": 0.176,
+    "vsArcher": -0.23,
+    "vsMage": -0.116
+   },
+   "innate:pri_cure": {
+    "n": 7,
+    "vsScare": 0.339,
+    "vsArcher": -0.066,
+    "vsMage": -0.002
+   },
+   "innate:pri_doom": {
+    "n": 9,
+    "vsScare": 0.208,
+    "vsArcher": -0.164,
+    "vsMage": -0.158
+   },
+   "innate:pri_grace": {
+    "n": 10,
+    "vsScare": 0.237,
+    "vsArcher": -0.149,
+    "vsMage": -0.181
+   },
+   "innate:pri_haste": {
+    "n": 6,
+    "vsScare": 0.267,
+    "vsArcher": -0.2,
+    "vsMage": -0.229
+   },
+   "innate:pri_heal": {
+    "n": 9,
+    "vsScare": 0.307,
+    "vsArcher": -0.117,
+    "vsMage": -0.09
+   },
+   "innate:pri_judgment": {
+    "n": 8,
+    "vsScare": 0.164,
+    "vsArcher": -0.269,
+    "vsMage": -0.092
+   },
+   "innate:pri_penitence": {
+    "n": 9,
+    "vsScare": 0.154,
+    "vsArcher": -0.202,
+    "vsMage": -0.131
+   },
+   "innate:pri_regen": {
+    "n": 8,
+    "vsScare": 0.127,
+    "vsArcher": -0.276,
+    "vsMage": -0.177
+   }
+  }
+ },
+ "gold": {
+  "lv": 25,
+  "nTeams": 80,
+  "nFights": 25600,
+  "ms": 176647,
+  "winRate": {
+   "as_is": 0.472,
+   "scarecrow": 0.207,
+   "archer": 0.628,
+   "mage": 0.604
+  },
+  "secMed": 17.7,
+  "healOverPct": 72.0,
+  "healOfTakenPct": 45.8,
+  "perCast": {
+   "pri_cure": {
+    "effPerCastPctTeam": 13.0,
+    "castsPerFight": 10.33
+   },
+   "pri_heal": {
+    "effPerCastPctTeam": 14.5,
+    "castsPerFight": 6.0
+   },
+   "pri_regen": {
+    "effPerCastPctTeam": 0.0,
+    "castsPerFight": 3.23
+   }
+  },
+  "priestDiesPct": 59.4,
+  "priestFirstDeathPct": 21.9,
+  "priestDieAtMed": 12.4,
+  "priestDmgPerFight": 57.0,
+  "castRate": {
+   "pri_bind": 1.53,
+   "pri_cure": 9.67,
+   "pri_doom": 1.83,
+   "pri_grace": 1.38,
+   "pri_haste": 1.76,
+   "pri_heal": 5.35,
+   "pri_judgment": 2.3,
+   "pri_penitence": 2.59,
+   "pri_regen": 3.13,
+   "war_battlecry": NaN,
+   "war_battleorders": NaN,
+   "war_warcry": NaN
+  },
+  "bySkill": {
+   "book:pri_bind": {
+    "n": 7,
+    "vsScare": 0.212,
+    "vsArcher": -0.213,
+    "vsMage": -0.202
+   },
+   "book:pri_cure": {
+    "n": 11,
+    "vsScare": 0.453,
+    "vsArcher": -0.045,
+    "vsMage": -0.048
+   },
+   "book:pri_doom": {
+    "n": 3,
+    "vsScare": 0.154,
+    "vsArcher": -0.408,
+    "vsMage": -0.3
+   },
+   "book:pri_grace": {
+    "n": 7,
+    "vsScare": 0.202,
+    "vsArcher": -0.175,
+    "vsMage": -0.1
+   },
+   "book:pri_haste": {
+    "n": 11,
+    "vsScare": 0.222,
+    "vsArcher": -0.173,
+    "vsMage": -0.108
+   },
+   "book:pri_heal": {
+    "n": 4,
+    "vsScare": 0.286,
+    "vsArcher": -0.067,
+    "vsMage": -0.067
+   },
+   "book:pri_judgment": {
+    "n": 8,
+    "vsScare": 0.162,
+    "vsArcher": -0.149,
+    "vsMage": -0.123
+   },
+   "book:pri_penitence": {
+    "n": 12,
+    "vsScare": 0.31,
+    "vsArcher": -0.186,
+    "vsMage": -0.149
+   },
+   "book:pri_regen": {
+    "n": 17,
+    "vsScare": 0.249,
+    "vsArcher": -0.146,
+    "vsMage": -0.162
+   },
+   "innate:pri_bind": {
+    "n": 11,
+    "vsScare": 0.184,
+    "vsArcher": -0.228,
+    "vsMage": -0.149
+   },
+   "innate:pri_cure": {
+    "n": 11,
+    "vsScare": 0.377,
+    "vsArcher": -0.02,
+    "vsMage": -0.006
+   },
+   "innate:pri_doom": {
+    "n": 10,
+    "vsScare": 0.239,
+    "vsArcher": -0.247,
+    "vsMage": -0.261
+   },
+   "innate:pri_grace": {
+    "n": 9,
+    "vsScare": 0.205,
+    "vsArcher": -0.127,
+    "vsMage": -0.168
+   },
+   "innate:pri_haste": {
+    "n": 4,
+    "vsScare": 0.163,
+    "vsArcher": -0.191,
+    "vsMage": -0.284
+   },
+   "innate:pri_heal": {
+    "n": 8,
+    "vsScare": 0.39,
+    "vsArcher": -0.066,
+    "vsMage": -0.019
+   },
+   "innate:pri_judgment": {
+    "n": 6,
+    "vsScare": 0.249,
+    "vsArcher": -0.182,
+    "vsMage": -0.02
+   },
+   "innate:pri_penitence": {
+    "n": 17,
+    "vsScare": 0.269,
+    "vsArcher": -0.155,
+    "vsMage": -0.118
+   },
+   "innate:pri_regen": {
+    "n": 4,
+    "vsScare": 0.239,
+    "vsArcher": -0.286,
+    "vsMage": -0.32
+   }
+  }
+ },
+ "platinum": {
+  "lv": 35,
+  "nTeams": 80,
+  "nFights": 25600,
+  "ms": 187930,
+  "winRate": {
+   "as_is": 0.478,
+   "scarecrow": 0.179,
+   "archer": 0.52,
+   "mage": 0.617
+  },
+  "secMed": 14.4,
+  "healOverPct": 66.1,
+  "healOfTakenPct": 33.6,
+  "perCast": {
+   "pri_cure": {
+    "effPerCastPctTeam": 13.1,
+    "castsPerFight": 3.85
+   },
+   "pri_heal": {
+    "effPerCastPctTeam": 17.8,
+    "castsPerFight": 3.86
+   },
+   "pri_regen": {
+    "effPerCastPctTeam": 0.0,
+    "castsPerFight": 1.7
+   },
+   "pri_purify": {
+    "effPerCastPctTeam": 15.9,
+    "castsPerFight": 1.3
+   },
+   "pri_atonement": {
+    "effPerCastPctTeam": 4.5,
+    "castsPerFight": 1.5
+   }
+  },
+  "priestDiesPct": 59.8,
+  "priestFirstDeathPct": 26.7,
+  "priestDieAtMed": 9.5,
+  "priestDmgPerFight": 268.0,
+  "castRate": {
+   "arc_eagleeye": NaN,
+   "mag_deepfreeze": NaN,
+   "mag_surge": NaN,
+   "pri_atonement": 1.18,
+   "pri_bind": 1.15,
+   "pri_counter": 1.38,
+   "pri_cure": 3.42,
+   "pri_diamondbody": 1.16,
+   "pri_doom": 1.33,
+   "pri_endure": 1.58,
+   "pri_excommunication": 1.66,
+   "pri_grace": 1.41,
+   "pri_haste": 1.56,
+   "pri_heal": 3.34,
+   "pri_judgment": 1.52,
+   "pri_penitence": 1.22,
+   "pri_punishment": 1.35,
+   "pri_purify": 0.83,
+   "pri_regen": 1.53,
+   "pri_resurrection": 0.4,
+   "pri_sweep": 1.16,
+   "war_battlecry": NaN,
+   "war_battleorders": NaN,
+   "war_shout": NaN,
+   "war_warcry": NaN
+  },
+  "bySkill": {
+   "adv:bishop": {
+    "n": 26,
+    "vsScare": 0.384,
+    "vsArcher": 0.018,
+    "vsMage": -0.093
+   },
+   "adv:black_priest": {
+    "n": 22,
+    "vsScare": 0.293,
+    "vsArcher": -0.066,
+    "vsMage": -0.187
+   },
+   "adv:monk": {
+    "n": 32,
+    "vsScare": 0.235,
+    "vsArcher": -0.073,
+    "vsMage": -0.144
+   },
+   "book:pri_bind": {
+    "n": 8,
+    "vsScare": 0.169,
+    "vsArcher": -0.045,
+    "vsMage": -0.205
+   },
+   "book:pri_cure": {
+    "n": 8,
+    "vsScare": 0.404,
+    "vsArcher": 0.031,
+    "vsMage": -0.162
+   },
+   "book:pri_doom": {
+    "n": 6,
+    "vsScare": 0.281,
+    "vsArcher": -0.092,
+    "vsMage": -0.138
+   },
+   "book:pri_grace": {
+    "n": 7,
+    "vsScare": 0.237,
+    "vsArcher": -0.161,
+    "vsMage": -0.187
+   },
+   "book:pri_haste": {
+    "n": 9,
+    "vsScare": 0.337,
+    "vsArcher": -0.106,
+    "vsMage": -0.094
+   },
+   "book:pri_heal": {
+    "n": 9,
+    "vsScare": 0.343,
+    "vsArcher": -0.024,
+    "vsMage": -0.242
+   },
+   "book:pri_judgment": {
+    "n": 7,
+    "vsScare": 0.229,
+    "vsArcher": -0.025,
+    "vsMage": -0.082
+   },
+   "book:pri_penitence": {
+    "n": 12,
+    "vsScare": 0.329,
+    "vsArcher": 0.027,
+    "vsMage": -0.018
+   },
+   "book:pri_regen": {
+    "n": 14,
+    "vsScare": 0.31,
+    "vsArcher": -0.037,
+    "vsMage": -0.163
+   },
+   "innate:pri_bind": {
+    "n": 7,
+    "vsScare": 0.223,
+    "vsArcher": -0.114,
+    "vsMage": -0.138
+   },
+   "innate:pri_cure": {
+    "n": 9,
+    "vsScare": 0.346,
+    "vsArcher": 0.01,
+    "vsMage": -0.013
+   },
+   "innate:pri_doom": {
+    "n": 10,
+    "vsScare": 0.284,
+    "vsArcher": -0.07,
+    "vsMage": -0.131
+   },
+   "innate:pri_grace": {
+    "n": 4,
+    "vsScare": 0.284,
+    "vsArcher": -0.025,
+    "vsMage": -0.156
+   },
+   "innate:pri_haste": {
+    "n": 8,
+    "vsScare": 0.295,
+    "vsArcher": -0.066,
+    "vsMage": -0.198
+   },
+   "innate:pri_heal": {
+    "n": 10,
+    "vsScare": 0.374,
+    "vsArcher": -0.021,
+    "vsMage": -0.214
+   },
+   "innate:pri_judgment": {
+    "n": 11,
+    "vsScare": 0.355,
+    "vsArcher": -0.022,
+    "vsMage": -0.195
+   },
+   "innate:pri_penitence": {
+    "n": 16,
+    "vsScare": 0.262,
+    "vsArcher": -0.025,
+    "vsMage": -0.043
+   },
+   "innate:pri_regen": {
+    "n": 5,
+    "vsScare": 0.221,
+    "vsArcher": -0.089,
+    "vsMage": -0.316
+   }
+  }
+ },
+ "diamond": {
+  "lv": 45,
+  "nTeams": 80,
+  "nFights": 25600,
+  "ms": 175552,
+  "winRate": {
+   "as_is": 0.534,
+   "scarecrow": 0.253,
+   "archer": 0.555,
+   "mage": 0.719
+  },
+  "secMed": 12.9,
+  "healOverPct": 74.4,
+  "healOfTakenPct": 34.8,
+  "perCast": {
+   "pri_cure": {
+    "effPerCastPctTeam": 15.2,
+    "castsPerFight": 3.32
+   },
+   "pri_heal": {
+    "effPerCastPctTeam": 20.3,
+    "castsPerFight": 4.99
+   },
+   "pri_regen": {
+    "effPerCastPctTeam": 0.0,
+    "castsPerFight": 1.76
+   },
+   "pri_purify": {
+    "effPerCastPctTeam": 18.2,
+    "castsPerFight": 1.78
+   },
+   "pri_atonement": {
+    "effPerCastPctTeam": 4.8,
+    "castsPerFight": 1.72
+   }
+  },
+  "priestDiesPct": 50.6,
+  "priestFirstDeathPct": 21.3,
+  "priestDieAtMed": 9.3,
+  "priestDmgPerFight": 743.0,
+  "castRate": {
+   "arc_evade": NaN,
+   "arc_poison": NaN,
+   "kni_enchant": NaN,
+   "kni_holyshield": NaN,
+   "mag_echo": NaN,
+   "pri_atonement": 1.52,
+   "pri_bind": 1.36,
+   "pri_counter": 1.44,
+   "pri_cure": 2.57,
+   "pri_diamondbody": 1.39,
+   "pri_doom": 1.6,
+   "pri_endure": 1.61,
+   "pri_excommunication": 1.09,
+   "pri_grace": 1.56,
+   "pri_haste": 1.28,
+   "pri_heal": 4.06,
+   "pri_judgment": 2.09,
+   "pri_penitence": 1.53,
+   "pri_punishment": 1.01,
+   "pri_purify": 0.98,
+   "pri_regen": 1.59,
+   "pri_resurrection": 0.43,
+   "pri_sweep": 1.92,
+   "war_battlecry": NaN,
+   "war_ironskin": NaN,
+   "war_warcry": NaN
+  },
+  "bySkill": {
+   "adv:bishop": {
+    "n": 23,
+    "vsScare": 0.361,
+    "vsArcher": 0.076,
+    "vsMage": -0.09
+   },
+   "adv:black_priest": {
+    "n": 28,
+    "vsScare": 0.288,
+    "vsArcher": -0.037,
+    "vsMage": -0.196
+   },
+   "adv:monk": {
+    "n": 29,
+    "vsScare": 0.209,
+    "vsArcher": -0.084,
+    "vsMage": -0.251
+   },
+   "book:pri_bind": {
+    "n": 10,
+    "vsScare": 0.208,
+    "vsArcher": -0.121,
+    "vsMage": -0.127
+   },
+   "book:pri_cure": {
+    "n": 4,
+    "vsScare": 0.241,
+    "vsArcher": 0.059,
+    "vsMage": 0.047
+   },
+   "book:pri_doom": {
+    "n": 8,
+    "vsScare": 0.284,
+    "vsArcher": -0.112,
+    "vsMage": -0.298
+   },
+   "book:pri_grace": {
+    "n": 13,
+    "vsScare": 0.305,
+    "vsArcher": 0.032,
+    "vsMage": -0.217
+   },
+   "book:pri_haste": {
+    "n": 12,
+    "vsScare": 0.264,
+    "vsArcher": -0.005,
+    "vsMage": -0.144
+   },
+   "book:pri_heal": {
+    "n": 10,
+    "vsScare": 0.387,
+    "vsArcher": 0.103,
+    "vsMage": -0.029
+   },
+   "book:pri_judgment": {
+    "n": 12,
+    "vsScare": 0.293,
+    "vsArcher": -0.069,
+    "vsMage": -0.205
+   },
+   "book:pri_penitence": {
+    "n": 6,
+    "vsScare": 0.226,
+    "vsArcher": -0.107,
+    "vsMage": -0.361
+   },
+   "book:pri_regen": {
+    "n": 5,
+    "vsScare": 0.249,
+    "vsArcher": 0.051,
+    "vsMage": -0.379
+   },
+   "innate:pri_bind": {
+    "n": 8,
+    "vsScare": 0.248,
+    "vsArcher": -0.011,
+    "vsMage": -0.261
+   },
+   "innate:pri_cure": {
+    "n": 8,
+    "vsScare": 0.355,
+    "vsArcher": -0.027,
+    "vsMage": -0.116
+   },
+   "innate:pri_doom": {
+    "n": 7,
+    "vsScare": 0.138,
+    "vsArcher": -0.204,
+    "vsMage": -0.376
+   },
+   "innate:pri_grace": {
+    "n": 13,
+    "vsScare": 0.301,
+    "vsArcher": -0.007,
+    "vsMage": -0.29
+   },
+   "innate:pri_haste": {
+    "n": 5,
+    "vsScare": 0.283,
+    "vsArcher": -0.167,
+    "vsMage": -0.385
+   },
+   "innate:pri_heal": {
+    "n": 7,
+    "vsScare": 0.393,
+    "vsArcher": 0.03,
+    "vsMage": -0.058
+   },
+   "innate:pri_judgment": {
+    "n": 7,
+    "vsScare": 0.252,
+    "vsArcher": -0.012,
+    "vsMage": -0.161
+   },
+   "innate:pri_penitence": {
+    "n": 16,
+    "vsScare": 0.31,
+    "vsArcher": 0.064,
+    "vsMage": -0.004
+   },
+   "innate:pri_regen": {
+    "n": 9,
+    "vsScare": 0.204,
+    "vsArcher": -0.021,
+    "vsMage": -0.212
+   }
+  }
+ },
+ "champion": {
+  "lv": 50,
+  "nTeams": 80,
+  "nFights": 25600,
+  "ms": 156849,
+  "winRate": {
+   "as_is": 0.516,
+   "scarecrow": 0.226,
+   "archer": 0.488,
+   "mage": 0.633
+  },
+  "secMed": 11.8,
+  "healOverPct": 76.6,
+  "healOfTakenPct": 33.1,
+  "perCast": {
+   "pri_cure": {
+    "effPerCastPctTeam": 14.5,
+    "castsPerFight": 4.84
+   },
+   "pri_heal": {
+    "effPerCastPctTeam": 20.9,
+    "castsPerFight": 3.75
+   },
+   "pri_regen": {
+    "effPerCastPctTeam": 0.0,
+    "castsPerFight": 1.48
+   },
+   "pri_purify": {
+    "effPerCastPctTeam": 19.0,
+    "castsPerFight": 1.93
+   },
+   "pri_atonement": {
+    "effPerCastPctTeam": 6.8,
+    "castsPerFight": 1.35
+   }
+  },
+  "priestDiesPct": 53.0,
+  "priestFirstDeathPct": 20.6,
+  "priestDieAtMed": 8.8,
+  "priestDmgPerFight": 955.0,
+  "castRate": {
+   "arc_evade": NaN,
+   "arc_poison": NaN,
+   "kni_enchant": NaN,
+   "mag_echo": NaN,
+   "mag_surge": NaN,
+   "pri_atonement": 1.22,
+   "pri_bind": 1.4,
+   "pri_counter": 1.59,
+   "pri_cure": 3.66,
+   "pri_diamondbody": 1.03,
+   "pri_doom": 1.27,
+   "pri_endure": 1.98,
+   "pri_excommunication": 0.97,
+   "pri_grace": 1.56,
+   "pri_haste": 1.39,
+   "pri_heal": 2.96,
+   "pri_judgment": 1.71,
+   "pri_penitence": 1.45,
+   "pri_punishment": 1.35,
+   "pri_purify": 1.16,
+   "pri_regen": 1.32,
+   "pri_resurrection": 0.25,
+   "pri_sweep": 1.24,
+   "war_battlecry": NaN,
+   "war_battleorders": NaN,
+   "war_shout": NaN,
+   "war_warcry": NaN
+  },
+  "bySkill": {
+   "adv:bishop": {
+    "n": 29,
+    "vsScare": 0.307,
+    "vsArcher": 0.061,
+    "vsMage": -0.076
+   },
+   "adv:black_priest": {
+    "n": 28,
+    "vsScare": 0.322,
+    "vsArcher": 0.053,
+    "vsMage": -0.156
+   },
+   "adv:monk": {
+    "n": 23,
+    "vsScare": 0.231,
+    "vsArcher": -0.044,
+    "vsMage": -0.12
+   },
+   "book:pri_bind": {
+    "n": 9,
+    "vsScare": 0.264,
+    "vsArcher": -0.005,
+    "vsMage": -0.247
+   },
+   "book:pri_cure": {
+    "n": 8,
+    "vsScare": 0.278,
+    "vsArcher": 0.02,
+    "vsMage": -0.042
+   },
+   "book:pri_doom": {
+    "n": 10,
+    "vsScare": 0.201,
+    "vsArcher": -0.124,
+    "vsMage": -0.189
+   },
+   "book:pri_grace": {
+    "n": 9,
+    "vsScare": 0.243,
+    "vsArcher": -0.04,
+    "vsMage": -0.154
+   },
+   "book:pri_haste": {
+    "n": 8,
+    "vsScare": 0.222,
+    "vsArcher": -0.022,
+    "vsMage": -0.106
+   },
+   "book:pri_heal": {
+    "n": 8,
+    "vsScare": 0.317,
+    "vsArcher": 0.067,
+    "vsMage": -0.035
+   },
+   "book:pri_judgment": {
+    "n": 9,
+    "vsScare": 0.453,
+    "vsArcher": 0.183,
+    "vsMage": -0.079
+   },
+   "book:pri_penitence": {
+    "n": 13,
+    "vsScare": 0.353,
+    "vsArcher": 0.107,
+    "vsMage": -0.076
+   },
+   "book:pri_regen": {
+    "n": 6,
+    "vsScare": 0.24,
+    "vsArcher": 0.052,
+    "vsMage": -0.112
+   },
+   "innate:pri_bind": {
+    "n": 10,
+    "vsScare": 0.327,
+    "vsArcher": 0.089,
+    "vsMage": -0.079
+   },
+   "innate:pri_cure": {
+    "n": 5,
+    "vsScare": 0.425,
+    "vsArcher": 0.097,
+    "vsMage": -0.123
+   },
+   "innate:pri_doom": {
+    "n": 11,
+    "vsScare": 0.284,
+    "vsArcher": 0.026,
+    "vsMage": -0.065
+   },
+   "innate:pri_grace": {
+    "n": 9,
+    "vsScare": 0.314,
+    "vsArcher": 0.029,
+    "vsMage": -0.064
+   },
+   "innate:pri_haste": {
+    "n": 4,
+    "vsScare": 0.228,
+    "vsArcher": -0.113,
+    "vsMage": -0.344
+   },
+   "innate:pri_heal": {
+    "n": 5,
+    "vsScare": 0.396,
+    "vsArcher": 0.127,
+    "vsMage": -0.108
+   },
+   "innate:pri_judgment": {
+    "n": 7,
+    "vsScare": 0.352,
+    "vsArcher": 0.082,
+    "vsMage": -0.152
+   },
+   "innate:pri_penitence": {
+    "n": 19,
+    "vsScare": 0.253,
+    "vsArcher": 0.007,
+    "vsMage": -0.084
+   },
+   "innate:pri_regen": {
+    "n": 10,
+    "vsScare": 0.172,
+    "vsArcher": -0.059,
+    "vsMage": -0.207
+   }
+  }
+ }
+}

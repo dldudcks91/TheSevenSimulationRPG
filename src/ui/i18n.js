@@ -1120,10 +1120,9 @@ const STRINGS = {
     'dp.out.h.train': { ko: '훈련 상한', en: 'Training Cap', zh: '训练上限' },
     'dp.out.h.gamble': { ko: '시간당 생산', en: 'Per Hour', zh: '每小时产量' },
     'dp.out.h.lib': { ko: '시간당 생산', en: 'Per Hour', zh: '每小时产量' },   // R546 — 자원 · 도박장과 같은 소제목
-    'dp.line.desc.forge': { ko: '등록한 영웅이 시간마다 장비 · 물약을 만듭니다', en: 'Assigned heroes craft gear and brew potions at regular intervals', zh: '派驻的英雄会定时制作装备或药水' },   // R574
-    'dp.out.h.forge': { ko: '지금 만드는 것', en: 'In Production', zh: '正在制作' },   // R574 — 장비 칸 · 영웅마다 만드는 것 · 강화 상한 (ADR-1375)
-    'dp.out.slots': { ko: '장비 칸', en: 'Gear slots', zh: '装备栏位' },   // 대장간 줄 공용 장비 칸 `n / 칸 수` (R574 D8)
-    'dp.out.upMax': { ko: '강화 상한', en: 'Upgrade cap', zh: '强化上限' },   // 대장간 줄 「지금 만드는 것」 — 강화 상한 (R566)
+    'dp.line.desc.forge': { ko: '등록한 영웅이 낀 장비에 시간마다 담금질을 붙입니다', en: 'Assigned heroes quench their equipped gear at regular intervals' },   // R612 — ~~장비 · 물약을 만든다~~ R574
+    'dp.out.h.forge': { ko: '담금질', en: 'Quenching' },   // R612 — 영웅마다 담금질 시계 · 강화 상한 (ADR-1446)
+    'dp.out.upMax': { ko: '강화 상한', en: 'Upgrade cap', zh: '强化上限' },   // 대장간 줄 「담금질」 — 강화 상한 (R566)
     'dp.out.needHero': { ko: '생산하려면 영웅을 등록해야 합니다', en: 'Assign a hero to start production', zh: '派驻英雄后即可开始生产' },   // 영웅이 있어야 도는 줄 — 등록한 영웅이 없을 때 (R574 D16 · ADR-1375)
     'fg.needLab': { ko: '{b} · {node} Lv{n}', en: '{b} · {node} Lv{n}', lock: true, zh: '{b} · {node} Lv{n}' },   // 대장간 탭 잠긴 제작 레벨 — 그 레벨을 여는 연구소 지점 레벨 (R565)
     'dp.out.shard': { ko: '스킬 조각', en: 'Skill Shards', zh: '技能碎片' },   // 도서관 줄 「지금 내는 것」 첫 줄 (R546 · ADR-1273)
@@ -1135,17 +1134,20 @@ const STRINGS = {
     'dp.out.cap': { ko: '상한 레벨', en: 'Level cap', zh: '等级上限' },
     'dp.out.gold': { ko: '골드', en: 'Gold', zh: '金币' },
     'dp.fx.h': { ko: '등록 효과', en: 'Hero Effects', zh: '派驻效果' },   // 고른 줄의 소제목 — 아래 영웅 카드 · 효과 표 (ADR-0700 — ~~Assigned heroes~~ 카드가 서며 영웅 목록 제목처럼 겹쳐 읽혔다)
-    // 효과 표의 이름 — 속도는 그 줄이 내는 것의 이름(ADR-0971) · 값은 +n% / −n%
-    'dp.fx.speed.res': { ko: '생산량', en: 'Output', zh: '产量' },
-    'dp.fx.speed.visit': { ko: '도착 속도', en: 'Arrival speed', zh: '到达速度' },
-    'dp.fx.speed.train': { ko: '경험치', en: 'XP', zh: '经验' },
-    'dp.fx.speed.gamble': { ko: '골드', en: 'Gold', zh: '金币' },
-    'dp.fx.speed.lib': { ko: '조각 생산 속도', en: 'Shard production speed', zh: '碎片生产速度' },   // R546
-    'dp.fx.speed.forge': { ko: '제작 속도', en: 'Crafting speed', zh: '制作速度' },   // 대장간 줄 — 힘 덤이 영웅마다 간격을 줄인다 (R574 D4)
-    'dp.fx.burst': { ko: '대박 확률', en: 'Jackpot chance', zh: '大丰收几率' },
-    'dp.fx.quality': { ko: '레어 확률', en: 'Rare chance', zh: '稀有几率' },
-    'dp.fx.research': { ko: '연구 속도', en: 'Research speed', zh: '研究速度' },
-    'dp.fx.cost': { ko: '연구 비용', en: 'Research cost', zh: '研究费用' },
+    // 효과 표의 이름 — `dp.fx.<줄>.<효과>`(`labState` 의 `effects.stats[].fx`) · 값은 +n%(오프라인 시간은 +n시간) (2026-11-29 · R612 · ADR-1445 —
+    //   ~~dp.fx.speed.<줄> · burst · quality · research · cost~~ 능력치 일곱의 덤과 함께 걷음)
+    'dp.fx.res.offline': { ko: '오프라인 시간', en: 'Offline time' },
+    'dp.fx.res.more': { ko: '하나 더 확률', en: 'Extra yield chance' },
+    'dp.fx.visit.rare': { ko: '레어 확률', en: 'Rare chance', zh: '稀有几率' },
+    'dp.fx.visit.speed': { ko: '도착 속도', en: 'Arrival speed', zh: '到达速度' },
+    'dp.fx.train.speed': { ko: '경험치', en: 'XP', zh: '经验' },
+    'dp.fx.gamble.gold': { ko: '골드', en: 'Gold', zh: '金币' },
+    'dp.fx.lib.speed': { ko: '조각 생산 속도', en: 'Shard production speed', zh: '碎片生产速度' },
+    'dp.fx.lib.book': { ko: '스킬북 확률', en: 'Skill book chance', zh: '技能书几率' },
+    'dp.fx.forge.speed': { ko: '담금질 속도', en: 'Quench speed' },
+    'dp.fx.forge.up': { ko: '위 단계 확률', en: 'Higher-tier chance' },
+    // 가운데 칸 — 그 줄 등록 영웅의 능력치 합 · 단계 (R612 · ADR-1445)
+    'dp.fx.tier': { ko: '{attr} {sum} · {n}단계', en: '{attr} {sum} · Tier {n}' },
     // 인원 줄 — 자원 · 도박장만 · 가운데 칸 = 등록한 수 (ADR-1132)
     'dp.fx.heads': { ko: '인원', en: 'Heroes', zh: '人数' },
     'dp.fx.headsN': { ko: '{n}명', en: '{n} registered', zh: '{n}名' },
@@ -1269,7 +1271,7 @@ const STRINGS = {
     'td.sell.err.locked': { ko: '잠긴 장비는 판매할 수 없습니다.', en: 'Locked equipment cannot be sold.', zh: '锁定的装备无法出售。' },
     'td.sell.err.sealed': { ko: '미개봉 상자는 판매할 수 없습니다.', en: 'Unopened boxes cannot be sold.', zh: '未开启的宝箱无法出售。' },
     'td.sell.err.rarity': { ko: '판매 가격이 없는 장비입니다.', en: 'This equipment has no sale price.', zh: '该装备没有售价。' },
-    'hint.shop_sell': { ko: '아래 인벤토리·창고의 장비를 눌러 판매 목록에 올립니다. 판매가는 같은 레벨·등급 상점가의 1/3이며 소수점은 버립니다. [판매]를 누르기 전에는 장비가 사라지지 않습니다.', en: 'Click equipment in the inventory or stash below to add it to the sale. Its sale price is one third of the shop price for its level and rarity, rounded down. Equipment stays in storage until you press Sell.', zh: '点击下方背包 · 仓库中的装备，将其加入出售列表。售价为同等级 · 同稀有度商店价格的1/3，小数部分舍去。按下[出售]之前，装备不会消失。' },
+    'hint.shop_sell': { ko: '아래 인벤토리·창고의 장비를 눌러 판매 목록에 올립니다. 판매가는 같은 레벨·등급 상점가의 1/{n}이며 소수점은 버립니다. [판매]를 누르기 전에는 장비가 사라지지 않습니다.', en: 'Click equipment in the inventory or stash below to add it to the sale. Its sale price is 1/{n} of the shop price for its level and rarity, rounded down. Equipment stays in storage until you press Sell.', zh: '点击下方背包 · 仓库中的装备，将其加入出售列表。售价为同等级 · 同稀有度商店价格的1/{n}，小数部分舍去。按下[出售]之前，装备不会消失。' },
     // 상단 장비 구매 (SCREEN_DESIGN §8-3 · game.shopBuy · 2026-09-27) — 거절은 결과 코드와 짝이다(unbuilt 는 flashNeed · missing 은 stale 과 같은 뜻)
     'td.sold': { ko: '팔림', en: 'Sold', zh: '已售出' },
     'td.bought': { ko: '{name} 구매 (−{g} G)', en: 'Bought {name} (−{g} G)', zh: '购买{name}（−{g} G）' },
@@ -1310,7 +1312,6 @@ const STRINGS = {
     'cm.goal.material.mat': { ko: '{t} {n}개 획득', en: 'Gather {t} ×{n}', zh: '获得{n}个{t}' },
     'cm.goal.upgrade.any': { ko: '장비 강화 {n}회', en: { one: 'Enhance gear {n} time', other: 'Enhance gear {n} times' }, zh: '强化装备{n}次' },
     'cm.goal.upgrade.up_min': { ko: '+{t} 이상 강화 {n}회', en: { one: 'Enhance to +{t} or higher {n} time', other: 'Enhance to +{t} or higher {n} times' }, zh: '强化至+{t}以上{n}次' },
-    'cm.goal.craft.any': { ko: '장비 {n}개 제작', en: { one: 'Craft {n} item', other: 'Craft {n} items' }, zh: '制作{n}件装备' },
     'cm.goal.collect.rarity': { ko: '{t} 장비 {n}개 획득', en: { one: 'Collect {n} {t} item', other: 'Collect {n} {t} items' }, zh: '获得{n}件{t}装备' },
     // 탐욕 매직 「매직 이상 장비 n개 획득」 — 이긴 라운드에 들어온 드롭 (R513)
     'cm.goal.collect.rarity_min': { ko: '{t} 이상 장비 {n}개 획득', en: { one: 'Collect {n} {t}+ item', other: 'Collect {n} {t}+ items' }, zh: '获得{n}件{t}以上的装备' },
@@ -1326,7 +1327,6 @@ const STRINGS = {
        심볼 · 잭팟 이름은 여기 없다 — `slot_symbol.csv` · `slot_coin.csv` 의 `_kr`/`_en` 쌍을 `L()` 로 푼다. 규칙 문장은 도움말(`gb.help`)만 든다 */
     'gb.h': { ko: '도박장', en: 'Gambling Den', zh: '赌坊' },
     'gb.enter': { ko: '입장', en: 'Enter', zh: '进入' },
-    'gb.from': { ko: '한 판 {g} G부터', en: 'From {g} G a spin', zh: '每次{g} G起' },
     'gb.stake': { ko: '판돈', en: 'Stake', zh: '赌注' },
     'gb.spin': { ko: '스핀 · {g} G', en: 'Spin · {g} G', zh: '旋转 · {g} G' },
     'gb.spinN': { ko: '{n}판 돌리기', en: 'Spin ×{n}', zh: '连转{n}次' },
@@ -1430,20 +1430,14 @@ const STRINGS = {
     'fg.err.missing': { ko: '없는 장비 · 재료', en: 'Unknown item or material', zh: '找不到这件装备或材料' },
     'fg.err.gold': { ko: '골드 부족', en: 'Not enough gold', zh: '金币不足' },
 
-    /* ── 연구소 「대장간」 줄 등록 창 — 제작 줄 · 장비 칸 · 창고 판 (SCREEN_DESIGN §8 · ADR-1373 · R574) ── */
-    'lf.h.make': { ko: '제작', en: 'Crafting', zh: '制作' },
-    'lf.h.slots': { ko: '장비 칸 {n} / {cap}', en: 'Gear Slots {n} / {cap}', zh: '装备栏位 {n} / {cap}' },
-    'lf.h.stash': { ko: '창고 {n} / {cap}', en: 'Stash {n} / {cap}', zh: '仓库 {n} / {cap}' },
-    'lf.take': { ko: '창고로', en: 'To Stash', zh: '移入仓库' },
-    'lf.takeAll': { ko: '모두 창고로', en: 'All to Stash', zh: '全部移入仓库' },
-    'lf.salvage': { ko: '분해', en: 'Salvage', zh: '分解' },
-    'lf.rest.full': { ko: '칸 가득 참', en: 'Slots full', zh: '栏位已满' },
-    'lf.rest.gold': { ko: '골드 부족', en: 'Not enough gold', zh: '金币不足' },
-    'lf.rest.materials': { ko: '재료 부족', en: 'Not enough materials', zh: '材料不足' },
-    'lf.rest.none': { ko: '목표 없음', en: 'No target', zh: '尚未选择制作目标' },
+    /* ── 연구소 「대장간」 줄 등록 창 — 영웅마다 담금질 시계 (SCREEN_DESIGN §8 · ADR-1446 · R612 — ~~제작 줄 · 장비 칸 · 창고 판~~ ADR-1373) ── */
+    'lf.h.temper': { ko: '담금질', en: 'Quenching' },
+    'lf.rest.nowhere': { ko: '붙일 곳 없음', en: 'Nothing to quench' },
+    'lf.free': { ko: '붙일 곳 {n}', en: '{n} to quench' },
     'lf.every': { ko: '{h}시간마다', en: 'Every {h}h', zh: '每 {h} 小时' },
-    'lf.gear': { ko: '장비', en: 'Gear', zh: '装备' },   // 재접속 알림 「장비 +n」 — 대장간 줄이 칸에 넣은 수 (ADR-1296 · R574)
-    'lf.err.notRegistered': { ko: '대장간 줄에 등록 안 된 영웅', en: 'Hero is not assigned to the Blacksmith', zh: '该英雄未派驻到铁匠铺线' },
+    'lf.tempers': { ko: '담금질', en: 'Quenches' },   // 재접속 알림 「담금질 +n」 — 대장간 줄이 붙인 수 (ADR-1296 · R612)
+    // 대장간 강화 칸 — 연구소 대장간 줄이 붙인 담금질 한 줄(카드 셋 위 · 손 담금질이 덮어쓴다 · §8-2 · ADR-1446)
+    'fg.tp.lab': { ko: '연구소: {name} {eff}', en: 'Laboratory: {name} {eff}' },
 
     /* ── 도움말 탭 (2026-08-26 · 전면 정리 2026-10-29) ──
        현재 탭의 조작법과 규칙은 help.<tab>.<topic>에 한/영으로 둔다 (ADR-0946).
@@ -1702,26 +1696,26 @@ const STRINGS = {
         en: "Check the [?] next to Potions in Party for the current HP threshold. A living hero who falls below it drinks automatically without spending an action. Once one hero drinks, the whole party waits {cooldown} seconds before anyone can drink again.",
         zh: "点击编队中药水标题旁的【?】，可查看当前饮用的生命值门槛。存活英雄的生命值低于门槛时会自动喝药，无需消耗行动。一名英雄喝药后，全队需等待 {cooldown} 秒才能再次喝药。",
     },
-    // 작전 카드 장착 · 태그 · 보관 · 줄 인챈트 (SCREEN_DESIGN §15)
+    // 작전 카드 장착 · 태그 · 보관 · 카드 인챈트 · 합성 (SCREEN_DESIGN §15)
     'help.party.tactics.title': {
         ko: "파티 전술과 작전 카드",
         en: "Party tactics and tactic cards",
         zh: "队伍战术与战术卡",
     },
     'help.party.tactics.body': {
-        ko: "지휘 천막을 1·2·3랭크로 올릴 때마다 작전 카드 칸 하나가 열리고 첫 카드 한 장을 받습니다. 카드는 어느 열린 칸에나 장착할 수 있고, 한 편성에서는 같은 카드나 같은 태그를 중복으로 쓸 수 없습니다. 가방에서 장착할 수 없는 카드를 선택하면, 충돌하는 장착 카드의 칸이 빨간색으로 표시됩니다.<br><br>정예와 스테이지보스가 떨어뜨린 카드는 편성 공용 가방에 들어갑니다. 편성에서 카드 칸을 눌러 가방을 열고 [장착]합니다. 새 카드를 장착하면 가방에서 한 장을 쓰고 옵션 두 줄이 정해집니다. 각 카드는 그 옵션과 함께 전투 규칙 하나를 적용합니다. 카드 등급이 옵션 줄 등급의 상한입니다.<br><br>교체한 카드는 옵션을 유지한 채 가방 위쪽의 사용한 카드에 보관됩니다. 보관 공간은 모든 편성이 공유하며 최대 {usedCap}장입니다. 가득 차면 사용한 카드끼리 교체하거나, 사용한 카드를 분해해 자리를 비운 뒤 새 카드로 교체합니다. 원정·탐험 중인 편성은 빈 칸에 장착할 수 있으며, 차 있는 칸의 교체는 귀환 후 가능합니다.",
-        en: "Command Tent ranks 1, 2 and 3 each unlock a Tactic Card slot and grant a starter card. Any card fits any open slot. A party can use each card and each tag once. Select a blocked card in the bag to highlight the conflicting equipped card's slot in red.<br><br>Elites and stage bosses drop cards into the shared bag. Select a card slot in Party to open the bag, then select [Equip]. Equipping a new card spends one copy and rolls two option lines. Each card applies one combat rule along with its options. The card's grade caps the grade of its option lines.<br><br>A replaced card keeps its options and goes into the used-card area at the top of the bag. All parties share space for {usedCap} used cards. When full, swap in another used card or dismantle one to make room for a new card. An active Expedition or Exploration party can fill an empty slot. To replace an equipped card, wait until the party returns.",
-        zh: "指挥营帐升到 1、2、3 阶时，每阶开放一个战术卡槽并赠送一张初始卡。任意卡都可放进任意已开卡槽。同一编队内，同名卡或同标签的卡只能装一张。在卡包中选中无法装备的卡时，冲突的已装卡槽会以红色标出。<br><br>精英和关卡首领掉落的卡会进入共用卡包。点击编队中的卡槽打开卡包，再点击【装备】。装备新卡会消耗一张库存并随机生成两条词条。每张卡还会应用一条战斗规则。词条品质最高可达到该卡的品质。<br><br>换下的卡会保留词条，存放在卡包上方的已使用区域。所有编队共用 {usedCap} 个存放位。存满后，可以用另一张已使用的卡换装，或分解一张腾出位置再换新卡。正在远征或探索的编队仍可装入空槽，已装卡需等归队后才能更换。",
+        ko: "지휘 천막을 1·2·3랭크로 올릴 때마다 작전 카드 칸 하나가 열리고 첫 카드 한 장을 받습니다. 카드는 어느 열린 칸에나 장착할 수 있고, 한 편성에서는 같은 카드나 같은 태그를 중복으로 쓸 수 없습니다. 가방에서 장착할 수 없는 카드를 선택하면, 충돌하는 장착 카드의 칸이 빨간색으로 표시됩니다.<br><br>정예와 스테이지보스가 떨어뜨린 카드는 편성 공용 가방에 들어갑니다. 편성에서 카드 칸을 눌러 가방을 열고 [장착]합니다. 새 카드를 장착하면 가방에서 한 장을 쓰고 옵션 두 줄이 정해집니다. 각 카드는 그 옵션과 함께 전투 규칙 하나를 적용합니다. 카드 등급이 옵션 줄 등급의 상한입니다.<br><br>교체한 카드는 옵션을 유지한 채 가방 위쪽의 사용한 카드에 보관됩니다. 보관 공간은 모든 편성이 공유하며 최대 {usedCap}장입니다. 가득 차면 사용한 카드끼리 교체하거나, 사용한 카드를 버려 자리를 비운 뒤 새 카드로 교체합니다. 원정·탐험 중인 편성은 빈 칸에 장착할 수 있으며, 차 있는 칸의 교체는 귀환 후 가능합니다.",
+        en: "Command Tent ranks 1, 2 and 3 each unlock a Tactic Card slot and grant a starter card. Any card fits any open slot. A party can use each card and each tag once. Select a blocked card in the bag to highlight the conflicting equipped card's slot in red.<br><br>Elites and stage bosses drop cards into the shared bag. Select a card slot in Party to open the bag, then select [Equip]. Equipping a new card spends one copy and rolls two option lines. Each card applies one combat rule along with its options. The card's grade caps the grade of its option lines.<br><br>A replaced card keeps its options and goes into the used-card area at the top of the bag. All parties share space for {usedCap} used cards. When full, swap in another used card or discard one to make room for a new card. An active Expedition or Exploration party can fill an empty slot. To replace an equipped card, wait until the party returns.",
+        zh: "指挥营帐升到 1、2、3 阶时，每阶开放一个战术卡槽并赠送一张初始卡。任意卡都可放进任意已开卡槽。同一编队内，同名卡或同标签的卡只能装一张。在卡包中选中无法装备的卡时，冲突的已装卡槽会以红色标出。<br><br>精英和关卡首领掉落的卡会进入共用卡包。点击编队中的卡槽打开卡包，再点击【装备】。装备新卡会消耗一张库存并随机生成两条词条。每张卡还会应用一条战斗规则。词条品质最高可达到该卡的品质。<br><br>换下的卡会保留词条，存放在卡包上方的已使用区域。所有编队共用 {usedCap} 个存放位。存满后，可以用另一张已使用的卡换装，或丢弃一张腾出位置再换新卡。正在远征或探索的编队仍可装入空槽，已装卡需等归队后才能更换。",
     },
     'help.party.tactic_choices.title': {
-        ko: "인챈트와 카드 조각",
-        en: "Enchanting and card shards",
-        zh: "附魔与卡牌碎片",
+        ko: "인챈트와 합성",
+        en: "Enchanting and synthesis",
+        zh: "附魔与合成",
     },
     'help.party.tactic_choices.body': {
-        ko: "옵션 줄 옆의 [인챈트]를 누르면 골드와 카드 조각을 써서 그 줄의 종류·등급·수치를 다시 굴립니다. 등급은 한 단계 오르거나 내리거나 유지되며, 카드 등급까지 오를 수 있습니다. 새 결과는 즉시 저장됩니다.<br><br>가방의 새 카드와 사용한 카드를 분해하면 카드 조각을 얻습니다. 등급이 높을수록 조각을 더 많이 줍니다. 옵션 줄의 적용 수치는 리더의 통솔과 같은 죄종의 영웅·장비에서 얻는 죄종 점수에 따라 달라집니다. 카드 아래에서 두 보정의 출처를 확인합니다.",
-        en: "Select [Enchant] next to an option line to spend gold and card shards on a fresh option, grade and value for that line. Its grade may move one step up or down, or stay the same, up to the card's grade. The new roll is saved immediately.<br><br>Dismantle new or used cards in the bag for card shards. Higher-grade cards give more shards. The applied value of each line depends on the leader's Leadership and the Sin score from heroes and gear matching the line's Sin. The area below the cards shows where those bonuses come from.",
-        zh: "点击词条旁的【附魔】，可花费金币与卡牌碎片重新随机生成该条的类型、品质和数值。词条品质可以升降一阶或保持不变，上限为卡牌品质。新结果会立即保存。<br><br>分解卡包中的新卡或已使用卡可获得碎片，卡牌品质越高，碎片越多。词条的实际数值受队长的统率和同罪宗英雄、装备提供的罪宗分数影响。可在卡牌下方查看加成来源。",
+        ko: "카드의 [인챈트]를 누르면 골드를 써서 그 카드의 옵션 두 줄을 모두 다시 굴립니다. 줄마다 종류·등급·수치가 새로 정해지며, 등급은 줄마다 한 단계 오르거나 그대로이고 내려가지 않습니다. 카드 등급까지 오를 수 있고, 비용은 카드 등급이 높을수록 큽니다. 새 결과는 즉시 저장됩니다.<br><br>가방의 「새 카드」 옆 [합성]을 누르면 새 카드를 몇 장 넣어 카드 한 장을 얻습니다. 넣은 카드의 등급이 높고 많을수록 높은 등급이 나올 확률이 커지며, 확률은 카드를 넣을 때마다 아래에 표시됩니다. 사용한 카드는 합성에 넣을 수 없고, 보관 칸을 비우려면 [버리기]를 누릅니다. 옵션 줄의 적용 수치는 리더의 통솔과 같은 죄종의 영웅·장비에서 얻는 죄종 점수에 따라 달라집니다. 카드 아래에서 두 보정의 출처를 확인합니다.",
+        en: "Select [Enchant] on a card to spend gold rerolling both of its option lines. Each line gets a fresh option, grade and value. Each line's grade may move one step up or stay the same, never down, up to the card's grade. Higher-grade cards cost more. The new roll is saved immediately.<br><br>Select [Synthesize] next to New Cards in the bag to combine several new cards into one card. Higher-grade and more cards raise the odds of a higher grade, and the odds update below as you add cards. Used cards can't be synthesized; select [Discard] to free their storage. The applied value of each line depends on the leader's Leadership and the Sin score from heroes and gear matching the line's Sin. The area below the cards shows where those bonuses come from.",
+        zh: "点击卡牌的【附魔】，可花费金币重新随机生成该卡的两条词条。每条词条的类型、品质和数值都会重新生成；品质各自升一阶或保持不变，不会下降，上限为卡牌品质。卡牌品质越高，费用越高。新结果会立即保存。<br><br>点击卡包「新卡」旁的【合成】，放入几张新卡即可得到一张卡。放入的卡品质越高、数量越多，得到高品质的概率越大，每放入一张都会在下方显示概率。已使用的卡不能用于合成，如需腾出存放位请点击【丢弃】。词条的实际数值受队长的统率和同罪宗英雄、装备提供的罪宗分数影响。可在卡牌下方查看加成来源。",
     },
     'help.party.changes.title': {
         ko: "원정 중 편성을 바꿨다면",
@@ -2141,29 +2135,24 @@ const STRINGS = {
         zh: '强化、附魔与合成的区别',
     },
     'help.forge.overview.body': {
-        ko: "대장간에서는 장비를 골라 [강화]하거나 [인챈트]하고, [합성]에서 재료의 단계를 올립니다. 강화는 무기 피해나 방어력을 올리고, 인챈트는 전용 옵션을 추가하거나 바꿉니다.<br><br>새 장비와 물약을 만들려면 대장간 2랭크에서 열리는 연구소 대장간 줄에 영웅을 등록합니다.",
-        en: "Select gear at the Blacksmith to [Upgrade] or [Enchant] it. Use [Combine] to make higher-grade materials. Upgrading improves weapon damage or armor defense. Enchanting adds or replaces an enchantment option.<br><br>To make new gear and potions, assign a hero to the Laboratory's Blacksmith line, which opens at Blacksmith rank 2.",
-        zh: "在铁匠铺选中装备后可【强化】或【附魔】，在【合成】中可提升材料品阶。强化提高武器伤害或护甲防御，附魔则添加或更换附魔词条。<br><br>要制作新装备和药水，请向铁匠铺 2 阶开启的研究所铁匠铺线派驻英雄。",
+        ko: "대장간에서는 장비를 골라 [강화]하거나 [인챈트]하고, [합성]에서 재료의 단계를 올립니다. 강화는 무기 피해나 방어력을 올리고, 인챈트는 전용 옵션을 추가하거나 바꿉니다.<br><br>대장간 2랭크에서 열리는 연구소 대장간 줄에 영웅을 등록하면, 그 영웅이 낀 장비에 시간마다 담금질을 붙입니다.",
+        en: "Select gear at the Blacksmith to [Upgrade] or [Enchant] it. Use [Combine] to make higher-grade materials. Upgrading improves weapon damage or armor defense. Enchanting adds or replaces an enchantment option.<br><br>Assign a hero to the Laboratory's Blacksmith line, which opens at Blacksmith rank 2, and that hero's equipped gear is quenched at regular intervals.",
     },
     'help.forge.smith.title': {
-        ko: "새 장비는 연구소 대장간 줄에서",
-        en: "Crafting gear on the Laboratory’s Blacksmith line",
-        zh: '在研究所铁匠铺线制作新装备',
+        ko: "연구소 대장간 줄의 담금질",
+        en: "Quenching on the Laboratory’s Blacksmith line",
     },
     'help.forge.smith.body': {
-        ko: "연구소의 <b>대장간 줄</b>에 영웅을 등록하고, 등록 창에서 영웅마다 <b>무엇을 만들지</b>(장비 부위 일곱 또는 열린 물약 단계)를 고릅니다. 고르는 즉시 그 영웅의 시계가 돌고 정해진 시간마다 하나씩 만듭니다.<br><br>장비는 <b>그 영웅의 레벨</b>로 나오며 드롭과 같이 베이스·희귀도·옵션을 전부 새로 정합니다. 비용(골드·부위 재료·가루)은 하나가 완성되는 순간 냅니다. 모자라면 그 영웅은 쉬다가 비용이 생기면 다시 만듭니다.<br><br>만든 장비는 <b>줄 공용 장비 칸</b>에 쌓입니다. 칸이 가득 차면 장비를 만드는 시계가 모두 쉬므로, 등록 창의 장비 칸에서 <b>[창고로]</b> 옮기거나 <b>[분해]</b>합니다. 게임을 끈 동안에도 칸이 찰 때까지 만듭니다.",
-        en: "Assign heroes to the <b>Blacksmith line</b> in the Laboratory, then pick <b>what each hero makes</b> (one of seven gear slots or an unlocked potion tier) in the assignment window. The hero's clock starts at once and makes one item per interval.<br><br>Gear comes out at <b>that hero's level</b> and rolls base, rarity and options like a drop. The cost (gold, slot material and dust) is paid when an item is finished. If you cannot pay, the hero waits and resumes once you can.<br><br>Finished gear goes into the line's <b>shared gear slots</b>. When they are full, every gear clock pauses, so use <b>To Stash</b> or <b>Salvage</b> in the assignment window. Gear keeps being made while the game is closed until the slots fill.",
-        zh: '向研究所的<b>铁匠铺线</b>派驻英雄，然后在派驻窗口为每名英雄选择<b>要制作的物品</b>，可选七个装备部位之一或已解锁级别的药水。选好后立即开始计时，此后每隔一段时间制成一件。<br><br>装备的物品等级等于<b>制作英雄的等级</b>，基底、稀有度和词条与掉落装备一样随机生成。每件装备完成时才扣除金币、对应部位的材料和粉尘。费用不足时，英雄会暂停制作，等资源充足后继续。<br><br>制成的装备会放入<b>该产线共用的装备栏位</b>。栏位满后，所有装备制作都会暂停。请在派驻窗口选择<b>【移入仓库】</b>或<b>【分解】</b>腾出空间。关闭游戏后也会继续制作，直到栏位填满。',
+        ko: "연구소의 <b>대장간 줄</b>에 영웅을 등록하면 영웅마다 시계가 돌고, 정해진 시간마다 그 영웅이 <b>낀 장비</b>(무기 · 투구 · 갑옷 · 장갑 · 신발) 중 하나에 <b>담금질</b>을 무작위로 붙입니다. 담금질이 이미 있거나 강화 상한에 닿은 장비에는 붙지 않고, [막기]는 다음 강화에 강등 · 파괴가 있을 때만 붙습니다. 붙일 장비가 없으면 그 영웅의 시계는 쉬다가 붙일 곳이 생기면 바로 하나를 붙입니다.<br><br>줄이 붙이는 담금질은 가장 낮은 단계의 몫이며, 운이 높으면 한 단계 위 몫으로 붙기도 합니다. 비용은 들지 않고, 게임을 끈 동안에도 붙일 곳이 남아 있으면 계속 붙입니다. [강화] 화면에서 손으로 담금질하면 줄이 붙인 것을 덮어씁니다.<br><br>새 장비는 원정 · 상단 · 상자에서 얻습니다.",
+        en: "Assign heroes to the Laboratory's <b>Blacksmith line</b> and each hero gets a clock. At every interval it applies a random <b>quench</b> to one piece of that hero's <b>equipped gear</b> (weapon, helmet, armor, gloves or boots). Gear that already has a quench or has reached the upgrade cap is skipped, and [Guard] is applied only when the next upgrade can downgrade or break the item. With nothing to quench, that hero's clock rests and applies one as soon as a target appears.<br><br>Line quenches use the lowest-tier value, and high Luck can raise one to the next tier. They cost nothing and keep coming while the game is closed as long as there is gear to quench. Quenching by hand on the [Upgrade] screen replaces a line quench.<br><br>New gear comes from Expeditions, shops and boxes.",
     },
     'help.forge.potions.title': {
-        ko: "물약 만들기와 재고",
-        en: "Brewing and stocking potions",
-        zh: '制作药水与管理库存',
+        ko: "물약 재고",
+        en: "Potion stock",
     },
     'help.forge.potions.body': {
-        ko: "물약도 연구소 <b>대장간 줄</b>이 만듭니다. 등록 창에서 영웅의 목표로 물약을 고르면 정해진 시간마다 하나씩 재고에 들어오고, 비용은 골드와 약초입니다. 상점에서도 살 수 있습니다.<br><br>만들 수 있는 물약 단계는 대장간 랭크와 연구소 「물약」 지점이 엽니다. 재고는 여러 Party가 함께 쓰며, 편성에서 물약 칸을 채워도 그때 바로 소모되지는 않습니다. 전투에서 마신 만큼 줄어드므로 자동 원정을 계속할 때는 재고를 확인합니다. 물약 종류·순서·사용 HP 기준은 편성 탭에서 정합니다.",
-        en: "Potions are also made by the <b>Blacksmith line</b> in the Laboratory. Pick a potion as a hero's target in the assignment window and one enters your stock per interval, costing gold and herbs. Shops also sell potions.<br><br>The Blacksmith rank and the Laboratory's Potion node unlock brewable tiers. All Parties share stock. Filling preset slots does not spend it immediately; drinking in combat does. Check supplies when running repeated expeditions. Set potion types, order and drinking HP threshold in Party.",
-        zh: '药水也由研究所的<b>铁匠铺线</b>制作。在派驻窗口为英雄选择一种药水，之后每隔一段时间就会消耗金币和草药，制成一瓶并放入库存。也可直接在商店购买药水。<br><br>铁匠铺的阶数和研究所的「药水」节点决定可制作的药水级别。所有编队共用库存，在编队页配置药水时不会扣除，战斗中喝下才会消耗。连续远征时请留意库存。在编队页可以设置药水种类、使用顺序和触发喝药的生命值阈值。',
+        ko: "물약은 <b>상단</b>에서 삽니다. 재고는 여러 Party가 함께 쓰며, 편성에서 물약 칸을 채워도 그때 바로 소모되지는 않습니다. 전투에서 마신 만큼 줄어드므로 자동 원정을 계속할 때는 재고를 확인합니다. 물약 종류·순서·사용 HP 기준은 편성 탭에서 정합니다.",
+        en: "Buy potions at the <b>shop</b>. All Parties share stock. Filling preset slots does not spend it immediately; drinking in combat does. Check supplies when running repeated expeditions. Set potion types, order and drinking HP threshold in Party.",
     },
     'help.forge.upgrade.title': {
         ko: "가진 장비 강화",
@@ -2181,9 +2170,8 @@ const STRINGS = {
         zh: "淬火",
     },
     'help.forge.temper.body': {
-        ko: "대장간 4랭크에서 [강화] 화면의 담금질을 사용할 수 있습니다. [달구기]는 강화 성공 확률, [덧대기]는 대성공 확률을 높입니다. [막기]는 강등이나 파괴 결과를 막을 확률을 높입니다. 담금질 효과는 바로 다음 강화 시도에서 소모됩니다.",
-        en: "Blacksmith rank 4 opens Quench on the [Upgrade] screen. [Heat] raises the success chance, [Reinforce] raises the great success chance, and [Guard] gives a chance to prevent a downgrade or break. The next upgrade attempt consumes the quench effect.",
-        zh: "铁匠铺升到 4 阶后可在【强化】界面淬火。【加热】提高强化成功率，【加固】提高大成功率，【防护】有机会阻止降级或损毁。淬火效果会在下一次强化尝试中消耗。",
+        ko: "대장간 4랭크에서 [강화] 화면의 담금질을 사용할 수 있습니다. [달구기]는 강화 성공 확률, [덧대기]는 대성공 확률을 높입니다. [막기]는 강등이나 파괴 결과를 막을 확률을 높입니다. 담금질 효과는 바로 다음 강화 시도에서 소모됩니다.<br><br>연구소 대장간 줄은 4랭크를 기다리지 않고 영웅이 낀 장비에 담금질을 붙입니다. 줄이 붙인 담금질은 손으로 담금질하면 덮어씁니다.",
+        en: "Blacksmith rank 4 opens Quench on the [Upgrade] screen. [Heat] raises the success chance, [Reinforce] raises the great success chance, and [Guard] gives a chance to prevent a downgrade or break. The next upgrade attempt consumes the quench effect.<br><br>The Laboratory's Blacksmith line quenches heroes' equipped gear without waiting for rank 4. Quenching by hand replaces a line quench.",
     },
     'help.forge.enchant.title': {
         ko: "장비 인챈트",
@@ -2293,9 +2281,8 @@ const STRINGS = {
         zh: '自动生产与关闭游戏期间',
     },
     'help.resource.production.body': {
-        ko: "창고를 지으면 연구소의 <b>자원 줄</b>이 열립니다. 영웅을 등록하면 <b>최하급 철광석·약초·목재를 모두</b> 생산합니다. 연구소의 모든 줄은 <b>등록한 영웅이 있어야</b> 돌고, 등록한 영웅이 많을수록 더 빨리 얻습니다.<br><br>자원 줄의 <b>채광·채집·벌목</b> 연구는 각각 철광석·약초·목재 생산량을 높입니다. 무기나 건물이 필요하면 철광석, 방어구나 건물이 필요하면 목재, 물약·책·약초 비용 연구가 필요하면 약초를 확인합니다. 생산물은 재고에 자동으로 더해집니다.<br><br>게임을 켜 둔 동안에는 계속 생산합니다. 오프라인 생산은 <b>기본 {hours}시간</b>까지 쌓입니다. 자원 줄의 <b>오프라인 생산 시간 연장</b>을 연구하면 철광석·약초·목재가 더 오래 쌓입니다. 수색의 도착 시계는 이 시간 상한을 받지 않고 대기소가 찰 때까지 흐르고, 대장간 줄의 장비는 장비 칸이 찰 때까지 만듭니다.",
-        en: "Building Storage opens the Laboratory's <b>Resources line</b>. With heroes assigned it produces <b>lowest-grade iron ore, herbs and timber together</b>. Every Laboratory line <b>needs at least one assigned hero</b> to run, and more heroes produce faster.<br><br><b>Mining, Gathering and Logging</b> research raise ore, herb and timber output respectively. Check ore for weapons or buildings, timber for armor or buildings, and herbs for potions, books or research with an herb cost. Output enters stock automatically.<br><br>Production continues while the game is open. Offline output accumulates for <b>up to {hours}h by default</b>. Research <b>Offline Production Time</b> in Resources to extend the cap for ore, herbs and timber. The Search arrival timer has no such time cap and continues until its Waiting Room fills, and the Blacksmith line keeps making gear until its gear slots fill.",
-        zh: '建造仓库后即可解锁研究所的<b>资源线</b>。派驻英雄后，可<b>同时生产最低级的铁矿石、草药和木材</b>。研究所的每条线都<b>至少要派驻一名英雄</b>才能运作，派驻的英雄越多，生产越快。<br><br>资源线的<b>采矿、采集和伐木</b>研究分别提高铁矿石、草药和木材的产量。制作武器或建造建筑时请留意铁矿石，制作护甲或建造建筑时留意木材，制作药水、技能书或进行消耗草药的研究时留意草药。产出会自动存入库存。<br><br>游戏开启时会持续生产。离线产出<b>默认最多累积 {hours} 小时</b>。在资源线研究<b>离线生产时长</b>，铁矿石、草药和木材就能累积更久。搜寻的到达计时不受这个上限影响，会持续到等候位满。铁匠铺线也会继续制作装备，直到装备栏位填满。',
+        ko: "창고를 지으면 연구소의 <b>자원 줄</b>이 열립니다. 영웅을 등록하면 <b>최하급 철광석·약초·목재를 모두</b> 생산합니다. 연구소의 모든 줄은 <b>등록한 영웅이 있어야</b> 돌고, 등록한 영웅이 많을수록 더 빨리 얻습니다.<br><br>자원 줄의 <b>채광·채집·벌목</b> 연구는 각각 철광석·약초·목재 생산량을 높입니다. 무기나 건물이 필요하면 철광석, 방어구나 건물이 필요하면 목재, 물약·책·약초 비용 연구가 필요하면 약초를 확인합니다. 생산물은 재고에 자동으로 더해집니다.<br><br>게임을 켜 둔 동안에는 계속 생산합니다. 오프라인 생산은 <b>기본 {hours}시간</b>까지 쌓입니다. 자원 줄의 <b>오프라인 생산 시간 연장</b>을 연구하거나 자원 줄에 건강이 높은 영웅을 등록하면 철광석·약초·목재가 더 오래 쌓입니다. 수색의 도착 시계는 이 시간 상한을 받지 않고 대기소가 찰 때까지 흐르고, 대장간 줄은 붙일 장비가 남아 있는 동안 담금질을 붙입니다.",
+        en: "Building Storage opens the Laboratory's <b>Resources line</b>. With heroes assigned it produces <b>lowest-grade iron ore, herbs and timber together</b>. Every Laboratory line <b>needs at least one assigned hero</b> to run, and more heroes produce faster.<br><br><b>Mining, Gathering and Logging</b> research raise ore, herb and timber output respectively. Check ore for weapons or buildings, timber for armor or buildings, and herbs for potions, books or research with an herb cost. Output enters stock automatically.<br><br>Production continues while the game is open. Offline output accumulates for <b>up to {hours}h by default</b>. Research <b>Offline Production Time</b> in Resources, or assign heroes with high Vitality there, to extend the cap for ore, herbs and timber. The Search arrival timer has no such time cap and continues until its Waiting Room fills, and the Blacksmith line keeps quenching while there is gear to quench.",
     },
     'help.resource.materials.title': {
         ko: "재료는 어디서 얻고 어디에 쓰나요?",
@@ -2303,9 +2290,8 @@ const STRINGS = {
         zh: '材料从哪里获得，用在哪里？',
     },
     'help.resource.materials.body': {
-        ko: "연구소 자원 줄에서 최하급 철광석·목재·약초를 생산합니다. 장비를 분해하면 가루와 부위 재료가 나옵니다. 무기는 철광석, 방어구는 목재, 장신구는 약초를 줍니다. 창고의 [재료]에서 공용 재고를 확인합니다.<br><br>장비 제작에는 골드·가루·해당 부위 재료를 씁니다. 물약 제작과 재료를 요구하는 연구에는 약초가 쓰이고, 스킬북 제작에는 스킬 조각과 골드가 필요합니다. 교역소에서 최하급 재료를 사거나 교환하고, 대장간 [합성]에서 위 단계 재료를 만듭니다.",
-        en: "The Laboratory's Resources line produces lowest-grade iron ore, timber and herbs. Salvaging gear gives dust and a slot material: iron ore for weapons, timber for armor, and herbs for jewelry. Check shared stock in the stash's [Materials] tab.<br><br>Gear crafting uses gold, dust and the slot material. Potion crafting and research that requires materials use herbs. Skill-book crafting uses skill shards and gold. Buy or trade lowest-grade materials at the Trade Post, and make higher grades with [Combine] at the Blacksmith.",
-        zh: "研究所的资源线生产最低级铁矿石、木材和草药。分解装备会获得粉尘和部位材料：武器出铁矿石，护甲出木材，饰品出草药。共用库存可在仓库的【材料】页查看。<br><br>制作装备消耗金币、粉尘和对应的部位材料。制作药水和需要材料的研究会消耗草药。制作技能书使用技能碎片与金币。可在贸易站购买或交换最低级材料，并在铁匠铺通过【合成】制作更高品阶的材料。",
+        ko: "연구소 자원 줄에서 최하급 철광석·목재·약초를 생산합니다. 장비를 분해하면 가루와 부위 재료가 나옵니다. 무기는 철광석, 방어구는 목재, 장신구는 약초를 줍니다. 창고의 [재료]에서 공용 재고를 확인합니다.<br><br>강화에는 골드·가루·해당 부위 재료를 씁니다. 재료를 요구하는 연구에는 약초가 쓰이고, 스킬북 제작에는 스킬 조각과 골드가 필요합니다. 교역소에서 최하급 재료를 사거나 교환하고, 대장간 [합성]에서 위 단계 재료를 만듭니다.",
+        en: "The Laboratory's Resources line produces lowest-grade iron ore, timber and herbs. Salvaging gear gives dust and a slot material: iron ore for weapons, timber for armor, and herbs for jewelry. Check shared stock in the stash's [Materials] tab.<br><br>Upgrading uses gold, dust and the slot material. Research that requires materials uses herbs. Skill-book crafting uses skill shards and gold. Buy or trade lowest-grade materials at the Trade Post, and make higher grades with [Combine] at the Blacksmith.",
     },
     'help.resource.research.title': {
         ko: "연구 시작 · 완료 · 그만두기",
@@ -2313,9 +2299,8 @@ const STRINGS = {
         zh: '研究的开始、完成与中止',
     },
     'help.resource.research.body': {
-        ko: "지점을 고르고 <b>현재 → 다음 레벨의 값</b>을 비교합니다. 비용과 시간을 확인해 <b>[연구]</b>하면 골드와 표시된 재료를 먼저 지불합니다. 연구소 전체에서 <b>한 번에 하나</b>만 진행합니다.<br><br>연구는 게임을 닫아도 예정된 시각에 완료되며, 완료 뒤부터 새 효과가 적용됩니다. 다음 연구가 자동으로 예약되지는 않습니다. 진행 중인 생산은 연구 때문에 멈추지 않습니다.<br><br>완료 전 <b>[그만두기]</b>를 누르면 비용을 전부 돌려받고 그 연구의 진행도는 사라집니다. 이미 끝난 지점 레벨은 이 버튼으로 되돌리지 못합니다. 그 줄의 영웅 등록 효과를 먼저 갖추면 <b>연구 시작 시점</b>의 시간과 비용에 반영됩니다.",
-        en: "Select a node and compare its <b>current and next-level values</b>. Check the cost and time, then press <b>Research</b> to pay gold and the listed materials up front. The entire Laboratory can run <b>one project at a time</b>.<br><br>Research finishes at its scheduled time even while the game is closed; its new effect applies after completion. No next project is queued automatically. Existing production continues during research.<br><br>Use <b>Cancel</b> before completion to recover the full cost and lose that project's progress. Completed levels cannot be refunded this way. Assigning heroes to that line first affects the cost and duration calculated <b>when research starts</b>.",
-        zh: '选择节点，比较<b>当前 → 下一级的数值</b>。确认费用和时间后点击<b>[研究]</b>，会先支付金币和所示材料。整个研究所<b>同时只能进行一项</b>研究。<br><br>即使关闭游戏，研究也会在预定时间完成，完成后新效果开始生效。不会自动预约下一项研究。进行中的生产不会因研究而停止。<br><br>完成前点击<b>[中止]</b>会全额返还费用，该研究的进度清零。已完成的节点等级无法用这个按钮撤回。先把该线的英雄派驻效果准备好，就会反映到<b>研究开始时</b>的时间和费用上。',
+        ko: "지점을 고르고 <b>현재 → 다음 레벨의 값</b>을 비교합니다. 비용과 시간을 확인해 <b>[연구]</b>하면 골드와 표시된 재료를 먼저 지불합니다. 연구소 전체에서 <b>한 번에 하나</b>만 진행합니다.<br><br>연구는 게임을 닫아도 예정된 시각에 완료되며, 완료 뒤부터 새 효과가 적용됩니다. 다음 연구가 자동으로 예약되지는 않습니다. 진행 중인 생산은 연구 때문에 멈추지 않습니다.<br><br>완료 전 <b>[그만두기]</b>를 누르면 비용을 전부 돌려받고 그 연구의 진행도는 사라집니다. 이미 끝난 지점 레벨은 이 버튼으로 되돌리지 못합니다.",
+        en: "Select a node and compare its <b>current and next-level values</b>. Check the cost and time, then press <b>Research</b> to pay gold and the listed materials up front. The entire Laboratory can run <b>one project at a time</b>.<br><br>Research finishes at its scheduled time even while the game is closed; its new effect applies after completion. No next project is queued automatically. Existing production continues during research.<br><br>Use <b>Cancel</b> before completion to recover the full cost and lose that project's progress. Completed levels cannot be refunded this way.",
     },
     'help.resource.assignment.title': {
         ko: "영웅 등록과 칸의 차이",
@@ -2323,9 +2308,8 @@ const STRINGS = {
         zh: '英雄派驻与两种位置的区别',
     },
     'help.resource.assignment.body': {
-        ko: "줄 카드의 영웅 얼굴이나 <b>+</b>를 누르면 등록 창이 열립니다. 그 줄에 둘 영웅을 고르고 <b>[적용]</b>을 누르면 바뀝니다. 다시 누르면 고르기가 풀리고, 다른 줄에 등록된 영웅을 고르면 이 줄로 이동합니다. 옮기거나 빼면 쌓인 숙련과 수색 시계가 처음부터 다시 시작되며, 창 아래에 빨간 글씨로 표시됩니다. <b>한 영웅은 한 줄</b>에만 등록할 수 있습니다.<br><br>연구소 등록은 영웅을 붙잡지 않습니다. 등록한 채로 Party에 넣거나 원정·탐험·전직을 진행할 수 있습니다. 다만 훈련 경험치는 <b>훈련 줄에 등록한 영웅</b>만 받습니다.<br><br><b>등록 칸</b>은 연구소 줄에 효과를 보탤 내 영웅의 자리이며, 모든 줄의 칸 수가 같습니다. <b>대기소</b>는 선술집에서 고용을 기다리는 후보의 자리입니다. 새 후보를 더 보관하려면 수색 줄의 대기소 지점을 연구해야 합니다.",
-        en: "Select a line's hero portrait or <b>+</b> to open assignments. Select the heroes for this line and press <b>[Apply]</b>. Click again to deselect; selecting a hero assigned elsewhere moves them to this line. Moving or removing a hero restarts their Mastery and Search clock, shown in red at the bottom of the window. <b>Each hero can be assigned to only one line at a time</b>.<br><br>Assignment does not occupy the hero. They can stay assigned while joining a Party, fighting Expeditions, exploring or advancing. Training XP, however, goes only to <b>heroes assigned to Training</b>.<br><br><b>Seats</b> hold your heroes who boost a Laboratory line, and every line has the same number of seats. <b>Waiting Room</b> slots hold candidate heroes awaiting hire in the Tavern. To keep more arriving candidates, research the Waiting Room node on the Search line.",
-        zh: '点击线卡片上的英雄头像或<b>+</b>会打开派驻窗口。选择要放在该线上的英雄，点击<b>[应用]</b>即可更改。再次点击会取消选择；选择派驻在其他线上的英雄，会把他移到这条线上。移动或撤下英雄时，累积的熟练和搜寻计时会从头开始，并在窗口下方以红字显示。<b>一名英雄只能派驻在一条线上</b>。<br><br>研究所派驻不会占用英雄。派驻状态下也可以编入Party，或进行远征、探索、转职。不过，只有<b>派驻在训练线上的英雄</b>才能获得训练经验。<br><br><b>派驻位</b>是为研究所的线提供效果的己方英雄的位置，所有线的位数相同。<b>等候所</b>是酒馆中等待雇佣的候选的位置。要保留更多新候选，需要研究搜寻线的等候所节点。',
+        ko: "줄 카드의 영웅 얼굴이나 <b>+</b>를 누르면 등록 창이 열립니다. 그 줄에 둘 영웅을 고르고 <b>[적용]</b>을 누르면 바뀝니다. 다시 누르면 고르기가 풀리고, 다른 줄에 등록된 영웅을 고르면 이 줄로 이동합니다. 옮기거나 빼면 그 영웅의 수색 · 대장간 시계가 처음부터 다시 시작되며, 수색 시계는 창 아래에 빨간 글씨로 표시됩니다. <b>한 영웅은 한 줄</b>에만 등록할 수 있습니다.<br><br>연구소 등록은 영웅을 붙잡지 않습니다. 등록한 채로 Party에 넣거나 원정·탐험·전직을 진행할 수 있습니다. 다만 훈련 경험치는 <b>훈련 줄에 등록한 영웅</b>만 받습니다.<br><br><b>등록 칸</b>은 연구소 줄에 효과를 보탤 내 영웅의 자리이며, 모든 줄의 칸 수가 같습니다. <b>대기소</b>는 선술집에서 고용을 기다리는 후보의 자리입니다. 새 후보를 더 보관하려면 수색 줄의 대기소 지점을 연구해야 합니다.",
+        en: "Select a line's hero portrait or <b>+</b> to open assignments. Select the heroes for this line and press <b>[Apply]</b>. Click again to deselect; selecting a hero assigned elsewhere moves them to this line. Moving or removing a hero restarts their Search or Blacksmith clock; the Search clock is shown in red at the bottom of the window. <b>Each hero can be assigned to only one line at a time</b>.<br><br>Assignment does not occupy the hero. They can stay assigned while joining a Party, fighting Expeditions, exploring or advancing. Training XP, however, goes only to <b>heroes assigned to Training</b>.<br><br><b>Seats</b> hold your heroes who boost a Laboratory line, and every line has the same number of seats. <b>Waiting Room</b> slots hold candidate heroes awaiting hire in the Tavern. To keep more arriving candidates, research the Waiting Room node on the Search line.",
     },
     'help.resource.hero_effects.title': {
         ko: "등록할 영웅을 고르는 기준",
@@ -2333,9 +2317,8 @@ const STRINGS = {
         zh: '挑选派驻英雄的标准',
     },
     'help.resource.hero_effects.body': {
-        ko: "자원·도박장 줄은 등록한 영웅 한 명마다 기본 산출 한 몫이 더해집니다. 수색·대장간은 영웅마다 따로 다음 도착이나 제작까지의 시간을 셉니다. 훈련 경험치는 등록한 영웅에게만 들어가며, 도서관은 스킬 조각과 스킬북을 공용 재고에 보탭니다.<br><br><b>운</b>은 대박 지점이 있는 줄의 추가 지급 확률을 높입니다. <b>지능</b>은 그 줄의 연구 시간을 줄이며, <b>민첩</b>은 연구 비용을 줄입니다. <b>매력</b>은 수색의 레어 후보 확률을 높입니다.<br><br><b>건강</b>은 같은 줄에 오래 등록할수록 쌓이는 숙련 보너스를 키웁니다. <b>통솔</b>은 같은 줄의 다른 등록 영웅 효과를 높이므로 여럿을 등록할 때 의미가 있습니다. 장비·레벨 대신 영웅의 기본 능력치가 이 효과의 재료입니다.<br><br>등록 효과의 현재 수치는 줄 카드를 눌러 확인합니다. 해당 효과를 사용하지 않는 줄에는 적용되지 않습니다. 영웅을 다른 줄로 옮기거나 등록을 풀면 그 영웅의 숙련 시간은 다시 시작하므로, 비교한 뒤 자리를 정합니다.",
-        en: "Each assigned hero adds one share of base output on the Resources and Gambling Den lines. Search and Blacksmith track each hero’s next arrival or craft separately. Training XP goes to assigned heroes. The Library adds skill shards and books to shared stock.<br><br><b>Luck</b> raises extra-output chance on lines with a Jackpot node. <b>Intelligence</b> shortens that line's research time; <b>Agility</b> lowers research costs. <b>Charisma</b> raises Search's Rare-candidate chance.<br><br><b>Vitality</b> strengthens the proficiency bonus that builds while a hero remains assigned to the same line. <b>Leadership</b> boosts other assigned heroes on that line, so it matters with multiple heroes. These effects use the hero's base attributes rather than equipment or level.<br><br>Select the line card to check current hero bonuses. Effects do not apply to lines that have no use for them. Moving or removing a hero resets the time accumulated on that assignment, so compare heroes before settling their positions.",
-        zh: "资源线和赌坊线每派驻一名英雄，就增加一份基础产出。搜寻线和铁匠铺线分别计算每名英雄下一次带回候选人或完成制作的时间。训练经验发给对应英雄，图书馆则将技能碎片和技能书加入共用库存。<br><br><b>幸运</b>提高有大奖节点的产线额外发放的概率。<b>智力</b>缩短该产线的研究时间，<b>敏捷</b>降低研究费用，<b>魅力</b>提高搜索带回稀有候选人的概率。<br><br><b>体质</b>提高长期派驻累积的熟练加成，<b>统率</b>提高同一产线其他派驻英雄的效果。这些效果取决于英雄的基础属性。<br><br>点击产线卡片可查看当前派驻效果。更换产线或解除派驻会重置该英雄的熟练时间。",
+        ko: "줄마다 쓰는 능력치가 한두 개 있습니다. 그 줄에 등록한 영웅(최대 셋)의 그 능력치를 <b>더한 합</b>이 <b>단계</b>를 정하고, 단계만큼의 효과를 <b>그 줄 전체</b>가 함께 받습니다. 한 명이라도 등록하면 1단계이고, 합이 {t2} · {t3} · {t4} · {t5} 이상이면 2 · 3 · 4 · 5단계입니다.<br><br><b>자원</b> — 건강: 오프라인 생산 시간 · 운: 재료가 하나 더 나올 확률<br><b>수색</b> — 매력: 레어 후보 확률 · 통솔: 도착 속도<br><b>훈련</b> — 통솔: 경험치 속도<br><b>도박장</b> — 매력: 골드<br><b>도서관</b> — 매력: 조각 생산 속도 · 지능: 스킬북이 바로 나올 확률<br><b>대장간</b> — 힘: 담금질 속도 · 운: 한 단계 위 몫으로 붙을 확률<br><br>자원·도박장 줄은 등록한 영웅 한 명마다 기본 산출 한 몫이 더해집니다. 장비·레벨이 아니라 영웅의 기본 능력치가 합에 들어갑니다. 지금 합과 단계, 효과는 줄 카드를 눌러 확인합니다.",
+        en: "Each line uses one or two attributes. The <b>sum</b> of that attribute across the heroes assigned to the line (up to three) sets its <b>tier</b>, and <b>the whole line</b> gets that tier's effect. Any assigned hero gives Tier 1, and sums of {t2}, {t3}, {t4} and {t5} or more give Tiers 2, 3, 4 and 5.<br><br><b>Resources</b> — Vitality: offline production time · Luck: chance of one extra material<br><b>Search</b> — Charisma: Rare-candidate chance · Leadership: arrival speed<br><b>Training</b> — Leadership: XP speed<br><b>Gambling Den</b> — Charisma: gold<br><b>Library</b> — Charisma: shard speed · Intelligence: chance of a skill book outright<br><b>Blacksmith</b> — Strength: quench speed · Luck: chance of a higher-tier quench<br><br>Each assigned hero adds one share of base output on the Resources and Gambling Den lines. Sums use heroes' base attributes, not equipment or level. Select a line card to see its current sums, tiers and effects.",
     },
     'help.resource.jobs.title': {
         ko: "수색 · 훈련 · 자동 골드",
@@ -3051,7 +3034,6 @@ const STRINGS = {
     'pt.err.sameCard': { ko: '같은 카드가 다른 칸에 있음', en: 'Same card in another slot', zh: '其他栏位已装备同名卡' },   // 한 편성에 같은 카드 한 장 (2026-11-27 · PLAN_tactic_tags D3)
     'pt.err.sameTag': { ko: '같은 태그 카드가 다른 칸에 있음', en: 'Same tag in another slot', zh: '其他栏位已装备相同标签的卡' },   // 한 편성에 같은 태그 카드 한 장
     'pt.err.storeFull': { ko: '보관 칸 가득 참', en: 'Storage full', zh: '存放位已满' },   // 사용한 카드 보관이 가득 차 새 카드로 못 바꾼다 (R589)
-    'pt.err.shard': { ko: '카드 조각 부족', en: 'Not enough Card Shards', zh: '卡牌碎片不足' },
     'pt.err.invalid': { ko: '잘못된 장수', en: 'Invalid count', zh: '卡牌数量无效' },
     'rs.h': { ko: '파티 전술', en: 'Party Tactics', zh: '队伍战术' },
     /* 건설 [2026-09-22 · R137 · SCREEN_DESIGN §13 · ADR-0302] — 표 넷을 그대로 그린다. 여는 것 문장은 **대상마다 한 키**(`cn.t.<대상>` —
@@ -3090,9 +3072,8 @@ const STRINGS = {
     // 여는 것 설명 — 「무엇을 할 수 있게 되나」 한 문장 · 대상마다 한 키 · 효과만(조건 · 절차는 안 적는다) [2026-09-24 사용자 지시 · ADR-0325 — 옛 값은 기능 이름]
     // 대장간 랭크 I 의 둘은 문장이 아니라 이름 토막 [2026-09-24 사용자 지시 「장비 강화, 장비 제작 이렇게만」 · 시험 중 — SCREEN_DESIGN §13-1]
     'cn.t.upgrade_item': { ko: '장비 강화', en: 'Equipment Upgrade', zh: '装备强化' },
-    'cn.t.make': { ko: '장비 제작', en: 'Equipment Smithing', zh: '装备制作' },
+    // ~~'cn.t.make' · 'cn.t.potion'~~ — 장비 · 물약 제작 켜기와 함께 걷었다(2026-11-29 · R612)
     'cn.t.synth': { ko: '재료 합성', en: 'Material Combining', zh: '材料合成' },
-    'cn.t.potion': { ko: '물약 제작', en: 'Potion Brewing', zh: '药水制作' },   // 대장간 r2 — 물약 1단계를 함께 연다 (2026-09-24 사용자 지시)
     // ~~'cn.t.storage'~~ 은 2026-10-27 삭제 — 가방 · 창고 칸은 건물 밖이다(처음부터 열림 · R361)
     'cn.t.lab_res': { ko: '연구소 자원 생산', en: 'Laboratory resource production', zh: '研究所资源生产' },   // 창고 r1 — 연구소 「자원」 줄을 연다 (R361)
     'cn.t.codex': { ko: '만난 몬스터를 도감에 기록', en: 'Record monsters you meet in the codex', zh: '将遇到的怪物记录到图鉴' },
@@ -3134,8 +3115,6 @@ const STRINGS = {
     'cn.t.upgrade': { ko: '강화 상한 +{n}', en: 'Upgrade cap +{n}', zh: '强化上限+{n}' },
     'cn.t.shopPerSlot': { ko: '상단 부위별 품목 +{n}', en: 'Wares per slot +{n}', zh: '商会各部位商品+{n}' },
     'cn.t.shopWeapon': { ko: '상단 무기 품목 +{n}', en: 'Weapon wares +{n}', zh: '商会武器商品+{n}' },
-    'cn.t.make_level': { ko: '제작 레벨 +{n}', en: 'Smithing level +{n}', zh: '制作等级+{n}' },
-    'cn.t.potion_tier': { ko: '물약 단계 +{n}', en: 'Potion tier +{n}', zh: '药水阶段+{n}' },
     // 전술 칸도 장처럼 누적 번호 — `{total}` = 그 랭크까지 연 칸 수 (SCREEN_DESIGN §13-1 · 2026-09-27 사용자 지시 「파티 전술 레벨1 해금」)
     'cn.t.tactic_slots': { ko: '파티 전술 레벨 {total} 해금', en: 'Unlocks Party Tactics Level {total}', zh: '解锁队伍战术等级{total}' },
     'cn.t.codex_level': { ko: '도감 Lv{total} 해금', en: 'Unlocks Codex Level {total}', zh: '解锁图鉴Lv{total}' },   // 도서관 r4 · r5 — {total} = 그 랭크까지 연 구간의 끝 레벨(표는 구간 수를 센다 · r1 의 도감이 첫 구간을 심는다 · `game.codexCapOf` · 2026-10-24 · R339 · 2026-11-18 R539)
@@ -3240,7 +3219,6 @@ const STRINGS = {
     'dp.reg.lose.in': { ko: '{name} · {to} 등록', en: '{name} · join {to}', zh: '{name} · 派驻到{to}' },
     'dp.reg.lose.move': { ko: '{name} · {from} → {to}', en: '{name} · {from} → {to}', zh: '{name} · {from} → {to}' },
     'dp.reg.lose.out': { ko: '{name} · {from} 등록 해제', en: '{name} · leave {from}', zh: '{name} · 撤出{from}' },
-    'dp.reg.lose.skill': { ko: '숙련 {p}%', en: 'Mastery {p}%', zh: '熟练度{p}%' },
     'dp.reg.lose.visit': { ko: '수색 시계 {t}', en: 'Search clock {t}', zh: '搜寻计时{t}' },
     'dp.reg.lose.held': { ko: '찾아 둔 {name} 잃음', en: 'Loses found {name}', zh: '失去已找到的{name}' },
     'dp.reg.lose.reset': { ko: '{what} 처음부터', en: '{what} reset', zh: '{what}从头开始' },
@@ -3308,10 +3286,8 @@ const STRINGS = {
     'tc.tag.attack': { ko: '공격', en: 'Attack', zh: '攻击' },
     'tc.tag.stratagem': { ko: '계략', en: 'Stratagem', zh: '计谋' },
     'tc.tag.morale': { ko: '사기', en: 'Morale', zh: '士气' },
-    'rs.shards': { ko: '카드 조각 {n}', en: 'Card Shards {n}', zh: '卡牌碎片 {n}' },   // 진척 줄 오른쪽 끝 · 가방 창 머리
-    'rs.enchant': { ko: '인챈트 {g}G · 조각 {s}', en: 'Enchant {g}G · Shard ×{s}', zh: '附魔 {g}G · 碎片 ×{s}' },   // 줄마다 — 비용을 버튼에 적는다
-    'rs.ench.done': { ko: '인챈트 — {grade} {eff}', en: 'Enchanted — {grade} {eff}', zh: '附魔完成 · {grade} {eff}' },
-    'rs.tip.sub': { ko: '{tag} · {sin} · {grade}', en: '{tag} · {sin} · {grade}', zh: '{tag} · {sin} · {grade}' },   // 카드 툴팁 둘째 줄 — 태그 · 죄종 · 등급
+    'rs.enchant': { ko: '인챈트 {g}G', en: 'Enchant {g}G', zh: '附魔 {g}G' },   // 카드마다 하나 — 그 카드 등급의 골드를 버튼에 적는다 (ADR-1439 · ADR-1443 — 카드 조각 걷음)
+    'rs.ench.done': { ko: '인챈트 — {lines}', en: 'Enchanted — {lines}', zh: '附魔完成 · {lines}' },   // {lines} = 새 줄들 「등급 효과」를 ' · ' 로 (ADR-1439)
     'rs.bag.h': { ko: '작전 카드', en: 'Tactic Cards', zh: '战术卡' },   // 가방 창 머리 — 어느 칸을 눌러도 같은 가방 (2026-11-27)
     'rs.bag.equip': { ko: '장착', en: 'Equip', zh: '装备' },
     // 가방 창 두 덩어리 — 위 사용한 카드 · 아래 새 카드 (§15 · ADR-1390 · R589)
@@ -3322,10 +3298,18 @@ const STRINGS = {
     'rs.bag.all': { ko: '전체', en: 'All', zh: '全部' },
     'rs.bag.lock.running': { ko: '원정 중에는 카드를 뺄 수 없습니다', en: "Cards can't be removed during an expedition", zh: '远征期间无法卸下卡牌' },
     'rs.bag.lock.exploring': { ko: '탐험 중에는 카드를 뺄 수 없습니다', en: "Cards can't be removed while exploring", zh: '探索期间无法卸下卡牌' },
-    'rs.bag.dis': { ko: '분해 (조각 +{n})', en: { one: 'Dismantle (+{n} Shard)', other: 'Dismantle (+{n} Shards)' }, zh: '分解（碎片 +{n}）' },
-    'rs.bag.disConfirm': { ko: '정말 분해 (조각 +{n})', en: { one: 'Confirm (+{n} Shard)', other: 'Confirm (+{n} Shards)' }, zh: '确认分解（碎片 +{n}）' },
     'rs.equip.done': { ko: '{card} 장착', en: '{card} equipped', zh: '已装备{card}' },
-    'rs.dis.done': { ko: '카드 조각 +{n} — 가진 조각 {total}', en: { one: '+{n} Card Shard — {total} owned', other: '+{n} Card Shards — {total} owned' }, zh: '卡牌碎片 +{n} · 现有 {total}' },
+    // 사용한 카드 버리기 · 합성 창 · 룰렛 (§15 · ADR-1443 · R611 — 옛 분해 · 카드 조각)
+    'rs.bag.discard': { ko: '버리기', en: 'Discard', zh: '丢弃' },
+    'rs.bag.discardConfirm': { ko: '정말 버리기', en: 'Confirm Discard', zh: '确认丢弃' },
+    'rs.discard.done': { ko: '{card} 버림', en: '{card} discarded', zh: '已丢弃{card}' },
+    'rs.bag.synth': { ko: '합성', en: 'Synthesize', zh: '合成' },   // 가방 창 「새 카드」 머리 오른쪽 — 합성 창을 연다
+    'rs.synth.h': { ko: '카드 합성', en: 'Card Synthesis', zh: '卡牌合成' },
+    'rs.synth.in': { ko: '넣을 카드', en: 'Cards to Combine', zh: '放入的卡牌' },
+    'rs.synth.odds': { ko: '결과 확률', en: 'Result Odds', zh: '结果概率' },
+    'rs.synth.go': { ko: '합성 {g}G', en: 'Synthesize {g}G', zh: '合成 {g}G' },
+    'rs.synth.done': { ko: '합성 — {grade} {card}', en: 'Synthesized — {grade} {card}', zh: '合成完成 · {grade} {card}' },
+    'rs.synth.rolling': { ko: '합성 중…', en: 'Synthesizing…', zh: '合成中…' },   // 룰렛이 도는 동안 창 오른쪽 글 (ADR-1447)
     // 열 이름 줄 — 카드 목록 위 · 행의 세로줄 (ADR-1383) · `rs.col.state` · `rs.col.sin` 은 연구 탭 · 실험실이 쓴다
     'rs.col.state': { ko: '상태', en: 'State', zh: '状态' },
     'rs.col.sin': { ko: '죄종', en: 'Sin', zh: '罪宗' },
@@ -3333,7 +3317,6 @@ const STRINGS = {
     'rs.col.opt': { ko: '옵션', en: 'Options', zh: '词条' },
     // 버프 몫 = 리더 통솔 + 그 줄 죄종 점수가 더한 % — 출처는 카드 아래 판 (ADR-1048 · ADR-1383)
     'rs.col.extra': { ko: '버프 몫', en: 'Buff Share', zh: '增益加成' },
-    'rs.col.ench': { ko: '인챈트', en: 'Enchant', zh: '附魔' },
     // 카드 이름 — **영어가 원본 · 한글은 직역**(CLAUDE.md 규칙 6) · 한글 여덟은 사용자가 고른 역사 전술 이름 · 독화살 · 불화살 · 치중대와 영어 열하나는 ⚠임시(tactic_card_design §4)
     'tc.name.duel': { ko: '일기토', en: 'Single Combat', zh: '单挑' },
     'tc.name.wedge': { ko: '쐐기진', en: 'Wedge Formation', zh: '楔形阵' },
@@ -3389,7 +3372,7 @@ const STRINGS = {
     'tc.desc.fire_arrow': { ko: '우리 편 물리 피해의 {p1}를 화염 피해로 입히고 {p2} 확률로 화상을 건다.', en: 'Converts {p1} of your party\'s physical damage to Fire damage, with a {p2} chance to inflict Burn.', zh: '将我方物理伤害的 {p1} 转化为火焰伤害，并有 {p2} 几率使目标燃烧。' },
     'tc.desc.baggage': { ko: '우리 편이 물약을 마시면 회복량의 {p1}를 살아 있는 다른 동료가 나눠 받는다.', en: 'When an ally drinks a potion, the other living allies share {p1} of its healing.', zh: '我方英雄喝下药水时，其他存活的队友平分相当于其治疗量 {p1} 的治疗。' },
     // 카드 아래 판 — 맨 위 리더 통솔 · 죄종 일곱의 장비 수 · 줄마다 이름 · 수 · 20칸 막대 · 버프 몫 % [2026-11-24 · ADR-1334 — ADR-1048 의 두 열 글 줄 대체]
-    'rs.board.leadName': { ko: '통솔', en: 'Leadership', zh: '统率' },   // 2026-11-24 사용자 「리더통솔 그냥 통솔로」
+    'rs.board.leadName': { ko: '통솔', en: 'Leader', zh: '统率' },   // 2026-11-24 사용자 「리더통솔 그냥 통솔로」 · 2026-11-28 사용자 「파티전술의 통솔 >> Leader로 변경」 — 영어만
     'rs.board.noLead': { ko: '리더 없음', en: 'No leader', zh: '无队长' },
     // 효과 이름 — 시기 둘만 대상 쪽 말 [2026-11-11 · tactic_card_design §5-14 · ADR-1048] · 계산은 파티 전원의 방어력 관통 · 원소 관통 · {v} = 부호 · 단위 붙은 값
     'rs.eff.def_ignore': { ko: '적 방어력 감소 {v}', en: '{v} Enemy Defense Reduction', zh: '敌人防御降低{v}' },
@@ -3939,6 +3922,9 @@ const STRINGS = {
     // 이펙트 세그먼트 [2026-10-05 · §9-1 · ADR-0513 · 세그먼트로 2026-10-09 ADR-0559] — 스킬마다 관전 이펙트를 띄운다 · 맨 위 버튼이 전부를 띄운다
     'ix.fx.playAll': { ko: '▶ 전부 재생', en: '▶ Play All', zh: '▶ 全部播放' },
     // 이펙트 세그먼트의 그림체 탭 [2026-10-09 · §9-1 · ADR-0559] — 키 = skill_art.js:ART_STYLES · 실전 그림체에는 live 가 이름을 감싼다
+    'ix.fxs.darktoon': { ko: '다크 카툰', en: 'Dark Cartoon', zh: '暗黑卡通' },   // 앞 셋 = 11-26 의 표(skill_art_legacy.js · ADR-1448)
+    'ix.fxs.foil': { ko: '금속박', en: 'Metal Foil', zh: '金属箔' },
+    'ix.fxs.roughink': { ko: '거친 잉크', en: 'Rough Ink', zh: '粗墨' },   // Gemini 2차 판 (ADR-1379)
     'ix.fxs.orrery': { ko: '천구도', en: 'Celestial Chart', zh: '星图' },
     'ix.fxs.vitrail': { ko: '성당 유리', en: 'Stained Glass', zh: '彩绘玻璃' },
     'ix.fxs.wraith': { ko: '망령불', en: 'Wraithfire', zh: '幽焰' },
