@@ -498,6 +498,18 @@ TheSevenRPG 원작 크롭 아트는 폐기(배경 팔레트와 안 맞아 붕 �
 - **자르기** — `python src/assets/art/skins/source/cut_skin_repaints.py [번호 …]` — `cut_d2min_parts.py` 의 좌표 그대로(밀리면 가장자리 맞대기로 옮긴다) · 결은 그 자리 안 가장 민 곳 · 글자 면 밝기 상한 · `--css` 로 style.css 「스킨 키트」 절의 토큰 덩어리를 찍는다
 - ⚠ 다시 그린 원본은 한 장에 약 1.6MB 다 — 키트를 걷을 때 `source/repaint_*` 도 같이 지운다
 
+**`frame_worn_*.webp` — 낡은 네모(닳은 칠) 세 장** [2026-11-30 · ADR-1452 · **임시가 아니다** — 비교 줄을 걷어도 남는다] — 고른 표시 · 메인미션 길 안내 테두리 · 튜토리얼 말풍선 · 팻말의 선(style.css 「낡은 네모」 절 `--wf-sel` · `--wf-ring` · `--wf-thin`). 무손실 · 2배 해상도 9-slice · 변 조각은 이음매 없는 결.
+
+| 파일 | 쓰임 |
+|---|---|
+| `frame_worn_blue` | 고른 표시(하늘 = `--color-info` 값) |
+| `frame_worn_orange` | 길 안내 테두리(주황 = `--color-warning` 값) |
+| `frame_worn_orange_thin` | 말풍선 · 팻말 선 |
+| `frame_worn_<죄종>` 일곱 장(`wrath` · `envy` · `greed` · `sloth` · `gluttony` · `lust` · `pride`) | 원정 장소 줄의 올린 줄 · 고른 줄 · 상단바 고른 부대 칸 — 그 장의 죄종 색(ADR-1454 · ADR-1455) · `frame_worn_blue` 와 같은 모양에 색만 `mock.js:SINS` · `python output/2026-11-29_worn_frames/gen_sin_frames.py` |
+| `frame_worn_<죄종>_thin` 일곱 장 · `frame_worn_blue_thin` | 2px 판 — 출정 창의 고른 편성 버튼 · 고른 출발 칸(장 색) · 켠 반복 원정(고른 색 하늘 = `--color-info` 값 · ADR-1474) (ADR-1459) · 같은 스크립트 |
+
+- **그리기** — `python output/2026-11-29_worn_frames/gen_frames.py` (코드로 그린다 · 시안 셋 중 A 만 남겼다 — B 쇠 모서리 · C 거친 붓은 지웠다). **색이 그림에 박혀 있다** — 하늘 · 주황 토큰 값을 바꾸면 다시 뽑는다
+
 ## grave/ — 무덤 명패 비석 [신설 2026-10-13]
 
 `tombstone.webp` 한 장 — 죽어 있는 챕터보스의 초상 자리에 서는 비석(일곱 보스가 같은 그림 · CSS `.grave-stone` 이 깐다 · SCREEN_DESIGN §4-2 「무덤 명패」 · ADR-0611). 256 투명 · 내용 세로 94% · 아치 위 뿔 달린 악마 해골 · **앞면에 흰 비문**(제목 한 줄 · 구분선 · 네 줄 — 글이 새겨진 것처럼 보이지만 **읽히는 글자가 아니다** · ADR-0614). 화면은 비석 위에 아무 글자도 안 얹는다 — 남은 초는 칸 구석이다.
@@ -514,7 +526,9 @@ TheSevenRPG 원작 크롭 아트는 폐기(배경 팔레트와 안 맞아 붕 �
 
 작전 카드 원본은 512px PNG이고 게임은 같은 카드 ID의 256px WebP를 읽는다. 그림 목록은 `mock.js:TACTIC_ICON_FILES`에서 관리한다.
 
-`icons/tactics/grade_masks/<card_id>.webp`(배지 배경 알파 — 원본 `icons_source/tactics/grade_masks/` · `scripts/build_icons.py`)는 남아 있지만 **화면은 쓰지 않는다** — 카드 등급은 그림 배경색이 아니라 칸 테두리 색이다(SCREEN_DESIGN §15 · ADR-1450). 전용 삽화가 없는 카드는 회색 원판 위에 공통 전술 문양을 표시한다.
+`icons/tactics/ring_masks/<card_id>.webp`는 배지 둘레 원형 검은 줄의 알파다(흰 바탕 + 알파 · 원본 `icons_source/tactics/ring_masks/` · `scripts/build_icons.py`). 화면이 이 마스크를 카드 등급 색으로 칠해 그림 위에 겹친다 — **카드 등급 = 원형 줄 색**(SCREEN_DESIGN §15 · ADR-1473). 카드 그림을 새로 넣거나 바꾸면 `python scripts/build_tactic_ring_masks.py [card_id …]` 로 다시 뽑는다(`--preview <png>` 는 고리를 보라로 칠한 비교판 — 고리에 닿은 인물 외곽선이 안 먹혔나 본다).
+
+`icons/tactics/grade_masks/<card_id>.webp`(배지 배경 알파 — 원본 `icons_source/tactics/grade_masks/` · `scripts/build_icons.py`)는 남아 있지만 **화면은 쓰지 않는다** — 그림 배경색은 원화 그대로다(ADR-1450). 전용 삽화가 없는 카드는 회색 원판 위에 공통 전술 문양을 표시하고, 원판 둘레의 CSS 고리가 등급 색이다.
 
 일기토·트로이 목마는 2026-11-25 비교판의 `codex_d_scene` 시안에서 가져왔다. 둥근 배지가 투명 캔버스 긴 변의 88%를 차지한다(SCREEN_DESIGN §15 · ADR-1395).
 

@@ -1001,6 +1001,9 @@ export function createHeroSystem(data) {
             // 명중률 — 적중률에 **(1 + 명중률)로 곱한다**(formula.hitChance) [2026-09-22 · 궁수 T1-3 · R138 · 곱 2026-10-06 R219 · battle_design §9-4 — ~~레벨 차 적중률에 더한다~~].
             //   08-26 에 폐지된 명중(`accuracy` — 회피와 짝)과 다른 축이라 id 를 따로 둔다
             hitBonus: f('hit_bonus'),
+            // 회피율 — **맞는 쪽** 값 · 적중률의 (1 + 명중률 − 회피) 괄호에서 뺀다(formula.hitChance 다섯째 인자 · 물리 공격만 — 마법 무기 공격자는 안 굴린다)
+            //   [2026-11-30 · 사용자 「분노에 물약효과를 뺴고 회피율로 넣자」 · R617 · 반지 분노 ③ · battle_design §9-4]. 08-26 에 폐지된 회피 접사(`evasion`)와 id 를 따로 둔다
+            evasion: f('evade_pct'),
             // ── 죄종 계열 옵션이 여는 축 [2026-10-05 · R206 · R208 · item_design §1 「무기 옵션 — 죄종 계열」 · 「마법사 · 사제 무기」] — 소비자는 battle.js · skill_runtime
             // 원소 저항 감소 겹 — 원소마다 겹 하나의 값(마법 무기 시기 · 그 무기의 원소 · 2026-11-11 R442) · 대상의 그 원소 한 줄에 쌓인다(skill_effects.weaponOnHit · 최대 겹은 방어력 겹과 같은 키)
             resStack: Object.fromEntries(ELEMENTS.map(e => [e, f(`res_down_stack_${e}`)])),
@@ -1015,7 +1018,8 @@ export function createHeroSystem(data) {
             statusDur: f('status_dur_pct'),       // 내가 건 상태이상 +% (skill_runtime.applyStatus)
             debuffDur: f('debuff_dur_pct'),       // 내가 적에게 건 상태이상 아닌 창 +% (skill_runtime.applyStatus)
             healOut: f('heal_out_pct'),           // 내가 거는 회복 스킬 +% — 받는 쪽 체력 회복 +% 와 곱(⚠제안 · skill_runtime.castHeal)
-            // 물약 효과 상승 — **낀 영웅이 마시는 물약의 수치**(반지 분노 ③ · 2026-10-29 R382 · battle_design §7-1). 체력 물약은 체력 회복 +% 와 한 괄호(battle.drinkPotions)
+            // 물약 효과 상승 — **낀 영웅이 마시는 물약의 수치**(옛 반지 분노 ③ · 2026-10-29 R382 · battle_design §7-1). 체력 물약은 체력 회복 +% 와 한 괄호(battle.drinkPotions)
+            //   2026-11-30 R617 로 반지 분노 ③ 이 회피율이 됐다 — 새로 굴리는 표에는 없고 이미 가진 반지의 줄만 여기로 온다(사용자 질문 창 「그대로 읽는다」)
             potion: f('potion_effect_pct'),
             // 쿨타임 −n초(마법사 · 사제 직업 T1-2 · 2026-11-09 R432) — 표기 쿨에서 먼저 빼고 쿨감 % 를 곱한다 · 바닥은 표기 쿨 × skill_cd_floor_mult(`skill_runtime.cooldownSec`) · 시트 능력치가 아니다
             coolMinus: f('cool_minus_sec'),
@@ -1023,7 +1027,7 @@ export function createHeroSystem(data) {
         const anyFx = Object.values(procs).some(rows => rows.length) || Object.keys(skillTags).length > 0 || [...Object.values(fx.vs), ...Object.values(fx.ele), fx.vsElite, fx.vsFront, fx.vsBack,
             fx.defDown, fx.resDown, fx.atkDownPhys, fx.atkDownMag, fx.crush, fx.magicFind,
             ...Object.values(fx.vsDr), fx.vsEliteDr, fx.vsFrontDr, fx.vsBackDr, fx.drFlat, fx.recv, fx.killHeal, fx.startGauge, fx.cullNormal, fx.xpGain,
-            fx.freezeDur, fx.poisonDur, fx.burnDur, fx.stunDur, fx.buffDur, fx.hitBonus,
+            fx.freezeDur, fx.poisonDur, fx.burnDur, fx.stunDur, fx.buffDur, fx.hitBonus, fx.evasion,
             fx.defStack, ...Object.values(fx.resStack), fx.resStackAll, fx.staggerDur, fx.staggerDurCodex, fx.castRefund, fx.castStack, fx.statusDur, fx.debuffDur, fx.healOut, fx.potion, fx.coolMinus].some(v => v !== 0);
         return {
             [magic ? 'atk_magic' : 'atk_physical']: atk,

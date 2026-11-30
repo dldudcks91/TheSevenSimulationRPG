@@ -228,19 +228,18 @@ export function createItemSystem(data) {
      */
     //   마법 무기 시기도 한 칸이다 — 원소 관통(그 무기의 원소 · 2026-11-11 · R442 · 2026-11-17 R531 원소 저항 감소 겹을 걷었다) · `kind` = 무기군 `damageKind`(무기만 · 나머지 부위는 null)
     const singleOption = (slot, sin, kind = null) => sin === 'pride' || (slot === 'gloves' && sin === 'envy') || (slot === 'weapon' && kind === 'magic' && sin === 'envy');
-    /** **두 칸뿐인 계열** [2026-10-29 · 사용자 「지원은 삭제」 · R382 · item_design §1 「반지 옵션 — 죄종 계열」 · INTERFACE §5-3] — 반지 시기(① 다섯 변형 · ② 독 저항). 구조 상수 */
-    const twoOptions = (slot, sin) => slot === 'ring' && sin === 'envy';
+    //   ~~두 칸뿐인 계열 `twoOptions`(반지 시기 ① ② · 10-29 R382)~~ — 2026-11-30 R617 반지 시기 ③ 명중률로 셋이 됐다(사용자 「시기에 명중률넣어주고」)
     /**
      * **빈 칸** [2026-10-30 · 사용자 「기존에 다른 죄종에 있던 경험치 증가는 모두 삭제해 다른걸로 넣을게 내가」 · R393 · item_design §1 · INTERFACE §5-3] — 경험치를 탐욕 칸에만 남기고 걷은 자리.
      *   그 옵션 번호의 행이 없다 — 사용자가 채우면 여기서 지운다. 구조 상수
      */
-    //   갑옷 나태 ② · 투구 나태 ① · 신발 폭식 ① 은 2026-11-11 사용자가 채웠다(R444 · R447 · R451)
+    //   갑옷 나태 ② · 투구 나태 ① · 신발 폭식 ① 은 2026-11-11 사용자가 채웠다(R444 · R447 · R451) · 반지 폭식 ③ 은 2026-11-30 체력 +수치로 채웠다(R621)
     //   **마법 무기 색욕 ③** [2026-11-11 · 사용자 「최소데미지/최대데미지 삭제」 · R442] — 무기는 피해 종류까지 키에 든다(`weapon/magic:…`)
     //   **물리 무기 시기 ②** [2026-11-17 · 사용자 「아이템에 관통, 스킬에 감소」 · R531] — 방어력 감소 겹을 걷은 자리 · 이미 가진 무기의 그 줄은 그대로 읽는다(`skill_effects.weaponOnHit`)
     //   **갑옷 시기 ① ② · 투구 시기 ② · 신발 시기 ①** [2026-11-25 · 사용자 「반격과 반사를 모든 장비에서 뺴고 유저 스탯에서도 뺴버리자」 · 「일단비워둬」 · R585] — 반격 · 반사를 걷은 자리
     //     이미 가진 장비의 그 줄은 불러올 때 지운다(`stripRetired`) · 갑옷 시기 ① 은 2026-11-26 사용자가 채웠다(최대 원소 저항 넷 중 하나 — 투구 시기 ① 과 같은 줄)
     //   **갑옷 분노 ②** [2026-11-26 · 사용자 「분노의 피해감소를 빼버리자 피해감소가 너무 많이 들어가면 좀 그런데」] — 피해 감소를 걷은 자리 · 이미 가진 장비의 그 줄은 그대로 읽는다(stat 은 다른 출처가 쓴다)
-    const EMPTY_CELLS = new Set(['ring:gluttony:3', 'weapon/magic:lust:3', 'weapon/physical:envy:2',
+    const EMPTY_CELLS = new Set(['weapon/magic:lust:3', 'weapon/physical:envy:2',
         'armor:wrath:2', 'armor:envy:2', 'helmet:envy:2', 'boots:envy:1']);
     /**
      * **걷은 옵션 stat** [2026-11-25 · R585 · INTERFACE §2-5 · §4] — 어느 표에도 없고 전투 · 시트가 읽지 않는다. 이미 가진 장비의 그 줄은 불러올 때 지운다(`stripRetired`)
@@ -286,7 +285,7 @@ export function createItemSystem(data) {
         const envy = GLOVES_ENVY_BY_TRAIT[ts ?? ''] ?? null, pride = GLOVES_PRIDE_BY_TRAIT[ts ?? ''] ?? null;
         return rows.filter(r => !(envy && r.sin === 'envy' && !envy(r.stat)) && !(pride && r.sin === 'pride' && !pride(r.stat)));
     };
-    const optionsOf = (slot, sin, kind = null) => (singleOption(slot, sin, kind) ? [1] : twoOptions(slot, sin) ? [1, 2] : FAMILY_OPTIONS)
+    const optionsOf = (slot, sin, kind = null) => (singleOption(slot, sin, kind) ? [1] : FAMILY_OPTIONS)
         .filter(o => !EMPTY_CELLS.has(`${slot}:${sin}:${o}`) && !(kind && EMPTY_CELLS.has(`${slot}/${kind}:${sin}:${o}`)));
     /**
      * 원소 어휘 — 옵션 stat 이름에서 원소를 읽는다(`fire_dmg_pct` · `res_reduction_fire` · `res_down_stack_fire`) · `hero.ELEMENTS` 와 같은 어휘(구조 상수 · INTERFACE §5-3).

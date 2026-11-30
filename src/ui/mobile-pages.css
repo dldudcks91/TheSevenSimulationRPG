@@ -108,11 +108,10 @@
 }
 :root[data-mobile] .dp-tree.mobile-pane { overflow: hidden; }
 :root[data-mobile] .mobile-research-line {
-    display: grid; grid-template-columns: repeat(var(--dp-tiers), minmax(0, 1fr));
+    display: grid; grid-template-columns: minmax(0, 1fr);   /* row card only — research nodes were removed (ADR-1478) */
     gap: 7px 0; padding: 8px; border: 1px solid var(--border-primary); background: var(--bg-secondary); flex: none;
 }
 :root[data-mobile] .mobile-research-line > .dp-tree-line { grid-column: 1 / -1 !important; grid-row: auto !important; padding: 0; }
-:root[data-mobile] .mobile-research-line > .dp-tree-cell { grid-column: auto !important; grid-row: 2 !important; height: 52px; --dp-orb: 44px; }
 :root[data-mobile] .mobile-research-line .dp-card-h { flex-wrap: wrap; gap: 6px; }
 :root[data-mobile] .mobile-research-line .dp-card-lv { font-size: var(--mobile-fs-caption); }
 :root[data-mobile] .mobile-research-line .dp-card-ico { width: 28px; height: 28px; }

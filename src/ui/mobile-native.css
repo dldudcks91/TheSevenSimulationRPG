@@ -296,7 +296,6 @@
 :root[data-mobile-landscape] .dp-tree.mobile-pane > h2 { margin: 0; padding: 3px; }
 :root[data-mobile-landscape] .mobile-research-line .dp-reg-face { width: 40px; height: 40px; }
 :root[data-mobile-landscape] .mobile-research-line .dp-card { padding: 4px; }
-:root[data-mobile-landscape] .mobile-research-line > .dp-tree-cell { height: 44px; --dp-orb: 36px; }
 :root[data-mobile-landscape] .pt-tactics .tc-list { gap: 4px; }
 :root[data-mobile-landscape] .pt-tactics .tc-row { gap: 4px; padding: 6px; }
 :root[data-mobile-landscape] .mobile-building-overview.mobile-pane-on { display: grid !important; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 8px; }
@@ -372,46 +371,11 @@
    from registration. Start/cancel stay in the decision pane at every height. */
 :root[data-mobile] .dp-side.mobile-deck { overflow: hidden; gap: 6px; }
 :root[data-mobile] .dp-side.mobile-deck > h2 { order: -2; margin: 0; padding: 4px; }
-:root[data-mobile] .mobile-research-decision.mobile-pane-on { overflow: hidden; gap: 10px; }
-:root[data-mobile] .mobile-research-decision .dp-side-h { flex: 0 0 auto; gap: 10px; }
-:root[data-mobile] .mobile-research-decision .dp-side-orb { width: 70px; height: 70px; flex: none; }
-:root[data-mobile] .mobile-research-decision .dp-side-orb img { width: 100%; height: 100%; object-fit: contain; }
-:root[data-mobile] .mobile-research-decision .dp-side-next { flex: 1; min-height: 0; gap: 8px; }
 :root[data-mobile] .dp-side.mobile-deck .dp-side-sub { max-width: 100%; margin: 0; padding: 5px 0; }
-:root[data-mobile] .mobile-research-decision .dp-side-act { margin-top: auto; gap: 8px; align-items: flex-end; }
-:root[data-mobile] .mobile-research-decision .cn-mats { flex: 1; min-width: 0; gap: 5px; }
-:root[data-mobile] .mobile-research-decision .dp-side-go { min-width: 85px; min-height: 44px; padding: 6px; }
-:root[data-mobile] .mobile-research-decision .dp-side-res { margin-top: auto; flex-wrap: wrap; gap: 6px; }
-:root[data-mobile] .mobile-research-decision .dp-side-res .dp-side-go { flex: 1 0 100%; }
-:root[data-mobile] .dp-side > .dp-lvl.mobile-pane-on { overflow: hidden; gap: 6px; }
-:root[data-mobile] .dp-side > .dp-lvl .dp-lvs { flex: 1; min-height: 0; overflow: auto; }
-:root[data-mobile] .mobile-research-production.mobile-pane-on { gap: 10px; overflow: auto; }
-:root[data-mobile] .dp-side > .dp-side-fx.mobile-pane-on { gap: 8px; overflow: auto; }
-:root[data-mobile] .dp-side-fx .hero-strip { flex: none; }
 :root:where([data-mobile-compact])[data-mobile] .dp-side.mobile-deck { padding: 6px; }
-:root:where([data-mobile-compact])[data-mobile] .mobile-research-decision { gap: 6px; }
-:root:where([data-mobile-compact])[data-mobile] .mobile-research-decision .dp-side-orb { width: 50px; height: 50px; }
-:root:where([data-mobile-compact])[data-mobile] .mobile-research-decision .dp-side-n { font-size: var(--fs-sm); }
-:root:where([data-mobile-compact])[data-mobile] .mobile-research-decision .dp-side-lv { flex-wrap: wrap; gap: 3px; margin: 0; }
 :root[data-mobile-landscape] .dp-side.mobile-deck > h2 { padding: 0; font-size: var(--fs-xs); line-height: 18px; }
 :root[data-mobile-landscape] .dp-side.mobile-deck > .mobile-pages { padding: 0; }
 :root[data-mobile-landscape] .dp-side.mobile-deck > .mobile-pages .btn { min-height: 30px; padding: 3px; }
-:root[data-mobile-landscape] .mobile-research-decision.mobile-pane-on { display: grid !important; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 10px; }
-:root[data-mobile-landscape] .mobile-research-decision .dp-side-h { flex-direction: column; align-items: flex-start; gap: 3px; }
-:root[data-mobile-landscape] .mobile-research-decision .dp-side-y { display: none; }
-:root[data-mobile-landscape] .mobile-research-decision .dp-side-next { gap: 3px; }
-:root[data-mobile-landscape] .mobile-research-decision .dp-side-sub { padding: 0; font-size: var(--fs-xs); line-height: 18px; }
-:root[data-mobile-landscape] .mobile-research-decision .dp-side-rate { gap: 4px; font-size: var(--fs-xs); }
-:root[data-mobile-landscape] .mobile-research-decision .dp-side-time { font-size: var(--fs-2xs); }
-:root[data-mobile-landscape] .mobile-research-decision .dp-side-go { min-height: 36px; min-width: 70px; }
-:root[data-mobile-landscape] .mobile-research-decision .dp-side-res { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px; }
-:root[data-mobile-landscape] .mobile-research-decision .dp-side-res .muted { font-size: var(--fs-2xs); line-height: 16px; }
-:root[data-mobile-landscape] .mobile-research-decision .dp-side-res .dp-side-go { grid-column: 1 / -1; }
-:root[data-mobile-landscape] .mobile-research-decision .cn-mats { flex-direction: column; align-items: stretch; gap: 3px; }
-:root[data-mobile-landscape] .mobile-research-decision .cn-matw { flex-direction: row; gap: 3px; min-width: 0; }
-:root[data-mobile-landscape] .mobile-research-decision .cn-mat { display: flex; align-items: center; gap: 3px; width: auto; height: 22px; border: 0; background: none; padding: 0; }
-:root[data-mobile-landscape] .mobile-research-decision .cn-mat img { width: 18px; height: 18px; margin: 0; }
-:root[data-mobile-landscape] .mobile-research-decision .cn-mat-n { position: static; font-size: var(--fs-2xs); }
 
 /* Arriving heroes use the same complete candidate card as hiring. The arrival
    slots stay in one fixed row, so choosing a hero never pushes actions below it. */

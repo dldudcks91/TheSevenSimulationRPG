@@ -3,7 +3,7 @@ import { t } from './i18n.js';
 import { hideTip } from './tip.js';
 
 const owners = new WeakMap();
-const blocked = 'button, a, input, select, textarea, [contenteditable], [draggable="true"], .hs-panel, .fm-cell, .inv-cell, .pd-cell, .gear-slot, .pt-slot, .p-stock, .sk-field, .sk-tree, .mg-field, [data-mobile-no-swipe]';
+const blocked = 'button, a, input, select, textarea, [contenteditable], [draggable="true"], .hs-panel, .fm-cell, .dp-seat, .inv-cell, .pd-cell, .gear-slot, .pt-slot, .p-stock, .sk-field, .sk-tree, .mg-field, [data-mobile-no-swipe]';   // .dp-seat = 연구소 칸(끌어 앉히는 곳 · ADR-1456) · 띠 카드는 .hs-panel
 let suppress = null;
 let actionPress = null;
 let cancelActive = null;

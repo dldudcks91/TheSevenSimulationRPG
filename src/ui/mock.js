@@ -182,10 +182,12 @@ export const AFFIX_LABELS = {
     burn_dur_reduction: { ko: '화상 시간 감소', en: 'Burn Duration Reduction', zh: '燃烧时间缩短', fmt: 'pct' },   // 화상이 읽는다(R178)
     stun_dur_reduction: { ko: '스턴 시간 감소', en: 'Stun Duration Reduction', zh: '眩晕时间缩短', fmt: 'pct' },   // 스턴이 읽는다(R178)
     buff_dur_pct: { ko: '버프 지속시간', en: 'Buff Duration', zh: '增益持续时间', fmt: 'pct' },
-    // 물약 효과 상승 — 낀 영웅이 마시는 물약의 수치(반지 분노 ③ · 2026-10-29 · R382 · item_design §1 「반지 옵션 — 죄종 계열」)
+    // 물약 효과 상승 — 낀 영웅이 마시는 물약의 수치(옛 반지 분노 ③ · 2026-10-29 · R382 — 2026-11-30 R617 부터 이미 가진 반지의 줄만)
     potion_effect_pct: { ko: '물약 효과', en: 'Potion Effect', zh: '药水效果', fmt: 'pct' },
     // 명중률 — 지금은 궁수 마스터리 T1-3 의 축이다(적중률에 (1 + 명중률)로 곱한다 · 2026-09-22 R138 · 곱 2026-10-06 R219). 폐지된 `accuracy` 와 다른 id
     hit_bonus: { ko: '명중률', en: 'Hit Bonus', zh: '命中率', fmt: 'pct' },
+    // 회피율 — 맞는 쪽 값 · 물리 공격만 피한다(반지 분노 ③ · 2026-11-30 R617 · battle_design §9-4). 폐지된 `evasion` 접사와 다른 id
+    evade_pct: { ko: '회피율', en: 'Evasion', zh: '闪避率', fmt: 'pct' },
     // ── 죄종 계열 옵션 (item_design §1 「무기 옵션 — 죄종 계열」 · 「마법사 · 사제 무기」 · 「갑옷 옵션 — 죄종 계열」 · 2026-10-05 · R206 · R208 · R209)
     dmg_min_flat: { ko: '최소 데미지', en: 'Minimum Damage', zh: '最小伤害', fmt: 'n' },
     dmg_max_flat: { ko: '최대 데미지', en: 'Maximum Damage', zh: '最大伤害', fmt: 'n' },
@@ -590,6 +592,8 @@ export const TACTIC_ICON_FILES = [
     'field_medics', 'vanguard_barrier', 'aimed_fire', 'volley', 'rapid_deployment',
 ];
 export const tacticIcon = id => TACTIC_ICON_FILES.includes(id) ? TACTIC_ICON_DIR + id + ICON_EXT : null;
+/** 작전 카드 고리 마스크 — 그 그림의 원형 검은 줄 알파(`icons/tactics/ring_masks/<card_id>`). 화면이 등급 색으로 칠한다 (SCREEN_DESIGN §15 · ADR-1473) */
+export const tacticRingMask = id => TACTIC_ICON_FILES.includes(id) ? TACTIC_ICON_DIR + 'ring_masks/' + id + ICON_EXT : null;
 /** 직업 아이콘 — 스킬 아이콘과 같은 Gemini 단색 실루엣 시트에서 잘랐다(`icons/classes/source/`). 마스터리 직업 판 머리가 판 색으로 칠한다 (SCREEN_DESIGN §7 · ADR-0375) */
 export const CLASS_ICON_DIR = './assets/art/icons/classes/';
 export const CLASS_ICON_FILES = ['warrior', 'knight', 'mage', 'archer', 'priest', 'assassin', 'necromancer'];
@@ -897,14 +901,20 @@ export const EXPLORE_MARK_ART = {
     rare: `./assets/art/icons/arena/champion${ICON_EXT}`,
     item: `./assets/art/icons/items/box/clear_box${ICON_EXT}`,
 };
-/** 연구소 지점 아이콘 — `src/assets/art/icons/lab/node/<지점 id>.webp`(`lab_node.csv:node`) · 회색 단색 실루엣(마스터리 아이콘과 같은 그림체) · 같은 지점은 줄이 달라도 같은 그림 (2026-10-21 · ADR-0684 · 전부 다시 그림 2026-11-14 ADR-1114).
- *  줄 그림은 이 폴더가 아니라 그 줄을 여는 건물의 건설 그림이다(`app.js:LAB_LINES` 의 `art`) */
+/** 연구소 지점 그림 폴더 — `src/assets/art/icons/lab/node/<지점 id>.webp`(`lab_node.csv:node`) · 회색 단색 실루엣(마스터리 아이콘과 같은 그림체 · 2026-11-14 ADR-1114).
+ *  지점은 화면에 안 선다(연구 걷음 · R618 · ADR-1478) — 그림은 칸 그림(`LAB_SEAT_ICON`)이 빌려 쓴다 · 줄 그림은 이 폴더가 아니라 그 줄을 여는 건물의 건설 그림이다(`app.js:LAB_LINES` 의 `art`)
+ *  ~~`labNodeIcon` · `LAB_NODE_ICON`(빌린 지점 그림 — 비상 보급 · 인챈트 · 분해 · 오프라인) · `LAB_NODE_ART`(의뢰 = 선술집)~~ — 지점 노드와 함께 걷었다 (ADR-1478) */
 export const LAB_ICON_DIR = './assets/art/icons/lab/';
-// ⚠ 임시 — 대장간 줄 「인챈트」 · 「분해」 지점(2026-11-24 · R576)은 제 그림이 아직 없어 비슷한 뜻의 그림을 빌린다(품질 · 수익 주머니) · 그림이 서면 이 두 줄을 걷는다
-const LAB_NODE_ICON = { offline: 'interval', relief: 'waiting', enchant: 'quality', salvage: 'income' };
-// ⚠ 임시 — 수색 줄 「의뢰」 지점(2026-11-26 · R592 · ADR-1411)은 제 그림이 없어 선술집 아이콘(NAV_ICON)을 쓴다 · 그림이 서면 이 줄을 걷는다
-const LAB_NODE_ART = { commission: NAV_ICON('tavern') };
-export const labNodeIcon = node => LAB_NODE_ART[node] ?? `${LAB_ICON_DIR}node/${LAB_NODE_ICON[node] ?? node}${ICON_EXT}`;
+/** 연구소 칸 그림 — 칸이 하는 일(`lab_seat.csv:kind`) → 지점 그림(`icons/lab/node/`) 하나를 빌린다 · 빈 칸의 회색 실루엣 · 앉은 칸의 작은 표식 (2026-11-30 · SCREEN_DESIGN §8 · ADR-1457).
+ *  ⚠ 빌린 그림이다 — 새 칸(증축 · 의뢰 · 교관 · 기록관)의 하는 일이 서면 다시 본다 · 표에 없는 일은 「대기소」 그림 */
+export const LAB_SEAT_ICON = {
+    mine: 'mine', gather: 'gather', log: 'log', expand: 'upgrade',   // 재료 셋 = 그 재료 지점 · 증축 = 망치
+    visit: 'roster', commission: 'range', gamble: 'income',           // 수색 = 사람들 · 의뢰 = 깃발 계단(목표) · 도박장 = 돈주머니
+    train: 'speed', mentor: 'quality',                                 // 훈련 = 허수아비 · 교관 = 별 달린 투구
+    study: 'burst', copy: 'interval', archive: 'waiting',              // 서재 = 네잎(책 대박) · 필사 = 날개 모래시계(조각 시계) · 기록관 = 탁자
+    temper: 'make',                                                    // 담금질 = 모루
+};
+export const labSeatIcon = kind => `${LAB_ICON_DIR}node/${LAB_SEAT_ICON[kind] ?? 'waiting'}${ICON_EXT}`;
 
 /**
  * 몬스터 얼굴 — `src/assets/art/faces/<스타일>/monster/<idx>.webp` · 영웅 초상은 같은 스타일 폴더의 `hero/<직업id>_<k>.webp`.

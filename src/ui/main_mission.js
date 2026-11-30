@@ -20,14 +20,15 @@ const node = (tag, cls, text) => {
 
 /**
  * read()  → `{owner, model: mainMissionState, fresh: [id]}` or null (not in a game)
- * label(m) → mission name · rewards(reward) → DOM node · claim(id) · claimAll(ids) · navigate(m) — the caller renders after each
+ * label(m) → mission name · rewards(reward) → DOM node · claim(id) · claimAll(ids) — the caller renders after each
  * readSeen(owner) → next-mission id last seen in the panel, or null · writeSeen(owner, id) — browser-only, not the game save (ADR-1245)
  * tutorial(m) → true for a chapter-1 line — filled and not yet claimed, it hangs the panel's claim card with [Claim] under the icon (ADR-1388 · ADR-1413)
- * sign(m) → true for a sign line (the tutorial lines and the first research) — while the next mission is one, a sign hangs under the icon
-   and pressing it acts like Go To (ADR-1381 · ADR-1417)
- * toggled() → after the panel opens or closes, so a Go To outline pointing into the panel moves at once (ADR-1382)
+ * sign(m) → true for a sign line (the tutorial lines — the research line went with research · ADR-1478) — while the next mission is one, a sign hangs under the icon (ADR-1381 · ADR-1417)
+ * guides(m) → true for a line with a tutorial guide — only its sign is pressable, and pressing it calls guide(m) to raise the guide again
+ * Missions have no Go To button — the name says where (ADR-1466)
+ * toggled() → after the panel opens or closes, so a guide outline pointing into the panel moves at once (ADR-1382)
  */
-export function createMainMission({ read, label, rewards, claim, claimAll, navigate, hideTip, readSeen, writeSeen, tutorial, sign, toggled }) {
+export function createMainMission({ read, label, rewards, claim, claimAll, guide, guides, hideTip, readSeen, writeSeen, tutorial, sign, toggled }) {
     let owner = null, model = null, signature = '', host = null;
     let open = false, restoreFocus = null, scroll = 0, seen = null;
     let bubble = '', bubbleUntil = 0, bubbleTimer = null, ringAt = 0;
@@ -100,16 +101,18 @@ export function createMainMission({ read, label, rewards, claim, claimAll, navig
         if (!ready && m.need > 1) detail.appendChild(node('span', 'mission-have', t('mm.have', { have: m.have, need: m.need })));
         detail.appendChild(rewards(m.reward));
         copy.appendChild(detail);
+        out.appendChild(copy);
+        // [Claim] stands from the start — grey and unpressable until the mission is filled · no Go To (ADR-1466 · ADR-1475)
         const actions = node('div', 'notification-actions');
-        const button = node('button', `btn sm${ready ? ' primary' : ''} notification-go`, t(ready ? 'mail.claim' : 'nt.shortcut'));
-        button.dataset.missionAction = `${ready ? 'claim' : 'go'}:${m.id}`;
+        const button = node('button', `btn sm${ready ? ' primary' : ''} notification-go`, t('mail.claim'));
+        button.dataset.missionAction = `claim:${m.id}`;
         button.setAttribute('aria-label', `${name} · ${button.textContent}`);
-        const rowOwner = owner;
-        button.onclick = ready
-            ? () => { if (owner === rowOwner) { hideTip(); claim(m.id); } }
-            : () => { close(); hideTip(); navigate(m); };
+        if (ready) {
+            const rowOwner = owner;
+            button.onclick = () => { if (owner === rowOwner) { hideTip(); claim(m.id); } };
+        } else button.disabled = true;
         actions.appendChild(button);
-        out.append(copy, actions);
+        out.appendChild(actions);
         return out;
     }
 
@@ -168,15 +171,16 @@ export function createMainMission({ read, label, rewards, claim, claimAll, navig
             hang.appendChild(plate);
             host.appendChild(hang);
         } else if (!open && model.current && sign?.(model.current)) {
-            // Chapter-1 sign — hangs under the icon while the next mission is a sign line (the tutorial lines and the first research · ADR-1417) · not while the panel or the bubble is up
-            const next = model.current, hang = node('div', 'mission-tut');
-            const plate = node('button', 'mission-tut-card');
+            // Chapter-1 sign — hangs under the icon while the next mission is a sign line (the tutorial lines · ADR-1417 · ADR-1478) · not while the panel or the bubble is up
+            // Only a tutorial line's sign is pressable — it raises that line's guide again (ADR-1466); a sign line without a guide would be a plain plate
+            const next = model.current, hang = node('div', 'mission-tut'), live = !!guides?.(next);
+            const plate = node(live ? 'button' : 'div', `mission-tut-card${live ? '' : ' still'}`);
             plate.dataset.missionAction = `tut:${next.id}`;
             plate.append(node('span', 'mission-tut-cap', t('mm.tut')), node('span', 'mission-tut-name', label(next)));
             plate.style.animationDuration = `${SWING_MS}ms`;
             plate.style.animationDelay = `-${Date.now() % SWING_MS}ms`;   // a repaint keeps the swing going instead of restarting it
             const signOwner = owner;
-            plate.onclick = () => { if (owner === signOwner) { hideTip(); navigate(next); } };
+            if (live) plate.onclick = () => { if (owner === signOwner) { hideTip(); guide(next); } };
             hang.appendChild(plate);
             host.appendChild(hang);
         }

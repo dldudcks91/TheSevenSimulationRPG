@@ -73,7 +73,7 @@ PC에서 수동 모바일 선택은 `mobile.js:MOBILE_PREVIEW`의 390×844 고�
 
 - **표면 계단** `--surface-0`~`--surface-7` — 밝기 순 사다리 하나. 배경 · hover · 선택이 **전부** 여기서 값을 받는다. 의미 이름(`--bg-card` 등)은 사다리의 한 단을 가리킬 뿐이다
 - **채널 변수** `--surface-0-rgb` · `--veil-rgb` · `--shadow-rgb` · `--tint-rgb` — `rgba()` 는 hex 를 알파와 못 섞는다. 투명하게 깔리는 표면은 여기서 받는다. **그림자는 테마와 무관하게 검정**이라 사다리를 안 따라간다
-- **역할 토큰** `--btn-primary-*` · `--danger-*` · `--enemy-*` · `--boss-*` · `--elite-*` · `--ally-*` · `--info-*` · `--heal-*` · `--toggle-*` · `--rarity-*` — 값이 아니라 **쓰임**으로 이름 짓는다
+- **역할 토큰** `--danger-*` · `--enemy-*` · `--boss-*` · `--elite-*` · `--ally-*` · `--info-*` · `--heal-*` · `--toggle-*` · `--rarity-*` — 값이 아니라 **쓰임**으로 이름 짓는다
 - **등급색의 SSOT 는 `data/hero_tier.csv` · `mock.js:RARITY`** 다. `--rarity-*` 는 그 사본이라 **하나를 바꾸면 셋 다** 바꾼다
 - 상태색 4종(`--color-success` 등)과 죄종 7색(`mock.js:SINS`)은 **별개 축**이라 위 계열에 없다
 - **투명도 토큰** `--art-opacity` · `--vignette` · `--chrome-alpha` · `--panel-alpha`(`-soft` · `-deep`) — 배경 아트가 UI 뒤로 얼마나 비치나. 셋이 따로 논다(아트 자체 / 패널 불투명도 / 가장자리 비네트). 비네트는 `rgba(..., calc(.68 * var(--vignette)))` 처럼 **알파 자리의 calc** 으로 다섯 단을 배율 하나가 민다

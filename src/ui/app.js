@@ -59,14 +59,14 @@ import { createLanguagePicker } from './language-picker.js';
 import { mountBattle, unitPreview, enemyPreviews, shrineChip, LOG_STYLES, logStyle, setLogStyle, gravePlaque, graveLeftText, paceOf, arenaBgImage } from './battle.js';
 import { paceAt, paceStep } from './pace.js';   // 원정 박자 — 관전 재생기와 같은 걸음으로 안 보는 부대 · 숨긴 탭을 민다(세움 포함 · ADR-0654)
 import { bindTipNode, helpMark, headingHelp, hideTip, isTouchInput, isAltHeld, isShiftHeld, heroTipCard, skillTipCard, skillLineHtml, skillCalcLines, skillChipsHtml, skillLevelSteps, needWeaponChip, stagePoint, stageRect, rangeText, attrRowsHtml, sheetRowsHtml, sheetDeltaRows, bindStatTips, sheetPages, codexMonsterTipCard, codexSkillTipCard, monsterSkillIcons, potionTipCard } from './tip.js';
-import { D, SYS, loadData, monsterName, monsterFace, monsterSin, stageName, placeName, placeKey, placeCells, stageStory, fillStory, stageBgOf, chapterOf, codexStages, codexSlotMonsters, skillInfo, potionInfo, skillShowsLv } from './data.js';
+import { D, SYS, loadData, monsterName, monsterFace, monsterSin, stageName, placeName, placeKey, placeCells, stageStory, fillStory, stageBgOf, chapterOf, codexStages, codexSlotMonsters, skillInfo, potionInfo, skillShowsLv, pickJosa } from './data.js';
 import { loadSave, writeSave, clearSave, loadTrack, writeTrack, onSaveWrittenElsewhere, loadDevice, loadNotificationDismissed, writeNotificationDismissed, loadQuickSalvage, writeQuickSalvage, loadMissionDim, writeMissionDim, loadMissionSeen, writeMissionSeen } from './storage.js';
 import * as CLOUD from './cloud.js';
 import { makeRng, deriveSeed } from '../game_logic/rng.js';
 import { labFixResist, labRelabel } from './data.js';   // 개발 장치 — 실험실 결투의 측정 스위치 · uid 접두 (§18 · ADR-1070). 걷어내려면 이 줄 · `renderLabDuel` 묶음
 // 개발용 색 피커 — 게임 기능이 아니다 (SCREEN_DESIGN §10). 걷어내려면 이 줄과 devpalette.js 를 지운다
 import { mountDevPalette } from './devpalette.js';
-import { mountFocusCompare, mountSkinCompare, mountFrameCompare } from './devcompare.js';   // 임시 — 공격자 포커스 · 겉모양 비교 · 낡은 네모 비교 버튼(⚙ 설정 탭 마지막 줄들). 걷어내려면 이 줄 · settingsBody 의 호출 · devcompare.js
+import { mountFocusCompare, mountSkinCompare } from './devcompare.js';   // 임시 — 공격자 포커스 · 겉모양 비교 버튼(⚙ 설정 탭 마지막 줄들). 걷어내려면 이 줄 · settingsBody 의 호출 · devcompare.js
 import { skillFxOn, basicFxOn, hitFxOn, lungeFxOn, setFxOn, SHAKE_LEVELS, shakeLevel, setShakeLevel, previewOf, fxPreview, fxPreload, fxArtStyle, setFxArtStyle, FX_ALPHA_STEPS, fxTransparency, setFxTransparency, skillArtUrl } from './fx.js';   // ⚙ 설정 · 도감 이펙트 세그먼트
 import { SKILL_ART, ART_STYLES, artDrawing } from './skill_art.js';
 import { mountAdmin } from './devadmin.js';   // 개발 장치 — 관리자 모드(고르는 판 · Unlock = 건물로 막힌 것이 열린 척 · SCREEN_DESIGN §10-3). 걷어내려면 이 줄 · 아래 호출 · devadmin.js · data.js 주입
@@ -576,12 +576,10 @@ advSel: null,                // 전직의 방 창에서 고른 갈래 {uid, bran
     proFade: false,
     // 다음 시작 파티 고르기 그리기에서 후보 카드를 차례로 띄울지 — [리롤]이 켜고 `renderStart` 가 한 번 쓰고 끈다 (ADR-1408)
     ngRollAnim: false,
-    // 연구소 탭에서 골라 둔 줄 (§8) — 들어오면 첫 줄(자원)이 골라져 있다. 비워 두면 오른쪽이 빈다
+    // 연구소 탭에서 골라 둔 줄 (§8) — 들어오면 첫 행 첫 줄(자원)이 골라져 있다 · 오른쪽은 늘 그 줄의 고른 줄 (ADR-1478 — ~~`labNode` 고른 지점 · `labLineView` 두 판~~ 연구와 함께 걷음)
     post: 'res',
-    // 연구소 줄마다 고른 지점 `{줄 id: 지점 id}` (§8 · ADR-0684 — ~~labTier 고른 단계~~) — 없으면 그 줄의 첫 지점. 세이브에 안 들어간다
-    labNode: {},
-    // 연구소 오른쪽이 고른 줄인가 — 줄 카드를 누르면 true(등록 효과 · 영웅 얼굴) · 노드를 누르면 false(고른 지점) (§8 · ADR-0700). 세이브에 안 들어간다
-    labLineView: false,
+    // 연구소 확인 창이 기다리는 끌기 `{uid, seat}`(seat = 칸 id · null = 위 띠로 빼기) — 수색 칸이 잃는 것이 있을 때만 선다 (§8 · ADR-1456). 세이브에 안 들어간다
+    labMove: null,
     itemMenu: null,         // 보관 칸 우클릭 메뉴 — `{uid, hero, x, y}` (x · y = 한 장 좌표) (SCREEN_DESIGN §6 · ADR-0451) · 세이브 아님
     itemPick: null,         // 클릭으로 고른 장비 uid — 보관 칸 · 착용 칸의 파란 표시뿐 · 장착은 우클릭 메뉴의 [착용] (SCREEN_DESIGN §6 「고르기 · 장착」 · ADR-1306 · ADR-1324) · 세이브 아님
 };
@@ -939,8 +937,8 @@ const notifications = createNotifications({
     writeDismissed: (owner, ids) => writeNotificationDismissed(`${owner.seed}:${owner.createdAt}`, ids),
 });
 /* 메인미션 [2026-11-17 · R524 · SCREEN_DESIGN §2 「메인미션」 · ADR-1232] — 판정 · 기록 · 받기는 game_logic(`mainMissionState` · `mainMissionSync` · `mainMissionClaim`).
-   화면은 이름 · 보상 칩 · 바로가기만 정한다 */
-/** 미션 이름 — 「{어디}에서 {무엇을} 하기」 · 어디 = 그 미션을 하는 탭의 메뉴 이름(`mmTabOf` · [바로가기]가 가는 탭 · ADR-1420) ·
+   화면은 이름 · 보상 칩 · 튜토리얼 세 줄의 길 안내만 정한다 (미션에 [바로가기]는 없다 · ADR-1466) */
+/** 미션 이름 — 「{어디}에서 {무엇을} 하기」 · 어디 = 그 미션을 하는 탭의 메뉴 이름(`mmTabOf` · 튜토리얼 길 안내가 가는 탭과 같다 · ADR-1420) ·
  *  무엇은 조건이 정한다(장소 보스 = 장소 이름 · 건물 = 건물 이름 · 연구소 줄 = 줄 이름) */
 function mmLabel(m) {
     const where = t(`nav.${mmTabOf(m)}`);
@@ -969,56 +967,11 @@ function mmRewards(rw) {
     if (!box.childNodes.length) box.appendChild(el('span', 'mission-none', t('mm.none')));
     return box;
 }
-/** 장소 보스 미션의 그 장소를 **노말 단에서 도는 부대** — 스테이지 목록 ▶ 부대 버튼과 같은 판정(도는 · 끝나 띠가 선 원정) ·
- *  여럿이면 고른 편성 → 앞 번호 · 없으면 null (ADR-1336 — 노말인 것은 메인미션 판정이 노말 기록만 봐서다) */
-function mmWatchNo(m) {
-    if (m.cond !== 'clear') return null;
-    const base = D.difficultyList[0].id;
-    const goes = Array.from({ length: SYS.game.limitsOf(G).expeditions }, (_, i) => i + 1).filter(no => {
-        const H = state.battles[no];
-        return H && samePlace(H.stageId, m.target) && (H.run?.difficulty ?? base) === base;
-    });
-    return goes.includes(G.preset) ? G.preset : goes[0] ?? null;
-}
-/** [바로가기] — **그 미션을 하는 자리까지 연다**(원정 = 출정 창 · 건설 = 그 건물 · 등록 = 그 줄) · 눌러야 할 것에 사각 테두리(`mmGuide`)를 남긴다
- *  잠긴 탭이면 그 탭의 제 화면이 지을 건물을 말한다 (§1 회색 탭) · SCREEN_DESIGN §2 「메인미션」 · ADR-1251
- *  장소 보스 미션의 그 장소를 도는 부대가 있으면 출정 창 대신 **그 부대의 관전** — 누를 것이 없어 테두리도 없다 (ADR-1336) */
-function mmNavigate(m) {
-    if (mmMenuFirst(m)) { mmGuideMenu(m); return; }
-    const watch = mmWatchNo(m);
-    if (watch) {
-        clearBagSel(); state.cmArm = null; state.exArm = null; state.exSel = null;
-        state.modal = null; state.modalBack = null; state.autoArm = false;
-        mmGuide = null;
-        watchParty(watch);
-        return;
-    }
-    const tab = mmTabOf(m);
-    state.tab = tab; clearBagSel(); state.cmArm = null; state.exArm = null; state.exSel = null;
-    state.modal = null; state.modalBack = null; state.autoArm = false;
-    if (tab === 'expedition') { state.exp = 'idle'; mmOpenDepart(m); }
-    if (tab === 'forge') state.forgeTab = 'up';
-    if (tab === 'character') state.stashTab = 'equip';   // 장비 장착 — 창고도 장비 칸을 편다
-    if (m.cond === 'build') state.cnPick = m.target;
-    if (m.cond === 'reg') { state.post = m.target; state.labLineView = true; }
-    if (m.cond === 'research') state.labLineView = false;
-    mmGuide = { owner: G, id: m.id, tab };
-    render();
-    document.querySelector('.mission-guide')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-}
-/** 원정 미션의 출정 창 — 노말 단(메인미션 판정이 노말 기록만 본다) · 장소 보스면 그 장소(그 칸이 열렸으면 그 칸) ·
- *  그 장소가 잠겼거나 다른 원정 미션이면 지금 갈 수 있는 맨 앞 장소(안 깬 칸이 있는 첫 열린 장소) · 두 부대면 안 나간 편성을 고른다 */
-function mmOpenDepart(m) {
-    if (!mmDepartBase(m)) return;
-    const place = mmPlace(m);
-    if (!place) return;
-    const cell = m.cond === 'clear' && place.cells.some(z => z.stage_id === m.target) && SYS.game.stageUnlocked(G, m.target) ? m.target
-        : (place.cells.find(z => SYS.game.stageUnlocked(G, z.stage_id) && !SYS.game.stageCleared(G, z.stage_id)) ?? place.cells[0]).stage_id;
-    state.expChapter = place.chapter;
-    state.expStage = cell;
-    state.expRepeat = samePlace(runSlot()?.stageId, cell) && runSlot().repeat === true;
-    state.modal = 'depart';
-    save();   // 단 · 편성을 골랐으면 그 선택이 세이브 값이다 (`idlePartyGo` 와 같다)
+/** 미션에 [바로가기]는 없다 [2026-11-30 사용자 「바로가기 걷자 극초반 강제 튜토리얼만 넣고」 · SCREEN_DESIGN §2 「메인미션」 · ADR-1466] —
+ *  미션 이름이 「어디(탭)에서 무엇을 하기」라 자리는 이름이 말한다. 길 안내는 1장 튜토리얼 세 줄(`MM_TUTORIAL`)만 — 그 줄이 다음 미션이 되면 저절로 서고(`mmAutoTutorial`),
+ *  안내를 놓쳤으면 두루마리 아래 팻말이 다시 세운다(이 함수) */
+function mmTutorialGo(m) {
+    if (MM_TUTORIAL[m.id] && !m.met) mmGuideMenu(m);
 }
 /** 원정 미션의 단 · 편성 — 노말 단(메인미션 판정이 노말 기록만 본다) · 두 부대면 안 나간 편성 · 단을 못 바꾸면 false */
 function mmDepartBase(m) {
@@ -1045,25 +998,31 @@ function mmTabOf(m) {
     const byTarget = { count: { upgrade: 'forge', gamble: 'tavern', explore: 'explore', tacticEquip: 'party' },
         event: { hire: 'tavern', book: 'library', equip: 'character', mastery: 'character', take: 'tavern', sell: 'shop', potion: 'shop', salvage: 'character' } };
     return byTarget[m.cond]?.[m.target]
-        ?? { battle: 'expedition', runs: 'expedition', clear: 'expedition', build: 'research', fame: 'tavern', research: 'resource', reg: 'resource', spot: 'explore' }[m.cond]
+        ?? { battle: 'expedition', runs: 'expedition', clear: 'expedition', build: 'research', fame: 'tavern', reg: 'resource', spot: 'explore' }[m.cond]   // ~~research~~ — 연구 미션째 걷음 (R618 · ADR-1478)
         ?? 'expedition';
 }
-/* 첫 장 길 안내 [2026-11-25 · SCREEN_DESIGN §2 「메인미션」 · ADR-1378] — 줄 목록의 첫 챕터 미션은 [바로가기]가 화면을 안 옮긴다.
+/* 첫 장 길 안내 [2026-11-25 · SCREEN_DESIGN §2 「메인미션」 · ADR-1378] — 화면을 옮겨 주지 않는다.
    탭 내비의 그 탭에 테두리(탭 단계 — 설정이 켜져 있으면 화면이 어둡고 테두리 자리만 밝다 · 어둠은 탭 안의 단계까지 따라간다 · ADR-1380) → 그 탭을 누르면 보기만 맞추고 고르는 것은 유저가 누른다.
-   2장부터는 ADR-1251 그대로(그 자리까지 연다) */
+   튜토리얼 세 줄만 선다 — 저절로(`mmAutoTutorial`) · 팻말(`mmTutorialGo`) (ADR-1466 — 미션 [바로가기]를 걷었다) · `mmMenuFirst` 는 완료 판(첫 장 줄)의 판정에 남는다 */
 const mmMenuFirst = m => m.chapter === SYS.game.mainMissionState(G).list[0]?.chapter;
 /* 1장 튜토리얼 [2026-11-25 사용자 「원정, 건설, 연구소를 먼저해 나머지는 자유로」 · SCREEN_DESIGN §2 「메인미션」 · ADR-1381] — 메인미션 1장의 첫 셋(원정 · 건설 · 연구소 등록).
-   넷째 줄 「연구」는 테두리만 — 업그레이드는 일반 미션으로 (2026-11-26 · ADR-1406 · 비용 부족 시 받기 길은 `mmGuideSelectors` 「research」 그대로)
+   ~~넷째 줄 「연구」~~ — 연구 미션째 걷었다 (2026-11-30 · R618 · ADR-1478)
    길 안내에 어둠 · 설명 말풍선이 같이 서고, 다음 미션이면 두루마리 아래에 팻말이 걸린다(`main_mission.js`).
    값 = 단계 — [밝은 자리가 든 판, 말풍선 문구 `mm.tut.<미션>.<단계>`(`mm.` 으로 시작하면 그 키 그대로), 머리 키(없으면 그 탭 이름)] · 앞에서부터 처음 맞는 것 */
 const MM_TUTORIAL = {
     c1_depart: [['.nav', 'tab'], ['.fp-side', 'send'], ['.zone', 'place']],
     c1_storage: [['.nav', 'tab'], ['.cn-go', 'build'], ['.cn-lot', 'lot']],
-    c1_reg: [['.nav', 'tab'], ['.lr-head-actions', 'apply'], ['.lr-grid', 'hero'], ['.dp-card', 'line']],
+    c1_reg: [['.nav', 'tab'], ['.lab-strip', 'hero'], ['.dp-card', 'line']],   // 띠의 영웅 → 자원 행의 빈 칸으로 끈다 (ADR-1456 — ~~등록 창 [적용]~~)
 };
-// 두루마리 아래 팻말이 걸리는 줄 — 튜토리얼 셋 + 넷째 줄 「연구」까지 · 그 뒤 첫 장 줄은 팻말 없이 채우면 완료 판만 (2026-11-26 · ADR-1417)
-const MM_SIGN = new Set([...Object.keys(MM_TUTORIAL), 'c1_research']);
+// 두루마리 아래 팻말이 걸리는 줄 — 튜토리얼 셋 · 그 뒤 첫 장 줄은 팻말 없이 채우면 완료 판만 (2026-11-26 · ADR-1417 · ~~넷째 줄 「연구」~~ 미션째 걷음 — R618 · ADR-1478)
+const MM_SIGN = new Set(Object.keys(MM_TUTORIAL));
 function mmGuideMenu(m) {
+    mmGuideStart(m);
+    render();
+    document.querySelector('.mission-guide')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+/** 첫 장 길 안내를 세운다 — 그리기는 부르는 쪽이 한다(팻말 · 새 게임의 첫 화면 · 앞 줄 받기) */
+function mmGuideStart(m) {
     const tab = mmTabOf(m);
     state.modal = null; state.modalBack = null; state.autoArm = false;
     state.btMax = false;   // 관전 최대화가 탭 열을 접어 두었으면 편다 — 누를 탭이 보여야 한다
@@ -1072,8 +1031,11 @@ function mmGuideMenu(m) {
     const coach = !!MM_TUTORIAL[m.id];
     mmGuide = { owner: G, id: m.id, tab, first: true, menu, from: state.tab, coach, dim: coach && missionDim };
     if (!menu) mmArrive(m);
-    render();
-    document.querySelector('.mission-guide')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+/** 다음 미션이 튜토리얼 줄이면 그 길 안내를 저절로 세운다 — 새 게임의 첫 화면(첫 줄 · ADR-1462) · 앞 줄을 받은 순간(둘째 · 셋째 줄 · ADR-1466) */
+function mmAutoTutorial() {
+    const m = SYS.game.mainMissionState(G).current;
+    if (m && !m.met && MM_TUTORIAL[m.id]) mmGuideStart(m);
 }
 /** 첫 장 길 안내 — 그 탭에 들어설 때 **탭의 보기만** 맞춘다(원정 = 노말 단 · 그 장소의 챕터 · 대장간 = 강화 · 캐릭터 = 창고 장비 칸 · 연구소 = 줄 보기).
  *  고르는 것(건물 · 줄 · 출정 창)은 유저가 누른다 */
@@ -1083,12 +1045,11 @@ function mmArrive(m) {
     if (tab === 'expedition') {
         state.exp = 'idle';
         if (mmDepartBase(m)) { const place = mmPlace(m); if (place) state.expChapter = place.chapter; }
-        save();   // 단 · 편성을 골랐으면 그 선택이 세이브 값이다 (`mmOpenDepart` 와 같다)
+        save();   // 단 · 편성을 골랐으면 그 선택이 세이브 값이다 (`idlePartyGo` 와 같다)
     }
     if (tab === 'forge') state.forgeTab = 'up';
     if (tab === 'character') state.stashTab = 'equip';
-    if (m.cond === 'reg') state.labLineView = true;
-    if (m.cond === 'research') state.labLineView = false;
+    // ~~연구소 = 줄 보기 / 지점 보기~~ — 오른쪽은 늘 고른 줄이다 (ADR-1478)
 }
 /** 탭을 눌러 옮길 때(`openTab`) — 탭 단계의 그 탭이면 들어선 것 · 다른 탭이면 안내를 걷는다 */
 function mmGuideEnter(id) {
@@ -1096,53 +1057,23 @@ function mmGuideEnter(id) {
     const m = id === mmGuide.tab ? SYS.game.mainMissionState(G).list.find(x => x.id === mmGuide.id) : null;
     if (m && !m.met) mmArrive(m); else mmGuide = null;
 }
-/* 바로가기 안내 테두리 [2026-11-17 · ADR-1251] — 화면 상태(세이브 아님). 그리기 끝 · 1초 눈금마다 다시 붙인다(그리기가 DOM 을 갈아 끼운다).
+/* 길 안내 테두리 [2026-11-17 · ADR-1251 · 튜토리얼 세 줄만 — ADR-1466] — 화면 상태(세이브 아님). 그리기 끝 · 1초 눈금마다 다시 붙인다(그리기가 DOM 을 갈아 끼운다).
    그 미션을 채우거나 · 다른 탭으로 가거나 · 다른 게임이 되면 걷힌다. 여러 번 눌러야 하는 미션은 앞 단계가 끝나면 다음 것을 찾는다(행동 버튼 → 고르는 칸)
-   첫 장 길 안내(ADR-1378)는 `first` · 탭 단계 `menu`(누른 자리 `from` 에 머무는 동안) · 어둠 `dim` 을 더 든다 */
+   `first` · 탭 단계 `menu`(누른 자리 `from` 에 머무는 동안) · 어둠 `dim` · 말풍선 `coach` 를 든다 (ADR-1378) */
 let mmGuide = null;   // {owner, id, tab, first?, menu?, from?, coach?(튜토리얼 말풍선), dim?, sel?(말풍선이 보던 단계의 선택자 — 바뀌면 스크롤)}
+/** 길 안내가 짚을 자리 — 튜토리얼 세 줄(`MM_TUTORIAL`)의 조건만 · 앞에서부터 처음 보이는 것 (ADR-1466 — 다른 조건의 자리는 [바로가기]와 같이 걷었다) */
 function mmGuideSelectors(m) {
-    const line = `.dp-card[data-post="${m.target}"]`;
     switch (m.cond) {
-        case 'battle': case 'runs': case 'clear': {
-            const go = '.fp-side .form-actions .btn.primary';
-            if (!mmGuide?.first) return [go];
-            // 첫 장 — 출정 창이 열렸으면 [보내기] · 아니면 그 장소 줄(그 장소를 도는 부대가 있으면 그 줄의 ▶ 부대)
-            const place = mmPlace(m), row = place ? `.zone[data-place="${place.cells[0].stage_id}"]` : null;
-            return [go, ...(row ? (mmWatchNo(m) ? [`${row} .zone-go .btn`, row] : [row]) : [])];
+        case 'battle': {   // 출정 창이 열렸으면 [보내기] · 아니면 그 장소 줄
+            const place = mmPlace(m);
+            return ['.fp-side .form-actions .btn.primary', ...(place ? [`.zone[data-place="${place.cells[0].stage_id}"]`] : [])];
         }
-        case 'build': {
-            if (!mmGuide?.first) return ['.cn-go'];
-            // 첫 장 — 그 건물 부지 → 골랐으면 [건설]
+        case 'build': {    // 그 건물 부지 → 골랐으면 [건설]
             const lot = `.cn-lot[data-building="${m.target}"]`;
             return document.querySelector(`${lot}.pick`) ? ['.cn-go', lot] : [lot];
         }
-        case 'fame': return ['.cm-card.done .cm-go.primary', '.cm-card:not(.taken) .cm-go:not(.dim)', '.cm-card.taken', '.cm-board'];
-        // [연구](누를 수 있을 때) → 비용이 모자라 흐리고(`.short` = 로직의 거절 gold · materials) 받을 미션 보상이 있으면 판의 [모두 받기] · 그 카드의 [받기] · 두루마리 → 열린 지점 (ADR-1382)
-        case 'research': {
-            const claim = document.querySelector('.dp-side-go.short') && SYS.game.mainMissionState(G).claimable.length
-                ? ['.mission-all', '.mission-ready .notification-go', '.mission-btn'] : [];
-            return ['.dp-side-go.primary:not(:disabled)', ...claim, '.dp-tree-cell.open'];
-        }
-        // 등록 창이 열리면 그 안에서 — 영웅 카드 → [적용] · 닫혀 있으면 그 줄의 빈 등록 칸
-        case 'reg': return ['.lr-head-actions .btn.primary:not(:disabled)', '.lr-grid .hs-card:not(.on)', `${line} .dp-reg-face.empty`, line];
-        case 'spot': {
-            const spot = `.ex-spot[data-exspot$=":${m.target}"]`;
-            return [...(state.exSel?.spot === m.target ? ['.ex-go'] : []), `${spot}:not(.pending)`, spot];
-        }
-        // count · upgrade 의 첫 자리 [강화] = 강화 판 바닥 줄 오른쪽 끝 (ADR-1313)
-        case 'count': return { upgrade: ['.fg-up-work .fg-go-foot', '.c-forge .pd-cell.filled', '.fg-box'], gamble: ['.gb-go'], explore: ['.ex-go', '.ex-spot:not(.pending):not(.out)'],
-            // 작전 카드 장착 (R583 · R586) — 가방 창이 떠 있으면 [장착] · 아니면 가방에 카드가 있는 열린 칸의 카드 → 열린 칸의 카드 (§15 · ADR-1384)
-            tacticEquip: ['.tcb-equip:not(:disabled)', '.tcb-cell.new', '.tc-card.bag:not(.locked)', '.tc-card:not(.locked)'] }[m.target] ?? [];   // 가방 창 — 고른 카드가 없으면 새 카드 칸 (ADR-1399)
-        case 'event': return { hire: ['.b-hire:not([disabled])', '.tv-cands'], book: ['.lib-info .lib-slot .btn.primary:not([disabled])', '.lib-own .bk-grid', '.lib-info'],   // 칸 줄의 [배우기] · [업그레이드] → 보유 스킬북 칸 → 스킬정보 (ADR-1308)
-            // 장비 장착 — 인벤토리 장비 → 창고 장비 → 상자(까야 장비다) (ADR-1260)
-            equip: ['.store-bag .inv-cell.filled:not(.box)', '.store-stash .inv-cell.filled:not(.box)', '.store-bag .inv-cell.filled.box', '.store-stash .inv-cell.filled.box'],
-            // 1장 「처음 한 번」 줄 (R583) — 스킬 창이 열렸으면 찍을 수 있는 칸 · 아니면 [스킬 트리] / 의뢰 [수락] / 판매 목록이 찼으면 [판매] · 아니면 인벤토리 장비(누르면 판매 목록에 오른다) /
-            //   물약을 골랐으면 [구매] · 아니면 물약 칸 / 분해함이 떠 있으면 [분해하기] → 인벤토리 장비 · 아니면 [분해]
-            mastery: state.modal === 'skill' ? ['.sk-cell.can'] : ['.go-tree'],
-            take: ['.cm-card:not(.taken) .cm-go:not(.dim)', '.cm-board'],
-            sell: ['.td-sale-total .btn.primary:not(:disabled)', '.store-bag .inv-cell.filled:not(.box):not(.locked)', '.store-bag .inv-cell.filled:not(.box)'],
-            potion: [...(state.shopSel?.src === 'potion' ? ['.td-goods > .td-buy .btn.primary'] : []), '.td-potions .inv-cell'],
-            salvage: state.bagSelMode ? ['.salv-foot .btn.primary:not(:disabled)', '.store-bag .inv-cell.filled:not(.box)', '.store-stash .inv-cell.filled:not(.box)'] : ['.salv-start'] }[m.target] ?? [];
+        // 위 띠의 안 앉은 영웅 카드 → (다 앉았으면) 그 줄의 빈 칸 → 그 행 카드 — 끌어 앉히는 것은 유저 (ADR-1456)
+        case 'reg': return ['.lab-strip .hs-card[data-uid]:not(.seated)', `.dp-seat.empty:not(.locked)[data-line="${m.target}"]`, `.dp-card[data-lines~="${m.target}"]`];
     }
     return [];
 }
@@ -1294,6 +1225,7 @@ function mmClaim(ids) {
     }
     if (n) save();
     flash(n ? (mail ? 'mm.claimedMail' : 'mm.claimed') : `mm.err.${err}`);
+    if (n) mmAutoTutorial();   // 다음 줄이 튜토리얼 줄이면 그 길 안내가 곧바로 선다 (ADR-1466)
     render();
 }
 const mainMission = createMainMission({
@@ -1307,13 +1239,14 @@ const mainMission = createMainMission({
     rewards: mmRewards,
     claim: id => mmClaim([id]),
     claimAll: ids => mmClaim(ids),
-    navigate: mmNavigate,
+    guide: mmTutorialGo,   // 팻말 누름 — 튜토리얼 줄의 길 안내를 다시 세운다 (ADR-1466)
+    guides: m => !!MM_TUTORIAL[m.id],
     hideTip,
     // 판을 열어 본 다음 미션 — 빨간 점을 지운다 · 브라우저에 게임별로 (종의 확인 기록과 같은 자리 · ADR-1245)
     readSeen: owner => loadMissionSeen(`${owner.seed}:${owner.createdAt}`),
     writeSeen: (owner, id) => writeMissionSeen(`${owner.seed}:${owner.createdAt}`, id),
     tutorial: mmMenuFirst,   // 첫 장 줄이면 채웠을 때 완료 판 — 첫 장을 다 받을 때까지 (ADR-1413 · 어둠 · 말풍선은 `MM_TUTORIAL` 줄만)
-    sign: m => MM_SIGN.has(m.id),   // 팻말은 튜토리얼 셋 + 「연구」까지 (ADR-1381 · ADR-1417)
+    sign: m => MM_SIGN.has(m.id),   // 팻말은 튜토리얼 셋 (ADR-1381 · ADR-1417 · ~~「연구」~~ ADR-1478)
     toggled: applyMissionGuide,   // 판을 열고 닫으면 테두리 · 어둠 · 말풍선을 바로 옮긴다 — 판 안의 [모두 받기]를 가리키는 연구 길 (ADR-1382)
 });
 
@@ -1451,7 +1384,7 @@ function render() {
     renderModal();
     mountMobileModal();
     hideTip();
-    applyMissionGuide();   // 메인미션 [바로가기]의 테두리 — 새로 선 DOM 에 다시 붙인다 (ADR-1251)
+    applyMissionGuide();   // 튜토리얼 길 안내의 테두리 — 새로 선 DOM 에 다시 붙인다 (ADR-1251 · ADR-1466)
     stopForgeSelection = mountForgeSelection();
 }
 
@@ -1479,7 +1412,8 @@ const MODALS = {
        접이식이 바로 위 행에 붙어 말하던 「어느 지역의 편성인가」를 창에서는 머리가 든다 */
     //   고른 칸이 사라지면 닫힌다(`gone`) — 다른 부대의 런이 바퀴를 넘어 `runBattle` 이 고른 칸을 걷는다(R354 · DEV_PLAN §4 #90)
     //   `vars` = 판에 거는 CSS 변수 — 고른 칸의 장 색 · 장소 그림(겉모양 `D2 Min` 의 머리 띠가 읽는다 · §10-5 · ADR-0902)
-    depart: { head: departHead, body: departBody, cls: 'depart-box', vars: departVars, gone: () => !D.stages[state.expStage] },
+    // `wf-sin-*` = 머리 띠 아랫줄 낡은 선의 장 색 그림 (D2 Min · ADR-1479)
+    depart: { head: departHead, body: departBody, cls: () => `depart-box wf-sin-${chapterOf(D.stages[state.expStage].chapter)?.sin ?? 'wrath'}`, vars: departVars, gone: () => !D.stages[state.expStage] },
     // 출정 확인 — 다른 일을 하던 영웅이 낀 편성을 [보내기] 했을 때만 뜬다 · [취소]는 출정 창으로 돌아간다 (SCREEN_DESIGN §4-1 · ADR-0467)
     //   **머리 줄이 없다**(`bare`) [2026-09-30 사용자 지시 「보내기 글자는 지워」 · 「x버튼삭제」] — 제목도 닫기 X 도 없이 문장과 버튼 둘만 선다 · 바깥 · `Esc` 는 닫는다
     departConfirm: { bare: true, body: departConfirmBody, gone: () => !D.stages[state.expStage] },
@@ -1504,9 +1438,9 @@ const MODALS = {
     // ~~파견 관전(`dpWatch`)~~ — 2026-10-18 연구소에서 영웅 배치를 걷어 창째 없앴다 (ADR-0665)
     // 자원 미니게임 — 연구소 단의 [미니게임]이 연다 (SCREEN_DESIGN §8 · ADR-0532) · 머리 = 열린 단계마다 탭 · 열린 단계가 없으면 닫힌다(`gone`)
     mg: { head: mgHead, body: mgBody, cls: 'mg-modal', gone: () => !mgCur() },
-    // 연구소 줄 등록 — 줄 카드의 영웅 칸이 연다(`openLabReg`) (SCREEN_DESIGN §8 · ADR-0677) · 줄 = 누른 칸의 줄 · 그 줄이 닫혀 있으면 닫힌다(`gone`) ·
-    //   카드는 고르기만 · [적용]을 눌러야 바뀐다 (ADR-1154)
-    labReg: { head: labRegHead, body: labRegBody, cls: 'lr-modal', noCloseButton: true, gone: () => !G || !SYS.game.labState(G, now()).lines.find(l => l.line === labRegPost().id)?.open },
+    // ~~연구소 줄 등록 창(`labReg`)~~ — 2026-11-30 걷었다: 위 띠에서 칸으로 끌어 바로 앉힌다 (ADR-1456 — ~~ADR-1154 고르고 [적용]~~)
+    // 연구소 수색 손실 확인 — 끌어 놓은 순간 수색 칸의 시계 · 찾아 든 영웅을 잃으면 한 번 묻는다 · 새 게임 덮어쓰기 확인 창과 같은 상자 (SCREEN_DESIGN §8 · §3 · ADR-1456)
+    labLoss: { bare: true, body: labLossBody, gone: () => !G || !state.labMove || state.tab !== 'resource' },
     labDuelParty: { title: 'lab.duel.party.title', body: labDuelPartyBody, cls: 'lab-duel-party-modal', gone: () => !G || state.tab !== 'lab' || state.lab.tool !== 'duel' },
     // 작전 카드 가방 — 편성 탭 카드(든 칸 · 빈 칸)를 누르면 그 칸에 넣을 가방이 뜬다(어느 칸이든 같은 가방 · 2026-11-27) · 장착 · 분해 (SCREEN_DESIGN §15 · ADR-1384) · 편성 탭을 떠나면 닫힌다
     tacticBag: { head: tacticBagHead, body: tacticBagBody, cls: 'tcb-modal', gone: () => !G || state.tab !== 'party' || !state.tcSlot },
@@ -1531,7 +1465,8 @@ function renderModal() {
     layer.innerHTML = '';
     if (!m) return;
     // `cls` — 판 크기를 창이 정한다(안 주면 내용 폭). 로그 창(.bw-box)이 같은 자리에서 쓰던 장치다
-    const box = el('div', `modal-box${m.cls ? ` ${m.cls}` : ''}`);
+    const cls = typeof m.cls === 'function' ? m.cls() : m.cls;   // 함수면 창을 열 때 정한다 — 출정 창의 장 색 (ADR-1479)
+    const box = el('div', `modal-box${cls ? ` ${cls}` : ''}`);
     if (m.vars) for (const [k, v] of Object.entries(m.vars())) box.style.setProperty(k, v);
     const head = el('div', 'modal-head');
     // `head` 를 주면 제목 줄을 통째로 갈아 끼운다 — 안 주면 i18n 키 하나가 든다(창 대부분이 이쪽이다)
@@ -1596,7 +1531,7 @@ const SET_PANES = ['game', 'screen', 'fx'];
 let setPane = SET_PANES[0];
 /**
  * `⚙` 판 설정 탭의 속 — 맨 위 하위 탭 `게임` · `화면` · `연출`(SCREEN_DESIGN §2-2 · ADR-1050)이 줄을 가른다:
- *   게임 = 닉네임 · 우클릭 분해 · 바로가기 어둡게 / 화면 = 아트 스타일(초상 스타일이 둘 이상일 때만) · 로그 · Skin(개발용 임시) /
+ *   게임 = 닉네임 · 우클릭 분해 · 튜토리얼 어둡게 / 화면 = 아트 스타일(초상 스타일이 둘 이상일 때만) · 로그 · Skin(개발용 임시) /
  *   연출 = 스킬 이펙트 · 이펙트 그림체 · 이펙트 투명도 · 기본 공격 이펙트 · 피격 반응 · 피격 시 흔들림 · 공격 시 흔들림 · Focus(개발용 임시 — devcompare.js).
  * 누르면 **이 속만** 갈아 끼운다 — 연출은 사건마다 켜짐을 읽으므로 화면(도는 관전)은 그대로다. 값은 이 브라우저에만(`fx.js:setFxOn`)
  * 로그 방식은 문서 뿌리 속성 하나라 쌓인 줄까지 한꺼번에 바뀐다(`battle.js:setLogStyle`). 아트 스타일은 전체 렌더로 그림을 갈아 끼운다.
@@ -1615,10 +1550,10 @@ function settingsBody() {
 
 /** 우클릭 분해 — 켜져 있으면 보관 칸 장비 우클릭이 바로 분해 · 메뉴는 `Shift`+우클릭 (§2-2 · §6 · ADR-1188) · 이 브라우저에만(`storage.js`) */
 let quickSalvage = loadQuickSalvage();
-/** 바로가기 어둡게 — 첫 장 메인미션 [바로가기]의 탭 단계에서 화면을 어둡게 하나 (§2-2 · ADR-1378) · 기본 On · 이 브라우저에만(`storage.js`) */
+/** 튜토리얼 어둡게 — 1장 튜토리얼 세 줄의 길 안내 동안 화면을 어둡게 하나 (§2-2 · ADR-1378 · 이름 ADR-1466) · 기본 On · 이 브라우저에만(`storage.js`) */
 let missionDim = loadMissionDim();
 
-/** `게임` 하위 탭 — 닉네임 · 계정(배포 주소만) · 우클릭 분해 · 바로가기 어둡게 */
+/** `게임` 하위 탭 — 닉네임 · 계정(배포 주소만) · 우클릭 분해 · 튜토리얼 어둡게 */
 function settingsGame(box) {
     // 닉네임 — 콜로세움의 이름(뒤에 태그)이자 퍼널 페이지가 유저를 알아보는 이름 · 이 브라우저에만 (§2-1 · §2-2 · ADR-0633 · ADR-1042).
     //   칸을 떠나거나 Enter 로 정한다 — 다시 그리지 않는다 · `#` 는 안 들어간다(태그 자리) · 이미 이름이 있으면 비워서 정할 수 없다(앞 이름으로 돌아간다) ·
@@ -1667,7 +1602,7 @@ function settingsGame(box) {
     qsRow.appendChild(segmented([{ id: 'off', label: t('set.off') }, { id: 'on', label: t('set.on') }],
         quickSalvage ? 'on' : 'off', id => { quickSalvage = id === 'on'; writeQuickSalvage(quickSalvage); box.replaceWith(settingsBody()); }));
     box.appendChild(qsRow);
-    // 바로가기 어둡게 [Off] [On] — 첫 장 메인미션 [바로가기]의 탭 단계 어둠(§2 「메인미션」 · ADR-1378) · 다음 [바로가기]부터 먹는다
+    // 튜토리얼 어둡게 [Off] [On] — 1장 튜토리얼 길 안내의 어둠(§2 「메인미션」 · ADR-1378 · ADR-1466) · 다음 길 안내부터 먹는다
     const dimRow = el('div', 'set-row');
     dimRow.appendChild(el('span', 'set-k', t('set.mmDim')));
     dimRow.appendChild(segmented([{ id: 'off', label: t('set.off') }, { id: 'on', label: t('set.on') }],
@@ -1713,7 +1648,6 @@ function settingsScreen(box) {
         logStyle(), id => { setLogStyle(id); box.replaceWith(settingsBody()); }));
     box.appendChild(logSet);
     mountSkinCompare(box);    // 임시 — `화면` 마지막 줄 Skin [Now | D2 Min] (devcompare.js · SCREEN_DESIGN §10-5 · ADR-0791)
-    mountFrameCompare(box);   // 임시 — 그 아래 Frame [Now | A | B | C] 낡은 네모 비교 · 개발 환경만 (devcompare.js · SCREEN_DESIGN §10-5)
 }
 
 /** `연출` 하위 탭 — 스킬 이펙트 · 이펙트 그림체 · 이펙트 투명도 · 기본 공격 이펙트 · 피격 반응 · 피격 시 흔들림 · 공격 시 흔들림 · Focus(임시) */
@@ -1819,13 +1753,12 @@ function continueGame(saved = loadSave()) {
     // 탐험 판 — 원정을 끊기 **직전**에 하던 판을 화면 없이 끝까지 계산해 결과만 준다(하던 전투는 처음부터 · 이어 돌기 없음 · R590 D17 · INTERFACE §2-7)
     const exEnded = SYS.game.exploreFinish(G, at);
     SYS.game.closeRun(G, at);
-    const { done, receipt } = SYS.game.labResume(G, at);
+    const { receipt } = SYS.game.labResume(G, at);   // ~~done 연구 끝 플래시~~ (R618 · ADR-1478)
     save(at);
     state.screen = 'game'; state.tab = 'expedition'; state.exp = 'idle'; state.expStage = null;
     dropBattles();
     exEndedFlash(exEnded);    // 끝난 판마다 오른쪽 아래 알림 (ADR-0692 · ADR-1404)
     if (receipt) notifications.showOfflineReceipt(G);
-    if (done) flash('dp.lvDone', { name: labNodeLabel(done.line, done.node), n: done.lv });
     return true;
 }
 
@@ -2430,12 +2363,14 @@ function runBattle(stageId, { instant = false, tab = null, logf = null, dmgf = n
     // 진형은 **그 부대가 굳힌 것**으로 찍는다 — 안 보는 부대의 반복이 고른 편성의 진형을 쓰면 아레나 줄이 남의 것이 된다 (ADR-0316) ·
     //   이어 가는 런은 처음 나간 편성의 자리 · 재도전은 새로 굳힌 자리다 — 어느 쪽이든 아레나 줄이 전투와 안 어긋난다 (2026-09-29 · 2026-10-24)
     const H = { run: r.run, result: r.run.result, stageId, form: formSnapshot(r.run),
-        combatLessons: r.run.openingLesson ? { step: 'attack', remaining: 4000 } : null,
+        combatLessons: r.run.openingLesson ? { step: 'attack' } : null,   // 첫 원정 안내의 진행 — 이 핸들이 들고 관전을 다시 열어도 잇는다 (SCREEN_DESIGN §4-2 · ADR-1453)
         resume: resume ?? (tab || logf || dmgf ? { t: 0, speed: 1, running: true, tab, logf, dmgf } : undefined) };
     state.battles[no] = H;          // 부대마다 한 핸들 — 안 보는 부대도 앱 시계가 민다
     // 보는 부대의 런으로 삼는다. **화면을 관전으로 옮기는 것은 유저가 보낸 출발 · 떠 있는 띠의 세기뿐이다** — 앱 시계가 낸 다음 런(`defer`)은
     //   보던 화면을 안 뺏는다: 관전을 보고 있었으면 그대로 관전이 새 런이고, 리포트 · 스테이지를 보고 있었으면 남는다 (2026-09-29 · ADR-0431)
     if (focus) { state.battle = H; if (!defer) state.exp = 'battle'; }
+    // 새 게임의 첫 원정 — 관전이 열릴 때 고른 영웅이 없다(아레나 빈 곳을 누른 것과 같은 상태 · ADR-0849) · 카드를 누르면 그때 고른다 (ADR-1476)
+    if (focus && !defer && r.run.openingLesson) state.btNoPick = true;
     // defer — 앱 시계가 세운 다음 런(`tickBattle`)이다: 그리는 것은 다음 눈금 · 조작이 끝난 뒤 (ADR-0338). 유저가 보낸 런은 곧바로 그린다
     if (defer) clockRender = true;
     else render();
@@ -2477,7 +2412,7 @@ function expNavBox(phase = battlePhase(state.battle)) {
         const xr = H ? null : exRunOf(no);
         if (xr) return { id: `battle${no}`, label: t('exp.seg.partyAt', { n: M.roman(no),
             where: `<span class="seg-where"><img class="seg-ex-ico" src="${M.exploreIcon(xr.spot)}" alt="" draggable="false" onerror="this.remove()">${diffTag(xr.diff)}${exSpotName(xr.chapter, xr.spot)}</span>` }),
-            cls: 'seg-party seg-live seg-ex', color: sinColor(chapterOf(xr.chapter)?.sin ?? 'wrath') };
+            cls: `seg-party seg-live seg-ex wf-sin-${chapterOf(xr.chapter)?.sin ?? 'wrath'}`, color: sinColor(chapterOf(xr.chapter)?.sin ?? 'wrath') };   // `wf-sin-*` = 고른 칸 낡은 네모의 죄종 색 그림 (ADR-1455)
         // 아직 안 열린 부대 — 자물쇠 + 회색 · 부대 이름만 · 안 눌린다(잠긴 챕터 칸과 같은 `seg-lock` · ADR-0691) · 올리면 그 편성을 여는 건물 랭크 (ADR-1181)
         if (no > n && !H) return { id: `battle${no}`, label: `<span class="lock-ico">${lockIcon(true)}</span>${t('exp.seg.party', { n: M.roman(no) })}`,
             disabled: true, cls: 'seg-party seg-none seg-lock', tip: presetLockText(no) };
@@ -2491,7 +2426,7 @@ function expNavBox(phase = battlePhase(state.battle)) {
         //   **노말이 아닌 단을 도는 부대는 스테이지 앞에 난이도 이름**(`diffTag` — 같은 줄임 안에 든다 · ADR-0586)
         const label = at ? t('exp.seg.partyAt', { n: M.roman(no), where: `<span class="seg-where">${diffTag(runSlot(no)?.difficulty)}Ch${at.chapter}-${at.stage_num} ${L(stageName(at))}</span>` })
             : t('exp.seg.partyIdle', { n: M.roman(no) });
-        return { id: `battle${no}`, label, cls: `seg-party seg-${H ? ph : 'idle'}`,
+        return { id: `battle${no}`, label, cls: `seg-party seg-${H ? ph : 'idle'}${at ? ` wf-sin-${chapterOf(at.chapter)?.sin ?? 'wrath'}` : ''}`,
             color: at ? sinColor(chapterOf(at.chapter)?.sin ?? 'wrath') : undefined };
     });
     // 고른 칸 — **원정 탭에서 관전을 볼 때만** 선다(밖에서는 보고 있는 원정 화면이 없다 · ADR-0353) · **보는 부대의** 칸이다
@@ -3655,9 +3590,11 @@ function renderExpIdle(main) {
         const chapterBoss = head.boss_grade === 'chapter_boss';
         const sin = chapterOf(head.chapter)?.sin ?? 'wrath';
         const bg = stageBgOf(head.stage_id);   // 장소 그림 — 칸 셋이 같은 그림이다 (data.js)
-        // 고른 줄 = 고른 칸이 이 장소의 칸일 때 — 창을 닫아도 테두리가 남는다
-        const on = place.cells.some(z => z.stage_id === state.expStage);
-        const row = el('div', `zone${unlocked ? '' : ' locked'}${chapterBoss ? ' boss' : ''}${on ? ' on' : ''}`);
+        // 고른 줄 = 고른 칸이 이 장소의 칸이고 **출정 창(· 확인 창)이 열린 동안** — 창을 닫으면 테두리가 걷힌다.
+        //   `state.expStage` 는 남는다 — 다음에 그 줄을 누르면 그 칸으로 창이 열린다(`placeStartCell` ①) [2026-11-30 사용자 지시 · ADR-1454]
+        const on = (state.modal === 'depart' || state.modal === 'departConfirm') && place.cells.some(z => z.stage_id === state.expStage);
+        // `wf-sin-*` = 올린 줄 · 고른 줄 낡은 네모의 죄종 색 그림 (style.css 「낡은 네모」 · ADR-1454)
+        const row = el('div', `zone wf-sin-${sin}${unlocked ? '' : ' locked'}${chapterBoss ? ' boss' : ''}${on ? ' on' : ''}`);
         row.dataset.place = head.stage_id;   // 첫 장 메인미션 길 안내가 테두리를 세울 자리 (ADR-1378)
         row.style.borderLeftColor = unlocked ? sinColor(sin) : '';
         if (bg) {
@@ -3694,7 +3631,7 @@ function renderExpIdle(main) {
             }
         }
         /* 줄 클릭 = **그 장소의 출정 창을 연다** [2026-09-10 사용자 지시 · ADR-0084 · 2026-09-29 장소 줄 · ADR-0436]. 창의 **닫는 길 셋**(X · 바깥 · Esc · §2)이 닫는다.
-           처음 골라진 칸은 `placeStartCell` 이 정한다 · `state.expStage` 는 남는다 — 창을 닫아도 고른 줄의 표시가 이어진다 */
+           처음 골라진 칸은 `placeStartCell` 이 정한다 · `state.expStage` 는 남는다 — 다음에 열 때의 칸 기억이다(고른 줄 표시는 창이 열린 동안만 · ADR-1454) */
         row.onclick = () => {
             if (!unlocked) { flashStageLock(head); return; }
             state.expStage = placeStartCell(place);
@@ -4188,9 +4125,8 @@ function tacticsBlock() {
         <span>${t('rs.open')} <b>${ts.open}</b> <span class="muted">/ ${ts.count}</span></span>
         <span class="muted">${next >= 0 ? lockLine(needText('tactic_slots', next + 1)) : t('rs.allOpen')}</span>`));
     const list = el('div', 'tc-list');
-    // 열 이름 줄 — 행과 같은 격자라 글자가 각 세로줄의 왼쪽 끝에 맞는다 · 「옵션」은 등급 · 죄종 · 효과 세 칸 위에 걸친다 · [인챈트]는 행 오른쪽 위라 열 이름이 없다 (ADR-1441)
-    list.appendChild(el('div', 'tc-colh', `<span class="c-card">${t('rs.col.card')}</span><span class="c-opt">${t('rs.col.opt')}</span>`
-        + `<span class="c-extra">${t('rs.col.extra')}</span>`));
+    // 열 이름 줄 — 행과 같은 격자라 글자가 각 세로줄의 왼쪽 끝에 맞는다 · 「옵션」은 등급 · 죄종 · 효과 세 칸 위에 걸친다 · [인챈트]는 행 오른쪽 아래라 열 이름이 없다 · 버프 몫 열은 없다 (ADR-1485)
+    list.appendChild(el('div', 'tc-colh', `<span class="c-card">${t('rs.col.card')}</span><span class="c-opt">${t('rs.col.opt')}</span>`));
     ts.slots.forEach((slot, k) => list.appendChild(tacticRow(ts, slot, k + 1)));
     box.appendChild(list);
     box.appendChild(tacticBoard(ts));        // 카드 아래 판 — 리더 통솔 · 죄종 일곱의 점수 (ADR-1339 · 그대로)
@@ -4240,15 +4176,15 @@ function departVars() {
 }
 
 /** 출발 칸 줄 — **출정 방식 칸의 맨 위** [2026-09-29 사용자 지시 「위험도를 삭제하고 버튼 3개 넣어서 어디에서 출발할지 정하도록」 ·
- *  SCREEN_DESIGN §4-1 · ADR-0437 — 위험도 줄(ADR-0104)을 걷은 자리]. 윗줄 = 잔글씨 「출발 칸」 · 아랫줄 = 칸 버튼 셋 `I` `II` `III`(같은 폭).
+ *  SCREEN_DESIGN §4-1 · ADR-0437 — 위험도 줄(ADR-0104)을 걷은 자리]. 윗줄 = 글자 「스테이지」(`exp.cell.h` · 본문 크기 · `?` 없음 · ADR-1470 · ADR-1472) · 아랫줄 = 칸 버튼 셋 `I` `II` `III`(같은 폭).
  *  고른 칸은 `on` · 잠긴 칸은 흐리고 자물쇠 + 이유 툴팁 한 줄(목록의 잠긴 줄과 같은 문장 · 잠긴 스킬 칸 툴팁과 같은 모양 · ADR-0427).
  *  칸이 하나인 장소(챕터보스)는 첫 자리에 「챕터보스」 하나 + 빈 자리 둘 — 자리를 늘 셋 잡아 버튼 폭이 장소마다 안 흔들린다(ADR-0098 과 같은 규칙).
  *  누르면 **창이 그 칸으로 바뀐다** — 고른 칸(`state.expStage`)만 바꾸고 다시 그린다. 반복 스위치는 장소에 딸려 그대로다 (ADR-0432) */
 function cellRow(z) {
     const cells = placeCells(z);
     const box = el('div', 'cp-box');
-    box.appendChild(helpHeading('div', 'cp-h', t('exp.cell.h'), 'cell'));
-    const row = el('div', 'cp-row');
+    box.appendChild(el('div', 'cp-h', t('exp.cell.h')));   // 칸 이름에 `?` 를 안 단다 [2026-11-30 사용자 「오른쪽에 물음표 없애」 · ADR-1472]
+    const row = el('div', `cp-row wf-sin-${chapterOf(z.chapter)?.sin ?? 'wrath'}`);   // `wf-sin-*` = 고른 칸 낡은 네모의 장 색 그림 (ADR-1459)
     for (let i = 0; i < 3; i++) {
         const c = cells[i];
         if (!c) { row.appendChild(el('span', 'cp-void')); continue; }   // 칸이 하나인 장소의 빈 자리 — 자리만 잡는다
@@ -4294,7 +4230,12 @@ function goBox(z) {
     // 뜻 [개정 2026-09-29 · ADR-0432 — PLAN_stage_segments D8] = **켬 · 장소 안 순환(I → II → III → I) / 끔 · 이길 때마다 다음 칸** — 어느 쪽이든 멈추지 않는다.
     //   글자는 기획 용어 그대로 · 뜻 한 줄은 툴팁이 든다
     const rep = el('button', `btn lg toggle${state.expRepeat ? ' on' : ''}`, t('exp.repeat'));
-    rep.title = t('exp.repeat.tip');
+    // 뜻 = 게임 툴팁(`tip-mini` — 잠긴 칸 · 자원 아이콘과 같은 카드) · 브라우저 `title` 을 안 쓴다 [2026-11-30 사용자 「hover뜨는거 기존 UI에 맞춰」 · ADR-1474]
+    //   두 줄 On · Off [2026-11-30 사용자 문장] — On 의 이름은 **장 번호 + 장소**(「Ch1 파멸의 진영」 · 사용자 「Ch1 파멸의 진영을 계속 반복합니다 형태로」 ·
+    //   켬 = 장소 안 순환이라 로마 숫자 없는 `placeName`) · 한국어 `{name|을/를}` = 이름 + 받침에 맞는 조사(`pickJosa`) — 조사 쌍은 문구가 든다
+    const repName = `Ch${z.chapter} ${L(placeName(z))}`;
+    const repOn = t('exp.repeat.tipOn', { name: repName }).replace(/\{name\|([^{}|/]+)\/([^{}|/]+)\}/g, (_, withJong, withoutJong) => repName + pickJosa(repName, withJong, withoutJong));
+    bindTipNode(rep, () => el('div', 'tip-card tip-mini rep-tip', `<div class="tip-name">${repOn}</div><div class="tip-name">${t('exp.repeat.tipOff')}</div>`));
     rep.onclick = () => {
         state.expRepeat = !state.expRepeat;
         // 고른 편성의 부대가 **이 장소**를 돌고 있으면 곧바로 그 부대에도 옮긴다 — 다음 런의 칸(`game.nextRepeat`)이 이 값을 읽는다
@@ -4424,11 +4365,19 @@ function presetPick() {
     const hb = el('div', 'dw-block');
     hb.appendChild(helpHeading('div', 'sub-h', t('nav.party'), 'team'));
     const row = el('div', 'pk-row');
-    const btns = el('div', 'pk-btns');
+    // `wf-sin-*` = 고른 부대 버튼 낡은 네모의 장 색 그림 — 출정 창의 장소 장 (ADR-1459)
+    const btns = el('div', `pk-btns wf-sin-${chapterOf(D.stages[state.expStage]?.chapter)?.sin ?? 'wrath'}`);
     btns.style.setProperty('--pk-n', presetFull());   // 버튼 높이 = 기둥 ÷ 다 열렸을 때의 개수 — 덜 열렸으면 위에서부터 서고 아래가 빈다 (ADR-0442)
     for (const p of ps.presets) {
         const b = el('button', `btn sm${p.no === ps.activeNo ? ' on' : ''}`, presetLabel(p.no, ps));
         b.onclick = () => { SYS.game.selectPreset(G, p.no); save(); render(); };
+        btns.appendChild(b);
+    }
+    // 안 열린 편성 — 자물쇠 + 이름 · 흐리고 안 눌린다 · 올리면 여는 문턱 한 줄(상단바 잠긴 부대 칸과 같은 문장) [2026-11-30 사용자 지시 · ADR-1461]
+    for (const l of ps.locks) {
+        const b = el('button', 'btn sm pk-lock', `<span class="lock-ico">${lockIcon(true)}</span>${t('pt.preset', { n: M.roman(l.no) })}`);
+        b.disabled = true;
+        lockTip(b, presetLockText(l.no));
         btns.appendChild(b);
     }
     row.appendChild(btns);
@@ -4468,16 +4417,37 @@ function presetPick() {
 function loadBox() {
     const box = el('div', 'dw-load');
     const ps = SYS.game.presetState(G);
-    box.appendChild(tacticReadBlock());
-    // 물약 칸 아래에 자동 분해 — 고른 편성의 격자 + [바꾸기] (ADR-0717). 한 줄에 넷을 세우면 출정 방식 칸을 민다(창 폭 ADR-0441 은 물약 넉 칸 기준)
+    // 위 = 파티 전술 박스 셋 · 아래 = 물약 · 자동 분해(고른 편성의 격자 + [바꾸기] · ADR-0717)가 나란히 — 단은 칸 이름 띠로만 가른다 [2026-11-30 사용자 지시 · ADR-1463 · ADR-1465]
     const col = el('div', 'dw-col');
     col.append(potionReadBlock(ps), salvReadBlock(ps.activeNo));
-    box.appendChild(col);
+    box.append(tacticBoxBlock(), col);
     return box;
 }
 
+/** 출정 창의 파티 전술 — 작전 카드 칸 셋을 **박스 셋**으로 한 줄 · 들고 가는 것의 위 단 [2026-11-30 사용자 「박스 3개」 · 「파티전술을 위로」 · §4-1 · ADR-1463 · ADR-1465].
+ *  편성 탭 카드 칸(`tacticRow`)과 같은 모양 — 든 칸 = 그림 한 장 · 네 변 등급 색 / 빈 칸 = 점선 / 잠긴 칸 = 자물쇠 + 여는 지휘 천막 랭크.
+ *  **읽는 자리**다 — 누름이 없다(`.read` — 올려도 테두리가 안 밝아진다) · 든 칸은 올리면 카드 툴팁. 칸 · 파티는 고른 편성의 것(`tacticState` 기본값) */
+function tacticBoxBlock() {
+    const ts = SYS.game.tacticState(G);
+    const tac = el('div', 'dw-block dw-tac');
+    tac.appendChild(helpHeading('div', 'sub-h', t('rs.h'), 'tactics'));
+    const row = el('div', 'dw-tac-boxes');
+    ts.slots.forEach((s, k) => {
+        const filled = s.open && s.card;
+        const b = el('div', `tc-card read${filled ? ` art g-${s.grade}` : s.open ? ' empty' : ' locked'}`);
+        if (!s.open) b.innerHTML = `<span class="tc-lock">${lockLine(needText('tactic_slots', k + 1))}</span>`;
+        else if (filled) {
+            b.innerHTML = `<span class="tc-art">${tacticImg(s.card)}</span>`;
+            bindTipNode(b, () => tacticTipCard(s.card, s.grade));
+        }
+        row.appendChild(b);
+    });
+    tac.appendChild(row);
+    return tac;
+}
+
 /** 전술 읽기 칸 — 열린 칸에 든 **작전 카드마다** 카드 줄(죄종 그림 + 이름 · 등급 색 · 올리면 카드 툴팁) + 그 아래 옵션 줄 효과(적용 값) [2026-11-26 · R586 · §4-1 · §15].
- *  값은 `tacticState` 가 **고른 편성의 칸 · 파티**로 잰다 (§15 · ADR-0250). 출정 창과 결투장 판(ADR-0495)이 같이 쓴다
+ *  값은 `tacticState` 가 **고른 편성의 칸 · 파티**로 잰다 (§15 · ADR-0250). 결투장 판(ADR-0495)이 쓴다 — 출정 창은 박스 셋(`tacticBoxBlock` · ADR-1463)
  *  @param emptyKey 든 카드가 없을 때 찍을 문구 키 — 없으면 아무것도 안 찍는다(출정 창) */
 function tacticReadBlock(emptyKey = null) {
     const tac = el('div', 'dw-block dw-tac');
@@ -4976,13 +4946,12 @@ function expTick() {
     //   거르기로 버리고 다시 나서도(`skipped`) 다시 그린다 — 이야기가 첫 줄부터 (R534)
     const vs = SYS.game.visitSettle(G, at);
     if (vs.arrived.length || vs.held.length || vs.skipped?.length) { save(); if (handBusy()) clockRender = true; else renderClock(); }
-    // 연구소 [2026-09-27 · base_expedition §3-3 · **2026-10-21 R298 — 연구 · 도박장 · 훈련**] — 켜 둔 동안 눈금마다 정산한다(재료 · 골드 · 경험치).
-    //   껐다 켠 첫 정산만 오프라인 상한에 걸린다 · 연구가 끝나거나 레벨이 오르면 화면이 바뀌므로 다시 그린다
+    // 연구소 [2026-09-27 · base_expedition §3-3 · 2026-10-21 R298 — 도박장 · 훈련] — 켜 둔 동안 눈금마다 정산한다(재료 · 골드 · 경험치).
+    //   껐다 켠 첫 정산만 오프라인 상한에 걸린다 · 레벨이 오르면 화면이 바뀌므로 다시 그린다 (~~연구 끝 `done` 플래시~~ — R618 · ADR-1478)
     const lab = SYS.game.labSettle(G, at);
-    if (lab.done) flash('dp.lvDone', { name: labNodeLabel(lab.done.line, lab.done.node), n: lab.done.lv });
     // 도서관 줄 조각(R546)도 다시 그린다 — 도서관 제작 · 창고 스킬북 탭의 조각 수가 그 자리에서 바뀐다 (한 시간에 한 번꼴)
-    // 대장간 줄(R574)도 — 장비가 칸에 들면 등록 창 장비 칸 · 줄 카드 점이, 물약이 재고에 들면 편성 물약 칸 수가 바뀐다
-    if (lab.done || lab.xp.length || Object.keys(lab.books ?? {}).length || lab.shards || lab.forge?.items.length || Object.keys(lab.forge?.potions ?? {}).length) { save(); if (handBusy()) clockRender = true; else renderClock(); }
+    // 대장간 줄도 — 담금질이 붙으면 그 장비의 강화 칸 · 툴팁이 바뀐다 (R612 — 정산 결과 `forge = {tempers}` · ~~`items` · `potions`~~ R574 — 옛 조건이 눈금마다 TypeError 를 냈다)
+    if (lab.xp.length || Object.keys(lab.books ?? {}).length || lab.shards || lab.forge?.tempers?.length) { save(); if (handBusy()) clockRender = true; else renderClock(); }
     else if (lab.gold || Object.keys(lab.gained).length) save();
     if (lab.gold) refreshGold();      // 도박장 골드 — 자원 띠의 숫자만 곧바로 (원정 골드와 같은 길 · R89)
     // 전직 — 끝난 것을 확정한다 (2026-09-28 · R16 · SCREEN_DESIGN §16). 끝나면 카드 · 띠가 바뀌므로 다시 그린다
@@ -5193,7 +5162,7 @@ const PRO_CHAPTER_AT = 3;
 const PRO_FADE_MS = 450;
 
 /** 프롤로그를 닫고 게임으로 — Chapter 1 씬의 건너뛰기와 마지막 씬이 같은 문을 쓴다 */
-const toGame = () => { state.screen = 'game'; };
+const toGame = () => { state.screen = 'game'; mmAutoTutorial(); };   // 들어서자마자 첫 줄 길 안내 (ADR-1462)
 /** 프롤로그 씬 1~3 에서 시작 파티 고르기로 — 씬 3 의 [다음]과 건너뛰기가 같은 문을 쓴다 (ADR-1389) */
 const toStart = () => { state.screen = 'start'; };
 /**
@@ -5324,7 +5293,7 @@ const partyTipOpts = h => (PARTY_TIP_STATS ? { statsFirst: true, skills: activeC
  * 출정 창 초상(`presetPick` · ADR-0317)이 이 한 벌을 쓴다. 자리 규칙(위칸 한 줄 · 레벨 오른쪽 아래 · 리더 왼쪽 아래)은 CSS 조각이 든다(ADR-0197 · ADR-0278)
  */
 function heroCardHtml(h, { leader = false, doing = partyDoing(h) } = {}) {
-    // `doing` — 위칸 왼쪽을 그 탭의 말로 갈아 끼운다(연구소 띠 · 등록 창 = 등록한 줄 · ADR-0677) · 안 주면 속한 파티(ADR-0956)
+    // `doing` — 위칸 왼쪽을 그 탭의 말로 갈아 끼운다(연구소 띠 = 앉은 칸 이름 · ADR-0677 · ADR-1456) · 안 주면 속한 파티(ADR-0956)
     return `<div class="hs-band"><span class="hs-doing ${doing.cls}">${doing.text}</span><b class="hs-name">${L(h.name)}</b></div>`
         + heroFace(h)
         + `<span class="hs-lv">${t('ch.lv', { n: h.level })}</span>`
@@ -5343,19 +5312,22 @@ function heroCardHtml(h, { leader = false, doing = partyDoing(h) } = {}) {
  * flat — 편성 패널처럼 이미 패널 안에 들어갈 때. 패널 껍데기(테두리·배경·여백)를 벗는다
  * reorder — 카드를 끌어 카드 사이 틈에 놓으면 그 영웅이 그리로 들어간다 · 사이는 한 칸씩 밀리고 당겨진다 (캐릭터 탭 · 2026-10-09 · ADR-0571)
  */
-function heroStrip(onPick, { leaderUid = null, flat = false, partyMode = false, dismissable = false, deployed = false, tip = true, reorder = false, view = false, doing = null } = {}) {
-    const p = el('div', flat ? 'hs-panel flat' : 'panel hs-panel');
+function heroStrip(onPick, { leaderUid = null, flat = false, partyMode = false, dismissable = false, deployed = false, tip = true, reorder = false, view = false, doing = null, lab = false } = {}) {
+    // `lab` — 연구소 띠 [2026-11-30 사용자 「드래그해서 위에 영웅을 각 칸에 넣는 방식으로 … 반투명처리되도록」 · ADR-1456] —
+    //   카드를 아래 칸으로 끈다(`bindLabDrag`) · 칸에 앉은 영웅은 **반투명**(`seated` — 편성 띠의 「진형 보드에 내려가 있다」와 같은 값) ·
+    //   패널(`lab-strip`)이 칸 얼굴을 놓으면 빼는 곳이다. 클릭 · 고른 표시는 없다(`view` 와 같이 준다)
+    const p = el('div', `${flat ? 'hs-panel flat' : 'panel hs-panel'}${lab ? ' lab-strip' : ''}`);
     // `doing(h)` — 카드 위칸 왼쪽을 그 탭의 말로(연구소 띠 = 등록한 줄 · ADR-0677) · 안 주면 「지금 하는 일」(`heroBusy`)
     // `view` — **보기 전용** 띠(자원 탭 · ADR-0369). 카드는 「지금 하는 일」만 보여 주고 클릭도 고른 표시도 없다 —
     //   누른 뒤 일어날 일(배치)이 아직 없다. 배치가 서면 그때 클릭을 붙인다
     // partyMode — 클릭이 파티 넣고 빼기인 띠(편성). ~~출정 아웃인 카드는 안 눌리는 티를 낸다~~ 는 2026-09-08 폐기(못 넣는 영웅이 없다)
     // `deployed` — **아래에 전진 패널이 열려 있나** (2026-09-09 사용자 지시 · ADR-0058). 파티 카드의 반투명은
     //   「이 영웅은 아래 진형 보드에 내려가 있다」는 뜻이라, 패널이 닫혀 내려갈 곳이 없으면 흐림도 걷힌다
-    const strip = el('div', `hero-strip${partyMode ? ' party-mode' : ''}${deployed ? ' deployed' : ''}${view ? ' view-only' : ''}`);
+    const strip = el('div', `hero-strip${partyMode ? ' party-mode' : ''}${deployed ? ' deployed' : ''}${view ? ' view-only' : ''}${lab ? ' lab-mode' : ''}`);
     for (const h of G.heroes) {
         // 편성 띠면 **파티 소속**이, 아니면 **클릭한 영웅**이 파란 테두리를 든다 (2026-09-09 · SCREEN_DESIGN §5).
-        //   둘을 한 띠에 같이 걸지 않는다 — 같은 표시가 두 뜻을 겸하면 무엇을 골랐는지 못 읽는다
-        const mark = view ? ''
+        //   둘을 한 띠에 같이 걸지 않는다 — 같은 표시가 두 뜻을 겸하면 무엇을 골랐는지 못 읽는다 · 연구소 띠는 칸에 앉은 영웅이 반투명(ADR-1456)
+        const mark = view ? (lab && SYS.game.labSeatOf(G, h.uid) ? ' seated' : '')
             : partyMode
             ? (SYS.game.partyOf(G).includes(h.uid) ? ' party' : '')
             : (h.uid === state.heroUid ? ' on' : '');
@@ -5387,6 +5359,8 @@ function heroStrip(onPick, { leaderUid = null, flat = false, partyMode = false, 
         // 캐릭터 탭 띠는 끌어서 **카드 사이 틈에 끼워 넣는다** [2026-10-09 사용자 지시 · SCREEN_DESIGN §5 · ADR-0571 — 0136 의 맞바꾸기를 대체].
         //   순서는 세이브 값(`G.heroes`)이라 출정 창 띠도 같은 순서로 선다. 동사는 편성 띠와 같게 갈린다 — 클릭은 고르기 · 드래그는 자리
         else if (reorder) bindRosterDrag(c, strip, h.uid);
+        // 연구소 띠는 끌어서 **칸에 앉힌다** — 앉은 영웅도 끌어 다른 칸으로 옮긴다 (2026-11-30 · SCREEN_DESIGN §8 · ADR-1456)
+        else if (lab) bindLabDrag(c, h.uid);
         if (!view) c.onclick = () => { if (!formDragEnded) onPick(h); };
         strip.appendChild(c);
     }
@@ -6548,7 +6522,7 @@ function salvReadBlock(no) {
     // 창고 r3(`auto_salvage`) 전이면 줄을 잠김 베일로 덮는다 — 제목 · `?` 는 베일 밖 (R571 · ADR-1370)
     if (!SYS.game.hasFeature(G, 'auto_salvage')) { row.classList.add('lock-host'); row.appendChild(lockVeil('auto_salvage')); }
     b.appendChild(row);
-    // 레벨 조건은 그 아래 줄 — 칸 폭은 위 물약 칸이 정한다(`.dw-col > .dw-salv`) · 넘치면 줄을 바꾼다
+    // 레벨 조건은 그 아래 줄 — 칸은 물약 칸 오른쪽에서 남는 폭을 받는다(`.dw-col > .dw-salv` · ADR-1463) · 넘치면 줄을 바꾼다
     if (v.lvGap !== null) b.appendChild(el('div', 'asv-mini-lv', salvGapText(v.lvGap)));
     return b;
 }
@@ -7643,11 +7617,13 @@ function skillTreeBody() {
 
 /** 카드 이름 — `tc.name.<카드>`(영어가 원본 · 한글은 직역 — CLAUDE.md 규칙 6) */
 const tacticCardName = id => t(`tc.name.${id}`);
-/** 카드 그림 — 원화 그대로(배지 배경에 등급 색을 안 입힌다 · 등급은 칸 테두리 색 — ADR-1450) · 그림 없는 카드는 회색 원판 위 공통 전술 문양 */
+/** 카드 그림 — 원화 그대로(배지 배경에 등급 색을 안 입힌다 — ADR-1450) · 그림 없는 카드는 회색 원판 위 공통 전술 문양.
+ *  등급 = 배지의 원형 검은 줄 색 — 고리 칸(`.tc-ring`)을 그 그림의 고리 마스크로 깔고, 그림을 품은 칸의 `tc-g-*` · `g-*` 가 색을 준다(그림 없는 카드는 CSS 고리 · ADR-1473) */
 function tacticImg(card) {
     if (!card) return '';
-    const art = M.tacticIcon(card.id);
-    return `<span class="tc-badge${art ? '' : ' tc-badge-generic'}"><img src="${art ?? M.RUN_BUFF_ART.tactic}" alt="" loading="lazy" onerror="this.parentElement.remove()"></span>`;
+    const art = M.tacticIcon(card.id), ring = M.tacticRingMask(card.id);
+    const ringStyle = ring ? ` style="-webkit-mask-image:url('${ring}');mask-image:url('${ring}')"` : '';
+    return `<span class="tc-badge${art ? '' : ' tc-badge-generic'}"><img src="${art ?? M.RUN_BUFF_ART.tactic}" alt="" loading="lazy" onerror="this.parentElement.remove()"><i class="tc-ring"${ringStyle}></i></span>`;
 }
 /** 등급 칩 — 다섯 색(아이템 희귀도의 색을 빌린다 · 축은 별개 — §15) */
 const tacticGradeChip = g => `<span class="rs-grade ${g}">${t(`rs.grade.${g}`)}</span>`;
@@ -7685,27 +7661,29 @@ function tacticRow(ts, slot, no) {
     if (slot.open) card.onclick = () => openTacticBag(slot.slot);
     else card.disabled = true;   // 잠긴 칸 — 눌러도 가방 창이 안 뜬다 (ADR-1415)
     row.appendChild(card);
-    // 옵션 줄 위 = 카드 등급 칩 · 태그 칩(옵션 줄 등급 · 죄종 칩과 같은 세로줄 · ADR-1442) + 카드 효과 한 문장(툴팁과 같은 글 · ADR-1431) + 그 줄 오른쪽 끝 [인챈트](행 윗변에 붙는다 · ADR-1441)
+    // 옵션 줄 위 = 카드 등급 칩 · 태그 칩(옵션 줄 등급 · 죄종 칩과 같은 세로줄 · ADR-1442) + 카드 효과 한 문장(툴팁과 같은 글 · 행 오른쪽 끝까지 · ADR-1431 · ADR-1485)
     if (filled) {
         const top = el('div', 'tc-top', `${tacticGradeChip(slot.grade)}<span class="tc-tag">${t(`tc.tag.${slot.card.tag}`)}</span>`);
         const right = el('div', 'tc-top-r');
         right.appendChild(el('div', 'tc-desc', tacticEffectText(slot.card)));
-        if (slot.lines.length) right.appendChild(tacticEnchantBtn(ts, slot));
         top.appendChild(right);
         row.appendChild(top);
     }
-    if (slot.open) for (const line of slot.lines) row.appendChild(tacticLine(line));
+    // 옵션 줄 — [인챈트]는 마지막 줄의 오른쪽 끝 = 행 오른쪽 아래 (ADR-1485)
+    if (slot.open) slot.lines.forEach((line, k) => {
+        const ln = tacticLine(line);
+        if (filled && k === slot.lines.length - 1) ln.appendChild(tacticEnchantBtn(ts, slot));
+        row.appendChild(ln);
+    });
     return row;
 }
 /** 죄종 칩 — 옵션 줄의 죄종(그 옵션 행의 `sin` · R608) · 글자 · 테두리 = 그 죄종 색(카드 아래 판의 죄종 줄과 같은 색) · 등급 칩과 같은 크기 (ADR-1441) */
 const tacticSinChip = sin => (sin ? `<span class="tc-sin" style="color:${sinColor(sin)}">${sinName(sin)}</span>` : '<span></span>');
-/** 옵션 줄 한 줄 — 등급 칩 · 죄종 칩 · 효과(적용 값 · ADR-0753) · 버프 몫 %(리더 몫 + 그 줄 죄종의 점수 몫 · ADR-1048) (ADR-1441) */
+/** 옵션 줄 한 줄 — 등급 칩 · 죄종 칩 · 효과(적용 값 — 버프 몫을 탄 값 · ADR-0753) · 버프 몫 %는 안 적는다(아래 판이 적는다 · ADR-1485) (ADR-1441) */
 function tacticLine(line) {
-    const share = (line.leadPart ?? 0) + (line.gearPart ?? 0);
-    return el('div', 'tc-line', `${tacticGradeChip(line.grade)}${tacticSinChip(line.option?.sin)}<span class="rs-eff">${optionEffect(line.option, line.value)}</span>`
-        + `<span class="rs-lead ${signCls(share)}">${buffPct(share)}</span>`);
+    return el('div', 'tc-line', `${tacticGradeChip(line.grade)}${tacticSinChip(line.option?.sin)}<span class="rs-eff">${optionEffect(line.option, line.value)}</span>`);
 }
-/** [인챈트 {골드}G] — **카드마다 하나** · 행 오른쪽 위(카드 효과 문장 줄의 오른쪽 끝 · ADR-1441) · 값 = 그 카드 등급의 한 번 값(`enchantGold` · 골드만 · ADR-1443) ·
+/** [인챈트 {골드}G] — **카드마다 하나** · 행 오른쪽 아래(마지막 옵션 줄의 오른쪽 끝 · ADR-1485) · 값 = 그 카드 등급의 한 번 값(`enchantGold` · 골드만 · ADR-1443) ·
  *  모자라면 꺼진다(`canEnchant`) · 누르면 그 카드의 줄 둘이 함께 바로 바뀐다 (§15 · ADR-1439) */
 function tacticEnchantBtn(ts, slot) {
     const b = el('button', 'btn sm tc-ench', t('rs.enchant', { g: (slot.enchantGold ?? 0).toLocaleString() }));
@@ -8722,12 +8700,11 @@ function refreshAdvanceBars(at) {
 
 /* ═══════════ 선술집 ═══════════ */
 
-/* ═══════════ 연구소 — 한눈에 보는 트리 · 지점 · 연구 (SCREEN_DESIGN §8 · ADR-0684 · 짜임 ADR-0681 · 고른 칸 ADR-0674) ═══════════
-   왼쪽 = 트리(행 = 줄 하나: 줄 카드 + 영웅 칸 → 지점 노드 일자) · 오른쪽 = 고른 지점(다음 레벨 · [연구] / [그만두기] · 이 줄).
-   **줄 하나 = 지점 몇 개**(`lab_node.csv` · base_expedition §2-1) — 새 줄은 `LAB_LINES` 에 한 줄 · 새 지점은 표에 한 행으로 선다.
-   **선은 줄 카드 → 지점 → 지점으로만** 잇는다 — 줄 사이를 잇지 않는다(지점을 여는 것은 연구소 랭크 하나).
-   **지점 레벨 올리기 = 연구** — 연구소 전체에 하나(기획) · 시작하는 자리는 고른 지점 하나다(노드마다 버튼을 세우면 훑는 손짓과 사는 손짓이 겹친다).
-   값 · 비용 · 시간 · 거절 · 등록 효과는 `game.labState` 가 낸다(화면은 계산하지 않는다 — 찍는 모양만 고른다).
+/* ═══════════ 연구소 — 건물 행 · 칸 · 고른 줄 (SCREEN_DESIGN §8 · ADR-1478 · 행 = 건물 ADR-1457 · 칸 끌기 ADR-1456) ═══════════
+   왼쪽 = 트리(행 = 건물 하나: 행 카드 + 칸) · 오른쪽 = 고른 줄(하는 일 · 지금 내는 것) — 늘 선다(들어오면 첫 행 첫 줄).
+   **연구는 없다**(R618 · PLAN_lab_seats §5-1) — 지점(`lab_node.csv`)은 기본값(레벨 0)으로 줄을 돌리기만 해 화면에 안 선다
+   (~~지점 노드 · 고른 지점 · [연구] / [그만두기] · 레벨 목록~~ ADR-0684 · 1054 · 1356 · 1362 — ADR-1478 이 걷음).
+   값 · 거절은 `game.labState` · `dispatchProgress` 가 낸다(화면은 계산하지 않는다 — 찍는 모양만 고른다).
    `dp.*` 키 · `.dp-*` 클래스 · 탭 id `resource` 는 옛 이름 그대로 둔다 */
 
 /** 다음 1개 게이지 — 칸 `DP_STEPS` 개(칸 하나 = 100% ÷ 칸 수)로 나눈 막대가 찬 비율만큼 **1% 단위로 왼쪽부터 차오른다** [base_expedition §3-3 · ADR-1127 · ADR-1142].
@@ -8757,15 +8734,14 @@ const dpSegSet = (g, frac) => {
 /** 시간당 · 시간 값을 찍는 모양 — 1 아래(수색 0.25/시간 · 도서관)는 소수 둘째 자리 · 그 위는 첫째 자리 (ADR-1121) */
 const dpRateNumber = n => String(n < 1 ? Math.round(n * 100) / 100 : Math.round(n * 10) / 10);
 const dpRate = n => t('dp.perHour', { n: dpRateNumber(n) });
-const dpResourceRate = p => p.relief > 0
-    ? t('dp.relief.rate', { rate: dpRate(p.perHour), n: M.pctNum(p.relief) }) : dpRate(p.perHour);
-/** 시간당 수량 · 게이지 · 연구 막대 · 남은 시간을 앱 시계에 맞춘다. */
+// ~~dpResourceRate~~ — 비상 보급 덤 「(+n%)」 (R618 D17 — 지점째 삭제)
+/** 시간당 수량 · 게이지를 앱 시계에 맞춘다 (~~연구 막대 · 남은 시간~~ — R618 · ADR-1478) */
 function refreshDispatchBars(at) {
     for (const g of document.querySelectorAll('[data-dpbar]')) {
         const p = SYS.game.dispatchProgress(G, g.dataset.dpbar, at);
         if (!p) continue;
         dpSegSet(g, p.frac);
-        g.parentElement.querySelector('[data-dp-rate]').textContent = dpResourceRate(p);
+        g.parentElement.querySelector('[data-dp-rate]').textContent = dpRate(p.perHour);
     }
     const vb = document.querySelectorAll('[data-visitbar]');   // 수색 다음 1명 (ADR-1121)
     if (vb.length) { const f = SYS.game.visitState(G, at).frac; for (const g of vb) dpSegSet(g, f); }
@@ -8774,67 +8750,21 @@ function refreshDispatchBars(at) {
         const p = SYS.game.labState(G, at).lines.find(l => l.line === 'lib')?.production;
         if (p) for (const g of libBars) dpSegSet(g, p.frac);
     }
-    // 대장간 줄 등록 창 — 영웅마다 다음 하나 게이지 · 남은 시간(ADR-1446) · 시계가 쉬기 시작했으면(붙일 곳 없음) 다음 눈금에 다시 그린다
-    const lfBars = document.querySelectorAll('[data-lfbar]'), lfRests = document.querySelectorAll('[data-lfrest]');
-    if (lfBars.length || lfRests.length) {
-        const rows = SYS.game.forgeLabState(G, at).rows;
-        // 쉬던 시계가 깼다(붙일 곳이 생겼다) — 다시 그린다
-        for (const n of lfRests) if (!rows.find(x => x.uid === n.dataset.lfrest)?.clock.rest) clockRender = true;
-        for (const g of lfBars) {
-            const r = rows.find(x => x.uid === g.dataset.lfbar);
-            if (!r || r.clock.rest) { clockRender = true; continue; }
-            dpSegSet(g, r.clock.frac);
-            const left = g.parentElement.querySelector('[data-lfleft]');
-            if (left) left.textContent = t('dp.res.left', { t: fmtDuration(r.clock.remainMs ?? 0) });
-        }
-    }
-    const R = G.labResearch ? SYS.game.labState(G, at).research : null;
-    if (!R) return;
-    for (const b of document.querySelectorAll('[data-labbar]')) b.style.width = `${(R.frac * 100).toFixed(1)}%`;
-    for (const n of document.querySelectorAll('[data-lableft]')) n.textContent = t('dp.res.left', { t: fmtDuration(Math.max(0, R.until - at)) });
+    // ~~대장간 줄 등록 창의 영웅마다 게이지(`data-lfbar`)~~ — 등록 창째 걷었다 (2026-11-30 · ADR-1456)
 }
 
-/** 지점 · 줄 이름 — 「자원 · 채광」 */
+/** 지점 이름 — 선술집 잠긴 대기 칸 툴팁 · 훈련 줄 「범위」 · 대장간 탭 잠긴 강화 눈금이 쓴다 (`dp.node.<지점>`) */
 const labNodeName = node => t(`dp.node.${node}`);
 const labPostOf = id => LAB_LINES.find(p => p.id === id);
-const labNodeLabel = (line, node) => `${t(labPostOf(line)?.label ?? 'nav.resource')} · ${labNodeName(node)}`;
-/** 지점 값을 찍는 모양 — 계산이 아니라 모양만(확률 `%` · 수 · 거리 · 시간) · 배수 지점은 1 을 뺀 몫의 `+n%`(채광 · 채집 · 벌목 · 수익 · 간격 — ×1.1 = +10% · ADR-1302 — ~~`×n`~~)
- *  `opens` = 그 레벨이 여는 기능(`labState` 지점의 `opens` · `next.opens`) — 있으면 값 대신 그 이름 (수색 대기소 = 거르기 · ADR-1257) */
-function labValText(node, v, opens = null) {
-    if (opens === 'filter') return t('tv.visit.filter');
-    if (node === 'waiting') return t('dp.val.slots', { n: v });
-    if (node === 'range') return t('dp.val.range', { n: v });
-    if (node === 'offline') return t('time.h', { h: v });
-    if (node === 'relief') return t('dp.relief.max', { n: M.pctNum(v) });
-    if (node === 'speed') return t('dp.val.trainXp', { n: v });
-    if (node === 'commission') {   // 수색 줄 「의뢰」 = 그 레벨의 목표 · 골드 배수(의뢰 레벨 표 · 무엇 열 「의뢰 카드」 · R592 · ADR-1411)
-        const r = (D.commissionFameRows ?? []).find(x => x.level === v);
-        return r ? t('dp.val.cmMult', { n: r.need_mult, g: r.gold_mult }) : String(v);
-    }
-    if (node === 'upgrade') return t('dp.val.upgrade', { n: v });   // 강화 상한 그대로(`labState` 가 기본값을 더해 낸다 · R566 · ~~제작 · 물약 지점~~ R612 걷음)
-    if (node === 'burst' || node === 'quality' || node === 'enchant' || node === 'salvage') return `+${M.pctNum(v)}%`;   // 인챈트 = 굴림 바닥(범위 비율) · 분해 = 분해량 덤 (R576 D13)
-    return `+${M.pctNum(v - 1)}%`;
-}
-/** 그 지점의 값이 무엇을 미는가(「철광석 생산」) — `dp.what.<줄>.<지점>` · 표에 없는 지점은 빈 글 (ADR-1362) */
-const labWhat = (line, node) => has(`dp.what.${line}.${node}`) ? t(`dp.what.${line}.${node}`) : '';
-/** 레벨 값 한 덩어리 — 「철광석 생산 +10%」 · 기능을 여는 레벨(`opens`)은 그 기능 이름만 (ADR-1362 · ADR-1257) */
-const labWhatVal = (line, node, v, opens = null) => {
-    const what = opens ? '' : labWhat(line, node), val = labValText(node, v, opens);
-    return what ? t('dp.lvVal', { what, v: val }) : val;
-};
-/** 「다음 레벨」 값 변화 줄 — 무엇(흐린 글) · 지금 값 → 올린 뒤 (ADR-1356 · ADR-1362) */
-const dpRateHtml = (line, n) => `${labWhat(line, n.node) ? `<span class="dp-side-what">${labWhat(line, n.node)}</span>` : ''}<b>${labValText(n.node, n.value)}</b><span class="dp-side-arrow">→</span><b class="up">${labValText(n.node, n.next.value, n.next.opens)}</b>`;
-/** 그 줄의 화면 덩어리 · 고른 지점 — `state.labNode = {줄: 지점}`(화면 상태 · 세이브에 안 든다) · 처음엔 그 줄의 첫 지점 */
+// ~~labNodeLabel · labValText · labWhat · labWhatVal · dpRateHtml · dpPickNode · dpPips~~ — 지점 노드 · 고른 지점 판과 함께 걷었다 (R618 · ADR-1478)
+/** 그 줄의 화면 덩어리(`labState.lines`) */
 const labLineOf = (S, post) => S.lines.find(l => l.line === post.id);
-const dpPickNode = line => line.nodes.find(n => n.node === state.labNode?.[line.line]) ?? line.nodes[0];
-
-/** Lv 눈금 — 칸 수 = 지점 상한 · 찬 칸 = 레벨 */
-/** 레벨 눈금 — 건설 랭크 눈금(`rankPips` · `.cn-pips`)과 같은 주황 막대 · 오른 만큼 찬다 (ADR-1054) */
-const dpPips = (lv, max) => `<span class="cn-pips">${Array.from({ length: max }, (_, i) => `<span${i < lv ? ' class="on"' : ''}></span>`).join('')}</span>`;
 /** 연구소 랭크 말고 다른 건물이 여는 줄 — 그 켜기 대상(`game` 의 `labLineOpen` · 도박장 = 선술집 r4 · 자원 = 창고 r1 · R361 · 수색 = 선술집 r3 · 2026-11-16 R516) */
 const DP_LINE_GATE = { gamble: 'gamble', res: 'lab_res', visit: 'lab_visit', lib: 'lab_library', forge: 'lab_forge' };   // 도서관 줄 = 도서관 r2 (R504 — 옛 기능 「책 제작」) · 대장간 줄 = 대장간 r3 (R565)
-/** 등록한 영웅이 있어야 도는 줄 — 없으면 고른 줄 「지금 내는 것」에 「생산하려면 영웅을 등록해야 합니다」 (R574 D16 · ADR-1375 · 수색 · 훈련은 영웅마다라 늘 그랬다) */
-const DP_NEED_HERO = new Set(['res', 'gamble', 'lib', 'forge']);
+/** 생산하는 칸 — 그 줄의 이 칸이 다 비면 고른 줄 「지금 내는 것」에 「생산하려면 영웅을 등록해야 합니다」 (R574 D16 · ADR-1375 · R615 — 칸 기준: 재료 셋 · 도박장 · 필사 · 담금질 · 수색 · 훈련은 영웅마다라 늘 그랬다) */
+const DP_NEED_HERO = { res: ['mine', 'gather', 'log'], gamble: ['gamble'], lib: ['copy'], forge: ['temper'] };
+/** 그 줄의 생산하는 칸에 아무도 없다 — `labState.seats` 를 읽기만 한다 */
+const dpIdle = (S, line) => !!DP_NEED_HERO[line] && !S.seats.some(s => s.line === line && s.uid && DP_NEED_HERO[line].includes(s.kind));
 /** 그 줄이 연구소가 선 뒤에도 닫혀 있다 — 다른 건물을 기다린다(그 켜기 대상 · 아니면 null) */
 const dpGateWait = line => (DP_LINE_GATE[line.line] && !line.open && SYS.game.limitsOf(G).resourceTiers >= 1 && !SYS.game.hasFeature(G, DP_LINE_GATE[line.line]) ? DP_LINE_GATE[line.line] : null);   // 건물을 지었으면 연구소 랭크를 말한다(대장간 줄 — 지점이 연구소 r3 부터 · R566)
 /** 잠긴 지점이 무엇을 기다리나 — 「선술집 n랭크 필요」(도박장 줄) · 「창고 건설」(자원 줄) · 「연구소 n랭크 필요」 */
@@ -8843,171 +8773,100 @@ const dpNeedFull = (line, n) => { const g = dpGateWait(line); return g ? needTex
 const flashDpNeed = (line, n) => { const g = dpGateWait(line); return g ? flashNeed(g) : flashNeed('resource_tier', n.unlockRank); };
 // ~~dpNeedShort~~ — 노드 아래 「n랭크」 · 「닫힘」 (2026-10-21 ADR-0696 — 노드 아래 글을 걷었다 · `title` 과 고른 지점이 든다)
 
+/** 왼쪽 판의 행 = 건물(`lab_seat.csv:group` 표 순 — 자원 · 선술집 · 훈련 · 도서관 · 대장간 · PLAN_lab_seats §4 · ADR-1457) —
+ *  행마다 줄(칸 순서대로 처음 나온 줄 · `LAB_LINES` 의 항목 — 선술집 = 수색 → 도박장) · 칸(`labState.seats` 그대로). 표를 묶기만 한다 */
+function labGroups(S) {
+    const out = [];
+    for (const s of S.seats) {
+        let g = out.find(x => x.id === s.group);
+        if (!g) out.push(g = { id: s.group, posts: [], seats: [] });
+        const post = labPostOf(s.line);
+        if (post && !g.posts.includes(post)) g.posts.push(post);
+        g.seats.push(s);
+    }
+    return out;
+}
 /**
- * 트리 (ADR-0681 · 노드 ADR-0684) — 칸마다 격자 자리를 박는다: 행 = 줄 하나 · 열 = 줄 카드 | 지점 1 → n. 열 수는 가장 긴 줄의 지점 수(CSV 표)를 CSS 변수로 넘긴다.
- * 선은 노드 칸 한가운데를 지나는 반쪽 선 둘(`in` · `out` — 밝으면 열린 노드끼리)이 긋는다 · 행 사이에는 선이 없다.
- * 머리(`h2`) = 연구소 이름 · 오른쪽에 지금 랭크 · 오프라인 최대 · 연구 중이면 무엇을 · 남은 시간
+ * 트리 (ADR-0681 · 행 = 건물 ADR-1457 · 칸만 ADR-1478) — 한 열 · 행 = 건물 하나(행 카드 + 칸) · 행 높이 = 카드 높이(칸 72 · CSS).
+ * 행마다 격자 행 번호를 박는다(모바일이 그 번호로 행을 묶는다 — `mobile-pages.js`).
+ * 머리(`h2`) = 연구소 이름 · 오른쪽에 지금 랭크 · 오프라인 최대 (~~연구 중 · 남은 시간~~ R618)
  */
 function dpTree(S) {
     const tree = el('div', 'panel dp-tree');
     const b = SYS.game.constructionState(G).buildings.find(x => x.id === 'resource');
-    const R = S.research;
-    const res = R ? ` · <span class="dp-res-h">${t('dp.res.busy', { name: labNodeLabel(R.line, R.node) })} ${t('dp.lv', { n: R.lv })} · <span data-lableft="1">${t('dp.res.left', { t: fmtDuration(Math.max(0, R.until - now())) })}</span></span>` : '';
-    tree.appendChild(helpHeading('h2', '', `<span>${b ? L(b.name) : t('nav.resource')}</span><small>${b?.rank ? t('cn.rank', { n: b.rank }) : lockLine(needText('resource_tier', 1))} · ${t('dp.offline', { h: S.resourceOfflineHours })}${res}</small>`, 'resource'));
+    tree.appendChild(helpHeading('h2', '', `<span>${b ? L(b.name) : t('nav.resource')}</span><small>${b?.rank ? t('cn.rank', { n: b.rank }) : lockLine(needText('resource_tier', 1))} · ${t('dp.offline', { h: S.resourceOfflineHours })}</small>`, 'resource'));
     const grid = el('div', 'dp-tree-grid');
-    // 열 수 = 가장 긴 줄의 지점 수 · 행 높이는 줄 수와 무관하게 격자의 1/7(CSS `--dp-fit` · ADR-0682) — 넘치면 격자만 스크롤한다
-    grid.style.setProperty('--dp-tiers', Math.max(1, ...S.lines.map(l => l.nodes.length)));
-    const at = (node, row, col) => { node.style.gridRow = row; node.style.gridColumn = col; return node; };
-    LAB_LINES.forEach((post, i) => {
-        const line = labLineOf(S, post);
-        if (!line) return;
-        grid.appendChild(at(dpTreeLine(post, line), i + 1, 1));
-        line.nodes.forEach((n, k) => grid.appendChild(at(dpTreeNode(post, line, n, k, R), i + 1, 2 + k)));
-    });
+    // 행 = 건물 — 행 카드 하나 (~~그 행 줄들의 지점 노드를 줄 순서대로 일자로~~ ADR-1478)
+    labGroups(S).forEach((g, i) => { const row = dpTreeRow(S, g); row.style.gridRow = i + 1; grid.appendChild(row); });
     tree.appendChild(grid);
     return tree;
 }
-/** 줄 카드 (ADR-0681 · ADR-0684 · ADR-0788) — 줄 그림 · 이름 · 잠긴 줄은 자물쇠 + 여는 조건(「선술집 3랭크」 · ADR-0959 — ~~「닫힘」~~) · 오른쪽 끝 영웅 칸.
- *  클릭 = 그 줄(마지막에 고른 지점) · 고른 줄은 왼쪽 강조선. ~~[미니게임]~~ — 2026-10-21 숨김(ADR-0682) · 창(`mgOpen`)은 남아 개발용 `?dev=mg` 만 연다 */
-function dpTreeLine(post, line) {
+/** 행 카드 (ADR-0681 · ADR-0788 · 행 = 건물 ADR-1457) — 그 행 첫 줄의 건설 그림 · 행 이름(`dp.group.<group>`) · 오른쪽 끝 칸(표 순 · `dpSeat`) ·
+ *  행의 줄이 다 닫혔으면 칸 대신 자물쇠 + 첫 줄의 여는 조건(「선술집 3랭크」 · ADR-0959). 클릭 = 그 행 첫 줄의 「고른 줄」 ·
+ *  고른 줄이 이 행에 있으면 왼쪽 강조선(`on`) + 파란 겉 테두리(`pick` — 오른쪽이 늘 고른 줄이다 · ADR-1478). ~~[미니게임]~~ — 2026-10-21 숨김(ADR-0682) · 창(`mgOpen`)은 남아 개발용 `?dev=mg` 만 연다 */
+function dpTreeRow(S, g) {
     const cell = el('div', 'dp-tree-line');
-    const card = el('div', `dp-card${line.open ? ' open' : ''}${labPost() === post ? ' on' : ''}${state.labLineView && labPost() === post ? ' pick' : ''}`);
-    card.dataset.post = post.id;   // 메인미션 [바로가기]가 그 줄의 등록 칸을 찾는다 (ADR-1251)
-    card.innerHTML = `<div class="dp-card-h"><img class="dp-card-ico" src="${labLineIcon(post)}" alt="" draggable="false"><span class="dp-card-n">${t(post.label)}</span></div>`;
-    // ~~대장간 줄 공용 장비 칸의 초록 점~~ — 칸과 함께 걷었다(2026-11-29 · R612 · ADR-1446)
-    if (!line.open) card.firstElementChild.appendChild(el('span', 'dp-card-lv', lockLine(dpNeedFull(line, line.nodes[0]))));
-    // 영웅 칸 — 이름 오른쪽 같은 줄 · 카드 오른쪽 끝 (ADR-0683)
-    const reg = dpRegRow(post, line);
-    if (reg) card.firstElementChild.appendChild(reg);
-    // 클릭 = 그 줄을 고른다 — 오른쪽이 「고른 줄」(등록 효과 · 영웅 얼굴 · ADR-0700 — ~~그 줄에서 마지막에 고른 지점~~ ADR-0681)
-    card.onclick = () => { state.post = post.id; state.labLineView = true; render(); };
+    const first = g.posts[0], lines = g.posts.map(p => labLineOf(S, p)).filter(Boolean);
+    const open = lines.some(l => l.open), mine = g.posts.includes(labPost());
+    const card = el('div', `dp-card${open ? ' open' : ''}${mine ? ' on pick' : ''}`);
+    card.dataset.group = g.id;
+    card.dataset.lines = g.posts.map(p => p.id).join(' ');   // 튜토리얼 길 안내(자원 줄 등록)가 그 줄의 행을 찾는다 (ADR-1251 · ADR-1466)
+    card.innerHTML = `<div class="dp-card-h"><img class="dp-card-ico" src="${labLineIcon(first)}" alt="" draggable="false"><span class="dp-card-n">${t(`dp.group.${g.id}`)}</span></div>`;
+    if (!open) card.firstElementChild.appendChild(el('span', 'dp-card-lv', lockLine(dpNeedFull(lines[0], lines[0].nodes[0]))));
+    else {
+        // 칸 — 이름 오른쪽 같은 줄 · 카드 오른쪽 끝 (ADR-0683 · ADR-1457)
+        const row = el('div', 'dp-reg-row');
+        for (const s of g.seats) row.appendChild(dpSeat(S, s));
+        card.firstElementChild.appendChild(row);
+    }
+    card.onclick = () => { if (formDragEnded) return; state.post = first.id; render(); };
     cell.appendChild(card);
     return cell;
 }
-/** 지점 노드 (ADR-0684 · ADR-0696) — 지점 그림 원(회색 실루엣) 하나 · 원 오른쪽 아래 `Lv.n`(레벨 1 이상 — 스킬 · 아이템 칸과 같은 배지) · 아래 글 없음 /
- *  연구 중 = 주황 테두리 + 원 아래 막대 / 잠긴 노드 = 흐린 원 + 자물쇠. 이름 · 지금 값 · 무엇이 여는지는 `title` 과 고른 지점이 든다 */
-function dpTreeNode(post, line, n, k, R) {
-    const nodes = line.nodes;
-    const sel = !state.labLineView && labPost() === post && dpPickNode(line) === n;   // 고른 줄을 보는 동안은 노드를 안 고른다 (ADR-0700)
-    const doing = R?.line === post.id && R.node === n.node;
-    const c = el('div', `dp-tree-cell${n.open ? ' open in' : ''}${nodes[k + 1]?.open ? ' out' : ''}${k === nodes.length - 1 ? ' end' : ''}${sel ? ' on' : ''}${doing ? ' doing' : ''}`);
-    c.title = `${labNodeName(n.node)} · ${labValText(n.node, n.value)}${n.open ? '' : ` — ${dpNeedFull(line, n)}`}`;
-    c.innerHTML = `<span class="dp-tree-orb dp-node-orb"><img src="${M.labNodeIcon(n.node)}" alt="" draggable="false">${n.open ? '' : `<span class="lock-ico">${lockIcon(true)}</span>`}${n.open && n.lv > 0 ? `<span class="dp-lv-tag">${t('dp.lvTag', { n: n.lv })}</span>` : ''}</span>`
-        + (doing ? `<i class="dp-gauge res dp-tree-bar"><b data-labbar="1" style="width:${(R.frac * 100).toFixed(1)}%"></b></i>` : '');
-    c.onclick = () => { state.post = post.id; state.labLineView = false; state.labNode = { ...(state.labNode ?? {}), [post.id]: n.node }; render(); };
+/** 칸 (ADR-1457 · 끌기 ADR-1456) — 빈 칸 = 그 칸이 하는 일의 그림(회색 실루엣 · `mock.js:labSeatIcon`) · 앉은 칸 = 얼굴(띠와 같은 그림) + 칸 그림 작은 표식(오른쪽 아래) ·
+ *  잠긴 칸(그 칸의 줄이 닫혔다) = 자물쇠 · `title` = 칸 이름(+ 앉은 영웅 이름 · 잠겼으면 여는 조건).
+ *  누르기(끌지 않고) = 그 칸 줄의 「고른 줄」 · 앉은 얼굴은 끌어 다른 칸 · 위 띠로 옮긴다 · 모든 칸이 놓을 곳이다(`.dp-seat` · 잠긴 칸은 놓으면 그 잠김 글) */
+function dpSeat(S, s) {
+    const h = s.uid ? heroById(s.uid) : null;
+    const name = t(`dp.seat.${s.kind}`), art = M.labSeatIcon(s.kind);
+    const c = el('div', `dp-reg-face dp-seat${h ? ' filled' : ' empty'}${s.open ? '' : ' locked'}`);
+    Object.assign(c.dataset, { seat: s.seat, line: s.line, kind: s.kind });
+    if (!s.open) {
+        const line = S.lines.find(l => l.line === s.line);
+        c.innerHTML = `<span class="lock-ico">${lockIcon(true)}</span>`;
+        c.title = line ? `${name} — ${dpNeedFull(line, line.nodes[0])}` : name;
+    } else if (h) {
+        c.innerHTML = heroFace(h) + `<img class="dp-seat-mark" src="${art}" alt="" draggable="false">`;
+        c.title = `${name} · ${L(h.name)}`;
+        c.dataset.uid = h.uid;   // 앉은 영웅 — 띠 카드(`data-uid`)와 같은 키 (메인미션 · 검증이 집는다)
+        bindLabDrag(c, h.uid, s.seat);
+    } else {
+        c.innerHTML = `<img class="dp-seat-art" src="${art}" alt="" draggable="false">`;
+        c.title = name;
+    }
+    // 카드 클릭(행 첫 줄)으로 새지 않는다 · 끈 뒤의 클릭 한 번은 삼킨다(`bindCardDrag`)
+    c.onclick = e => { e.stopPropagation(); if (formDragEnded) return; state.post = s.line; render(); };
     return c;
 }
-
-/** 고른 지점의 머리 — 큰 지점 그림 원 · 오른쪽에 지점 이름 · Lv 눈금 · 하는 일(세 줄 높이) · 이름 옆 `(?)` 없음 — 판 제목이 든다 (ADR-1305 · ADR-1343 — ~~하는 일은 머리 아래 따로 한 줄 · 이름 아래 줄 이름~~ — 줄 이름은 바로 위 판 제목이 든다).
- *  잠긴 지점도 Lv 눈금이 선다(`Lv 0 / 최대` · 빈 칸 — ADR-1350) — 머리 높이가 지점 · 상태와 무관하게 같아 아래 레벨 목록이 늘 같은 자리에 선다 (ADR-1341) */
-const dpSideHead = (img, name, n, desc) => el('div', `dp-side-h${n.open ? '' : ' locked'}`,
-    `<span class="dp-side-orb dp-node-orb">${img ? `<img src="${img}" alt="" draggable="false">` : ''}</span>
-    <span class="dp-side-t"><span class="dp-side-n">${name}</span>
-    <span class="dp-side-lv"><span>${t('dp.lvOf', { n: n.lv, max: n.max })}</span>${dpPips(n.lv, n.max)}</span>
-    <span class="dp-side-desc">${desc}</span></span>`);
-/** 연구 버튼의 결과 — 거절은 플래시 · 됐으면 저장하고 다시 그린다 */
-function dpResearchDone(r, okKey, args) {
-    if (!r.ok) { flash(`dp.err.${r.err}`); render(); return; }
-    flash(okKey, args);
-    save();
-    render();
-}
-/**
- * 고른 지점 (ADR-0684 · 문법 ADR-0674) — 오른쪽 열 · 위에서부터: 머리 → 「다음 레벨」(지금 값 → 올린 뒤 · 비용 칸 · 걸리는 시간 + [연구] /
- * 이 지점을 연구 중이면 막대 · 남은 시간 + [그만두기] / 다른 연구 중이면 [연구] 꺼짐 + 무엇이 도는지 / 상한 · 잠김) → 레벨 목록.
- * 「이 줄」은 여기 없다 — 줄 카드를 누른 고른 줄(`dpLineSide`)만 든다 (2026-10-27 · ADR-0889)
- */
-function dpSide(post, line, S) {
-    const box = el('div', 'dp-side');
-    const n = line && dpPickNode(line);
-    if (!n) { box.appendChild(el('span', 'muted', '—')); return box; }
-    // 하는 일 — 모든 지점 · 잠긴 지점도 · 머리 안 그림 오른쪽 (ADR-1305 · ADR-1343 — ~~비상 보급만~~ ADR-1298) · 머리 · 「다음 레벨」 칸은 높이를 예약해 아래 레벨 목록이 늘 같은 자리에 선다 (ADR-1341)
-    box.appendChild(dpSideHead(M.labNodeIcon(n.node), labNodeName(n.node), n, t(`dp.desc.${post.id}.${n.node}`)));
-    const next = el('div', 'dp-side-next');
-    next.appendChild(helpHeading('div', 'sub-h dp-side-sub', t('dp.next.h'), 'resource_next'));
-    box.appendChild(next);
-    const R = S.research;
-    if (!n.open) next.insertAdjacentHTML('beforeend', `<span class="dp-side-end"><span class="lock-ico">${lockIcon(true)}</span><span>${dpNeedFull(line, n)}</span></span>`);
-    else if (R && R.line === post.id && R.node === n.node) {
-        // 이 지점을 연구 중 — 막대 · 남은 시간 + [그만두기](낸 비용을 전부 돌려받아 되돌릴 수 있어 한 번 누른다 — §3)
-        if (n.next) next.appendChild(el('div', 'dp-side-rate', dpRateHtml(post.id, n)));
-        const w = el('div', 'dp-side-res', `<i class="dp-gauge res"><b data-labbar="1" style="width:${(R.frac * 100).toFixed(1)}%"></b></i><span class="muted" data-lableft="1">${t('dp.res.left', { t: fmtDuration(Math.max(0, R.until - now())) })}</span>`);
-        const stop = el('button', 'btn dp-side-go', t('dp.res.cancel'));
-        stop.onclick = () => dpResearchDone(SYS.game.labResearchCancel(G, now()), 'dp.res.canceled', {});
-        w.appendChild(stop);
-        next.appendChild(w);
-    } else if (!n.next) next.appendChild(el('div', 'dp-side-end', t('dp.lvTop')));
-    else if (n.lv >= n.cap) {
-        // 연구소 랭크가 다음 레벨을 아직 안 열었다 — 지금 → 올린 뒤 + 잠긴 자리의 한 줄(비용 · [연구] 없음 · R455 · ADR-1054)
-        next.appendChild(el('div', 'dp-side-rate', dpRateHtml(post.id, n)));
-        next.insertAdjacentHTML('beforeend', `<span class="dp-side-end"><span class="lock-ico">${lockIcon(true)}</span><span>${needText('resource_tier', n.levelRanks[n.lv])}</span></span>`);
-    } else if (n.err === 'claims') {
-        // 의뢰 완료 수가 다음 레벨의 문턱에 못 닿았다 — 랭크 문턱과 같은 모양 · 비용 · [연구] 없음 (R592 · ADR-1411)
-        next.appendChild(el('div', 'dp-side-rate', dpRateHtml(post.id, n)));
-        next.insertAdjacentHTML('beforeend', `<span class="dp-side-end"><span class="lock-ico">${lockIcon(true)}</span><span>${t('dp.need.claims', { need: n.next.claims.need.toLocaleString(), have: n.next.claims.have.toLocaleString() })}</span></span>`);
-    } else {
-        // 위 = 지금 → 올린 뒤 · (다른 연구가 돌면) 왜 못 누르나 / 칸 바닥 = 비용 칸 · 오른쪽 끝에 걸리는 시간 + [연구] (ADR-1356 — ~~걸리는 시간은 「지금 → 올린 뒤」 줄 오른쪽 끝~~ ADR-0694)
-        next.appendChild(el('div', 'dp-side-rate', dpRateHtml(post.id, n)));
-        if (R) next.appendChild(el('div', 'dp-side-busy muted', t('dp.res.busy', { name: labNodeLabel(R.line, R.node) })));   // 다른 연구가 돈다(연구소 전체에 하나)
-        const act = el('div', 'dp-side-act');
-        const mats = [{ res: 'gold', need: n.next.gold, have: G.resources.gold ?? 0 }];
-        if (n.next.mat) mats.push({ res: n.next.mat.id, need: n.next.mat.n, have: G.materials?.[n.next.mat.id] ?? 0 });
-        act.appendChild(bindMatTips(el('div', 'cn-mats', mats.map(matTile).join(''))));
-        // `.short` = 비용(골드 · 재료)이 모자라 꺼졌다 — 연구 미션의 길 안내가 받을 보상으로 먼저 간다 (ADR-1382)
-        const go = el('button', `btn primary dp-side-go${n.err === 'gold' || n.err === 'materials' ? ' short' : ''}`, t('dp.res.go'));
-        go.disabled = !!n.err;
-        go.onclick = () => {
-            const r = SYS.game.labResearchStart(G, post.id, n.node, now());
-            // 막힌 연구는 여는 조건을 말한다 — 안 열린 지점 = 연구소 랭크 (ADR-0699)
-            if (r.err === 'locked') { flashDpNeed(line, n); render(); return; }
-            if (r.err === 'rank') { flashNeed('resource_tier', n.levelRanks[n.lv]); render(); return; }   // 다음 레벨을 여는 연구소 랭크 (R455)
-            dpResearchDone(r, 'dp.res.started', { name: labNodeLabel(post.id, n.node) });
-        };
-        const goW = el('div', 'dp-side-go-w', `<span class="dp-side-time muted">${t('dp.res.time', { t: fmtDuration(n.next.ms) })}</span>`);
-        goW.appendChild(go);
-        act.appendChild(goW);
-        next.appendChild(act);
-    }
-    box.appendChild(dpLvList(n, post.id));
-    return box;
-}
-/**
- * 레벨 목록 (ADR-0694) — 소제목 「{지점} 레벨」 + 열 이름 줄(레벨 | 무엇 | 상태) + 레벨 1 ~ 최대 한 줄에 하나: `Lv n` | 그 레벨의 값 | 「✓」 — 편성 전술 표처럼 세 열 · 칸은 내용 폭 · 남는 폭은 칸 사이 · 칸 안 왼쪽 정렬 (ADR-1362).
- * 건설 랭크 목록(`rankCell`)의 글 문법 — 오른 레벨 흰 글 + ✓ · 다음 레벨 굵게 + 옅은 붉은 바탕 · 그 뒤 흐림. 한 단 · 글 한 줄 높이(위에서 아래로 · ADR-1331 — ~~두 단 · 글 두 줄 높이~~ ADR-1054)
- */
-function dpLvList(n, line) {
-    const wrap = el('div', 'dp-lvl');
-    wrap.appendChild(helpHeading('div', 'sub-h dp-side-sub', t('dp.lvList.h', { name: labNodeName(n.node) }), 'resource_levels'));
-    const list = el('div', 'dp-lvs');
-    // 열 이름 줄 — 레벨 | 무엇(「철광석 생산」 — 값 열이 무엇의 값인지) | 상태 · 편성 전술 표처럼 줄과 같은 격자(subgrid) · 칸 안은 왼쪽 정렬 (ADR-1362)
-    list.appendChild(el('div', 'dp-lvs-h', `<span>${t('dp.col.lv')}</span><span>${labWhat(line, n.node) || t('dp.col.val')}</span><span>${t('rs.col.state')}</span>`));
-    n.levels.forEach((v, i) => {
-        const lv = i + 1;
-        const c = el('div', `cn-rank ${lv <= n.lv ? 'on' : lv === n.lv + 1 ? 'next' : 'later'}`);   // 건설 랭크 줄 그대로 (ADR-1054)
-        const mark = lv <= n.lv ? '✓' : lv > n.cap ? needText('resource_tier', n.levelRanks[i]) : '';   // 아직 안 연 레벨 = 여는 연구소 랭크 (R455)
-        c.innerHTML = `<span class="cn-rno">${t('dp.lv', { n: lv })}</span><span class="cn-eff-t">${labValText(n.node, v, n.opens?.[i])}</span><span class="cn-state">${mark}</span>`;
-        list.appendChild(c);
-    });
-    wrap.appendChild(list);
-    return wrap;
-}
+// ~~dpTreeNode(지점 노드) · dpSideHead · dpResearchDone · dpSide(고른 지점 — 다음 레벨 · 비용 · [연구] / [그만두기]) · dpLvList(레벨 목록)~~ —
+//   연구와 함께 걷었다 (2026-11-30 · R618 · ADR-1478 — ~~ADR-0684 · 0696 · 1054 · 1305 · 1331 · 1341 · 1343 · 1350 · 1356 · 1362~~)
 /** 이름 | (출처) | 값 한 줄 — 고른 줄의 「지금 내는 것」 · 효과 표 (ADR-0971) · `dim` = 흐림(0 인 효과) */
 const dpKv = (name, val, src = '', dim = false, cls = '') => `<div class="dp-kv${dim ? ' dim' : ''}${cls ? ` ${cls}` : ''}"><span class="dp-kv-n">${name}</span><span class="dp-kv-s">${src}</span><b class="dp-kv-v">${val}</b></div>`;
 /** 지금 내는 것 (ADR-0684 · ADR-0788 · ADR-0971 — ~~소제목 「이 줄」~~) — 소제목 = 그 내용의 이름(`dp.out.h.<줄>`) ·
  *  자원 = 재료 셋마다 그림 · 이름 · 시간당 + 다음 1개 게이지 / 수색 = 같은 모양의 영웅 한 줄 + 레어 확률 · 대기 칸(ADR-1121) / 훈련 = 상한 레벨 / 도박장 = 골드.
- *  **고른 줄에만 선다**(줄 카드를 눌렀을 때 · 2026-10-27 · ADR-0889) */
-function dpSideLine(post, line) {
+ *  **고른 줄에만 선다**(행 카드 · 칸을 눌렀을 때 · 2026-10-27 · ADR-0889) */
+function dpSideLine(post, line, S) {
     const box = el('div', 'dp-side-line');
     box.appendChild(helpHeading('div', 'sub-h dp-side-sub', t(`dp.out.h.${post.id}`), 'resource_lines'));
-    // 영웅이 있어야 도는 줄에 등록한 영웅이 없다 — 소제목 아래 한 줄 · 시간당 값은 「—」 · 게이지 없음 (R574 D16 · ADR-1375)
-    const idle = DP_NEED_HERO.has(post.id) && !line.seats.uids.length;
+    // 생산하는 칸(재료 셋 · 도박장 · 필사 · 담금질)에 아무도 없다 — 소제목 아래 한 줄 · 시간당 값은 「—」 · 게이지 없음 (R574 D16 · ADR-1375 · R615 칸 기준)
+    const idle = dpIdle(S, post.id);
     if (idle) box.appendChild(el('div', 'dp-side-idle muted', t('dp.out.needHero')));
     if (post.res) {
         const list = el('div', 'dp-tiers');
         for (const m of D.labMaterials ?? []) {
             const p = idle ? null : SYS.game.dispatchProgress(G, m.post, now());
             const gauge = p ? dpSeg(p.frac, `data-dpbar="${m.post}"`) : '';
-            list.appendChild(el('div', 'dp-tier', `<img src="${M.materialIcon(m.id)}" alt="" draggable="false"><span class="dp-tier-n">${L({ ko: m.ko, en: m.en, zh: m.zh })}</span><b data-dp-rate>${p ? dpResourceRate(p) : '—'}</b>${gauge}`));
+            list.appendChild(el('div', 'dp-tier', `<img src="${M.materialIcon(m.id)}" alt="" draggable="false"><span class="dp-tier-n">${L({ ko: m.ko, en: m.en, zh: m.zh })}</span><b data-dp-rate>${p ? dpRate(p.perHour) : '—'}</b>${gauge}`));
         }
         box.appendChild(list);
     } else if (post.visit) {
@@ -9022,11 +8881,11 @@ function dpSideLine(post, line) {
         // 상한 = 로스터 최고 레벨 − 「범위」 — 1 아래면 아무도 못 받는다(「—」 · 음수 레벨을 안 찍는다) · 아래 줄이 그 차이
         const range = line.nodes.find(n => n.node === 'range');
         box.insertAdjacentHTML('beforeend', dpKv(t('dp.out.cap'), line.cap >= 1 ? t('dp.lv', { n: line.cap }) : '—')
-            + (range ? dpKv(labNodeName('range'), labValText('range', range.value)) : ''));
+            + (range ? dpKv(labNodeName('range'), t('dp.val.range', { n: range.value })) : ''));
     }
     else if (post.id === 'gamble') box.insertAdjacentHTML('beforeend', dpKv(t('dp.out.gold'), idle ? '—' : dpRate(line.perHour)));
     else if (post.id === 'lib') {
-        // 스킬 조각 한 줄(수색 줄과 같은 모양 — 영웅이 있어야 돈다 · R574 D16) · 스킬북 확률 · 후보 스킬(등록 영웅의 고유 · 배운 칸) (R546 · ADR-1273)
+        // 스킬 조각 한 줄(수색 줄과 같은 모양 — 필사 칸이 있어야 돈다 · R574 D16 · R615) · 스킬북 확률 · 후보 스킬(서재 칸 영웅의 고유 · 배운 칸) (R546 · ADR-1273)
         const p = line.production ?? { perHour: 0, frac: 0, chance: 0, skills: [] };
         const live = line.open && !idle;
         const list = el('div', 'dp-tiers');
@@ -9038,7 +8897,7 @@ function dpSideLine(post, line) {
             + dpKv(t('dp.out.cand'), p.skills.length ? p.skills.map(id => L(SYS.skill.defs[id].name)).join(' · ') : '—'));
     }
     else if (post.make) {
-        // 대장간 = 담금질 — 등록 영웅마다 이름 | 붙일 곳 n(가운데 흐린 칸) | 간격 · 붙일 곳이 없어 쉬면 「붙일 곳 없음」 · 강화 상한(「강화」 지점 값과 같은 꼴) (R612 · ADR-1446)
+        // 대장간 = 담금질 — 담금질 칸 영웅마다 이름 | 붙일 곳 n(가운데 흐린 칸) | 간격 · 붙일 곳이 없어 쉬면 「붙일 곳 없음」 · 강화 상한(「강화」 지점 값과 같은 꼴) (R612 · ADR-1446)
         const F = SYS.game.forgeLabState(G, now());
         const rows = F.rows.map(r => dpKv(L(heroById(r.uid)?.name ?? { ko: r.uid, en: r.uid }),
             r.clock.rest ? t('lf.rest.nowhere') : t('lf.every', { h: dpRateNumber(r.hours) }), t('lf.free', { n: r.free })));
@@ -9048,10 +8907,11 @@ function dpSideLine(post, line) {
 }
 
 /**
- * 고른 줄 (ADR-0700 · ADR-0971) — 줄 카드를 눌렀을 때 오른쪽 열 · 위에서부터: 머리(큰 줄 그림 · 줄 이름 · **하는 일 한 줄**) → 지금 내는 것 → 「등록 효과」(등록한 영웅 카드 + 빈 칸 `+` · 효과 표).
+ * 고른 줄 (ADR-0700 · ADR-0971 · ADR-1478) — 오른쪽 열 · **늘 선다**(들어오면 첫 행 첫 줄 · 행 카드 · 칸을 누르면 그 줄) · 위에서부터: 머리(큰 줄 그림 · **하는 일 한 줄**) → 지금 내는 것.
+ * ~~「등록 효과」(등록한 영웅 카드 + 빈 칸 `+` · 효과 표)~~ — 2026-11-30 걷었다(능력치 단계 효과 꺼 둠 · 누가 앉았나는 칸 · 위 띠가 든다 · ADR-1456).
  * 닫힌 줄은 하는 일 아래 무엇이 여는지(`dpNeedFull` — 그 줄의 첫 지점)
  */
-function dpLineSide(post, line) {
+function dpLineSide(post, line, S) {
     const box = el('div', 'dp-side');
     if (!line) { box.appendChild(el('span', 'muted', '—')); return box; }
     // 머리 — 큰 줄 그림 + 하는 일 한 줄 · 줄 이름은 판 제목(`renderResource` 의 h2)이 든다 · 상태 글은 없다(잠겼으면 아래 자물쇠 + 여는 조건 한 줄 · ADR-0959)
@@ -9062,65 +8922,23 @@ function dpLineSide(post, line) {
         box.insertAdjacentHTML('beforeend', `<span class="dp-side-end"><span class="lock-ico">${lockIcon(true)}</span><span>${dpNeedFull(line, line.nodes[0])}</span></span>`);
         return box;
     }
-    box.appendChild(dpSideLine(post, line));
-    box.appendChild(dpFxBox(post, line));
+    box.appendChild(dpSideLine(post, line, S));
     return box;
 }
-/** 「등록 효과」 (ADR-0700 · ADR-1053) — 등록한 영웅 카드(띠와 같은 얼굴 · 올리면 영웅 툴팁) + 남은 빈 칸 `+`(클릭 = 그 줄의 등록 창) · 칸 수 = 등록 칸(자물쇠 칸 없음) ·
- *  아래 효과 표 — 그 줄에 걸리는 효과는 0 이어도 다 선다(0 은 흐림) · 한 줄 = 이름 | 미는 능력치 | +n% (ADR-0971 — ~~0 이 아닌 것만 · 속도 ×n~~) ·
- *  능력치 1 당 몇 % 같은 규칙 문장은 도움말의 몫(CLAUDE.md 규칙 7) */
-function dpFxBox(post, line) {
-    const box = el('div', 'dp-side-fx');
-    box.appendChild(helpHeading('div', 'sub-h dp-side-sub', t('dp.fx.h'), 'resource_effects'));
-    const go = () => openLabReg(post.id);
-    const faces = el('div', 'hero-strip dp-fx-heroes');
-    for (const uid of line.seats.uids) {
-        const h = G.heroes.find(x => x.uid === uid);
-        if (!h) continue;
-        const c = el('div', `hs-card${h.tier === 'unique' ? ' unique' : ''}`);
-        c.style.borderTopColor = tierColor(h);
-        c.innerHTML = heroCardHtml(h, { doing: labDoing(h) });
-        bindTipNode(c, () => heroTipCard(h, combatOf(h), itemOf, it => equippedItemTipCard(h, it)), { anchor: true, holdOnAlt: true });
-        c.onclick = go;
-        faces.appendChild(c);
-    }
-    for (let i = line.seats.uids.length; i < line.seats.cap; i++) {
-        const add = el('div', 'hs-card empty', '<span>+</span>');
-        add.onclick = go;
-        faces.appendChild(add);
-    }
-    box.appendChild(faces);
-    box.insertAdjacentHTML('beforeend', `<div class="dp-fx">${labFxRows(post, line, line.effects, line.seats.uids.length)
-        .map(r => dpKv(r.name, labFxVal(r), r.mid, !(r.v > 1e-9))).join('')}</div>`);
-    return box;
-}
-/** 효과 표의 줄 — {이름, 가운데 칸, 값 v(0 = 효과 없음), 짧은 앞 값 n(미리보기 「n → 가운데」)} · 오른쪽 「등록 효과」와 등록 창 미리보기(ADR-1162)가 같이 쓴다 ·
- *  인원 — 자원 · 도박장만(`heads` 가 null 이 아닌 줄) · 가운데 칸 = 「n명」 (ADR-1132 · ADR-1375) ·
- *  그 아래 줄이 쓰는 능력치마다 한 줄 — 가운데 칸 = 「{능력치} {합} · {n}단계」 · 값 = 그 단계의 몫(`effects.stats` · 순서도 그대로 · R612 · ADR-1445 —
- *  ~~힘 속도 덤 · 대박 · 레어 · 연구 속도 · 연구 비용~~) */
-function labFxRows(post, line, fx, n) {
-    const attr = id => { const a = D.heroAttributes.find(x => x.id === id); return a ? L(a) : id; };
-    // 인원 = 몫 그 자체라 부호 없는 % (`abs` · 영웅 하나 = 100% · 셋 = 300% · 없으면 0% — ADR-1375 · 11-26 — ~~+n%~~ 기본 1 이 사라졌다 · R574 D16)
-    return [...(fx.heads != null ? [{ name: t('dp.fx.heads'), mid: t('dp.fx.headsN', { n }), n, v: fx.heads, abs: true }] : []),
-        ...(fx.stats ?? []).map(s => ({ name: t(`dp.fx.${post.id}.${s.fx}`), mid: t('dp.fx.tier', { attr: attr(s.stat), sum: s.sum, n: s.tier }), n: s.sum,
-            v: s.value, hours: s.fx === 'offline' }))];   // 오프라인 시간은 시간 몫(`+n시간`) · 나머지는 비율
-}
-/** 효과 값 글 — 인원 = 부호 없는 정수 %(ADR-1375) · 시간 몫 = `+n시간` · 나머지 = `+n%` · `whole` = 정수 %(미리보기) */
-const labFxVal = (r, whole = false) => (r.hours ? `+${t('time.h', { h: +Math.max(0, r.v).toFixed(2) })}`
-    : r.abs ? `${Math.round(Math.max(0, r.v) * 100)}%` : `+${whole ? Math.round(Math.max(0, r.v) * 100) : M.pctNum(Math.max(0, r.v))}%`);
+// ~~dpFxBox · labFxRows · labFxVal~~ — 고른 줄의 「등록 효과」(영웅 카드 · 효과 표 · 인원 줄)를 걷었다 (2026-11-30 · ADR-1456 — 능력치 단계 효과 꺼 둠 · PLAN_lab_seats D9)
 
 function renderResource(main) {
     const S = SYS.game.labState(G, now());
     const post = labPost();
     const page = el('div', 'page page-stack');
-    // 영웅 띠 — 탐험 탭과 같은 **보기 전용** [2026-10-21 사용자 「일단 연구소 위에 영웅 얼굴 좀 넣어봐」 · ADR-0676] ·
-    //   위칸 왼쪽은 **연구소 안에서 하는 일**(등록한 줄 · ADR-0677) · 등록은 줄 카드의 영웅 칸 → 등록 창 (ADR-1154)
-    page.appendChild(heroStrip(() => {}, { view: true, doing: labDoing }));
+    // 영웅 띠 [2026-10-21 사용자 「일단 연구소 위에 영웅 얼굴 좀 넣어봐」 · ADR-0676] — **칸으로 끄는 곳**(클릭 · 고른 표시는 없다 · ADR-1456 — ~~보기 전용~~) ·
+    //   위칸 왼쪽은 **연구소 안에서 하는 일**(앉은 칸 이름 · ADR-0677) · 칸에 앉은 영웅은 반투명 · 칸 얼굴을 여기 놓으면 뺀다
+    page.appendChild(heroStrip(() => {}, { view: true, doing: labDoing, lab: true }));
     const wrap = el('div', 'dp-wrap fill');
-    // 왼쪽 — 한눈에 보는 트리: 줄마다 한 행(줄 카드 + 영웅 칸 → 지점 일자) (ADR-0681 · ADR-0684)
+    // 왼쪽 — 건물마다 한 행(행 카드 + 칸) (ADR-0681 · ADR-1457 · ADR-1478)
     wrap.appendChild(dpTree(S));
-    // 오른쪽 — 고른 지점(노드를 눌렀을 때) / 고른 줄(줄 카드를 눌렀을 때 · ADR-0700) · 머리 위에 줄 이름
-    const side = state.labLineView ? dpLineSide(post, labLineOf(S, post)) : dpSide(post, labLineOf(S, post), S);
+    // 오른쪽 — 고른 줄(늘 · 들어오면 첫 행 첫 줄 · ADR-1478 — ~~고른 지점~~) · 머리 위에 줄 이름
+    const side = dpLineSide(post, labLineOf(S, post), S);
     side.classList.add('panel');
     side.prepend(helpHeading('h2', '', t(post.label), 'resource'));
     wrap.appendChild(side);
@@ -9128,204 +8946,96 @@ function renderResource(main) {
     main.appendChild(page);
 }
 
-/* ── 연구소 줄 등록 (SCREEN_DESIGN §8 · ADR-0677 · ADR-0684) — 영웅을 줄에 **등록**한다 · 한 영웅은 한 줄 · 줄마다 「등록 칸」만큼 · 편성 · 원정과 겸직 ·
-   **효과 = 그 영웅의 능력치 일곱**(「이 줄」이 숫자로 든다). 띠 위칸 = 등록한 줄 · 줄 카드의 영웅 칸 → 그 줄의 등록 창(ADR-0681).
-   판정 · 옮기기는 `game.labRegister` 가 한다(화면은 결과만 그린다) */
-/** 고른 줄 — 트리에서 고른 것(`state.post`) · 처음엔 첫 줄 */
+/* ── 연구소 칸 앉히기 (SCREEN_DESIGN §8 · ADR-1456 · PLAN_lab_seats D4 · D5) — 칸 하나에 영웅 한 명 · 한 영웅은 한 칸 · 편성 · 원정과 겸직.
+   위 띠 카드 → 칸 = 앉힌다(찬 칸이면 그 칸 영웅이 빠진다) · 칸 얼굴 → 다른 칸 = 옮긴다(찬 칸이면 맞바꾼다) · 칸 얼굴 → 위 띠 = 뺀다.
+   **놓는 순간 바뀐다** — 수색 칸에서 1분 넘게 흐른 시계 · 찾아 든 영웅을 잃을 때만 확인 창 한 번(§3).
+   손은 편성 진형 드래그 그대로다(`bindCardDrag` · `dropMark`). 판정 · 옮기기 · 맞바꾸기 · 빠짐은 `game.labRegister` · `labUnregister` 가 한다(화면은 결과만 그린다)
+   ~~등록 창(`openLabReg` · `labRegBody` · [적용]) · 등록 효과 미리보기 · 대장간 줄 담금질 판~~ — 2026-11-30 걷었다 (ADR-1456 — ~~ADR-1154 · 1162 · 1173 · 1446 의 창 아래 판~~) */
+/** 고른 줄 — 행 카드 · 칸에서 고른 것(`state.post`) · 처음엔 첫 행 첫 줄(자원) */
 const labPost = () => LAB_LINES.find(p => p.id === state.post) ?? LAB_LINES[0];
-/** 등록 창의 줄 — 누른 영웅 칸의 줄(`state.labRegLine` · 화면 상태) · 없으면 고른 줄. 고른 줄을 안 바꿔 오른쪽 고른 지점이 그대로다 (ADR-0681) */
-const labRegPost = () => LAB_LINES.find(p => p.id === state.labRegLine) ?? labPost();
-/** 연구소 띠 · 등록 창의 위칸 왼쪽 — 등록한 줄 이름(주황) / 미등록(회색). 원정 · 탐험은 안 센다(겸직 — 다른 탭이 말한다) */
+/** 칸 표의 한 행(`lab_seat.csv`) — 칸 id → {seat, group, line, ord, kind} */
+const labSeatRow = seat => (seat ? D.labSeats.find(x => x.seat === seat) ?? null : null);
+/** 칸 이름 — `dp.seat.<kind>` · 칸이 없으면 「미등록」 */
+const labSeatName = seat => { const r = labSeatRow(seat); return t(r ? `dp.seat.${r.kind}` : 'dp.reg.none'); };
+/** 연구소 띠의 위칸 왼쪽 — 앉은 칸 이름(주황) / 미등록(회색). 원정 · 탐험은 안 센다(겸직 — 다른 탭이 말한다) (ADR-0677 · ADR-1456) */
 function labDoing(h) {
-    const line = labPostOf(SYS.game.labRegOf(G, h.uid));
-    return line ? { cls: 'exp', text: t(line.label) } : { cls: 'idle', text: t('dp.reg.none') };
+    const seat = SYS.game.labSeatOf(G, h.uid);
+    return seat ? { cls: 'exp', text: labSeatName(seat) } : { cls: 'idle', text: t('dp.reg.none') };
 }
-/** 영웅 칸 (ADR-0681 · ADR-0684 · ADR-1053) — 그 줄에 등록한 영웅의 얼굴(로스터 순서) + 남은 빈 칸 `+` · 칸 수 = 등록 칸(`seats.cap` · 자물쇠 칸 없음) ·
- *  얼굴 · `+` 를 누르면 **그 줄의** 등록 창(카드 고르기로 새지 않는다). 줄이 안 열렸으면 없다 */
-function dpRegRow(post, line) {
-    if (!line.open) return null;
-    const row = el('div', 'dp-reg-row');
-    const go = e => { e.stopPropagation(); openLabReg(post.id); };
-    for (const uid of line.seats.uids) {
-        const h = G.heroes.find(x => x.uid === uid);
-        const b = el('button', 'dp-reg-face', heroFace(h));
-        b.title = L(h.name);
-        b.onclick = go;
-        row.appendChild(b);
-    }
-    for (let i = line.seats.uids.length; i < line.seats.cap; i++) {
-        const add = el('button', 'dp-reg-face empty', '<span>+</span>');
-        add.onclick = go;
-        row.appendChild(add);
-    }
-    return row;
-}
-/** 등록 창 머리 — 제목 오른쪽에 등록 수와 [적용] [취소]를 둔다. */
-function labRegHead() {
-    const post = labRegPost();
-    const line = SYS.game.labState(G, now()).lines.find(l => l.line === post.id);
-    const draft = labRegDraftOf(post, line);
-    const head = document.createDocumentFragment();
-    head.appendChild(helpHeading('h2', '', t('dp.reg.modal', { line: t(post.label) }), 'assignment'));
-    const actions = el('div', 'lr-head-actions');
-    actions.appendChild(el('span', 'lr-count', t('dp.reg.count', { n: draft.uids.length, cap: line.seats.cap })));
-    const ok = el('button', 'btn sm primary', t('dp.reg.apply'));
-    ok.disabled = !labRegChanges(post, line, draft).length;
-    ok.onclick = () => labRegApply(post, line);
-    const no = el('button', 'btn sm', t('ui.cancel'));
-    no.onclick = () => { state.labRegDraft = null; closeModal(); };
-    actions.append(ok, no);
-    head.appendChild(actions);
-    return head;
-}
-/** 등록 창 열기 — 누른 칸의 줄 · 고른 것은 그 줄의 지금 영웅부터 다시 (ADR-1154) */
-function openLabReg(lineId) { state.labRegLine = lineId; state.labRegDraft = null; openModal('labReg'); }
-/** 등록 창에서 고른 영웅(`state.labRegDraft` · 화면 상태) — [적용] 전엔 게임 상태를 안 건드린다 · 처음엔 그 줄에 등록한 영웅 그대로 */
-function labRegDraftOf(post, line) {
-    if (state.labRegDraft?.line !== post.id) state.labRegDraft = { line: post.id, uids: [...line.seats.uids] };
-    return state.labRegDraft;
-}
-/** 고른 것과 지금의 차이 — 로스터 순서 · `to` = 이 줄(넣기 · 옮기기) / null(빼기) · `from` = 지금 등록한 줄(없으면 null) */
-function labRegChanges(post, line, draft) {
-    const was = new Set(line.seats.uids), pick = new Set(draft.uids);
-    return G.heroes.filter(h => was.has(h.uid) !== pick.has(h.uid))
-        .map(h => ({ h, from: SYS.game.labRegOf(G, h.uid), to: pick.has(h.uid) ? post.id : null }));
-}
-/** 사라지는 것을 적는 문턱 — 수색 시계는 흐른 시간(ms). 이 아래면 「막 넣은 영웅」이라 안 적는다 (ADR-1154 · ~~숙련 찬 비율~~ R612 걷음) */
+/** 사라지는 것을 묻는 문턱 — 수색 시계는 흐른 시간(ms). 이 아래면 「막 넣은 영웅」이라 안 묻는다 (ADR-1154 · ADR-1456) */
 const LAB_LOSS_VISIT_MS = 60000;
-/** 등록 창 속 (ADR-0677 · ADR-1154 · ADR-1173) — 왼쪽 로스터 카드(띠와 같은 얼굴) · 파란 겉 테두리 = **고른** 영웅 · 클릭은 고르기 · 풀기만(칸이 차면 `full` 플래시) ·
- *  가운데 » (대장간 판 사이 표지와 같은 그림) · 오른쪽 위 = 이 줄의 칸 — 고른 영웅 카드(고른 순서 · 누르면 풀기) + 남은 빈 칸 `+` · 그 아래 효과 미리보기 ·
- *  바뀔 카드는 위칸 왼쪽이 「지금 줄 → 이 줄」 · 아래 = 바뀌는 것 한 줄씩 + 그로써 사라지는 수색 시계(빨강 · `game.labRegLoss`) ·
- *  제목 오른쪽에 고른 수 / 칸 · [적용](바뀐 게 없으면 꺼짐) [취소]. [적용]이 곧 두 번째 누름이라 따로 확인 창이 없다 */
-function labRegBody() {
-    const post = labRegPost();
-    const line = SYS.game.labState(G, now()).lines.find(l => l.line === post.id);
-    const draft = labRegDraftOf(post, line);
-    const changes = labRegChanges(post, line, draft);
-    const moved = new Map(changes.map(m => [m.h.uid, m]));
-    const lineName = id => t(id ? labPostOf(id).label : 'dp.reg.none');
-    const wrap = el('div', 'lr-body');
-    const main = el('div', 'lr-main');
-    const card = h => {
-        const c = el('div', `hs-card${h.tier === 'unique' ? ' unique' : ''}`);
-        c.style.borderTopColor = tierColor(h);
-        const m = moved.get(h.uid);
-        c.innerHTML = heroCardHtml(h, { doing: m ? { cls: 'chg', text: t('dp.reg.change', { from: lineName(m.from), to: lineName(m.to) }) } : labDoing(h) });
-        c.onclick = () => labRegPick(h.uid, line);
-        return c;
-    };
-    const roster = el('div', 'lr-roster');
-    const grid = el('div', 'hero-strip lr-grid');
-    for (const h of G.heroes) {
-        const c = card(h);
-        if (draft.uids.includes(h.uid)) c.classList.add('on');
-        grid.appendChild(c);
-    }
-    roster.appendChild(grid);
-    const flow = el('span', 'lr-flow');
-    flow.setAttribute('aria-hidden', 'true');
-    main.appendChild(flow);
-    const seats = el('div', 'hero-strip lr-seats');
-    seats.style.setProperty('--lr-cap', line.seats.cap);
-    for (const uid of draft.uids) { const h = G.heroes.find(x => x.uid === uid); if (h) seats.appendChild(card(h)); }
-    for (let i = draft.uids.length; i < line.seats.cap; i++) seats.appendChild(el('div', 'hs-card empty', '<span>+</span>'));
-    main.appendChild(seats);
-    main.appendChild(labRegPreview(post, line, draft, changes.length > 0));
-    if (changes.length) {
-        const list = el('div', 'lr-chg-list');
-        for (const m of changes) {
-            const name = L(m.h.name);
-            const row = el('div', 'lr-chg');
-            row.appendChild(el('span', '', m.to
-                ? t(m.from ? 'dp.reg.lose.move' : 'dp.reg.lose.in', { name, from: lineName(m.from), to: lineName(m.to) })
-                : t('dp.reg.lose.out', { name, from: lineName(m.from) })));
-            const loss = m.from ? SYS.game.labRegLoss(G, m.h.uid, now()) : null;
-            const lost = [];
-            if (loss && loss.visitMs >= LAB_LOSS_VISIT_MS) lost.push(t('dp.reg.lose.visit', { t: fmtDuration(loss.visitMs) }));
-            if (lost.length) row.appendChild(el('span', 'down', t('dp.reg.lose.reset', { what: lost.join(' · ') })));
-            // 찾아 들고 기다리던 영웅 — 떠나면 사라진다 (§8 · ADR-1201)
-            if (loss?.held) row.appendChild(el('span', 'down', t('dp.reg.lose.held', { name: L(loss.held.name) })));
-            list.appendChild(row);
-        }
-        roster.appendChild(list);
-    }
-    main.prepend(roster);
-    wrap.appendChild(main);
-    // 대장간 줄 — 그 아래 판 하나(영웅마다 담금질 시계 · 보기만) (§8 · ADR-1446 · R612)
-    if (post.make && line.open) wrap.appendChild(labForgeBox());
-    return wrap;
+/** 끌기 — 띠 카드(`from` 없음 — 놓을 곳 = 칸) · 칸 얼굴(`from` = 그 칸 — 놓을 곳 = 다른 칸 · 위 띠 패널). 끄는 동안 놓일 칸에 옅은 테두리(편성 진형과 같은 손 · 잠긴 칸은 안 두른다) */
+function bindLabDrag(node, uid, from = null) {
+    const sel = from ? '.dp-seat, .lab-strip' : '.dp-seat';
+    bindCardDrag(node, sel, tgt => labDrop(uid, tgt.dataset.seat ?? null), e => {
+        const tg = dropUnder(e, node, sel);
+        dropMark(tg && !tg.classList.contains('locked') ? tg : null);
+    });
 }
-/** 등록 창 오른쪽 미리보기 (ADR-1162) — 오른쪽 「등록 효과」 표와 같은 줄 · 고른 명단의 값(`game.labEffectsFor` — 적용 직후 · 합 · 단계도 그 명단으로 · R612) ·
- *  바뀐 줄 = 「지금 → 적용 후」(가운데 칸도 「1 → 2명」 · 「12 → 건강 23 · 2단계」 — 앞 수는 숫자만) · 바뀐 것이 있으면 안 바뀐 줄은 흐림 · 없으면 오른쪽 표 그대로(0 만 흐림) */
-function labRegPreview(post, line, draft, changed) {
-    const box = el('div', 'lr-fx');
-    box.appendChild(helpHeading('div', 'sub-h lr-fx-h', t('dp.fx.h'), 'resource_effects'));
-    const wholePct = r => labFxVal(r, true);   // 정수 % · 인원은 부호 없이 (ADR-1375) · 시간 몫은 `+n시간`
-    const was = labFxRows(post, line, line.effects, line.seats.uids.length);
-    const will = labFxRows(post, line, SYS.game.labEffectsFor(G, post.id, draft.uids), draft.uids.length);
-    box.insertAdjacentHTML('beforeend', `<div class="dp-fx">${will.map((r, i) => {
-        const o = was[i], a = wholePct(o), b = wholePct(r);
-        const chg = a !== b || o.mid !== r.mid;
-        return dpKv(r.name, chg && a !== b ? `<span class="lr-was">${a}</span> → ${b}` : b, o.mid !== r.mid ? `${o.n ?? o.mid} → ${r.mid}` : r.mid,
-            changed ? !chg : !(r.v > 1e-9), chg ? 'chg' : '');
-    }).join('')}</div>`);
-    return box;
+/** 이 끌기로 칸을 떠나는 영웅 중 **잃는 것이 있는** 영웅 — [{h, from, to, loss}] (`to` = 옮겨 갈 칸 | null(빠짐 · 빼기)) ·
+ *  끌린 영웅(칸에서 떠난다) · 놓은 칸의 영웅(띠에서 왔으면 빠지고 · 칸에서 왔으면 끌린 영웅의 옛 칸으로 맞바꾼다 — `game.labRegister` 와 같은 갈래) ·
+ *  잃는 것 = `game.labRegLoss` 의 수색 시계(1분 이상) · 찾아 든 영웅 */
+function labMoveLoss(uid, from, dst, at) {
+    const moves = [];
+    if (from) moves.push({ uid, from, to: dst?.seat ?? null });
+    if (dst?.uid && dst.uid !== uid) moves.push({ uid: dst.uid, from: dst.seat, to: from });
+    return moves.map(m => ({ ...m, h: heroById(m.uid), loss: SYS.game.labRegLoss(G, m.uid, at) }))
+        .filter(m => m.h && m.loss && (m.loss.visitMs >= LAB_LOSS_VISIT_MS || m.loss.held));
 }
-/** 카드 클릭 — 고르기 · 풀기만 한다(게임 상태는 그대로) · 칸이 찼으면 `full` 플래시 */
-function labRegPick(uid, line) {
-    const d = state.labRegDraft;
-    if (d.uids.includes(uid)) d.uids = d.uids.filter(u => u !== uid);
-    else if (d.uids.length >= line.seats.cap) flash('dp.err.full');
-    else d.uids.push(uid);
-    render();
+/** 놓았다 — `seat` = 칸 id(앉히기 · 옮기기 · 맞바꾸기) / null(위 띠 = 빼기). 같은 자리면 아무 일도 없다 · 잠긴 칸이면 그 줄의 잠김 글 ·
+ *  잃는 것이 있으면 확인 창(`labLoss`)이 묻는다 · true 면 끌기가 다시 그린다 */
+function labDrop(uid, seat) {
+    const at = now(), from = SYS.game.labSeatOf(G, uid);
+    if (seat === from || (!seat && !from)) return false;
+    const S = SYS.game.labState(G, at), dst = seat ? S.seats.find(s => s.seat === seat) : null;
+    if (seat && !dst) return false;
+    if (dst && !dst.open) { labFlashErr('locked', seat); return true; }
+    if (labMoveLoss(uid, from, dst, at).length) { state.labMove = { uid, seat }; openModal('labLoss'); return false; }
+    return labApply(uid, seat, at);
 }
-/** [적용] — 빼기 먼저 · 넣기(옮기기) 다음이라 찬 칸에서도 맞바꾼다 · 판정은 `game.labUnregister` · `labRegister` 가 한다 · 끝나면 창을 닫는다 */
-function labRegApply(post, line) {
-    const changes = labRegChanges(post, line, state.labRegDraft);
-    let err = null;
-    for (const m of [...changes.filter(x => !x.to), ...changes.filter(x => x.to)]) {
-        const r = m.to ? SYS.game.labRegister(G, m.h.uid, m.to, now()) : SYS.game.labUnregister(G, m.h.uid, now());
-        if (!r.ok) { err = r.err; break; }
-    }
-    state.labRegDraft = null;
+/** 바꾼다 — 칸 = `game.labRegister`(빈 칸 · 찬 칸 · 맞바꾸기 · 상한은 로직이 가른다) / null = `game.labUnregister` · 거절은 플래시 · 됐으면 저장 */
+function labApply(uid, seat, at = now()) {
+    const r = seat ? SYS.game.labRegister(G, uid, seat, at) : SYS.game.labUnregister(G, uid, at);
+    if (!r.ok) { labFlashErr(r.err, seat); return true; }
     save();
-    closeModal();
-    if (err === 'locked') { const ln = SYS.game.labState(G, now()).lines.find(l => l.line === post.id); if (ln) flashDpNeed(ln, ln.nodes[0]); }   // 안 열린 줄 (ADR-0699)
-    else if (err) flash(`dp.err.${err}`);
+    return true;
 }
-
-/* ── 연구소 「대장간」 줄 — 등록 창 아래 판 하나 (SCREEN_DESIGN §8 「등록 창」 · ADR-1446 · R612 — ~~제작 · 장비 칸 · 창고 판~~ ADR-1373) ──
-   소제목 「담금질」 + 등록한(적용된) 영웅마다 한 줄: 얼굴 · 이름 | 시계(게이지 · 남은 시간 / 「붙일 곳 없음」) | 붙일 곳 n · 보기만 한다(누를 것이 없다).
-   시계 · 붙일 곳은 `game.forgeLabState` 가 낸다 — 화면은 세지 않는다 */
-function labForgeBox() {
-    const S = SYS.game.forgeLabState(G, now());
-    const box = el('div', 'lf-box');
-    const sec = el('div', 'lf-sec');
-    sec.appendChild(el('div', 'sub-h lf-sub', t('lf.h.temper')));
-    const rows = el('div', 'lf-rows');
-    // 아직 [적용] 안 한 새 영웅은 줄이 없다 · 등록한 영웅이 없으면 한 줄 (ADR-1375)
-    if (!S.rows.length) rows.appendChild(el('div', 'muted lf-empty', t('dp.out.needHero')));
-    for (const r of S.rows) rows.appendChild(lfRow(r));
-    sec.appendChild(rows);
-    box.appendChild(sec);
-    return box;
-}
-/** 영웅 한 줄 — 얼굴 · 이름 | 시계 | 붙일 곳 n (ADR-1446) */
-function lfRow(r) {
-    const h = heroById(r.uid);
-    const row = el('div', 'lf-row');
-    row.appendChild(el('div', 'lf-who', `<span class="lf-face">${h ? heroFace(h) : ''}</span><span class="lf-name">${h ? L(h.name) : r.uid}</span>`));
-    // 시계 — 돌면 다음 하나 게이지 + 남은 시간(앱 시계가 간다 · `refreshDispatchBars`) · 붙일 곳이 없어 쉬면 「붙일 곳 없음」(붉다)
-    const c = r.clock, clock = el('div', 'lf-clock');
-    if (!c.rest) clock.innerHTML = dpSeg(c.frac, `data-lfbar="${r.uid}"`) + `<span class="lf-left muted" data-lfleft="1">${t('dp.res.left', { t: fmtDuration(c.remainMs ?? 0) })}</span>`;
-    else {
-        const n = el('span', 'lf-rest no', t('lf.rest.nowhere'));
-        n.dataset.lfrest = r.uid;
-        clock.appendChild(n);
+/** 거절 플래시 — 인원 상한(`cap`) = 다음 연구소 랭크가 한 명 더 연다(마지막 랭크면 「연구소 인원 가득 참」 · D3 · D5) ·
+ *  잠긴 칸(`locked`) = 그 줄의 잠김 글(ADR-0699) · 나머지 = `dp.err.<코드>` */
+function labFlashErr(err, seat) {
+    if (err === 'cap') {
+        const b = SYS.game.constructionState(G).buildings.find(x => x.id === 'resource');
+        if (b && b.rank < b.maxRank) flashNeed('resource_tier', b.rank + 1); else flash('dp.err.cap');
+        return;
     }
-    row.appendChild(clock);
-    row.appendChild(el('div', 'lf-free muted', t('lf.free', { n: r.free })));
-    return row;
+    if (err === 'locked') {
+        const S = SYS.game.labState(G, now()), s = S.seats.find(x => x.seat === seat), ln = s && S.lines.find(l => l.line === s.line);
+        if (ln) { flashDpNeed(ln, ln.nodes[0]); return; }
+    }
+    flash(`dp.err.${err}`);
+}
+/** 수색 손실 확인 창 (§3 · ADR-1456) — 끌어 놓은 순간 잃는 것이 있으면 한 번 묻는다 · 바뀌는 것 한 줄씩(「이름 · 수색 → 훈련」 · 「이름 · 수색 등록 해제」) +
+ *  잃는 것(빨강 — 「수색 시계 n 처음부터」 · 「찾아 둔 이름 잃음」) · [확인](위험 색) [취소] — 상자는 새 게임 덮어쓰기 · 탐험 부르기 확인 창과 같다 */
+function labLossBody() {
+    const { uid, seat } = state.labMove;
+    const at = now(), S = SYS.game.labState(G, at), dst = seat ? S.seats.find(s => s.seat === seat) : null;
+    const box = el('div', 'dismiss-box lab-loss');
+    for (const m of labMoveLoss(uid, SYS.game.labSeatOf(G, uid), dst, at)) {
+        const name = L(m.h.name), row = el('div', 'lab-loss-row');
+        row.appendChild(el('span', '', m.to ? t('dp.reg.lose.move', { name, from: labSeatName(m.from), to: labSeatName(m.to) })
+            : t('dp.reg.lose.out', { name, from: labSeatName(m.from) })));
+        if (m.loss.visitMs >= LAB_LOSS_VISIT_MS) row.appendChild(el('span', 'down', t('dp.reg.lose.reset', { what: t('dp.reg.lose.visit', { t: fmtDuration(m.loss.visitMs) }) })));
+        if (m.loss.held) row.appendChild(el('span', 'down', t('dp.reg.lose.held', { name: L(m.loss.held.name) })));
+        box.appendChild(row);
+    }
+    const actions = el('div', 'dismiss-actions');
+    const ok = el('button', 'btn danger', t('ui.ok'));
+    ok.onclick = () => { state.modal = null; state.labMove = null; labApply(uid, seat); render(); };
+    const no = el('button', 'btn', t('ui.cancel'));
+    no.onclick = () => { state.labMove = null; closeModal(); };
+    actions.append(ok, no);
+    box.appendChild(actions);
+    return box;
 }
 
 /* ═══════════ 자원 미니게임 — 2026-10-16 전면 개편 ═══════════
@@ -10484,9 +10194,9 @@ function visitCell(V) {
 function visitAwayText(h) {
     return SYS.game.heroBusy(G, h.uid) === 'advance' ? t('tv.visit.away.advance') : null;
 }
-/** 안내 칸 위쪽 — 등록 칸(`labState` 의 `seats`)만큼 묶음: 「얼굴 이름 ───」 머리 + 이야기(`game.visitStory` — 지난 단계 「했다」 · 마지막 줄 「하는 중...」 ·
+/** 안내 칸 위쪽 — 수색 칸(`labState.seats` 의 kind `visit`)만큼 묶음: 「얼굴 이름 ───」 머리 + 이야기(`game.visitStory` — 지난 단계 「했다」 · 마지막 줄 「하는 중...」 ·
  *  이번 수색을 나선 뒤 지난 만큼만 위에서 아래로 쌓인다(데려오고 다시 나서면 첫 줄부터 · ADR-1203) · 전직 중이면 마지막 줄이 실제 자리) / 빈 등록 칸 = 점선 줄 「+ 연구소에서 등록」.
- *  **영웅 묶음은 누르지 않는다**(hover 도 없다 · ADR-1204) — 빈 칸만 누르면 수색 줄의 등록 창(연구소 영웅 칸과 같은 창 · ADR-0681). 줄이 안 열렸으면 없다. 다음 단계 시각 중 가장 이른 것을 `data-visitstory` 에 둔다(앱 시계가 그때 다시 그린다).
+ *  **영웅 묶음은 누르지 않는다**(hover 도 없다 · ADR-1204) — 빈 칸만 누르면 연구소 탭 선술집 행(고른 줄 = 수색 · ADR-1456). 줄이 안 열렸으면 없다. 다음 단계 시각 중 가장 이른 것을 `data-visitstory` 에 둔다(앱 시계가 그때 다시 그린다).
  *  그 영웅이 찾은 영웅을 들고 밖에서 기다리면(`visitState.clocks[].hero`) 마지막 줄 = 「찾았다! 이름」 · **그 줄만** 누르면 그 영웅 카드(`state.heldCard` · ADR-1201 · ADR-1204) */
 function visitLog(at) {
     const line = SYS.game.labState(G, at).lines.find(l => l.line === LAB_VISIT.id);
@@ -10494,12 +10204,14 @@ function visitLog(at) {
     const clocks = SYS.game.visitState(G, at).clocks;
     const found = Object.fromEntries(clocks.filter(c => c.hero).map(c => [c.uid, c.hero]));
     const box = el('div', 'tv-visit-log');
-    // 칸을 등록 칸 수로 똑같이 나눈다 — 한 몫 = 수색 자리 하나(영웅 · 빈 칸) · 높이는 이야기 줄 수와 무관하게 고정 (ADR-1139) ·
-    //   몫은 **자리 순서**다 — 그 몫 오른쪽에 그 자리의 칸 줄이 선다(`clocks[].seat` · ADR-1222)
-    box.style.gridTemplateRows = `repeat(${Math.max(1, line.seats.cap)}, minmax(0, 1fr))`;
-    const go = () => openLabReg(LAB_VISIT.id);
+    // 칸을 **수색 칸** 수로 똑같이 나눈다(`labState.seats` 의 kind `visit` — 의뢰 칸은 자리만이라 안 든다 · R615) — 한 몫 = 수색 자리 하나(영웅 · 빈 칸) ·
+    //   높이는 이야기 줄 수와 무관하게 고정 (ADR-1139) · 몫은 **자리 순서**다 — 그 몫 오른쪽에 그 자리의 칸 줄이 선다(`clocks[].seat` · ADR-1222)
+    const cap = SYS.game.labState(G, at).seats.filter(s => s.kind === 'visit').length;
+    box.style.gridTemplateRows = `repeat(${Math.max(1, cap)}, minmax(0, 1fr))`;
+    // 빈 칸 = 연구소 탭 · 선술집 행(고른 줄 = 수색) — 영웅은 거기서 위 띠에서 칸으로 끌어 앉힌다 (ADR-1456 — ~~수색 줄의 등록 창~~ ADR-1204)
+    const go = () => { state.post = LAB_VISIT.id; openTab('resource'); };
     let soonest = Infinity;
-    for (let seat = 0; seat < line.seats.cap; seat++) {
+    for (let seat = 0; seat < cap; seat++) {
         const uid = clocks.find(c => c.seat === seat)?.uid;
         const h = uid && G.heroes.find(x => x.uid === uid);
         if (!h) {   // 빈 자리 = 점선 몫 「+ 연구소에서 등록」
@@ -10606,20 +10318,18 @@ function renderTavern(main) {
 
     // 명단 판정은 전부 game_logic 이 낸다 (SCREEN_DESIGN §8) — 화면은 빈 칸과 쿨다운을 그리기만 한다
     const T = SYS.game.tavernState(G, now());
-    if (T.open) {
+    // 보유 칸 줄 — [보유 칸 +1] 버튼만 · 보유 인원 글자는 없고(남은 자리는 영웅 띠의 빈 칸 `+`) 살 칸이 없으면 줄째 안 선다 (§8-1 · ADR-1467)
+    if (T.open && roster.cost !== null) {
         const slots = el('div', 'tv-roster');
-        slots.appendChild(el('span', 'tv-roster-count', t('tv.roster.count', { n: roster.used, cap: roster.cap })));
-        if (roster.cost !== null) {
-            const buy = el('button', 'btn sm b-roster', t('tv.roster.buy', { g: roster.cost.toLocaleString() }));
-            buy.disabled = !!roster.err;
-            buy.onclick = () => {
-                const r = SYS.game.buyRosterSlot(G, roster.cap);
-                if (r.ok) { save(); flash('tv.roster.bought', { cap: r.cap }); }
-                else if (r.err === 'gold') flash('tv.err.gold');
-                render();
-            };
-            slots.appendChild(buy);
-        }
+        const buy = el('button', 'btn sm b-roster', t('tv.roster.buy', { g: roster.cost.toLocaleString() }));
+        buy.disabled = !!roster.err;
+        buy.onclick = () => {
+            const r = SYS.game.buyRosterSlot(G, roster.cap);
+            if (r.ok) { save(); flash('tv.roster.bought', { cap: r.cap }); }
+            else if (r.err === 'gold') flash('tv.err.gold');
+            render();
+        };
+        slots.appendChild(buy);
         body.appendChild(slots);
     }
     // 수색 칸 — 수색 패널의 첫 칸 · 칸 줄이 그린다 (§8-1 · ADR-1222)
@@ -11282,7 +10992,7 @@ function forgeTarget() {
     if (!owned.has(state.forgeItem)) state.forgeItem = null;
 }
 
-// ~~slotPickHtml · forgeMake~~ — 대장간 제작 탭과 함께 걷었다(2026-11-24 · R574 · ADR-1374). 부위 실루엣 고르개는 연구소 대장간 줄 등록 창(`lfRow`)이 든다
+// ~~slotPickHtml · forgeMake~~ — 대장간 제작 탭과 함께 걷었다(2026-11-24 · R574 · ADR-1374). 부위 실루엣 고르개도 없다(연구소 대장간 줄 등록 창 · `lfRow` 는 2026-11-30 걷었다 · ADR-1456)
 
 // ~~forgePotion~~ — 같은 날 걷었다(ADR-1374). 물약은 연구소 대장간 줄이 만든다 · 재고 숫자는 편성 탭 물약 칸이 든다
 
@@ -12997,7 +12707,7 @@ function helpSections() {
         shop: ['buy', 'restock', 'consumables', 'books', 'trade', 'special'],
         forge: ['overview', 'smith', 'potions', 'upgrade', 'temper', 'enchant', 'combine', 'craft'],
         library: ['basics', 'sources', 'craft', 'learn', 'upgrade', 'advance', 'points'],
-        resource: ['lines', 'production', 'materials', 'research', 'assignment', 'hero_effects', 'jobs'],
+        resource: ['lines', 'production', 'materials', 'assignment', 'jobs'],   // ~~research~~ — 연구째 걷음(R618 · ADR-1478) · ~~hero_effects~~ — 능력치 단계 효과를 꺼 둔 동안 안 세운다(2026-11-30 · PLAN_lab_seats D9 · 문구 `help.resource.hero_effects.*` 는 남긴다)
         colosseum: ['prepare', 'floors', 'retry', 'rules'],
         arena: ['rating', 'opponents', 'defense', 'friendly', 'results'],
         codex: ['monsters', 'classification', 'race_traits', 'milestones', 'library_unlocks', 'art', 'skills', 'effects'],
@@ -13031,8 +12741,6 @@ function helpSections() {
         'library.advance': { level: B.advance_unlock_level, gold: B.advance_gold.toLocaleString() },
         'library.points': { row: B.advance_row_points },
         'resource.production': { hours: B.dispatch_offline_cap_hours },
-        // 단계 문턱 — 2 ~ 5단계가 시작하는 합 (R612 · ADR-1445 · `[balance.csv:lab_tier_sum_*]`)
-        'resource.hero_effects': { t2: B.lab_tier_sum_2, t3: B.lab_tier_sum_3, t4: B.lab_tier_sum_4, t5: B.lab_tier_sum_5 },
         'colosseum.floors': { total: SYS.game.endlessFloors.length,
             difficulty: harderFloor ? t('cs.monsterDifficulty', { n: harderFloor.no, diff: L(D.difficulties[harderFloor.difficulty].name) }) : '' },
         // 처치 하나 = 단 몫 × 등급 배율 — 배율 1 인 등급(일반)은 안 적는다 (monster_design §8 · R539)
@@ -14146,20 +13854,20 @@ async function boot() {
             if (gi >= 0) state.tcRoll = { card: SYS.tactic.cards[0].id, grade: rg, pool: SYS.tactic.GRADES.slice(Math.max(0, gi - 1), gi + 1), t0: now() - ms, n: 0, ...(tq.has('rollhold') ? { hold: ms } : {}) };
         }
     }
-    if (dev === 'mats') {   // 연구소 대장간 줄이 도는 판 — 등록은 클릭으로만 서서 헤드리스가 못 닿는다 (SCREEN_DESIGN §8 · §10 · ADR-1446 · R612)
+    if (dev === 'mats') {   // 연구소 대장간 줄이 도는 판 — 칸은 끌어야만 앉아 헤드리스가 못 닿는다 (SCREEN_DESIGN §8 · §10 · ADR-1446 · R612 · ADR-1456)
         if (!G) startGame();
         devBuild('forge', 'resource');   // 대장간 · 연구소를 끝까지 — 대장간 줄이 열린다 (R137 · R612)
         for (const m of SYS.game.materialsState(G).items) G.materials[m.id] = Math.max(G.materials[m.id] ?? 0, 9999);   // 줄 × 단계 전부 (R359)
         G.resources.gold = Math.max(G.resources.gold, 9999999);
         const mq = new URLSearchParams(location.search);
-        // `&hrs=n` — n시간 전에 등록한 채 정산한다(줄 담금질이 붙은 판 · R612) · 없으면 지금
+        // `&hrs=n` — n시간 전에 앉힌 채 정산한다(줄 담금질이 붙은 판 · R612) · 없으면 지금
         const hrs = Math.max(0, Number(mq.get('hrs')) || 0), at = now() - hrs * 3600000;
-        const cap = SYS.game.labState(G, at).lines.find(l => l.line === LAB_FORGE.id)?.seats.cap ?? 0;
-        for (const h of G.heroes.slice(0, cap)) SYS.game.labRegister(G, h.uid, LAB_FORGE.id, at);
+        // 로스터 앞 영웅부터 담금질 칸마다 한 명 (R615 — ~~줄의 등록 칸 수만큼~~)
+        const seats = SYS.game.labState(G, at).seats.filter(s => s.kind === 'temper');
+        G.heroes.slice(0, seats.length).forEach((h, i) => SYS.game.labRegister(G, h.uid, seats[i].seat, at));
         SYS.game.labSettle(G, now());
-        state.tab = 'resource'; state.post = LAB_FORGE.id; state.labLineView = true;
-        // `&open=0` — 창 없이 연구소 탭(고른 줄 = 대장간)
-        if (mq.get('open') !== '0') Object.assign(state, { modal: 'labReg', labRegLine: LAB_FORGE.id, labRegDraft: null });
+        // 연구소 탭 · 고른 줄 = 대장간 (~~등록 창 · `&open=0`~~ — 등록 창을 걷었다 · ADR-1456)
+        state.tab = 'resource'; state.post = LAB_FORGE.id;
         save();
     }
     // ~~`?dev=watch` 파견 관전 창~~ — 2026-10-18 창째 걷었다 (ADR-0665)
@@ -14170,34 +13878,39 @@ async function boot() {
         const post = MG_POSTS.some(p => p.id === q.get('mg')) ? q.get('mg') : MG_POSTS[0].id;
         state.mg = { post };
         state.post = LAB_RES.id;   // 연구소 트리는 「자원」 줄을 고른 채
-        // `&line=<줄>` — 창고 · 선술집 · 도서관 · 대장간도 지어 줄을 다 열고 그 줄을 고른 채(`&lview=1` 과 함께 — 고른 줄 판 · ADR-0971 · 대장간 줄 R565)
+        // `&line=<줄>` — 창고 · 선술집 · 도서관 · 대장간도 지어 줄을 다 열고 그 줄을 고른 채(오른쪽 고른 줄 · ADR-0971 · 대장간 줄 R565 · ADR-1478)
         if (LAB_LINES.some(p => p.id === q.get('line'))) { devBuild('storage', 'tavern', 'library', 'forge'); state.post = q.get('line'); }
+        // `&tv=n` — 선술집을 n랭크로(3 이면 수색 칸은 열리고 도박장 칸은 잠긴 선술집 행 — 잠긴 칸을 본다 · ADR-1457)
+        const tvr = Number(q.get('tv'));
+        if (Number.isInteger(tvr) && tvr >= 1) { G.buildings.tavern = tvr; G = SYS.game.deserialize(JSON.parse(JSON.stringify(SYS.game.serialize(G, now())))); }
         state.tab = 'resource';
-        // `&lv=n` — 모든 지점을 레벨 n 으로(지점마다 상한에서 자른다) + 골드 · 재료를 채워 [연구]가 산다 · `&node=<지점>` — 고른 줄의 그 지점을 고른 채 ·
-        //   `&res=1` — 고른 지점의 연구를 시작한 채(진행 막대 · [그만두기]) (§8 · ADR-0684 — 헤드리스가 Lv · 값 · 켜진 버튼 · 연구 중을 본다. 지점 키 `줄:지점` 은 INTERFACE §4 `labNodes`)
-        // `&rk=n` — 연구소를 n랭크로(끝까지 지은 판 대신 · 잠긴 지점이 섞인 트리를 본다)
+        // `&heroes=n` — 로스터를 n 명까지 채운 채(보유 칸을 사 두고 골드를 채워 선술집 명단에서 고용 · 명단이 비면 다음 명단) —
+        //   인원 상한(`cap` 플래시)을 보려면 `&rk=1` 과 함께 (§8 · §10 · ADR-1456)
+        const want = Math.max(0, Math.floor(Number(q.get('heroes')) || 0));
+        if (want > G.heroes.length) {
+            if (!SYS.game.hasFeature(G, 'hire')) devBuild('tavern');   // 고용이 안 열렸을 때만 — `&tv=` 랭크를 안 덮는다
+            G.resources.gold = Math.max(G.resources.gold, 99999999);
+            for (let k = 0; SYS.game.limitsOf(G).roster < want && k < 12; k++) if (!SYS.game.buyRosterSlot(G, SYS.game.limitsOf(G).roster).ok) break;
+            for (let k = 0; G.heroes.length < want && k < want * 4; k++) {
+                if (SYS.game.hire(G, k % D.balance.tavern_candidates).ok) continue;
+                G.tavern = { rerolledAt: null, hired: [] };   // 명단이 다 비었다 — 다음 명단(무료 교체와 같은 걸음 · 개발 장치)
+                G.counters.tavern += 1;
+            }
+        }
+        // `&rk=n` — 연구소를 n랭크로(끝까지 지은 판 대신 · 잠긴 행 · 칸이 섞인 트리 · 인원 상한) ·
+        //   ~~`&lv=n` 지점 레벨 · `&node=` 고른 지점 · `&res=1` 연구 중 · `&lview=1` 고른 줄 보기~~ — 연구와 함께 걷었다 (R618 · ADR-1478 — 오른쪽은 늘 고른 줄)
         const rk = Number(q.get('rk'));
         if (Number.isInteger(rk) && rk >= 1) { G.buildings.resource = rk; G = SYS.game.deserialize(JSON.parse(JSON.stringify(SYS.game.serialize(G, now())))); }
-        const lv = Number(q.get('lv')), pickNode = q.get('node');
-        if (Number.isInteger(lv) && lv > 0) {
-            for (const l of SYS.game.labState(G, now()).lines) for (const n of l.nodes) {
-                const v = Math.min(lv, n.max);
-                if (v > 0) G.labNodes = { ...(G.labNodes ?? {}), [`${l.line}:${n.node}`]: v };
-            }
-            for (const m of SYS.game.materialsState(G).items) G.materials[m.id] = 9999;   // 줄 × 단계 전부 (R359)
-            G.resources.gold = 999999;
-            SYS.game.labSettle(G, now());
+        // `&reg=1` — 로스터 앞 영웅들을 행마다 첫 칸에 하나씩 앉힌 채(남은 영웅은 미등록) · `&reg=<칸>,<칸>…` — 로스터 앞 영웅부터 그 칸들에 하나씩
+        //   (§8 · ADR-1456 — 칸은 끌어야만 앉아 헤드리스가 띠 반투명 · 칸 얼굴에 못 닿는다 · ~~`&lr=1` 등록 창~~ 걷음)
+        const regQ = q.get('reg');
+        if (regQ) {
+            const seats = SYS.game.labState(G, now()).seats;
+            const ids = regQ === '1' ? seats.filter((s, i) => seats.findIndex(x => x.group === s.group) === i).map(s => s.seat) : regQ.split(',');
+            G.heroes.slice(0, ids.length).forEach((h, i) => SYS.game.labRegister(G, h.uid, ids[i], now()));
         }
-        if (pickNode) state.labNode = { [state.post]: pickNode };   // `&line=` 과 겹치면 그 줄의 지점(수색 「간격」 · `&line=visit&node=interval`)
-        // `&lview=1` — 오른쪽을 고른 줄로(줄 카드를 누른 판 · 등록 효과 · 영웅 얼굴 · ADR-0700)
-        if (q.get('lview') === '1') state.labLineView = true;
-        if (q.get('res') === '1') { G.resources.gold = Math.max(G.resources.gold, 999999); SYS.game.labResearchStart(G, LAB_RES.id, pickNode ?? 'mine', now() - 60000); }
-        // `&reg=1` — 로스터 앞 영웅들을 줄마다 하나씩 등록한 채(남은 영웅은 미등록) · `&lr=1` — 고른 줄의 등록 창을 연 채
-        //   (§8 · ADR-0677 — 등록은 클릭으로만 서서 헤드리스가 띠 위칸 · 등록 자리 · 창에 못 닿는다)
-        if (q.get('reg') === '1') G.heroes.slice(0, LAB_LINES.length).forEach((h, i) => SYS.game.labRegister(G, h.uid, LAB_LINES[i].id, now()));
         // `&open=0` — 창을 닫은 채 연구소 탭만(단계가 다 열린 판 · 옛 `?dev=watch&open=0` 의 자리 · ADR-0665)
-        if (q.get('lr') === '1') state.modal = 'labReg';
-        else if (q.get('open') !== '0') state.modal = 'mg';
+        if (q.get('open') !== '0') state.modal = 'mg';
         save();
         if (q.get('go') === '1') setTimeout(() => { if (state.modal === 'mg') mgStart(post, 1); }, 0);
     }
@@ -14285,12 +13998,12 @@ async function boot() {
         if (!G) startGame();
         devBuild('tavern', 'resource');
         const vq = new URLSearchParams(location.search);
-        // `&wait=n` 연구소 「대기소」 레벨 n — 칸이 늘고 visit_filter_lv 부터 거르기 세그먼트가 선다 (ADR-1257)
-        if (vq.has('wait')) G.labNodes['visit:waiting'] = Math.max(0, Number(vq.get('wait')) || 0);
+        // ~~`&wait=n` 연구소 「대기소」 레벨~~ — 지점 레벨은 늘 0 이라 걷었다 (R618 · ADR-1478)
         // 상한 = 칸 수 + 1 — 첫 영웅 줄의 칸 수보다 크면 「찾았다!」(아래 · ADR-1201)
         const n = Math.max(0, Math.min(D.balance.tavern_join_slots + 1, Number(vq.get('n') ?? 2)));
-        // `&reg=n` 로스터 앞 n 명을 수색 줄에 등록(n 명이 와 있으려면 하나는 있어야 한다) · `&away=1` 첫 영웅만 편성 I 에 남겨 1-1 원정을 내보낸다 — 안내 칸의 등록 영웅 줄(ADR-1125)
-        G.heroes.slice(0, Math.max(n > 0 ? 1 : 0, Number(vq.get('reg') ?? 0))).forEach(h => SYS.game.labRegister(G, h.uid, LAB_VISIT.id, now()));
+        // `&reg=n` 로스터 앞 n 명을 수색 칸에 앉힌다(첫 수색 칸부터 · 의뢰 칸은 안 쓴다 — R615 · n 명이 와 있으려면 하나는 있어야 한다) · `&away=1` 첫 영웅만 편성 I 에 남겨 1-1 원정을 내보낸다 — 안내 칸의 등록 영웅 줄(ADR-1125)
+        const visitSeats = SYS.game.labState(G, now()).seats.filter(s => s.kind === 'visit');
+        G.heroes.slice(0, Math.min(visitSeats.length, Math.max(n > 0 ? 1 : 0, Number(vq.get('reg') ?? 0)))).forEach((h, i) => SYS.game.labRegister(G, h.uid, visitSeats[i].seat, now()));
         const first = SYS.game.labRegList(G, LAB_VISIT.id)[0];
         if (first && n > 0) {
             const ms = SYS.game.visitState(G, now()).clocks.find(c => c.uid === first).hours * 3600000;

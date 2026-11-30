@@ -1,0 +1,92 @@
+{
+ "5": {
+  "warrior": {
+   "perHit": 34.9,
+   "perHit0": 45.4,
+   "keep": 0.77,
+   "dps": 5.2,
+   "dps0": 6.3
+  },
+  "knight": {
+   "perHit": 29.4,
+   "perHit0": 37.5,
+   "keep": 0.78,
+   "dps": 5.3,
+   "dps0": 6.4
+  },
+  "archer": {
+   "perHit": 27.8,
+   "perHit0": 35.2,
+   "keep": 0.79,
+   "dps": 9.6,
+   "dps0": 11.7
+  },
+  "mage": {
+   "perHit": 49.7,
+   "perHit0": 54.1,
+   "keep": 0.92,
+   "dps": 8.3,
+   "dps0": 8.8
+  }
+ },
+ "25": {
+  "warrior": {
+   "perHit": 100.6,
+   "perHit0": 188.1,
+   "keep": 0.53,
+   "dps": 19.8,
+   "dps0": 27.7
+  },
+  "knight": {
+   "perHit": 80.2,
+   "perHit0": 151.6,
+   "keep": 0.53,
+   "dps": 17.9,
+   "dps0": 25.9
+  },
+  "archer": {
+   "perHit": 86.4,
+   "perHit0": 144.0,
+   "keep": 0.6,
+   "dps": 48.5,
+   "dps0": 72.4
+  },
+  "mage": {
+   "perHit": 197.7,
+   "perHit0": 225.8,
+   "keep": 0.88,
+   "dps": 73.6,
+   "dps0": 80.0
+  }
+ },
+ "50": {
+  "warrior": {
+   "perHit": 354.2,
+   "perHit0": 1073.5,
+   "keep": 0.33,
+   "dps": 96.7,
+   "dps0": 183.7
+  },
+  "knight": {
+   "perHit": 357.6,
+   "perHit0": 923.5,
+   "keep": 0.39,
+   "dps": 98.7,
+   "dps0": 179.6
+  },
+  "archer": {
+   "perHit": 326.6,
+   "perHit0": 859.0,
+   "keep": 0.38,
+   "dps": 220.4,
+   "dps0": 478.8
+  },
+  "mage": {
+   "perHit": 844.0,
+   "perHit0": 1191.7,
+   "keep": 0.71,
+   "dps": 559.4,
+   "dps0": 689.1
+  }
+ }
+}

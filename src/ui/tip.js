@@ -480,7 +480,7 @@ const one = v => [[null, v ?? 0]];
 const FX_ROWS = [
     // 원소 두 줄은 **네 값을 늘 `/` 로 잇는다**(화염 / 냉기 / 전기 / 독 — 저항 4행과 같은 순서 · 0 도 찍는다) [2026-09-28 사용자 지시]
     { id: 'fx_ele', fmt: 'pct', slash: true, name: () => t('st.fx.ele'), parts: x => eleParts(x?.ele) },
-    // 저항 감소 — 모든 원소 타격(`res_reduction` · combat_stat 행)과 그 원소의 타격에만(`res_reduction_el` · 반지 시기 칸) 을 한 줄로 묶는다 [2026-09-27]
+    // 저항 감소 — 모든 원소 타격(`res_reduction` · combat_stat 행)과 그 원소의 타격에만(`res_reduction_el` · 가죽 장갑 시기 · 옛 반지 시기 칸 — 반지는 2026-11-30 R621 부터 모든 원소) 을 한 줄로 묶는다 [2026-09-27]
     //   적 원소 저항 감소 = 원소마다 **모든 원소(`res_reduction`) + 그 원소(`res_reduction_el`)** — 그 원소 타격에 실제로 먹는 값(formula.strike)
     { id: 'fx_res_red', fmt: 'pct', slash: true, name: () => t('st.fx.resRed'),
         parts: (x, c) => eleParts(c?.res_reduction_el).map(([n, v]) => [n, v + (c?.res_reduction ?? 0)]) },
@@ -490,6 +490,7 @@ const FX_ROWS = [
         parts: x => [[t('kind.elite'), x?.vsElite ?? 0], [t('exp.form.front'), x?.vsFront ?? 0], [t('exp.form.back'), x?.vsBack ?? 0]] },
     { id: 'fx_crush', fmt: 'pct', name: () => L(M.AFFIX_LABELS.crushing_blow_pct), parts: x => one(x?.crush) },
     { id: 'fx_hit', fmt: 'pct', name: () => L(M.AFFIX_LABELS.hit_bonus), parts: x => one(x?.hitBonus) },   // 궁수 T1-3 (2026-09-22 R138)
+    { id: 'fx_evasion', fmt: 'pct', name: () => L(M.AFFIX_LABELS.evade_pct), parts: x => one(x?.evasion) },   // 반지 분노 ③ 회피율 (2026-11-30 R617)
     { id: 'fx_dr_type', fmt: 'pct', name: () => t('st.fx.drType'), parts: x => typeParts(x?.vsDr) },
     { id: 'fx_dr_target', fmt: 'pct', name: () => t('st.fx.drTarget'),
         parts: x => [[t('kind.elite'), x?.vsEliteDr ?? 0], [t('exp.form.front'), x?.vsFrontDr ?? 0], [t('exp.form.back'), x?.vsBackDr ?? 0]] },
@@ -519,7 +520,7 @@ const DETAIL_LAYOUT = [
     [
         // ~~최대 저항 증가~~ 줄은 걷었다 — 그 값은 저항 4행의 「상한」이 든다 [2026-09-28 사용자 지시]
         ['fx_vs_type', 'fx_dr_type', 'fx_vs_target', 'fx_dr_target'],   // 대상
-        ['fx_crush', 'fx_hit'],                                         // 발동 — 강타 · 명중률 [2026-09-28 사용자 지시 · ~~반격 · 반사~~ 2026-11-25 R585 걷음]
+        ['fx_crush', 'fx_hit', 'fx_evasion'],                           // 발동 — 강타 · 명중률 [2026-09-28 사용자 지시 · ~~반격 · 반사~~ 2026-11-25 R585 걷음] · 회피율(2026-11-30 R617)
         ['life_steal', 'hp_regen', 'fx_recv', 'fx_buff_dur', 'debuff_dur_reduction'], // 회복 · 지속 — 상태이상 · 디버프 시간 감소는 2에 둔다 (ADR-1009)
         ['fx_magic_find', 'gold_find', 'fx_xp'],                       // 파밍 — 드랍률 줄은 걷는다 (ADR-1009)
     ],
@@ -1178,24 +1179,23 @@ const abbrOf = id => D.heroAttributes?.find(a => a.id === id)?.abbr ?? id;
 
 /**
  * 숫자 자리 하나 — **상태 셋** (SCREEN_DESIGN §2 「스킬 설명창 규격」):
- *   기본 `25%` · Alt `25% (15 + LDR × 1)` · 값 없음 `(15 + LDR × 1)%`.
+ *   기본 `25%` · Alt `25% (20 × LDR)` · 값 없음 `(20 × LDR)%` (뒤 항은 능력치 계수 곱 · 2026-11-30 R622 · ADR-1482).
  * 괄호는 **슬롯이 미는 숫자에만** 붙는다 — `part`(= `previewOf().parts.*`)가 없으면 원값 그대로다.
  * @param o.raw  슬롯이 없을 때 찍는 원값 (음수 디버프는 절댓값으로 넘긴다 — 방향은 틀이 든다)
  * @param o.part `parts.*` 또는 undefined
  * @param o.unit `UNIT.*`
  * @param o.head 식의 첫 항 `wrap => html` — 기본은 원값의 절댓값. 피해 · 회복 · 벽은 `밑수 × 배율%`
  * @param o.show 값 표기 — 기본 `num`
- * @param o.term 식의 뒤 항 `(term, wrap) => html` — 기본은 더하는 슬롯의 ` + 약어 × 계수`. 피해 · 회복 · 벽은 ` × 약어`(능력치 계수를 곱한다 · ADR-0164)
+ * @param o.term 식의 뒤 항 `(term, wrap) => html` — 기본은 ` × 약어`(그 능력치의 스킬 효과 계수를 곱한다 · R622 · ADR-1482). 피해 · 회복 · 벽도 ` × 약어`(데미지 계수 · ADR-0164)
  * @param R      렌더 상태 `{alt, fx}` — 괄호를 붙일 수 있는 자리를 만나면 `fx = true`(각주를 세울지 카드가 본다)
  */
 function slot({ raw, part, unit = UNIT.none, head, show = num, term }, R) {
     // 퍼센트 자리는 비율로 온다 — 숫자만 100 을 곱해 찍는다(범위 객체는 퍼센트 자리에 오지 않는다 · R111)
     const k = unit === UNIT.pct ? M.pctNum : v => v;
     if (!part) return unit(hl(show(k(raw))));
-    const back = term ?? ((x, wrap) => ` + ${abbrOf(x.attr)} × ${wrap(String(k(x.coef)))}`);
-    // 계수 0 인 슬롯은 값에 아무것도 안 더한다 — 식에서 뺀다(`+ VIT × 0` 은 잡음이다 · 밸런스가 채우면 다시 선다).
-    //   뒤 항을 넘겨받은 자리(피해 · 회복 · 벽)는 계수 칸을 안 읽으므로 거르지 않는다 (ADR-0164)
-    const terms = term ? part.terms : part.terms.filter(x => x.coef !== 0);
+    // 뒤 항 = ` × 약어` — 그 능력치의 계수를 곱한다(피해 · 회복과 같은 모양 · 계수 모양이 전역 하나라 숫자를 안 찍는다 · 2026-11-30 R622 · ADR-1482 — ~~` + 약어 × 계수`~~ 대체)
+    const back = term ?? (x => ` × ${abbrOf(x.attr)}`);
+    const terms = part.terms;
     const fx = wrap => `(${head ? head(wrap) : wrap(num(k(Math.abs(part.raw))))}`
         + terms.map(x => back(x, wrap)).join('') + ')';
     // 항이 다 빠지면 괄호 안이 원값 하나라 식이 아니다 — 슬롯이 없는 자리와 같이 찍는다(첫 항이 따로 있는 자리는 제외)
@@ -1516,7 +1516,7 @@ export function skillLineHtml(s, ctx = {}, sep = '<br>') {
  *   칸은 줄마다 맞춰 선다(부르는 자리의 격자) · 등호는 없다 · 식의 인수는 **수 + 그 출처** — `데미지 10~16 × 300% × 1.33 [STR 13]`(능력치 칩 · ADR-1361) · 태그 몫 `× 1.13 태그`.
  *   쿨타임 = 실제 쿨 · 식은 **실제로 깎였을 때만** `표기 쿨 − 쿨감 n%`(바닥 반영 · `coolCut`) · 걸린 효과의 태그 몫 = `지속 +n% · 효과 +n%`.
  *   값 · 중간 값은 전부 `skill.previewOf` 가 낸다 — 여기서는 곱하지 않고 찍기만 한다(INTERFACE §2-8). 모르는 값의 줄은 안 선다.
- *   능력치 계수가 아닌 슬롯(지속 · 값 · 타수 …)은 계수가 다 0 이라 값을 안 바꾼다 — 줄이 없다(설명창 Alt 식과 같은 거름 · `slot`)
+ *   지속 · 효과 값 · 감쇠 · 확률 칸의 능력치 몫(스킬 효과 계수 · 2026-11-30 R622)은 이 줄에 아직 안 선다 — 설명창 Alt 식(`slot`)만 든다 · 줄을 더할지는 SCREEN_DESIGN §17 먼저
  * @returns {string[]} 줄 html(칸 셋 `.calc-k` · `.calc-v` · `.calc-f`) — 스킬이 없거나 낼 줄이 없으면 빈 배열
  */
 export function skillCalcLines(s, ctx = {}) {
@@ -1593,18 +1593,19 @@ export const needWeaponChip = (def, off) => {
  * 스킬 설명창의 **몸통** — 아이콘 + 이름 + 능력치 칩 · 맨 끝 필요 무기(한 줄 · ADR-0496) / 칩(출처 · 태그 · 종류) / **문장**(추가 피해가 있으면 둘째 문장). 각주는 없다(ADR-0499).
  * 스킬 카드가 부른다 (~~아이템 툴팁의 스킬 칸~~ 은 2026-09-29 걷혔다 · ADR-0421).
  * 칩은 **출처 칩**(영웅·책·전직 — 부르는 자리가 `ctx.source` 를 줄 때만. 출처가 글자로 이미 선 자리는 안 준다 · ADR-0121) · **태그 칩**(파생 포함 — `skill_tag.csv` 가 이름의 SSOT) · **종류 칩**(피해를 내는 스킬만 — 물리 · 원소 이름 `st.atkType.*` · 줄 순 · 같은 종류는 한 번 · ADR-0480) · **능력치 칩**이다.
- * 능력치 칩은 스케일링 슬롯(하는 일 줄의 `scales` — 줄 순 · 2026-09-22)이 가리키는 능력치의 약어다 — 슬롯 순서 · 같은 능력치는 한 번 · 계수 0 이어도 찍는다 (ADR-0118).
+ * 능력치 칩은 그 스킬의 수치를 실제로 미는 능력치의 약어다(`skill.liveAttrs`) — 줄 순 · 같은 능력치는 한 번 (ADR-0118 · ADR-1468).
  * 고정 설명(`def.desc`)은 **안 낸다** — 문장이 같은 말을 값까지 넣어 한다(같은 ADR).
  */
 /**
- * 스킬의 칩 셋 — **태그**(파생 포함 · `skill_tag.csv` 이름) · **종류**(피해를 내는 줄의 물리 · 원소 · 줄 순 · 같은 종류는 한 번) · **능력치**(슬롯이 가리키는 능력치 약어 · 계수 0 도).
+ * 스킬의 칩 셋 — **태그**(파생 포함 · `skill_tag.csv` 이름) · **종류**(피해를 내는 줄의 물리 · 원소 · 줄 순 · 같은 종류는 한 번) ·
+ * **능력치**(그 스킬의 수치를 실제로 미는 능력치 약어 — `skill.liveAttrs` · 계수 0 인 슬롯은 안 선다 · ADR-1468 이 ADR-0118 의 「계수 0 도 찍는다」 대체).
  * 설명창(이름 아래 칩 줄 · 이름 바로 뒤 능력치)과 도서관 스킬정보 칸 줄 제목 띠(SCREEN_DESIGN §17 · ADR-1360)가 같이 쓴다 — 두 자리가 따로 짜면 한쪽만 고쳐진다
  */
 function skillChipParts(def, atkType) {
     return {
         tags: (def ? SYS.skill.tagsOf(def) : []).map(tg => `<i class="tip-chip">${L(skillTagName(tg))}</i>`),
         types: [...new Set((def?.effects ?? []).map(e => damageTypeOf(e, atkType)).filter(Boolean))].map(ty => `<i class="tip-chip dmg">${t(`st.atkType.${ty}`)}</i>`),
-        attrs: [...new Set((def?.effects ?? []).flatMap(e => e.scales).map(x => x.attr))].map(at => `<i class="tip-chip attr">${abbrOf(at)}</i>`),
+        attrs: (SYS.skill.liveAttrs?.(def) ?? []).map(at => `<i class="tip-chip attr">${abbrOf(at)}</i>`),
     };
 }
 /** 도서관 스킬정보 띠의 칩 한 줄 — 태그 → 종류 (설명창과 같은 칩 · 같은 순서) · 능력치 칩은 띠가 아니라 계산 줄의 능력치 항에 선다(`skillCalcLines` · ADR-1361) */

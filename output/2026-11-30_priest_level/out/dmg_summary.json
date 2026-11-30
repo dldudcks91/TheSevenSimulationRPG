@@ -1,0 +1,1591 @@
+{
+ "5": {
+  "secPerFight": null,
+  "row": {
+   "warrior": {
+    "dps": 5.2,
+    "basicPct": 63,
+    "skillPct": 37,
+    "dotPct": 0,
+    "missPct": 24.5,
+    "critPct": 37.0,
+    "hitsPerSec": 0.15,
+    "castsPerSec": 0.06,
+    "dmgPerHit": 34.9,
+    "takenPerSec": 7.7,
+    "diedPct": 59.5,
+    "winPct": 54.1,
+    "hp": 151,
+    "def": 66,
+    "res": 8.7,
+    "dr": 0.0,
+    "period": 2.84,
+    "byType": {
+     "physical": 100,
+     "poison": 0,
+     "cold": 0,
+     "fire": 0
+    },
+    "topSkills": [
+     [
+      "war_doubleswing",
+      21,
+      7012,
+      1.47
+     ],
+     [
+      "war_bash",
+      16,
+      4400,
+      0.78
+     ],
+     [
+      "arc_poison",
+      0,
+      67,
+      1.52
+     ],
+     [
+      "kni_enchant",
+      0,
+      17,
+      2.41
+     ],
+     [
+      "arc_coldarrow",
+      0,
+      29,
+      1.48
+     ],
+     [
+      "war_warcry",
+      0,
+      211,
+      0.0
+     ]
+    ]
+   },
+   "knight": {
+    "dps": 5.3,
+    "basicPct": 63,
+    "skillPct": 37,
+    "dotPct": 0,
+    "missPct": 24.4,
+    "critPct": 31.6,
+    "hitsPerSec": 0.18,
+    "castsPerSec": 0.07,
+    "dmgPerHit": 29.4,
+    "takenPerSec": 7.7,
+    "diedPct": 55.8,
+    "winPct": 57.5,
+    "hp": 152,
+    "def": 66,
+    "res": 8.9,
+    "dr": 0.0,
+    "period": 2.9,
+    "byType": {
+     "physical": 100,
+     "fire": 0,
+     "cold": 0,
+     "poison": 0
+    },
+    "topSkills": [
+     [
+      "kni_rush",
+      20,
+      6317,
+      2.86
+     ],
+     [
+      "kni_charge",
+      17,
+      6055,
+      0.75
+     ],
+     [
+      "arc_coldarrow",
+      0,
+      21,
+      2.38
+     ],
+     [
+      "arc_poison",
+      0,
+      9,
+      1.33
+     ],
+     [
+      "kni_enchant",
+      0,
+      9,
+      1.56
+     ],
+     [
+      "war_warcry",
+      0,
+      106,
+      0.0
+     ]
+    ]
+   },
+   "archer": {
+    "dps": 9.6,
+    "basicPct": 44,
+    "skillPct": 56,
+    "dotPct": 0,
+    "missPct": 24.5,
+    "critPct": 31.5,
+    "hitsPerSec": 0.35,
+    "castsPerSec": 0.13,
+    "dmgPerHit": 27.8,
+    "takenPerSec": 4.2,
+    "diedPct": 49.8,
+    "winPct": 55.8,
+    "hp": 92,
+    "def": 67,
+    "res": 8.2,
+    "dr": 0.0,
+    "period": 2.37,
+    "byType": {
+     "physical": 100,
+     "poison": 0
+    },
+    "topSkills": [
+     [
+      "arc_guided",
+      16,
+      11731,
+      0.76
+     ],
+     [
+      "arc_multishot",
+      16,
+      9226,
+      1.87
+     ],
+     [
+      "arc_rapid",
+      15,
+      11087,
+      2.2
+     ],
+     [
+      "arc_snipe",
+      10,
+      4183,
+      0.66
+     ],
+     [
+      "arc_poison",
+      0,
+      29,
+      4.14
+     ],
+     [
+      "war_warcry",
+      0,
+      71,
+      0.0
+     ]
+    ]
+   },
+   "mage": {
+    "dps": 8.3,
+    "basicPct": 0,
+    "skillPct": 88,
+    "dotPct": 12,
+    "missPct": 0.0,
+    "critPct": 31.7,
+    "hitsPerSec": 0.15,
+    "castsPerSec": 0.11,
+    "dmgPerHit": 49.7,
+    "takenPerSec": 4.7,
+    "diedPct": 64.1,
+    "winPct": 41.6,
+    "hp": 92,
+    "def": 66,
+    "res": 8.9,
+    "dr": 0.0,
+    "period": 2.79,
+    "byType": {
+     "cold": 27,
+     "lightning": 42,
+     "fire": 31
+    },
+    "topSkills": [
+     [
+      "mag_chain",
+      21,
+      5111,
+      2.54
+     ],
+     [
+      "mag_lightning",
+      21,
+      6627,
+      1.0
+     ],
+     [
+      "mag_fireball",
+      18,
+      5330,
+      1.0
+     ],
+     [
+      "mag_iceblast",
+      15,
+      8650,
+      1.0
+     ],
+     [
+      "mag_frostnova",
+      13,
+      4130,
+      2.63
+     ],
+     [
+      "mag_inferno",
+      12,
+      3469,
+      0.0
+     ]
+    ]
+   },
+   "priest": {
+    "dps": 0.9,
+    "basicPct": 0,
+    "skillPct": 100,
+    "dotPct": 0,
+    "missPct": 0.1,
+    "critPct": 31.9,
+    "hitsPerSec": 0.03,
+    "castsPerSec": 0.13,
+    "dmgPerHit": 25.8,
+    "takenPerSec": 5.8,
+    "diedPct": 74.4,
+    "winPct": 32.0,
+    "hp": 113,
+    "def": 65,
+    "res": 9.5,
+    "dr": 0.0,
+    "period": 2.49,
+    "byType": {
+     "fixed": 100,
+     "cold": 0
+    },
+    "topSkills": [
+     [
+      "pri_judgment",
+      100,
+      6806,
+      1.0
+     ],
+     [
+      "arc_coldarrow",
+      0,
+      9,
+      1.33
+     ],
+     [
+      "war_warcry",
+      0,
+      52,
+      0.0
+     ],
+     [
+      "war_frenzy",
+      0,
+      4,
+      0.0
+     ],
+     [
+      "war_battlecry",
+      0,
+      33,
+      0.0
+     ],
+     [
+      "pri_penitence",
+      0,
+      25,
+      0.0
+     ]
+    ]
+   }
+  }
+ },
+ "15": {
+  "secPerFight": null,
+  "row": {
+   "warrior": {
+    "dps": 10.6,
+    "basicPct": 53,
+    "skillPct": 47,
+    "dotPct": 0,
+    "missPct": 24.9,
+    "critPct": 37.6,
+    "hitsPerSec": 0.18,
+    "castsPerSec": 0.12,
+    "dmgPerHit": 59.6,
+    "takenPerSec": 20.0,
+    "diedPct": 62.9,
+    "winPct": 48.9,
+    "hp": 335,
+    "def": 126,
+    "res": 10.5,
+    "dr": 8.6,
+    "period": 2.77,
+    "byType": {
+     "physical": 100,
+     "poison": 0
+    },
+    "topSkills": [
+     [
+      "war_doubleswing",
+      25,
+      11532,
+      1.47
+     ],
+     [
+      "war_bash",
+      22,
+      8533,
+      0.76
+     ],
+     [
+      "arc_poison",
+      0,
+      10,
+      1.5
+     ],
+     [
+      "war_warcry",
+      0,
+      98,
+      0.0
+     ],
+     [
+      "war_shout",
+      0,
+      126,
+      0.0
+     ],
+     [
+      "war_recovery",
+      0,
+      12486,
+      0.0
+     ]
+    ]
+   },
+   "knight": {
+    "dps": 10.9,
+    "basicPct": 49,
+    "skillPct": 51,
+    "dotPct": 0,
+    "missPct": 24.8,
+    "critPct": 32.2,
+    "hitsPerSec": 0.22,
+    "castsPerSec": 0.12,
+    "dmgPerHit": 48.4,
+    "takenPerSec": 20.4,
+    "diedPct": 63.2,
+    "winPct": 49.2,
+    "hp": 328,
+    "def": 126,
+    "res": 11.1,
+    "dr": 8.9,
+    "period": 2.9,
+    "byType": {
+     "physical": 100,
+     "cold": 0
+    },
+    "topSkills": [
+     [
+      "kni_rush",
+      27,
+      12579,
+      2.92
+     ],
+     [
+      "kni_charge",
+      24,
+      10518,
+      0.76
+     ],
+     [
+      "arc_coldarrow",
+      0,
+      10,
+      1.4
+     ],
+     [
+      "war_shout",
+      0,
+      32,
+      0.0
+     ],
+     [
+      "war_frenzy",
+      0,
+      79,
+      0.0
+     ],
+     [
+      "war_battleorders",
+      0,
+      23,
+      0.0
+     ]
+    ]
+   },
+   "archer": {
+    "dps": 26.0,
+    "basicPct": 24,
+    "skillPct": 76,
+    "dotPct": 0,
+    "missPct": 20.2,
+    "critPct": 33.6,
+    "hitsPerSec": 0.52,
+    "castsPerSec": 0.24,
+    "dmgPerHit": 50.3,
+    "takenPerSec": 11.5,
+    "diedPct": 53.2,
+    "winPct": 52.6,
+    "hp": 214,
+    "def": 72,
+    "res": 10.7,
+    "dr": 0.1,
+    "period": 2.05,
+    "byType": {
+     "physical": 100,
+     "cold": 0,
+     "poison": 0
+    },
+    "topSkills": [
+     [
+      "arc_multishot",
+      22,
+      16131,
+      1.99
+     ],
+     [
+      "arc_snipe",
+      20,
+      9894,
+      0.67
+     ],
+     [
+      "arc_rapid",
+      17,
+      17749,
+      2.4
+     ],
+     [
+      "arc_guided",
+      16,
+      15985,
+      0.8
+     ],
+     [
+      "arc_poison",
+      0,
+      37,
+      5.24
+     ],
+     [
+      "arc_coldarrow",
+      0,
+      15,
+      1.4
+     ]
+    ]
+   },
+   "mage": {
+    "dps": 35.0,
+    "basicPct": 0,
+    "skillPct": 85,
+    "dotPct": 15,
+    "missPct": 0.0,
+    "critPct": 32.1,
+    "hitsPerSec": 0.31,
+    "castsPerSec": 0.24,
+    "dmgPerHit": 97.2,
+    "takenPerSec": 12.6,
+    "diedPct": 51.8,
+    "winPct": 54.1,
+    "hp": 212,
+    "def": 47,
+    "res": 11.9,
+    "dr": 0.0,
+    "period": 2.4,
+    "byType": {
+     "fire": 34,
+     "lightning": 39,
+     "cold": 26,
+     "poison": 0
+    },
+    "topSkills": [
+     [
+      "mag_chain",
+      21,
+      8449,
+      2.48
+     ],
+     [
+      "mag_fireball",
+      19,
+      8971,
+      1.0
+     ],
+     [
+      "mag_lightning",
+      19,
+      9461,
+      1.0
+     ],
+     [
+      "mag_inferno",
+      15,
+      7606,
+      0.0
+     ],
+     [
+      "mag_iceblast",
+      14,
+      14114,
+      1.0
+     ],
+     [
+      "mag_frostnova",
+      12,
+      6380,
+      2.5
+     ]
+    ]
+   },
+   "priest": {
+    "dps": 4.3,
+    "basicPct": 0,
+    "skillPct": 100,
+    "dotPct": 0,
+    "missPct": 0.0,
+    "critPct": 32.6,
+    "hitsPerSec": 0.08,
+    "castsPerSec": 0.3,
+    "dmgPerHit": 54.6,
+    "takenPerSec": 10.7,
+    "diedPct": 65.1,
+    "winPct": 39.9,
+    "hp": 234,
+    "def": 48,
+    "res": 13.7,
+    "dr": 0.0,
+    "period": 2.29,
+    "byType": {
+     "fixed": 100,
+     "cold": 0
+    },
+    "topSkills": [
+     [
+      "pri_judgment",
+      100,
+      17800,
+      1.0
+     ],
+     [
+      "arc_coldarrow",
+      0,
+      5,
+      1.4
+     ],
+     [
+      "war_warcry",
+      0,
+      20,
+      0.0
+     ],
+     [
+      "war_shout",
+      0,
+      8,
+      0.0
+     ],
+     [
+      "war_battleorders",
+      0,
+      26,
+      0.0
+     ],
+     [
+      "pri_penitence",
+      0,
+      24,
+      0.0
+     ]
+    ]
+   }
+  }
+ },
+ "25": {
+  "secPerFight": null,
+  "row": {
+   "warrior": {
+    "dps": 19.8,
+    "basicPct": 45,
+    "skillPct": 55,
+    "dotPct": 0,
+    "missPct": 24.9,
+    "critPct": 42.8,
+    "hitsPerSec": 0.2,
+    "castsPerSec": 0.12,
+    "dmgPerHit": 100.6,
+    "takenPerSec": 35.8,
+    "diedPct": 61.6,
+    "winPct": 49.1,
+    "hp": 629,
+    "def": 204,
+    "res": 11.3,
+    "dr": 8.8,
+    "period": 2.76,
+    "byType": {
+     "physical": 100,
+     "fire": 0,
+     "cold": 0
+    },
+    "topSkills": [
+     [
+      "war_doubleswing",
+      32,
+      19405,
+      1.48
+     ],
+     [
+      "war_bash",
+      23,
+      10850,
+      0.75
+     ],
+     [
+      "arc_coldarrow",
+      0,
+      90,
+      3.53
+     ],
+     [
+      "kni_enchant",
+      0,
+      19,
+      1.95
+     ],
+     [
+      "war_warcry",
+      0,
+      254,
+      0.0
+     ],
+     [
+      "war_shout",
+      0,
+      144,
+      0.0
+     ]
+    ]
+   },
+   "knight": {
+    "dps": 17.9,
+    "basicPct": 47,
+    "skillPct": 53,
+    "dotPct": 0,
+    "missPct": 24.6,
+    "critPct": 33.3,
+    "hitsPerSec": 0.22,
+    "castsPerSec": 0.12,
+    "dmgPerHit": 80.2,
+    "takenPerSec": 38.0,
+    "diedPct": 64.0,
+    "winPct": 46.4,
+    "hp": 618,
+    "def": 204,
+    "res": 11.6,
+    "dr": 12.2,
+    "period": 3.08,
+    "byType": {
+     "physical": 100,
+     "poison": 0
+    },
+    "topSkills": [
+     [
+      "kni_charge",
+      28,
+      12585,
+      0.76
+     ],
+     [
+      "kni_rush",
+      25,
+      13778,
+      2.94
+     ],
+     [
+      "arc_poison",
+      0,
+      8,
+      0.75
+     ],
+     [
+      "war_warcry",
+      0,
+      442,
+      0.0
+     ],
+     [
+      "war_shout",
+      0,
+      12,
+      0.0
+     ],
+     [
+      "war_ironskin",
+      0,
+      19,
+      0.0
+     ]
+    ]
+   },
+   "archer": {
+    "dps": 48.5,
+    "basicPct": 25,
+    "skillPct": 75,
+    "dotPct": 0,
+    "missPct": 19.8,
+    "critPct": 37.4,
+    "hitsPerSec": 0.56,
+    "castsPerSec": 0.25,
+    "dmgPerHit": 86.4,
+    "takenPerSec": 21.9,
+    "diedPct": 55.9,
+    "winPct": 49.4,
+    "hp": 413,
+    "def": 111,
+    "res": 15.0,
+    "dr": 0.3,
+    "period": 1.95,
+    "byType": {
+     "physical": 100,
+     "cold": 0,
+     "poison": 0,
+     "fire": 0
+    },
+    "topSkills": [
+     [
+      "arc_multishot",
+      23,
+      17096,
+      2.04
+     ],
+     [
+      "arc_rapid",
+      18,
+      21228,
+      2.44
+     ],
+     [
+      "arc_snipe",
+      18,
+      9285,
+      0.69
+     ],
+     [
+      "arc_guided",
+      16,
+      18149,
+      0.81
+     ],
+     [
+      "arc_coldarrow",
+      0,
+      53,
+      2.68
+     ],
+     [
+      "arc_poison",
+      0,
+      35,
+      4.06
+     ]
+    ]
+   },
+   "mage": {
+    "dps": 73.6,
+    "basicPct": 0,
+    "skillPct": 86,
+    "dotPct": 14,
+    "missPct": 0.1,
+    "critPct": 34.5,
+    "hitsPerSec": 0.32,
+    "castsPerSec": 0.25,
+    "dmgPerHit": 197.7,
+    "takenPerSec": 23.7,
+    "diedPct": 47.9,
+    "winPct": 58.6,
+    "hp": 412,
+    "def": 71,
+    "res": 15.6,
+    "dr": 0.3,
+    "period": 2.37,
+    "byType": {
+     "cold": 27,
+     "lightning": 38,
+     "fire": 35,
+     "poison": 0
+    },
+    "topSkills": [
+     [
+      "mag_fireball",
+      21,
+      9674,
+      1.0
+     ],
+     [
+      "mag_chain",
+      19,
+      8366,
+      2.38
+     ],
+     [
+      "mag_lightning",
+      19,
+      9485,
+      1.0
+     ],
+     [
+      "mag_frostnova",
+      15,
+      7790,
+      2.49
+     ],
+     [
+      "mag_inferno",
+      14,
+      7191,
+      0.0
+     ],
+     [
+      "mag_iceblast",
+      12,
+      12252,
+      1.01
+     ]
+    ]
+   },
+   "priest": {
+    "dps": 8.8,
+    "basicPct": 0,
+    "skillPct": 100,
+    "dotPct": 0,
+    "missPct": 0.0,
+    "critPct": 35.5,
+    "hitsPerSec": 0.07,
+    "castsPerSec": 0.33,
+    "dmgPerHit": 120.7,
+    "takenPerSec": 16.9,
+    "diedPct": 61.7,
+    "winPct": 41.6,
+    "hp": 437,
+    "def": 72,
+    "res": 13.4,
+    "dr": 0.3,
+    "period": 2.29,
+    "byType": {
+     "fixed": 100
+    },
+    "topSkills": [
+     [
+      "pri_judgment",
+      100,
+      19984,
+      1.0
+     ],
+     [
+      "war_warcry",
+      0,
+      32,
+      0.0
+     ],
+     [
+      "war_shout",
+      0,
+      5,
+      0.0
+     ],
+     [
+      "war_ironskin",
+      0,
+      15,
+      0.0
+     ],
+     [
+      "war_battlecry",
+      0,
+      23,
+      0.0
+     ],
+     [
+      "pri_penitence",
+      0,
+      7,
+      0.0
+     ]
+    ]
+   }
+  }
+ },
+ "35": {
+  "secPerFight": null,
+  "row": {
+   "warrior": {
+    "dps": 43.2,
+    "basicPct": 41,
+    "skillPct": 56,
+    "dotPct": 3,
+    "missPct": 24.5,
+    "critPct": 44.0,
+    "hitsPerSec": 0.25,
+    "castsPerSec": 0.17,
+    "dmgPerHit": 168.9,
+    "takenPerSec": 77.0,
+    "diedPct": 56.9,
+    "winPct": 51.1,
+    "hp": 1221,
+    "def": 321,
+    "res": 14.4,
+    "dr": 8.9,
+    "period": 2.8,
+    "byType": {
+     "physical": 98,
+     "?": 1,
+     "fire": 0,
+     "cold": 0,
+     "poison": 0
+    },
+    "topSkills": [
+     [
+      "war_doubleswing",
+      18,
+      10489,
+      1.48
+     ],
+     [
+      "war_bash",
+      15,
+      6785,
+      0.79
+     ],
+     [
+      "war_shockwave",
+      9,
+      1702,
+      3.51
+     ],
+     [
+      "war_mutualruin",
+      5,
+      1430,
+      0.78
+     ],
+     [
+      "war_whirlwind",
+      5,
+      2528,
+      3.56
+     ],
+     [
+      "war_thorswrath",
+      4,
+      1174,
+      1.75
+     ]
+    ]
+   },
+   "knight": {
+    "dps": 40.9,
+    "basicPct": 37,
+    "skillPct": 60,
+    "dotPct": 3,
+    "missPct": 24.7,
+    "critPct": 34.7,
+    "hitsPerSec": 0.27,
+    "castsPerSec": 0.17,
+    "dmgPerHit": 148.7,
+    "takenPerSec": 80.8,
+    "diedPct": 59.9,
+    "winPct": 47.6,
+    "hp": 1206,
+    "def": 318,
+    "res": 14.8,
+    "dr": 12.4,
+    "period": 3.03,
+    "byType": {
+     "physical": 89,
+     "lightning": 9,
+     "fixed": 1,
+     "?": 0,
+     "fire": 0
+    },
+    "topSkills": [
+     [
+      "kni_rush",
+      24,
+      11979,
+      3.5
+     ],
+     [
+      "kni_charge",
+      23,
+      10505,
+      0.75
+     ],
+     [
+      "kni_fallingstrike",
+      7,
+      1734,
+      0.75
+     ],
+     [
+      "kni_condemnation",
+      5,
+      1892,
+      0.76
+     ],
+     [
+      "kni_retribution",
+      2,
+      1546,
+      1.15
+     ],
+     [
+      "kni_lastbastion",
+      1,
+      3507,
+      0.0
+     ]
+    ]
+   },
+   "archer": {
+    "dps": 83.4,
+    "basicPct": 25,
+    "skillPct": 70,
+    "dotPct": 5,
+    "missPct": 19.9,
+    "critPct": 37.7,
+    "hitsPerSec": 0.58,
+    "castsPerSec": 0.26,
+    "dmgPerHit": 135.8,
+    "takenPerSec": 54.1,
+    "diedPct": 63.7,
+    "winPct": 40.1,
+    "hp": 840,
+    "def": 177,
+    "res": 19.5,
+    "dr": 0.4,
+    "period": 1.94,
+    "byType": {
+     "physical": 97,
+     "?": 3
+    },
+    "topSkills": [
+     [
+      "arc_snipe",
+      19,
+      9665,
+      0.64
+     ],
+     [
+      "arc_multishot",
+      18,
+      13666,
+      2.04
+     ],
+     [
+      "arc_rapid",
+      12,
+      12498,
+      3.02
+     ],
+     [
+      "arc_guided",
+      9,
+      12182,
+      0.79
+     ],
+     [
+      "arc_singlestrike",
+      6,
+      2201,
+      0.8
+     ],
+     [
+      "arc_supportingfire",
+      4,
+      2961,
+      5.69
+     ]
+    ]
+   },
+   "mage": {
+    "dps": 190.9,
+    "basicPct": 0,
+    "skillPct": 85,
+    "dotPct": 15,
+    "missPct": 0.3,
+    "critPct": 35.2,
+    "hitsPerSec": 0.51,
+    "castsPerSec": 0.26,
+    "dmgPerHit": 317.1,
+    "takenPerSec": 61.1,
+    "diedPct": 43.3,
+    "winPct": 62.5,
+    "hp": 854,
+    "def": 103,
+    "res": 18.8,
+    "dr": 0.4,
+    "period": 2.4,
+    "byType": {
+     "lightning": 38,
+     "?": 0,
+     "cold": 29,
+     "fire": 32
+    },
+    "topSkills": [
+     [
+      "mag_inferno",
+      13,
+      7271,
+      0.0
+     ],
+     [
+      "mag_lightning",
+      12,
+      6535,
+      1.0
+     ],
+     [
+      "mag_fireball",
+      10,
+      4804,
+      1.0
+     ],
+     [
+      "mag_chain",
+      10,
+      4652,
+      2.43
+     ],
+     [
+      "mag_frostnova",
+      10,
+      5753,
+      2.4
+     ],
+     [
+      "mag_thunderstrike",
+      8,
+      0,
+      null
+     ]
+    ]
+   },
+   "priest": {
+    "dps": 23.1,
+    "basicPct": 0,
+    "skillPct": 97,
+    "dotPct": 3,
+    "missPct": 0.2,
+    "critPct": 34.1,
+    "hitsPerSec": 0.1,
+    "castsPerSec": 0.35,
+    "dmgPerHit": 230.7,
+    "takenPerSec": 45.3,
+    "diedPct": 57.1,
+    "winPct": 46.9,
+    "hp": 878,
+    "def": 101,
+    "res": 14.1,
+    "dr": 0.4,
+    "period": 2.24,
+    "byType": {
+     "physical": 11,
+     "fixed": 87,
+     "?": 0,
+     "fire": 1,
+     "cold": 0,
+     "poison": 0
+    },
+    "topSkills": [
+     [
+      "pri_judgment",
+      53,
+      11181,
+      1.0
+     ],
+     [
+      "pri_punishment",
+      17,
+      1280,
+      2.5
+     ],
+     [
+      "pri_excommunication",
+      16,
+      1525,
+      1.0
+     ],
+     [
+      "pri_sweep",
+      10,
+      2358,
+      1.59
+     ],
+     [
+      "pri_counter",
+      1,
+      1614,
+      0.38
+     ],
+     [
+      "kni_lastbastion",
+      1,
+      0,
+      null
+     ]
+    ]
+   }
+  }
+ },
+ "50": {
+  "secPerFight": null,
+  "row": {
+   "warrior": {
+    "dps": 96.7,
+    "basicPct": 38,
+    "skillPct": 59,
+    "dotPct": 3,
+    "missPct": 24.3,
+    "critPct": 48.2,
+    "hitsPerSec": 0.27,
+    "castsPerSec": 0.17,
+    "dmgPerHit": 354.2,
+    "takenPerSec": 202.6,
+    "diedPct": 60.7,
+    "winPct": 46.2,
+    "hp": 3005,
+    "def": 599,
+    "res": 26.7,
+    "dr": 9.3,
+    "period": 2.78,
+    "byType": {
+     "physical": 98,
+     "?": 2,
+     "cold": 0
+    },
+    "topSkills": [
+     [
+      "war_doubleswing",
+      19,
+      12153,
+      1.49
+     ],
+     [
+      "war_bash",
+      18,
+      7189,
+      0.87
+     ],
+     [
+      "war_thorswrath",
+      6,
+      2078,
+      1.76
+     ],
+     [
+      "war_shockwave",
+      6,
+      1144,
+      3.73
+     ],
+     [
+      "war_mutualruin",
+      5,
+      1543,
+      0.83
+     ],
+     [
+      "war_whirlwind",
+      5,
+      3101,
+      3.64
+     ]
+    ]
+   },
+   "knight": {
+    "dps": 98.7,
+    "basicPct": 38,
+    "skillPct": 59,
+    "dotPct": 3,
+    "missPct": 24.1,
+    "critPct": 38.5,
+    "hitsPerSec": 0.27,
+    "castsPerSec": 0.18,
+    "dmgPerHit": 357.6,
+    "takenPerSec": 210.5,
+    "diedPct": 59.8,
+    "winPct": 47.5,
+    "hp": 2902,
+    "def": 603,
+    "res": 25.1,
+    "dr": 14.1,
+    "period": 2.98,
+    "byType": {
+     "physical": 89,
+     "lightning": 9,
+     "?": 1,
+     "fixed": 1,
+     "poison": 0,
+     "fire": 0,
+     "cold": 0
+    },
+    "topSkills": [
+     [
+      "kni_charge",
+      26,
+      10865,
+      0.77
+     ],
+     [
+      "kni_rush",
+      20,
+      9575,
+      3.55
+     ],
+     [
+      "kni_fallingstrike",
+      6,
+      1307,
+      0.75
+     ],
+     [
+      "kni_condemnation",
+      4,
+      1784,
+      0.75
+     ],
+     [
+      "kni_retribution",
+      3,
+      2364,
+      1.17
+     ],
+     [
+      "sin_sloth_t4_defer",
+      1,
+      0,
+      null
+     ]
+    ]
+   },
+   "archer": {
+    "dps": 220.4,
+    "basicPct": 24,
+    "skillPct": 70,
+    "dotPct": 6,
+    "missPct": 19.5,
+    "critPct": 43.2,
+    "hitsPerSec": 0.63,
+    "castsPerSec": 0.28,
+    "dmgPerHit": 326.6,
+    "takenPerSec": 150.3,
+    "diedPct": 64.4,
+    "winPct": 39.6,
+    "hp": 2068,
+    "def": 323,
+    "res": 32.3,
+    "dr": 0.9,
+    "period": 1.92,
+    "byType": {
+     "physical": 95,
+     "?": 5,
+     "cold": 0,
+     "fire": 0,
+     "poison": 0
+    },
+    "topSkills": [
+     [
+      "arc_multishot",
+      21,
+      14541,
+      2.07
+     ],
+     [
+      "arc_snipe",
+      16,
+      8604,
+      0.63
+     ],
+     [
+      "arc_rapid",
+      11,
+      12812,
+      3.09
+     ],
+     [
+      "arc_guided",
+      9,
+      12909,
+      0.8
+     ],
+     [
+      "arc_singlestrike",
+      5,
+      2519,
+      0.8
+     ],
+     [
+      "arc_huntersmark",
+      3,
+      2510,
+      0.0
+     ]
+    ]
+   },
+   "mage": {
+    "dps": 559.4,
+    "basicPct": 0,
+    "skillPct": 86,
+    "dotPct": 14,
+    "missPct": 0.5,
+    "critPct": 38.5,
+    "hitsPerSec": 0.57,
+    "castsPerSec": 0.28,
+    "dmgPerHit": 844.0,
+    "takenPerSec": 165.8,
+    "diedPct": 39.5,
+    "winPct": 65.5,
+    "hp": 2085,
+    "def": 188,
+    "res": 32.0,
+    "dr": 0.9,
+    "period": 2.33,
+    "byType": {
+     "lightning": 36,
+     "cold": 31,
+     "fire": 32,
+     "?": 1
+    },
+    "topSkills": [
+     [
+      "mag_fireball",
+      12,
+      5678,
+      1.0
+     ],
+     [
+      "mag_inferno",
+      12,
+      7065,
+      0.0
+     ],
+     [
+      "mag_chain",
+      10,
+      5025,
+      2.34
+     ],
+     [
+      "mag_lightning",
+      10,
+      5005,
+      1.0
+     ],
+     [
+      "mag_blizzard",
+      9,
+      2493,
+      7.6
+     ],
+     [
+      "mag_thunderstrike",
+      9,
+      0,
+      null
+     ]
+    ]
+   },
+   "priest": {
+    "dps": 97.3,
+    "basicPct": 0,
+    "skillPct": 98,
+    "dotPct": 2,
+    "missPct": 0.4,
+    "critPct": 38.7,
+    "hitsPerSec": 0.13,
+    "castsPerSec": 0.37,
+    "dmgPerHit": 721.4,
+    "takenPerSec": 119.7,
+    "diedPct": 51.8,
+    "winPct": 51.0,
+    "hp": 2140,
+    "def": 192,
+    "res": 26.3,
+    "dr": 1.0,
+    "period": 2.18,
+    "byType": {
+     "fixed": 93,
+     "physical": 5,
+     "?": 1,
+     "fire": 1,
+     "poison": 0,
+     "cold": 0
+    },
+    "topSkills": [
+     [
+      "pri_judgment",
+      64,
+      16241,
+      1.0
+     ],
+     [
+      "pri_punishment",
+      19,
+      2195,
+      2.55
+     ],
+     [
+      "pri_excommunication",
+      8,
+      1175,
+      1.01
+     ],
+     [
+      "pri_sweep",
+      4,
+      2196,
+      1.6
+     ],
+     [
+      "pri_counter",
+      1,
+      2250,
+      0.52
+     ],
+     [
+      "sin_sloth_t4_defer",
+      1,
+      0,
+      null
+     ]
+    ]
+   }
+  }
+ }
+}

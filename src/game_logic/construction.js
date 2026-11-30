@@ -70,6 +70,8 @@ export const TARGETS = {
     // 연구소(옛 자원) 단계 — 채광 · 채집 · 벌목이 앞에서부터 같은 수만큼(`state.limitsOf` 의 `resourceTiers`) · 열린 단계는 표 수량대로 생산한다
     //   ~~`dispatch` 켜기 · `workers` 더하기~~ (2026-09-27 · ADR-0372) · ~~배치(`dispatchAssign`)~~ 는 2026-10-18 영웅 배치 삭제로 걷었다 — 산출은 `dispatchSettle`(base_expedition §3-3)
     resource_tier: A(true),
+    // 연구소에 들어갈 수 있는 영웅 수 — 연구소 랭크마다 +1(`state.limitsOf` 의 `labHeroes` · 기본값 `lab_hero_base` · 2026-11-30 · R615 · PLAN_lab_seats D3)
+    lab_heroes: A(true),
     // 더하기 — 준비 중
     make_kinds: A(false), shop_layers: A(false),
     // ~~동시 탐험 `explore_slots`~~ — 2026-11-26 걷음(R590 D14 — 탐험은 편성마다 한 판 · 원정과 합쳐 `limitsOf.expeditions`) · 탐험 지역은 장이 연다(ADR-0537)라 `explore_regions` 는 읽는 자리가 없다

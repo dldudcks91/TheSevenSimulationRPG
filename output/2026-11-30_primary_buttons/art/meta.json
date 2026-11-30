@@ -1,0 +1,20 @@
+{
+ "b_worn_red_thin": {
+  "slice": 12,
+  "width": 6,
+  "outset": 1,
+  "w": 76,
+  "h": 76
+ },
+ "c_iron_rim": {
+  "slice": 8,
+  "width": 4,
+  "outset": 0,
+  "w": 56,
+  "h": 56
+ },
+ "c_lacquer": {
+  "w": 96,
+  "h": 48
+ }
+}

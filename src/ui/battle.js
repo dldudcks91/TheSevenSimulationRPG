@@ -45,7 +45,7 @@ import * as M from './mock.js';
 import { D, SYS, monsterName, monsterFace, stageName, stageBgOf, chapterOf, skillInfo, potionInfo, shrineInfo, pickJosa, skillShowsLv } from './data.js';
 import { t, L, has } from './i18n.js';
 import { DEV_HOST } from './env.js';
-import { bindTipNode, hideTip, heroTipCard, monsterTipCard, skillTipCard, skillLineHtml, potionTipCard, withLive, refreshTip, reanchorTip, headingHelp } from './tip.js';
+import { bindTipNode, hideTip, heroTipCard, monsterTipCard, skillTipCard, potionTipCard, withLive, refreshTip, reanchorTip, headingHelp } from './tip.js';
 import { paceAt, paceStep, paceCfg, actorOf, groupEnd, isSkillAct, isSkillOnly, RISE_MS, PEAK_MS } from './pace.js';   // 박자 — 세움이 언제 · 얼마나 서나. 앱 시계와 같은 걸음이다 (ADR-0654)
 import { fxPreloadSkills, fxHit, fxReflect, fxBlast, fxMiss, fxDown, fxHeal, fxBuff, fxCharge, fxChargeShot, fxAppear, fxArriveMark, fxArrive, fxRoundClear, SPEED_K, lungeFxOn } from './fx.js';   // 관전 연출 = 스킬 이펙트 + 기본 공격 이펙트 + 피격 반응 + 공격 시 흔들림(넷 다 기본 On) — 넷 다 `⚙` 판의 설정 탭이 따로 켜고 끈다 · 사건을 적용한 뒤에 부른다 (SCREEN_DESIGN §4-2 「연출」 · ADR-0409 · ADR-0410 · ADR-0413 · ADR-0414 · ADR-0468 · ADR-0501)
 
@@ -385,13 +385,20 @@ export function mountBattle(container, opts) {
 
     const dom = buildDom(state, stage, stageId, opts.shrine ?? null, !!opts.buffsOf, opts);
     container.appendChild(dom);
-    if (opts.combatLessons) {
+    if (opts.combatLessons) {   // 첫 원정 안내 (ADR-1453) — 진행은 런 핸들의 것을 그대로 쓴다(다시 열어도 이어 간다)
         state.lesson = opts.combatLessons;
         state.lessonBox = document.createElement('aside');
-        state.lessonBox.className = 'battle-lesson';
+        state.lessonBox.className = 'mission-coach battle-lesson';
         state.lessonBox.setAttribute('role', 'status');
         state.lessonBox.hidden = true;
-        dom.querySelector('.arena').append(state.lessonBox);
+        const arena = dom.querySelector('.arena');
+        arena.append(state.lessonBox);
+        // 선 장면은 [다음] 이나 아레나 아무 곳 누름으로 넘긴다 — 캡처라서 카드 · 버튼의 누름보다 먼저 받고, 넘긴 누름은 거기서 끝난다
+        arena.addEventListener('click', e => {
+            if (!passLesson(state)) return;
+            e.stopPropagation();
+            paintLesson(state);
+        }, true);
     }
     bindControls(state, container, opts);
     bindPotionTips(state, container);   // 첫 프레임의 칸도 카드를 든다 — 다시 칠할 때는 `paintPotion` 이 건다
@@ -425,6 +432,7 @@ export function mountBattle(container, opts) {
         clearInterval(state.timer); state.timer = null;
         for (const id of state.timeouts) clearTimeout(id);
         clearTimeout(state.wake);
+        passLesson(state);   // 선 안내는 본 것으로 치고 박자를 푼다 — 안 풀면 앱 시계가 이 원정을 멈춘 채 민다 (ADR-1453)
         // wall · auto (ADR-0102) — 앱 시계가 이 자리에서 이어 민다: 마지막으로 시각을 민 실제 시각 · 결과 띠가 다음 런을 세던 중이었나
         return { t: state.t, speed: state.speed, running: state.running, tab: state.tab, logf: state.logf, dmgf: state.dmgf, wall: state.wall, auto: state.auto };
     };
@@ -934,7 +942,8 @@ function syncOffRise(state, root, opts) {
 /** 세움이 풀리는 순간에 깨운다 — 눈금(TICK)을 기다리지 않는다. 늦게 깨도 박자는 안 틀린다(걸음이 흐른 시간을 그대로 갚는다) */
 function wake(state, root, opts) {
     clearTimeout(state.wake);
-    state.wake = state.pace.phase && state.running && !state.ended ? setTimeout(() => step(state, root, opts), state.pace.hold + 1) : 0;
+    // 안내 멈춤(`lesson`)은 끝이 없다 — 누름이 푼다 · 깨울 시각을 안 건다(`setTimeout(Infinity)` 는 곧바로 불린다)
+    state.wake = state.pace.phase && Number.isFinite(state.pace.hold) && state.running && !state.ended ? setTimeout(() => step(state, root, opts), state.pace.hold + 1) : 0;
 }
 
 /* 신단 카드 [2026-09-29 사용자 지시 · SCREEN_DESIGN §4-2 「신단」 · ADR-0449] — 이긴 칸 뒤 적 진영에 몬스터 카드와 **같은 틀**로 선다.
@@ -1067,7 +1076,7 @@ function renderUnits(state, root) {
             fxArrive(state, u);   // 서는 중인 적 — 불러내기로 다시 지어도 지난 만큼에서 이어 간다 (ADR-0948 · ADR-0951)
         }
     }
-    if (state.lesson) paintBattleLesson(state);
+    if (state.lesson) paintLesson(state);
 }
 
 /**
@@ -1940,12 +1949,17 @@ function step(state, root, opts) {
     // 박자 (`pace.js` · ADR-0654) — 흐른 시간만큼 민다. 세움(① 올라감 · ② 타격 · 라운드 숨) 동안은 시각이 안 간다 · 앱 시계와 같은 걸음이다.
     //   앞을 내다보기 전에 `onTime` 이 엔진을 그 시각까지 민다 — 끝난 라운드를 정산하고 사건을 붙인다 (R89 · R130)
     const t0 = state.t, i0 = state.idx;
-    if (state.lesson && state.lesson.step !== 'done') tickBattleLesson(state, gap);
-    const left = paceStep(state.pace, opts.result.timeline, gap, paceOf(state.speed), s => opts.onTime?.(s, state.speed));
+    // 첫 원정 안내 — 보이는 재생기만 멈춤 판정을 넘긴다(앱 시계는 안 넘겨 안 선다 · ADR-1453)
+    const cfg = paceOf(state.speed);
+    if (lessonLive(state)) cfg.lessonStop = lessonStopOf(state, opts.result.timeline);
+    const shown = state.lesson && `${state.lesson.step}|${!!state.lesson.held}`;
+    const left = paceStep(state.pace, opts.result.timeline, gap, cfg, s => opts.onTime?.(s, state.speed));
     // 박자가 `end` 에 닿은 순간 — 다음 런 · 챕터보스 재등장이 이 실제 시각에서 센다(결과 띠가 그 답을 읽으므로 적용보다 먼저)
     if (state.pace.done && !state.doneSent) { state.doneSent = true; opts.onDone?.(at - left); }
     state.t = state.pace.t;
     drain(state, root, opts);
+    if (state.lesson && shown !== `${state.lesson.step}|${!!state.lesson.held}`) paintLesson(state);   // 장면이 바뀐 걸음만
+    else if (state.lessonPlace && !state.lessonBox.hidden) placeLesson(state.lessonBox, ...state.lessonPlace);
     syncOffRise(state, root, opts);   // Focus Off — 다가오는 행동의 카드를 미리 올리고 지난 행동의 카드를 내린다
     wake(state, root, opts);
     if (state.t === t0 && state.idx === i0) return;   // 선 채 — 그릴 것이 없다(② 동안 행동한 카드의 게이지가 꽉 찬 채 남는다)
@@ -1970,114 +1984,140 @@ function drain(state, root, opts) {
     fxRoundClear(state, root);      // 라운드 숨 동안 적 줄을 비운다 — 다음 `round` 가 새 카드를 지은 뒤 같은 걸음에 걷힌다 (ADR-0948)
 }
 
-// 관전 중 실제로 읽은 시간만 센다. 편성을 열었다 돌아와도 같은 단계와 남은 시간이 이어진다.
-const lessonMs = { cooldown: 6500, magic: 4500, magicReady: 5500 };
-function setBattleLesson(state, step, cast = null) {
-    let duration = lessonMs[step] ?? 0;
-    if (step === 'magicReady' && magicLessonUnit(state)) duration = cast ? 3500 : 12000;
-    Object.assign(state.lesson, { step, cast, duration, remaining: duration });
-    paintBattleLesson(state);
+/* 첫 원정 안내 [2026-11-30 사용자 · SCREEN_DESIGN §4-2 「첫 원정 안내」 · ADR-1453] — 장면 넷이 **그 사건의 순간**에 선다:
+ *   `attack` 적의 첫 기본 공격(게이지가 다 차 우리 전열을 치기 **직전**에 선다 · 처음부터는 안 뜬다 — ADR-1458) → `skill` 아군 물리 영웅의 스킬 →
+ *   `charge` 마법 무기 유닛이 칸 하나를 모은 순간 → `cast` 그 유닛의 시전.
+ *   선 동안 그 카드만 밝고 카드 옆에 말풍선(1장 튜토리얼 말풍선 `.mission-coach` 와 같은 판)이 선다 — [다음] · 아레나 아무 곳이나 누르면 다음 장면을 기다린다.
+ *   멈춤은 박자의 `lesson` 세움(`pace.js`)이다 — 이 재생기가 떠 있고 보일 때만 건다 · 걷히면(탭 이동 · 숨긴 탭) 그 장면은 본 것으로 치고 푼다(원정은 안 선다).
+ *   마법 장면의 주인은 우리 마법 무기 영웅 → 없으면 적 마법 유닛. 진행(`state.lesson`)은 런 핸들이 들고 있어 관전을 다시 열어도 이어 간다 */
+const LESSON_NEXT = { attack: 'skill', skill: 'charge', charge: 'cast', cast: 'done' };
+
+/** 안내를 걸 수 있나 — 남은 장면이 있고, 이 재생기가 실제로 보인다 */
+function lessonLive(state) {
+    return !!state.lesson && state.lesson.step !== 'done' && !state.ended && !document.hidden && !!state.lessonBox?.parentElement?.offsetWidth;
 }
 
-function tickBattleLesson(state, gap) {
-    const note = state.lesson;
-    if (document.hidden || !state.lessonBox.parentElement.offsetWidth) return;
-    if (note.step === 'attack' && (state.pace.openingGauge || state.pace.phase === 'opening')) return;
-    note.remaining -= gap;
-    if (note.remaining <= 0) {
-        const next = { attack: 'cooldown', cooldown: 'magic', magic: 'magicReady', magicReady: 'done' };
-        setBattleLesson(state, next[note.step]);
-    } else if (state.lessonExample) paintChargeExample(state);
+/** 사건 자리 `j` 의 유닛 — 박자는 적용보다 먼저 내다보므로 아직 안 선 라운드 · 불러내기의 적은 타임라인에서 찾는다(적 키는 라운드마다 다시 쓴다) */
+function lessonUnitAt(state, tl, key, j) {
+    const ours = state.party.find(u => u.key === key);
+    if (ours) return ours;
+    for (let k = j; k >= 0; k--) {
+        const ev = tl[k], list = ev.e === 'round' ? ev.enemies : ev.e === 'call' ? ev.units : null;
+        const hit = list?.find(e => e.key === key);
+        if (hit) return hit;
+        if (ev.e === 'round') break;
+    }
+    return state.units.get(key) ?? null;
 }
 
-function magicLessonUnit(state) {
-    return [...state.party, ...state.enemies].find(u => u.hp > 0 && u.noBasic);
+/** 마법 장면의 주인인가 — 우리 마법 무기 영웅(살아 있으면) → 없으면 적 마법 유닛 · 시전 장면은 칸 장면의 그 유닛이 살아 있으면 그 유닛만 */
+function lessonMage(state, tl, key, j) {
+    if (!lessonUnitAt(state, tl, key, j)?.noBasic) return false;
+    const ours = state.party.some(u => u.hp > 0 && u.noBasic);
+    if (ours && !state.party.some(u => u.key === key)) return false;
+    const seen = state.lesson.step === 'cast' && state.lesson.mage && state.units.get(state.lesson.mage);
+    return !seen || seen.hp <= 0 || seen.key === key;
 }
 
-function lessonSkillSlot(unit, now) {
-    const slots = cdSlots(unit);
-    const usable = s => s?.cd > 0 && Number.isFinite(s.readyAt);
-    const cooling = slots.findIndex(s => usable(s) && s.readyAt > now);
-    return cooling >= 0 ? cooling : slots.findIndex(usable);
+/** 박자에 넘기는 멈춤 판정 — 참이면 그 행동을 적용한 채 · `'before'` 면 적용하기 직전에 선다(`pace.js` 「lesson」). 선 사건을 `held` 에 받아 둔다 */
+function lessonStopOf(state, tl) {
+    return (ev, j) => {
+        const note = state.lesson;
+        if (note.held) return false;
+        let hit = false;
+        if (note.step === 'attack') hit = ev.openingBasic ? 'before' : false;   // 공격이 나가기 직전 — 게이지가 꽉 찬 채 선다 (ADR-1458)
+        else if (note.step === 'skill') hit = ev.e === 'skill' && !ev.trigger && state.party.some(u => u.key === ev.u && !u.noBasic);
+        else if (note.step === 'charge') hit = ev.e === 'charge' && lessonMage(state, tl, ev.u, j);
+        else if (note.step === 'cast') hit = ev.e === 'skill' && !ev.trigger && lessonMage(state, tl, ev.u, j);
+        if (hit) note.held = { step: note.step, ev };
+        return hit;
+    };
 }
 
-// 실제 시전 게이지가 없는 편성에서는 같은 칸 그림으로 두 칸이 차고 하나가 소모되는 예시를 보여준다.
-function paintChargeExample(state) {
-    const { step, remaining, duration } = state.lesson;
-    const full = Math.min(2, chargeMax());
-    const elapsed = duration - remaining;
-    const amount = step === 'magic' ? full * clamp01(elapsed / 3500) : full - (elapsed >= 1500 ? 1 : 0);
-    state.lessonExample.querySelectorAll('.act-fill').forEach((fill, i) => {
-        fill.style.transform = `scaleX(${clamp01(amount - i)})`;
-    });
+/** 선 장면을 본 것으로 치고 다음 장면으로 — [다음] · 아레나 누름 · 재생기가 걷힐 때. 박자의 멈춤을 푼다 */
+function passLesson(state) {
+    const note = state.lesson, held = note?.held;
+    if (!held) return false;
+    if (held.step === 'charge') note.mage = held.ev.u;
+    note.step = LESSON_NEXT[held.step];
+    note.held = null;
+    if (state.pace.phase === 'lesson') state.pace.hold = 0;
+    return true;
 }
 
-function paintBattleLesson(state) {
-    if (state.catchUp) return;
-    for (const node of state.lessonMarks ?? []) node.classList.remove('lesson-mark');
+/** 말풍선 자리 — 밝은 카드 옆(오른쪽 → 왼쪽 → 아래 → 위) 중 아레나 안에 들고 밝은 카드를 안 가리는 쪽. 한 장 좌표(배율을 되돌린 px) */
+function placeLesson(box, anchor, lit) {
+    const arena = box.parentElement, a = arena.getBoundingClientRect(), k = a.width / arena.offsetWidth || 1;
+    const rect = n => { const r = n.getBoundingClientRect(); return { x: (r.left - a.left) / k, y: (r.top - a.top) / k, w: r.width / k, h: r.height / k }; };
+    const r = rect(anchor), W = arena.offsetWidth, H = arena.offsetHeight, bw = box.offsetWidth, bh = box.offsetHeight, gap = 12, edge = 8;
+    const fitX = v => Math.min(Math.max(v, edge), W - bw - edge), fitY = v => Math.min(Math.max(v, edge), H - bh - edge);
+    const spots = [
+        [r.x + r.w + gap, fitY(r.y + r.h / 2 - bh / 2)],
+        [r.x - gap - bw, fitY(r.y + r.h / 2 - bh / 2)],
+        [fitX(r.x + r.w / 2 - bw / 2), r.y + r.h + gap],
+        [fitX(r.x + r.w / 2 - bw / 2), r.y - gap - bh],
+    ];
+    const inside = ([x, y]) => x >= edge && y >= edge && x + bw <= W - edge && y + bh <= H - edge;
+    const lits = lit.map(rect);
+    const clear = ([x, y]) => lits.every(o => x + bw <= o.x || o.x + o.w <= x || y + bh <= o.y || o.y + o.h <= y);
+    const [x, y] = spots.find(s => inside(s) && clear(s)) ?? spots.find(inside) ?? spots[0];
+    Object.assign(box.style, { left: `${x}px`, top: `${y}px` });
+}
+
+/** 장면을 그린다 — 카드를 다시 지을 때(`renderUnits`)도 부른다(밝힘 · 테두리는 카드 노드에 붙는다) */
+function paintLesson(state) {
+    const note = state.lesson, box = state.lessonBox;
+    if (!note || !box || state.catchUp) return;
+    for (const n of state.lessonMarks ?? []) n.classList.remove('lesson-mark', 'lesson-lit');
     state.lessonMarks = [];
-    const box = state.lessonBox;
-    const { step } = state.lesson;
-    let cast = state.lesson.cast;
-    const mage = (step === 'magic' || step === 'magicReady') && magicLessonUnit(state);
-    if (step === 'magicReady' && (mage?.key !== cast?.actor || (mage?.side === 'enemy' && state.round !== cast?.round))) cast = null;
-    state.lessonExample = null;
-    box.dataset.step = step;
-    box.hidden = step === 'done' || state.ended;
-    box.parentElement.classList.toggle('lesson-dim', !box.hidden && step === 'attack');
+    state.lessonPlace = null;
+    const held = note.held, ev = held?.ev;
+    const scene = held ? held.step : null;   // 선 장면만 그린다 — 첫 게이지가 차는 동안은 안 뜬다 (ADR-1458)
+    const arena = box.parentElement;
+    box.hidden = !scene;
+    box.classList.toggle('held', !!held);
+    arena.classList.toggle('lesson-dim', !!scene);
     box.replaceChildren();
-    if (box.hidden) return;
-    const heading = document.createElement('strong');
-    heading.textContent = t(step === 'cooldown' && cast?.magic ? 'bt.lesson.cooldownMagic' : 'bt.lesson.' + step);
-    box.append(heading);
-    const marks = [];
-    if (step === 'attack') {
-        const opener = state.round === 1 && state.units.get(state.openingActor);
-        const actor = opener && !opener.noBasic ? opener : [...state.party, ...state.enemies].find(u => u.hp > 0 && !u.noBasic);
-        marks.push(actor?.node?.querySelector('.act-row'));
-        if (state.round === 1 && state.openingTarget) marks.push(state.units.get(state.openingTarget)?.node);
-        box.append(t('bt.lesson.front'));
-    } else if (step === 'magic' || step === 'magicReady') {
-        if (mage) {
-            marks.push(mage.node?.querySelector('.act-row'));
-            if (step === 'magicReady' && !cast) {
-                marks.push(mage.node?.querySelectorAll('.cd-slot')[lessonSkillSlot(mage, state.t)]);
-            }
-        } else {
-            const sample = document.createElement('div');
-            sample.className = 'lesson-example';
-            sample.textContent = t('bt.lesson.example');
-            state.lessonExample = document.createElement('div');
-            state.lessonExample.className = 'act-row segs';
-            state.lessonExample.innerHTML = actSegs();
-            sample.append(state.lessonExample);
-            box.append(sample);
-            paintChargeExample(state);
-        }
-    } else if (!cast) {
-        const unit = state.party.find(u => u.hp > 0 && lessonSkillSlot(u, state.t) >= 0);
-        if (unit) marks.push(unit.node?.querySelectorAll('.cd-slot')[lessonSkillSlot(unit, state.t)]);
+    if (!scene) return;
+    const U = key => state.units.get(key);
+    let anchor, head, lines, lit = [], marks = [];
+    if (scene === 'attack') {   // 치기 직전 — 꽉 찬 게이지와 맞을 우리 전열을 짚는다
+        anchor = U(ev.a);
+        lit = [anchor, U(ev.d)]; marks = [anchor?.node?.querySelector('.act-row'), U(ev.d)?.node];
+        head = t('bt.basicAttack'); lines = [t('bt.lesson.gauge'), t('bt.lesson.front')];
+    } else if (scene === 'charge') {
+        anchor = U(ev.u);
+        lit = [anchor]; marks = [anchor?.node?.querySelector('.act-row')];
+        head = t('bt.lesson.magic'); lines = [t('bt.lesson.charge')];
+    } else {   // skill · cast — 쓴 스킬의 칸 · 대상 · 이름
+        const c = held.cast;
+        anchor = U(ev.u);
+        lit = [anchor, ...(c?.targets ?? []).map(x => U(x.key))];
+        marks = [c && c.slot >= 0 ? anchor?.node?.querySelectorAll('.cd-slot')[c.slot] : null];
+        head = c ? L(c.skill.name) : t('bt.logh.skill');
+        lines = [t(scene === 'skill' ? 'bt.lesson.skill' : 'bt.lesson.cast')];   // 규칙 한 줄 — 그 스킬의 효과는 칸 툴팁의 몫 (ADR-1460)
     }
-    if (cast) {
-        const actor = state.units.get(cast.actor);
-        if (actor && (actor.side === 'party' || state.round === cast.round) && cdSlots(actor)[cast.slot]?.id === cast.skill.id) {
-            marks.push(actor.node?.querySelectorAll('.cd-slot')[cast.slot]);
-        }
-        const detail = document.createElement('div');
-        detail.className = 'lesson-skill';
-        const targets = cast.targets.map(x => L(x.name));
-        detail.textContent = L(cast.skill.name) + (targets.length ? ' → ' + targets.join(', ') : '');
-        const effect = document.createElement('span');
-        effect.innerHTML = skillLineHtml(cast.skill, cast.context, ' ');
-        box.append(detail, effect);
-        for (const x of cast.targets) {
-            if (x.side === 'party' || state.round === cast.round) marks.push(state.units.get(x.key)?.node);
-        }
+    const b = document.createElement('b');
+    b.textContent = head;
+    box.append(b);
+    for (const line of lines) {
+        const p = document.createElement('div');
+        p.innerHTML = line;
+        box.append(p);
     }
-    for (const node of marks.filter(Boolean)) {
-        node.classList.add('lesson-mark');
-        state.lessonMarks.push(node);
+    if (held) {
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.className = 'btn sm lesson-next';
+        next.textContent = t('bt.lesson.next');
+        box.append(next);
     }
+    const litNodes = lit.map(u => u?.node).filter(Boolean);
+    for (const n of litNodes) n.classList.add('lesson-lit');
+    for (const n of marks.filter(Boolean)) n.classList.add('lesson-mark');
+    state.lessonMarks = [...litNodes, ...marks.filter(Boolean)];
+    // 카드가 떠오르는 중(라운드 등장 연출)이면 자리가 바뀐다 — 재생기 걸음마다 다시 맞춘다(`step`)
+    if (anchor?.node) { state.lessonPlace = [anchor.node, litNodes]; placeLesson(box, ...state.lessonPlace); }
 }
 
 function skillLessonTargets(state, timeline, cast) {
@@ -2139,15 +2179,11 @@ const enemyEntry = (e, at) => ({
 
 function apply(state, root, opts, ev) {
     const U = k => state.units.get(k);
-    if (ev.openingBasic && state.lesson?.step === 'attack') {
-        state.openingActor = ev.a;
-        state.openingTarget = ev.d;
-        paintBattleLesson(state);
-    }
+    // 첫 공격이 안내 없이 지나갔다(보이지 않던 재생 · 되감기) — 그 장면은 건너뛰고 다음 장면을 기다린다 (ADR-1453)
+    if (ev.openingBasic && state.lesson?.step === 'attack' && state.lesson.held?.ev !== ev) state.lesson.step = 'skill';
     switch (ev.e) {
         case 'round': {
             state.round = ev.n;
-            if (ev.openingActor) state.openingActor = ev.openingActor;
             for (const e of state.enemies) state.units.delete(e.key);
             state.enemies = ev.enemies.map(e => enemyEntry(e, ev.t));
             for (const e of state.enemies) state.units.set(e.key, e);
@@ -2206,15 +2242,10 @@ function apply(state, root, opts, ev) {
                 // 장비 발동은 제 차례 · 시전 칸을 쓰지 않는다. 같은 스킬을 배웠어도 그 칸의 쿨은 이어진다.
                 if (!ev.trigger) { markActed(u, ev.t); chargeTo(u, ev.ch, ev.t, false); }
                 const skill = castSkill(state, u, ev);
-                const note = state.lesson;
-                if (note && note.step !== 'done' && skill && !ev.trigger && !state.catchUp && !document.hidden && state.lessonBox.parentElement.offsetWidth) {
-                    const first = (note.step === 'attack' || (note.step === 'cooldown' && !note.cast)) && u.side === 'party';
-                    const magic = note.step === 'magicReady' && !note.cast && u === magicLessonUnit(state);
-                    if (first || magic) {
-                        const cast = { actor: u.key, magic: u.noBasic, skill, slot: cdSlots(u).indexOf(skill), context: unitSkillCtx(u, state.combatOf),
-                            round: state.round, targets: skillLessonTargets(state, opts.result.timeline, ev) };
-                        setBattleLesson(state, first ? 'cooldown' : 'magicReady', cast);
-                    }
+                // 첫 원정 안내가 이 시전에 섰다 — 쓴 칸 · 대상 · 이름을 받아 둔다 (ADR-1453 · ADR-1460)
+                const held = state.lesson?.held;
+                if (held?.ev === ev && skill) {
+                    held.cast = { skill, slot: cdSlots(u).indexOf(skill), targets: skillLessonTargets(state, opts.result.timeline, ev) };
                 }
                 if (!ev.trigger) { u.skillT = ev.t; u.skillS = ev.s; u.skillN = 0; }
             }   // 이어지는 기본 공격은 베기를 안 띄운다 (ADR-0564) · 그 스킬의 타격 순번은 0 부터 (ADR-0778)
@@ -2223,12 +2254,6 @@ function apply(state, root, opts, ev) {
             break;
         }
         case 'chan': {    // 정신 집중의 한 방 (R318 · ADR-0720) — 남은 방으로 게이지를 다시 맞추고 칸이 한 번 튄다(계속 닳기는 방이 잦아 칸은 안 튄다) · 타격은 뒤따르는 hit 가 그린다 · 로그 줄은 없다
-            // 모으기는 시전 뒤 실제로 쏘는 순간에야 대상이 정해진다.
-            const note = state.lesson?.cast;
-            if (note && !state.catchUp && !note.targets.length && note.skill.id === ev.s && note.actor === ev.u && note.round === state.round) {
-                note.targets = skillLessonTargets(state, opts.result.timeline, ev);
-                if (note.targets.length) paintBattleLesson(state);
-            }
             const u = U(ev.u);
             if (u?.chan) { markActed(u, ev.t); Object.assign(u.chan, { left: ev.left, at: ev.t }); if (!u.chan.iv) castSkill(state, u, ev); }
             // 모으기의 쏘는 방 — 기운이 걷히고 번쩍이며 카드가 앞으로 튄다 (ADR-1252 · ADR-1255) · 뒤따르는 hit 가 대상의 타격을 그린다
@@ -2371,7 +2396,6 @@ function apply(state, root, opts, ev) {
             const u = U(ev.u);
             if (!u) break;
             u.hp = 0;
-            if (u.noBasic && (state.lesson?.step === 'magic' || state.lesson?.step === 'magicReady')) paintBattleLesson(state);
             u.shield = null;
             refreshUnit(state, u);
             const enemy = u.side === 'enemy';
@@ -2593,7 +2617,7 @@ function apply(state, root, opts, ev) {
         }
         case 'end': {
             state.ended = true;
-            if (state.lesson) setBattleLesson(state, 'done');
+            if (state.lesson) { state.lesson.step = 'done'; state.lesson.held = null; paintLesson(state); }   // 못 본 장면은 다음 런에 안 이어 간다 (ADR-1453)
             clearInterval(state.timer);
             levelCheck(state, root);   // 마지막 라운드의 레벨업 — 런이 닫혀 `refit` 이 없다 (ADR-0435)
             // 결투는 스테이지가 아니다 — 끝 줄은 결과 띠의 판정 그대로(승리 · 패배 · 무승부) [2026-10-15 · PLAN_user_review 2-5] · 무한의 탑 단판도 같다(ADR-1294)

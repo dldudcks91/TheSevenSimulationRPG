@@ -22,7 +22,7 @@
 
 /**
  * @param {object} data
- *   cards        — tactic_card.csv 파싱 행 (`card_id,tag,starter,rule,p1,p2,p3,description_kr` — **카드는 죄종이 없다** · 2026-11-28 · R608) — **행 순서가 굴림 순서**다 (드랍 카드 · 층 AI 팀 카드)
+ *   cards        — tactic_card.csv 파싱 행 (`card_id,tag,enabled,starter,start_tpl,rule,p1,p2,p3,description_kr` — **카드는 죄종이 없다** · 2026-11-28 · R608 · `enabled` 0 = 규칙이 안 선다 · `start_tpl` = 시작 카드의 진형 · 2026-11-30) — **행 순서가 굴림 순서**다 (드랍 카드 · 층 AI 팀 카드)
  *   slotCount    — 칸 수 (balance.csv:tactic_slot_count) — 칸 번호 `'1'` ~ `'n'`
  *   options      — tactic_option.csv 파싱 행 (1행 = 옵션 종류 하나 = 죄종 + 효과 + 능력치 + 기준값 + 배수 몫 + 리더 몫) — **표 전체가 옵션 줄의 풀**(어느 카드든 같다 · 행의 죄종은 그 줄의 죄종 점수 몫만 정한다 · R608)
  *   sins         — 죄종 id 목록 (어휘 · 판 데이터의 순서)
@@ -210,8 +210,12 @@ export function createTacticSystem(data) {
         if (cardById[id]) bad('card_id 가 두 번 나온다');
         const tag = row.tag;
         if (!TAGS.includes(tag)) bad(`tag '${tag}' — 어휘는 ${TAGS.join('/')}`);
+        // 켜짐 — 1 = 카드 규칙이 전투에 선다 · 0 = 기획 중(규칙만 안 선다 — 드랍 · 장착 · 옵션 줄은 그대로 · `rulesOf` 가 거른다 · 2026-11-30)
+        if (row.enabled !== 0 && row.enabled !== 1) bad(`enabled '${row.enabled}' — 1 또는 0`);
         const starter = dash(row.starter);
         if (starter !== null && !SLOTS.includes(String(starter))) bad(`starter '${row.starter}' — 칸 번호 ${SLOTS.join('/')} 또는 -`);
+        // 시작 카드 — 새 게임 때 편성 1 진형(formation_template.csv:tpl_id)이 이것이면 이 카드 일반 한 장을 가방에 (2026-11-30) · 진형 id 가 있는지는 state.js 가 본다(진형 표를 거기서 받는다)
+        const startTpl = dash(row.start_tpl);
         const kinds = RULE_PARAMS[row.rule];
         if (!kinds) bad(`rule '${row.rule}' — 어휘는 ${RULES.join('/')}`);
         // 같은 규칙이 한쪽에 두 번 오지 않는다 — 같은 카드는 한 편성에 한 장이라 표에서 한 번이면 충분하다 (PLAN §2 · PLAN_tactic_tags D3)
@@ -225,17 +229,22 @@ export function createTacticSystem(data) {
             if (kind === 'sec' && !(typeof v === 'number' && v > 0)) bad(`p${k + 1} '${v}' — 초는 0 보다 크다`);
             if (kind === 'frac' && !(typeof v === 'number' && v > 0 && v <= 1)) bad(`p${k + 1} '${v}' — 몫은 0 초과 1 이하`);
         });
-        const card = { id, tag, starter: starter === null ? null : String(starter), rule: row.rule, p1: ps[0], p2: ps[1], p3: ps[2] };
+        const card = { id, tag, enabled: row.enabled === 1, starter: starter === null ? null : String(starter), startTpl: startTpl === null ? null : String(startTpl), rule: row.rule, p1: ps[0], p2: ps[1], p3: ps[2] };
         cards.push(card);
         cardById[id] = card;
     }
-    // 첫 카드 — 칸마다 정확히 한 장(칸이 처음 열릴 때 일반 한 장 · PLAN_tactic_tags D5)
+    // 첫 카드 — 칸 2 · 3 은 정확히 한 장(칸이 처음 열릴 때 일반 한 장 · PLAN_tactic_tags D5) · **칸 1 은 없다 — 시작 카드(`start_tpl`)가 그 자리**(새 게임 때 준다 · 2026-11-30)
     for (const s of SLOTS) {
-        const n = cards.filter(c => c.starter === s).length;
-        if (n !== 1) throw new Error(`tactic: 칸 ${s} 의 첫 카드가 ${n} 장 — 정확히 한 장 (tactic_card.csv:starter)`);
+        const n = cards.filter(c => c.starter === s).length, want = s === SLOTS[0] ? 0 : 1;
+        if (n !== want) throw new Error(`tactic: 칸 ${s} 의 첫 카드가 ${n} 장 — ${want} 장 (tactic_card.csv:starter${want ? '' : ' · 칸 1 은 시작 카드 start_tpl 이 대신한다'})`);
     }
-    if (new Set(cards.filter(c => c.starter !== null).map(c => c.tag)).size !== SLOTS.length)
+    const starterCards = cards.filter(c => c.starter !== null);
+    if (new Set(starterCards.map(c => c.tag)).size !== starterCards.length)
         throw new Error('tactic: 첫 카드들은 함께 장착할 수 있도록 태그가 달라야 한다');
+    // 시작 카드 — 진형마다 많아야 한 장
+    for (const c of cards)
+        if (c.startTpl !== null && cards.some(o => o !== c && o.startTpl === c.startTpl))
+            throw new Error(`tactic: 시작 진형 '${c.startTpl}' 의 시작 카드가 두 장 이상 (tactic_card.csv:start_tpl)`);
     const copyCard = c => (c ? { ...c } : null);
 
     /* ── 줄 ── */
@@ -451,8 +460,8 @@ export function createTacticSystem(data) {
         const by = blockOf(cardId, others);
         return by === null ? null : by === cardId ? 'sameCard' : 'sameTag';
     };
-    /** 전투 계약 `Rule[]` (INTERFACE §2-6 · PLAN §6) — 준 순서대로 · 모르는 카드는 뺀다 · 수치 `-` 는 null */
-    const rulesOf = cardIds => (cardIds ?? []).map(id => cardById[id]).filter(Boolean)
+    /** 전투 계약 `Rule[]` (INTERFACE §2-6 · PLAN §6) — 준 순서대로 · 모르는 카드 · **꺼진 카드(`enabled` 0 — 기획 중 · 2026-11-30)는 뺀다** · 수치 `-` 는 null */
+    const rulesOf = cardIds => (cardIds ?? []).map(id => cardById[id]).filter(c => c?.enabled)
         .map(c => ({ card: c.id, rule: c.rule, p1: c.p1, p2: c.p2, p3: c.p3 }));
 
     return {
@@ -462,6 +471,8 @@ export function createTacticSystem(data) {
         cards: cards.map(copyCard), cardById: id => copyCard(cardById[id]),
         tags: TAGS.slice(),
         starterOf: slot => cards.find(c => c.starter === slot)?.id ?? null,
+        // 시작 카드 — 진형 id(`formation_template.csv:tpl_id`)의 카드 id · 없으면 null (2026-11-30)
+        startOf: tpl => (tpl === null || tpl === undefined ? null : cards.find(c => c.startTpl === String(tpl))?.id ?? null),
         blockOf, blockWhy,
         families: families.map(f => ({ ...f })), familyIds, sinList: SINS.slice(),
         poolOf: sin => (poolBySin[sin] ?? []).slice(),

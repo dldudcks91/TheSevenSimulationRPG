@@ -48,11 +48,11 @@
  *   ⚠ 설명창 재료(`previewOf`)는 아직 **첫 줄**(`effects[0]`)만 읽는다 — 줄마다 문장은 SCREEN_DESIGN §2 먼저(`/ui`)
  *
  * **스킬 계수 — 능력치가 스킬을 민다** (skill_design §13 확정 2026-09-10 · DEV_PLAN R72):
- *   `skill_effect.csv` 의 스케일링 슬롯 셋(`scaleN_field`·`scaleN_attr`·`scaleN_coef` — **하는 일 줄마다** · 2026-09-22)이 「어느 항을 · 어느 능력치가 · 1당 얼마」를 든다.
+ *   `skill_effect.csv` 의 스케일링 슬롯 셋(`scaleN_field`·`scaleN_attr`·`scaleN_coef` — **하는 일 줄마다** · 2026-09-22)이 「어느 항을 · 어느 능력치가」를 든다 — `coef` 칸은 안 읽는다(2026-11-30 R622).
  *   계산은 `scaleDef` **한 곳**이다 — 전투(skill_runtime · battle 의 오오라)와 설명창(`previewOf`)이 같은 함수를 읽어 둘이 갈릴 자리가 없다.
- *   · `mult_pct` 는 배율에 더하지 않는다 — `flat` 으로 따로 내고 `공격력 × 배율` 에 더한다 (battle_design §9-2 「곱이 아니라 합」)
- *   · 나머지는 값의 **크기**에 더하고 부호를 지킨다 · 타수는 버림 · 슬롯이 민 감쇠는 [balance.csv:skill_decay_cap_pct] 에서 멈춘다
- *   ⚠ 계수는 전부 0 이다 — 축만 정했고 크기는 밸런스 몫이라, 지금은 `scaleDef` 가 원값을 그대로 돌려준다 (§13-3)
+ *   · `mult_pct` 는 그 능력치의 데미지 계수(`formula.statCoef`)를 곱한다 (battle_design §9-2 · 2026-09-18)
+ *   · 나머지 칸은 그 능력치의 스킬 효과 계수(`formula.skillAttrCoef` — 1점당 [balance.csv:skill_attr_step_pct] 복리)를 값의 **크기**에 곱하고 부호를 지킨다 · 타수는 버림 ·
+ *     키운 감쇠는 [balance.csv:skill_decay_cap_pct] 에서 멈춘다 (2026-11-30 R622)
  */
 
 import { ELEMENTS } from './hero.js';
@@ -60,7 +60,7 @@ import { createFormula, FIXED_DMG } from './formula.js';
 import { cooldownSec } from './skill_runtime.js';
 import { enhanceSkillLine, skillTagBonus } from './skill_tags.js';
 import {
-    CASTS, CAST_IDS, EVENT_IDS, EFFECT_TYPES, TARGETS, ATTACK_TARGETS, HIT_DECAY, PICK_TARGETS, EFFECT_STATS, CONDITIONS, CONDITION_IDS, AILMENTS, AILMENT_IDS,
+    CASTS, CAST_IDS, EVENT_IDS, EFFECT_TYPES, TARGETS, ATTACK_TARGETS, HIT_DECAY, PICK_TARGETS, EFFECTS, EFFECT_STATS, CONDITIONS, CONDITION_IDS, AILMENTS, AILMENT_IDS,
 } from './skill_effects.js';
 
 /** 준비·만료 판정 허용 오차 — 틱 누산(0.1 씩 더한 t)이 `readyAt` 을 미세하게 밑도는 것을 막는다 (INTERFACE §5-3) */
@@ -886,11 +886,12 @@ export function createSkillSystem(data) {
      *     회복은 `마법 공격력 × 배율 × statMult` · 소환은 `시전자 최대 HP × 배율 × statMult` 가 된다 [2026-09-18 · battle_design §9-2 —
      *     ~~`flat` 으로 더한다(곱이 아니라 합 · 09-10)~~ 폐기]. 슬롯의 `coef` 칸은 안 읽는다 — 계수 모양은 전역 하나다. 복리라 0 이 안 된다.
      *     **몬스터도 같다** [2026-09-22 — 보류 해제]
-     *   · `hits` — 버림(정수 타수). 공격은 1 아래로 안 내려간다
-     *   · `effect_value`·`duration_sec`·확률·배수 — **크기에 더하고 부호를 지킨다.** 음수 디버프(페니턴스·바인드)가 슬롯에 밀려 약해지면 안 된다
-     *   · `decay_pct` — 슬롯이 민 몫만 [balance.csv:skill_decay_cap_pct] 에서 멈춘다. CSV 원값은 로드 검증(100 미만)이 따로 본다
-     * **순수** — rng 0 · 입력을 바꾸지 않는다. 몬스터·소환처럼 능력치가 없으면(`stats` null) 합이 전부 0 이라 원값 그대로다.
-     * ⚠ 계수가 지금 전부 0 이라 결과는 언제나 원값이다 — 축만 정했고 크기는 밸런스 몫이다 (§13-3)
+     *   · 그 밖 칸 — 그 슬롯 능력치마다 **스킬 효과 계수**(`formula.skillAttrCoef` — 1점당 [balance.csv:skill_attr_step_pct] 복리)를 곱한다 [2026-11-30 · R622 —
+     *     ~~능력치 × `coef` 를 더한다~~(09-10) 대체 · `coef` 칸은 안 읽는다]:
+     *   · `hits` — 곱한 뒤 버림(정수 타수). 공격은 1 아래로 안 내려간다 (타수 슬롯은 데이터에 없다 — 사용자 「타수는 안 민다」)
+     *   · `effect_value`·`duration_sec`·확률·배수 — 레벨 몫까지 얹은 크기에 곱하고 **부호를 지킨다.** 음수 디버프(페니턴스·바인드)는 크기가 커진다
+     *   · `decay_pct` — 키운 몫만 [balance.csv:skill_decay_cap_pct] 에서 멈춘다. CSV 원값은 로드 검증(100 미만)이 따로 본다
+     * **순수** — rng 0 · 입력을 바꾸지 않는다. 소환처럼 능력치가 없으면(`stats` null) 계수가 전부 1 이라 원값 그대로다. 기준 능력치(attr_dmg_pivot)도 원값 그대로다
      * @param def 스킬 정의 · @param stats 기본 능력치 `{str, agi, int, vit, luck, ldr, cha}` 또는 null
      */
     function scaleDef(def, stats, skillTags = null) {
@@ -900,21 +901,21 @@ export function createSkillSystem(data) {
 
     /** 줄 하나를 민다 — `scaleDef` 의 본체. `stats` 가 null 이면 원값 그대로의 시전 단위다(설명창의 `raw`) */
     function scaleLine(def, e, stats) {
-        const sum = {};
+        // 칸마다 능력치 계수의 곱 — 슬롯의 `coef` 칸은 어느 칸도 안 읽는다(계수 모양은 전역 둘 · 2026-11-30 R622)
+        const mul = {};
         let statMult = 1;
         for (const s of e.scales ?? []) {
-            // 데미지 슬롯은 더하지 않고 그 능력치의 계수를 곱한다 (2026-09-18) — 능력치를 모르면 1
-            if (s.field === 'mult_pct') {
-                if (stats) statMult *= F.statCoef(stats[s.attr]);
-                continue;
-            }
-            sum[s.field] = (sum[s.field] ?? 0) + (stats?.[s.attr] ?? 0) * s.coef;
+            if (!stats) continue;   // 능력치를 모르면(소환 · 설명창의 `raw`) 계수 1 — 원값 그대로
+            // 데미지 슬롯은 그 능력치의 데미지 계수를 곱한다 (2026-09-18)
+            if (s.field === 'mult_pct') { statMult *= F.statCoef(stats[s.attr]); continue; }
+            // 그 밖 칸(지속 · 효과 값 · 감쇠 · 확률 · 배수 · 타수)은 스킬 효과 계수를 곱한다 — 기준 능력치에서 1 · 1점당 [balance.csv:skill_attr_step_pct] 복리 (R622 — ~~능력치 × 계수를 더한다~~ 09-10)
+            mul[s.field] = (mul[s.field] ?? 1) * F.skillAttrCoef(stats[s.attr]);
         }
-        // 크기에 더하고 부호 유지 — raw 0 은 + 쪽이다. 스킬 레벨이 얹은 몫(`lvAdd` — `resolve` · R216)도 같은 자리에 더한다
-        const addOf = field => (sum[field] ?? 0) + (e.lvAdd?.[field] ?? 0);
-        const grow = (raw, field) => (raw < 0 ? -(-raw + addOf(field)) : raw + addOf(field));
-        const hits = Math.floor(e.hits + (sum.hits ?? 0));
-        const decayAdd = sum.decay_pct ?? 0;
+        const k = field => mul[field] ?? 1;
+        // 크기에 레벨 몫(`lvAdd` — `resolve` · R216)을 얹고 능력치 계수를 곱한다 · 부호 유지 — 음수 디버프는 크기가 커진다(raw 0 은 + 쪽)
+        const grow = (raw, field) => { const a = e.lvAdd?.[field] ?? 0; return (raw < 0 ? -(-raw + a) : raw + a) * k(field); };
+        const hits = Math.floor(e.hits * k('hits'));
+        const decayK = k('decay_pct');
         // 거는 걸린 효과 — 값 · 시간은 **이 줄의 슬롯**이 민다(S5). 창의 열쇠는 걸린 효과 id(`status`)다
         const st = e.status === null ? null : statuses[e.status];
         const sv = st ? { stat: st.stat, value: grow(st.value, 'effect_value'), dur: grow(st.dur, 'duration_sec'), element: st.element, roundEnd: st.roundEnd, ailment: st.ailment } : null;
@@ -929,8 +930,8 @@ export function createSkillSystem(data) {
             // 그 줄의 대상 — 줄 `target`, `-` 면 스킬 것 (2026-09-24 · R151)
             target: lineTarget(def, e),
             hits: e.effect === 'hit' ? Math.max(1, hits) : hits,
-            // 원값보다 낮아지지는 않는다 — 상한은 **슬롯이 민 몫**에만 건다 (원값이 상한보다 큰 CSV 가 와도 조용히 깎이지 않게)
-            decay: decayAdd > 0 ? Math.max(e.decay, Math.min(e.decay + decayAdd, B.skill_decay_cap_pct)) : e.decay,
+            // 상한은 **슬롯이 키운 몫**에만 건다 — 원값이 상한보다 큰 CSV 가 와도 조용히 깎이지 않게 · 능력치가 기준 아래면 원값보다 작아진다(다른 칸과 같다)
+            decay: decayK > 1 ? Math.max(e.decay, Math.min(e.decay * decayK, B.skill_decay_cap_pct)) : e.decay * decayK,
             procChance: grow(e.procChance ?? 0, 'proc_chance_pct'),
             procMult: grow(e.procMult ?? 0, 'proc_mult_pct'),
             statMult,
@@ -995,7 +996,7 @@ export function createSkillSystem(data) {
             parts.amount = { value: amount, basis, pct: line.mult, terms, base: known ? { min: ends[0], max: ends[1] } : null, tagMult,
                 statMult: terms.length > 0 && stats === null ? null : eff.statMult, attrs };
         }
-        // 슬롯이 미는 나머지 항 — 그 항에 슬롯이 하나라도 있을 때만 키가 선다(coef 0 인 항도 terms 에 든다)
+        // 슬롯이 미는 나머지 항 — 그 항에 슬롯이 하나라도 있을 때만 키가 선다(`terms` = 그 항을 곱하는 능력치 · `coef` 는 CSV 칸 그대로라 계산에 안 쓴다 · R622)
         for (const [field, key] of Object.entries(SCALE_FIELDS)) {
             if (field === 'mult_pct') continue;               // 배율 항은 위 `parts.amount` 가 든다
             const terms = termsOf(field);
@@ -1031,6 +1032,24 @@ export function createSkillSystem(data) {
     };
 
     /**
+     * 그 스킬의 수치를 **실제로 미는** 능력치 — 줄 순 · 같은 능력치는 한 번 [2026-11-30 · ADR-1468 · INTERFACE §2-8]. 스킬 설명창 능력치 칩이 읽는다.
+     *   ① 데미지 · 회복 · HP 슬롯(`mult_pct`) — 배율이 있는 줄이면 그 능력치의 계수(`formula.statCoef`)를 곱한다(`scaleLine`)
+     *   ② 나머지 슬롯 — 그 능력치의 스킬 효과 계수(`formula.skillAttrCoef`)를 곱한다 — 1점당 비율([balance.csv:skill_attr_step_pct])이 0 이 아닐 때 (R622)
+     *   ③ 줄이 거는 걸린 효과의 장치가 시전자 능력치 계수를 곱하면 그 능력치(`EFFECTS[stat].attr` — battle.js 의 그 자리가 같은 칸을 읽는다)
+     *   전직 노드 변형만 여는 계수(응징 벼락 · 라그나로크 베기 …)는 안 든다 — 스킬 자체의 것만
+     */
+    const liveAttrs = def => {
+        if (!def) return [];
+        const out = [];
+        const add = a => { if (a && !out.includes(a)) out.push(a); };
+        for (const e of def.effects) {
+            for (const s of e.scales ?? []) if (s.field === 'mult_pct' ? e.mult > 0 : B.skill_attr_step_pct !== 0) add(s.attr);
+            add(e.status ? EFFECTS[statuses[e.status]?.stat]?.attr : null);
+        }
+        return out;
+    };
+
+    /**
      * 목걸이 발동 스킬의 **간격 초** [2026-09-21 · R127 · item_design §1 「목걸이 베이스 옵션」] — `n초마다` 발동의 초 = 그 스킬 쿨타임 × 굴린 배수(`item.proc.v`).
      * 0.1초 단위로 자른다(`battle.js:r1` — 타임라인 시각과 같은 눈금 · 결정론 상수 — INTERFACE §5-3). 스킬을 모르면 null. ⚠ 발동은 전투에 아직 안 걸린다 — 이 값은 설명에만 쓰인다
      */
@@ -1048,5 +1067,5 @@ export function createSkillSystem(data) {
         return !!d && d.ownerKind !== 'monster' && !d.effects.some(e => e.effect === 'call');
     };
 
-    return { tails, commons, commonValue, ROW_SLOTS, defs, list, statuses, activesFor, resolve, castable, pickReady, tagsOf, equipFit, fitsWeapon, scaleDef, previewOf, procIntervalSec, bookable, TAGS, DERIVED_TAGS, MAX_TAGS, EPS };
+    return { tails, commons, commonValue, ROW_SLOTS, defs, list, statuses, activesFor, resolve, castable, pickReady, tagsOf, equipFit, fitsWeapon, scaleDef, previewOf, liveAttrs, procIntervalSec, bookable, TAGS, DERIVED_TAGS, MAX_TAGS, EPS };
 }

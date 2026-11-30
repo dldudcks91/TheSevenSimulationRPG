@@ -1,0 +1,666 @@
+{
+ "results": [
+  {
+   "check": "nores_ko: seat rows fit one line in each row card",
+   "ok": true,
+   "detail": "[{\"group\": \"res\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 4, \"size\": [72, 72], \"start\": 518, \"room7\": 86}, {\"group\": \"tavern\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 5, \"size\": [72, 72], \"start\": 518, \"room7\": 86}, {\"group\": \"train\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 4, \"size\": [72, 72], \"start\": 518, \"room7\": 86}, {\"group\": \"lib\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 5, \"size\": [72, 72], \"start\": 518, \"room7\": 86}, {\"group\": \"forge\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 1, \"size\": [72, 72], \"start\": 518, \"room7\": 86}]"
+  },
+  {
+   "check": "nores_ko: row names not truncated",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "nores_ko: seats are 72x72",
+   "ok": true,
+   "detail": [
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ]
+   ]
+  },
+  {
+   "check": "nores_ko: seats start at the same x in every open row",
+   "ok": true,
+   "detail": [
+    518
+   ]
+  },
+  {
+   "check": "nores_ko: room for 7 seats on one line in every row card",
+   "ok": true,
+   "detail": [
+    [
+     "res",
+     86
+    ],
+    [
+     "tavern",
+     86
+    ],
+    [
+     "train",
+     86
+    ],
+    [
+     "lib",
+     86
+    ],
+    [
+     "forge",
+     86
+    ]
+   ]
+  },
+  {
+   "check": "nores_ko: rows = five buildings",
+   "ok": true,
+   "detail": [
+    "res",
+    "tavern",
+    "train",
+    "lib",
+    "forge"
+   ]
+  },
+  {
+   "check": "nores_ko: no node circles / selected-node panel / research button",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "check": "nores_ko: no \"undefined\" / \"NaN\" text on screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "nores_ko: right panel = picked line (Library) with output",
+   "ok": true,
+   "detail": [
+    "도서관?",
+    true
+   ]
+  },
+  {
+   "check": "nores_ko: five rows without vertical scroll",
+   "ok": true,
+   "detail": [
+    595,
+    595
+   ]
+  },
+  {
+   "check": "nores_ko: no horizontal page scroll",
+   "ok": true,
+   "detail": [
+    1600,
+    1600
+   ]
+  },
+  {
+   "check": "nores_en: seat rows fit one line in each row card",
+   "ok": true,
+   "detail": "[{\"group\": \"res\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 4, \"size\": [72, 72], \"start\": 518, \"room7\": 86}, {\"group\": \"tavern\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 5, \"size\": [72, 72], \"start\": 518, \"room7\": 86}, {\"group\": \"train\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 4, \"size\": [72, 72], \"start\": 518, \"room7\": 86}, {\"group\": \"lib\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 5, \"size\": [72, 72], \"start\": 518, \"room7\": 86}, {\"group\": \"forge\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 1, \"size\": [72, 72], \"start\": 518, \"room7\": 86}]"
+  },
+  {
+   "check": "nores_en: row names not truncated",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "nores_en: seats are 72x72",
+   "ok": true,
+   "detail": [
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ]
+   ]
+  },
+  {
+   "check": "nores_en: seats start at the same x in every open row",
+   "ok": true,
+   "detail": [
+    518
+   ]
+  },
+  {
+   "check": "nores_en: room for 7 seats on one line in every row card",
+   "ok": true,
+   "detail": [
+    [
+     "res",
+     86
+    ],
+    [
+     "tavern",
+     86
+    ],
+    [
+     "train",
+     86
+    ],
+    [
+     "lib",
+     86
+    ],
+    [
+     "forge",
+     86
+    ]
+   ]
+  },
+  {
+   "check": "nores_en: rows = five buildings",
+   "ok": true,
+   "detail": [
+    "res",
+    "tavern",
+    "train",
+    "lib",
+    "forge"
+   ]
+  },
+  {
+   "check": "nores_en: no node circles / selected-node panel / research button",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "check": "nores_en: no \"undefined\" / \"NaN\" text on screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "nores_en: right panel = picked line (Library) with output",
+   "ok": true,
+   "detail": [
+    "Library?",
+    true
+   ]
+  },
+  {
+   "check": "nores_en: five rows without vertical scroll",
+   "ok": true,
+   "detail": [
+    595,
+    595
+   ]
+  },
+  {
+   "check": "nores_en: no horizontal page scroll",
+   "ok": true,
+   "detail": [
+    1600,
+    1600
+   ]
+  },
+  {
+   "check": "nores_ko_d2min: seat rows fit one line in each row card",
+   "ok": true,
+   "detail": "[{\"group\": \"res\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 4, \"size\": [72, 72], \"start\": 518, \"room7\": 97}, {\"group\": \"tavern\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 5, \"size\": [72, 72], \"start\": 518, \"room7\": 97}, {\"group\": \"train\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 4, \"size\": [72, 72], \"start\": 518, \"room7\": 97}, {\"group\": \"lib\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 5, \"size\": [72, 72], \"start\": 518, \"room7\": 97}, {\"group\": \"forge\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 1, \"size\": [72, 72], \"start\": 518, \"room7\": 97}]"
+  },
+  {
+   "check": "nores_ko_d2min: row names not truncated",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "nores_ko_d2min: seats are 72x72",
+   "ok": true,
+   "detail": [
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ]
+   ]
+  },
+  {
+   "check": "nores_ko_d2min: seats start at the same x in every open row",
+   "ok": true,
+   "detail": [
+    518
+   ]
+  },
+  {
+   "check": "nores_ko_d2min: room for 7 seats on one line in every row card",
+   "ok": true,
+   "detail": [
+    [
+     "res",
+     97
+    ],
+    [
+     "tavern",
+     97
+    ],
+    [
+     "train",
+     97
+    ],
+    [
+     "lib",
+     97
+    ],
+    [
+     "forge",
+     97
+    ]
+   ]
+  },
+  {
+   "check": "nores_ko_d2min: rows = five buildings",
+   "ok": true,
+   "detail": [
+    "res",
+    "tavern",
+    "train",
+    "lib",
+    "forge"
+   ]
+  },
+  {
+   "check": "nores_ko_d2min: no node circles / selected-node panel / research button",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "check": "nores_ko_d2min: no \"undefined\" / \"NaN\" text on screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "nores_ko_d2min: right panel = picked line (Library) with output",
+   "ok": true,
+   "detail": [
+    "도서관?",
+    true
+   ]
+  },
+  {
+   "check": "nores_ko_d2min: five rows without vertical scroll",
+   "ok": true,
+   "detail": [
+    608,
+    608
+   ]
+  },
+  {
+   "check": "nores_ko_d2min: no horizontal page scroll",
+   "ok": true,
+   "detail": [
+    1600,
+    1600
+   ]
+  },
+  {
+   "check": "nores_en_d2min: seat rows fit one line in each row card",
+   "ok": true,
+   "detail": "[{\"group\": \"res\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 4, \"size\": [72, 72], \"start\": 518, \"room7\": 97}, {\"group\": \"tavern\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 5, \"size\": [72, 72], \"start\": 518, \"room7\": 97}, {\"group\": \"train\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 4, \"size\": [72, 72], \"start\": 518, \"room7\": 97}, {\"group\": \"lib\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 5, \"size\": [72, 72], \"start\": 518, \"room7\": 97}, {\"group\": \"forge\", \"lines\": 1, \"inside\": true, \"nameCut\": false, \"seats\": 1, \"size\": [72, 72], \"start\": 518, \"room7\": 97}]"
+  },
+  {
+   "check": "nores_en_d2min: row names not truncated",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "check": "nores_en_d2min: seats are 72x72",
+   "ok": true,
+   "detail": [
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ],
+    [
+     72,
+     72
+    ]
+   ]
+  },
+  {
+   "check": "nores_en_d2min: seats start at the same x in every open row",
+   "ok": true,
+   "detail": [
+    518
+   ]
+  },
+  {
+   "check": "nores_en_d2min: room for 7 seats on one line in every row card",
+   "ok": true,
+   "detail": [
+    [
+     "res",
+     97
+    ],
+    [
+     "tavern",
+     97
+    ],
+    [
+     "train",
+     97
+    ],
+    [
+     "lib",
+     97
+    ],
+    [
+     "forge",
+     97
+    ]
+   ]
+  },
+  {
+   "check": "nores_en_d2min: rows = five buildings",
+   "ok": true,
+   "detail": [
+    "res",
+    "tavern",
+    "train",
+    "lib",
+    "forge"
+   ]
+  },
+  {
+   "check": "nores_en_d2min: no node circles / selected-node panel / research button",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "check": "nores_en_d2min: no \"undefined\" / \"NaN\" text on screen",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "nores_en_d2min: right panel = picked line (Library) with output",
+   "ok": true,
+   "detail": [
+    "Library?",
+    true
+   ]
+  },
+  {
+   "check": "nores_en_d2min: five rows without vertical scroll",
+   "ok": true,
+   "detail": [
+    608,
+    608
+   ]
+  },
+  {
+   "check": "nores_en_d2min: no horizontal page scroll",
+   "ok": true,
+   "detail": [
+    1600,
+    1600
+   ]
+  },
+  {
+   "check": "1b. first row (res) picked on entry and the right panel is that line",
+   "ok": true,
+   "detail": [
+    [
+     "res"
+    ],
+    "자원",
+    "자원"
+   ]
+  },
+  {
+   "check": "1b. closed rows (no seats) are as tall as open rows",
+   "ok": true,
+   "detail": [
+    86,
+    86,
+    86,
+    86,
+    86
+   ]
+  },
+  {
+   "check": "setup: four heroes, none seated",
+   "ok": true,
+   "detail": [
+    "h1",
+    "h2",
+    "h3",
+    "h4"
+   ]
+  },
+  {
+   "check": "a. strip card -> empty seat seats the hero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "a. seated hero card is translucent in strip (class)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "a. computed opacity seated .5 / unseated 1",
+   "ok": true,
+   "detail": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "check": "a. strip band shows the seat name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "b. strip card -> filled seat replaces the occupant",
+   "ok": true,
+   "detail": [
+    "h2",
+    false
+   ]
+  },
+  {
+   "check": "b. pushed-out hero is opaque again",
+   "ok": true,
+   "detail": 1.0
+  },
+  {
+   "check": "c. seat face -> filled seat swaps the two heroes",
+   "ok": true,
+   "detail": [
+    [
+     "h2",
+     "h1"
+    ],
+    [
+     "h1",
+     "h2"
+    ]
+   ]
+  },
+  {
+   "check": "c2. seat face -> empty seat moves the hero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "d. seat face -> strip removes the hero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "e. seat click selects its line (tavern row picked)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "e1. seat click picks that seat line (Gambling Den panel)",
+   "ok": true,
+   "detail": [
+    "도박장",
+    "도박장"
+   ]
+  },
+  {
+   "check": "e2. row card click selects that row",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "f. no effect table / registration modal markup",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "setup: 7 heroes, 6 seated at rank 1",
+   "ok": true,
+   "detail": [
+    7,
+    1
+   ]
+  },
+  {
+   "check": "cap: dropping a 7th hero on an empty seat is refused",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "cap: flash names the next Laboratory rank",
+   "ok": true,
+   "detail": [
+    "연구소 2랭크"
+   ]
+  },
+  {
+   "check": "cap: dropping on an occupied seat still works at cap",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "locked row: Training row closed at rank 1 shows no seats",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "locked: Gambling Den seat is locked at Tavern rank 3",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "locked: drop on a locked seat changes nothing and flashes its lock line",
+   "ok": true,
+   "detail": [
+    "선술집 4랭크"
+   ]
+  },
+  {
+   "check": "setup: a hero sits in the first Search seat",
+   "ok": true,
+   "detail": "h1"
+  },
+  {
+   "check": "loss: leaving a Search seat with a running clock asks first",
+   "ok": true,
+   "detail": [
+    "아스트리드 · 수색 등록 해제수색 시계 4시간 0분 처음부터찾아 둔 힐다 잃음"
+   ]
+  },
+  {
+   "check": "loss: cancel keeps the hero seated",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "loss: moving to another seat also asks",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "loss: confirm applies the move",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "tavern: Search panel has one share per Search seat (3)",
+   "ok": true,
+   "detail": 3
+  },
+  {
+   "check": "tavern: empty + opens the Laboratory with the tavern row picked",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "no console errors / page exceptions",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": [
+  [
+   "console",
+   "dev=mg&open=0&line=lib&heroes=6&reg=res_mine,visit_1,lib_copy,lib_study_1,forge_temper&skin=now",
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ]
+ ]
+}

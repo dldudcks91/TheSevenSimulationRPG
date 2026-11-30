@@ -1,0 +1,1632 @@
+{
+ "5": {
+  "force": true,
+  "kit": {
+   "level": 5,
+   "rarityWeights": {
+    "normal": 80,
+    "magic": 18,
+    "rare": 2
+   },
+   "up": 0,
+   "skillUp": 0
+  },
+  "nTeams": 160,
+  "nFights": 51200,
+  "ms": 129520,
+  "win": {
+   "as_is": 0.337,
+   "scarecrow": 0.222,
+   "archer": 0.558,
+   "mage": 0.526
+  },
+  "vsArcher": -22.1,
+  "vsArcherSE": 1.2,
+  "vsMage": -18.8,
+  "vsScare": 11.6,
+  "archerVsScare": 33.7,
+  "share": 0.34,
+  "secMed": 17.8,
+  "timeout": 0.3,
+  "healOverPct": 67.0,
+  "healOfTakenPct": 25.7,
+  "priestDiesPct": 72.5,
+  "priestFirstDeathPct": 21.1,
+  "priestDmgPerFight": 21.0,
+  "castRate": {
+   "힐": 4.27,
+   "힐링라이트": 3.4,
+   "심판": 2.05
+  },
+  "builds": {
+   "심판": {
+    "n": 59,
+    "vsArcher": -22.3,
+    "se": 2.3,
+    "vsScare": 9.9
+   },
+   "힐": {
+    "n": 52,
+    "vsArcher": -19.9,
+    "se": 1.7,
+    "vsScare": 13.4
+   },
+   "힐링라이트": {
+    "n": 49,
+    "vsArcher": -24.1,
+    "se": 2.3,
+    "vsScare": 11.7
+   }
+  },
+  "heal": {
+   "with": {
+    "n": 101,
+    "vsArcher": -22.0
+   },
+   "without": {
+    "n": 59,
+    "vsArcher": -22.3
+   }
+  },
+  "adv": {}
+ },
+ "10": {
+  "force": true,
+  "kit": {
+   "level": 10,
+   "rarityWeights": {
+    "normal": 67.5,
+    "magic": 28,
+    "rare": 4.5
+   },
+   "up": 0,
+   "skillUp": 1
+  },
+  "nTeams": 160,
+  "nFights": 51200,
+  "ms": 125358,
+  "win": {
+   "as_is": 0.446,
+   "scarecrow": 0.193,
+   "archer": 0.622,
+   "mage": 0.594
+  },
+  "vsArcher": -17.6,
+  "vsArcherSE": 1.1,
+  "vsMage": -14.8,
+  "vsScare": 25.3,
+  "archerVsScare": 42.9,
+  "share": 0.59,
+  "secMed": 15.4,
+  "timeout": 0.2,
+  "healOverPct": 62.2,
+  "healOfTakenPct": 47.5,
+  "priestDiesPct": 62.5,
+  "priestFirstDeathPct": 28.4,
+  "priestDmgPerFight": 70.0,
+  "castRate": {
+   "힐": 4.32,
+   "힐링라이트": 3.36,
+   "심판": 2.47
+  },
+  "builds": {
+   "심판+힐링라이트": {
+    "n": 58,
+    "vsArcher": -18.0,
+    "se": 1.8,
+    "vsScare": 21.4
+   },
+   "심판+힐": {
+    "n": 54,
+    "vsArcher": -20.1,
+    "se": 1.8,
+    "vsScare": 26.1
+   },
+   "힐+힐링라이트": {
+    "n": 48,
+    "vsArcher": -14.3,
+    "se": 1.9,
+    "vsScare": 29.1
+   }
+  },
+  "heal": {
+   "with": {
+    "n": 160,
+    "vsArcher": -17.6
+   },
+   "without": {
+    "n": 0,
+    "vsArcher": null
+   }
+  },
+  "adv": {}
+ },
+ "15": {
+  "force": true,
+  "kit": {
+   "level": 15,
+   "rarityWeights": {
+    "normal": 55,
+    "magic": 38,
+    "rare": 7
+   },
+   "up": 0,
+   "skillUp": 1
+  },
+  "nTeams": 160,
+  "nFights": 51200,
+  "ms": 155688,
+  "win": {
+   "as_is": 0.438,
+   "scarecrow": 0.178,
+   "archer": 0.593,
+   "mage": 0.619
+  },
+  "vsArcher": -15.5,
+  "vsArcherSE": 1.2,
+  "vsMage": -18.1,
+  "vsScare": 26.0,
+  "archerVsScare": 41.5,
+  "share": 0.63,
+  "secMed": 15.2,
+  "timeout": 1.6,
+  "healOverPct": 70.9,
+  "healOfTakenPct": 54.0,
+  "priestDiesPct": 60.8,
+  "priestFirstDeathPct": 19.0,
+  "priestDmgPerFight": 157.0,
+  "castRate": {
+   "힐": 6.17,
+   "힐링라이트": 5.78,
+   "심판": 3.94
+  },
+  "builds": {
+   "심판+힐링라이트": {
+    "n": 60,
+    "vsArcher": -18.7,
+    "se": 2.0,
+    "vsScare": 26.2
+   },
+   "심판+힐": {
+    "n": 54,
+    "vsArcher": -11.1,
+    "se": 1.9,
+    "vsScare": 25.7
+   },
+   "힐+힐링라이트": {
+    "n": 46,
+    "vsArcher": -16.7,
+    "se": 2.2,
+    "vsScare": 26.2
+   }
+  },
+  "heal": {
+   "with": {
+    "n": 160,
+    "vsArcher": -15.5
+   },
+   "without": {
+    "n": 0,
+    "vsArcher": null
+   }
+  },
+  "adv": {}
+ },
+ "20": {
+  "force": true,
+  "kit": {
+   "level": 20,
+   "rarityWeights": {
+    "normal": 45,
+    "magic": 43,
+    "rare": 12
+   },
+   "up": 1,
+   "skillUp": 2
+  },
+  "nTeams": 160,
+  "nFights": 51200,
+  "ms": 171176,
+  "win": {
+   "as_is": 0.493,
+   "scarecrow": 0.207,
+   "archer": 0.628,
+   "mage": 0.669
+  },
+  "vsArcher": -13.5,
+  "vsArcherSE": 1.2,
+  "vsMage": -17.6,
+  "vsScare": 28.6,
+  "archerVsScare": 42.1,
+  "share": 0.68,
+  "secMed": 16.3,
+  "timeout": 1.2,
+  "healOverPct": 70.1,
+  "healOfTakenPct": 61.1,
+  "priestDiesPct": 54.6,
+  "priestFirstDeathPct": 12.6,
+  "priestDmgPerFight": 202.0,
+  "castRate": {
+   "힐": 5.98,
+   "힐링라이트": 6.14,
+   "심판": 3.47
+  },
+  "builds": {
+   "힐+힐링라이트": {
+    "n": 60,
+    "vsArcher": -11.9,
+    "se": 1.9,
+    "vsScare": 30.9
+   },
+   "심판+힐": {
+    "n": 59,
+    "vsArcher": -13.7,
+    "se": 2.0,
+    "vsScare": 27.4
+   },
+   "심판+힐링라이트": {
+    "n": 41,
+    "vsArcher": -15.7,
+    "se": 2.2,
+    "vsScare": 27.0
+   }
+  },
+  "heal": {
+   "with": {
+    "n": 160,
+    "vsArcher": -13.5
+   },
+   "without": {
+    "n": 0,
+    "vsArcher": null
+   }
+  },
+  "adv": {}
+ },
+ "25": {
+  "force": true,
+  "kit": {
+   "level": 25,
+   "rarityWeights": {
+    "normal": 35,
+    "magic": 48,
+    "rare": 17
+   },
+   "up": 1,
+   "skillUp": 2
+  },
+  "nTeams": 160,
+  "nFights": 51200,
+  "ms": 162601,
+  "win": {
+   "as_is": 0.483,
+   "scarecrow": 0.193,
+   "archer": 0.55,
+   "mage": 0.694
+  },
+  "vsArcher": -6.7,
+  "vsArcherSE": 1.3,
+  "vsMage": -21.1,
+  "vsScare": 29.0,
+  "archerVsScare": 35.7,
+  "share": 0.81,
+  "secMed": 15.5,
+  "timeout": 1.3,
+  "healOverPct": 74.0,
+  "healOfTakenPct": 60.0,
+  "priestDiesPct": 55.7,
+  "priestFirstDeathPct": 16.7,
+  "priestDmgPerFight": 317.0,
+  "castRate": {
+   "힐": 6.85,
+   "힐링라이트": 6.21,
+   "심판": 3.76
+  },
+  "builds": {
+   "심판+힐링라이트": {
+    "n": 54,
+    "vsArcher": -8.2,
+    "se": 2.2,
+    "vsScare": 27.2
+   },
+   "힐+힐링라이트": {
+    "n": 54,
+    "vsArcher": -5.4,
+    "se": 2.5,
+    "vsScare": 31.2
+   },
+   "심판+힐": {
+    "n": 52,
+    "vsArcher": -6.5,
+    "se": 2.1,
+    "vsScare": 28.5
+   }
+  },
+  "heal": {
+   "with": {
+    "n": 160,
+    "vsArcher": -6.7
+   },
+   "without": {
+    "n": 0,
+    "vsArcher": null
+   }
+  },
+  "adv": {}
+ },
+ "30": {
+  "force": true,
+  "kit": {
+   "level": 30,
+   "rarityWeights": {
+    "normal": 25,
+    "magic": 49,
+    "rare": 26
+   },
+   "up": 2,
+   "skillUp": 3
+  },
+  "nTeams": 160,
+  "nFights": 51200,
+  "ms": 190665,
+  "win": {
+   "as_is": 0.509,
+   "scarecrow": 0.244,
+   "archer": 0.564,
+   "mage": 0.676
+  },
+  "vsArcher": -5.5,
+  "vsArcherSE": 1.1,
+  "vsMage": -16.7,
+  "vsScare": 26.5,
+  "archerVsScare": 32.0,
+  "share": 0.83,
+  "secMed": 12.4,
+  "timeout": 0.4,
+  "healOverPct": 70.4,
+  "healOfTakenPct": 49.6,
+  "priestDiesPct": 53.9,
+  "priestFirstDeathPct": 24.9,
+  "priestDmgPerFight": 394.0,
+  "castRate": {
+   "pri_atonement": 1.48,
+   "pri_counter": 1.33,
+   "힐": 3.51,
+   "pri_diamondbody": 1.85,
+   "pri_endure": 1.91,
+   "pri_excommunication": 1.03,
+   "힐링라이트": 2.91,
+   "심판": 2.31,
+   "pri_punishment": 1.35,
+   "pri_purify": 1.0,
+   "pri_resurrection": 0.37,
+   "pri_sweep": 1.58
+  },
+  "builds": {
+   "힐+힐링라이트": {
+    "n": 60,
+    "vsArcher": -5.1,
+    "se": 1.9,
+    "vsScare": 26.7
+   },
+   "심판+힐": {
+    "n": 54,
+    "vsArcher": -6.1,
+    "se": 1.9,
+    "vsScare": 24.8
+   },
+   "심판+힐링라이트": {
+    "n": 46,
+    "vsArcher": -5.2,
+    "se": 1.9,
+    "vsScare": 28.4
+   }
+  },
+  "heal": {
+   "with": {
+    "n": 160,
+    "vsArcher": -5.5
+   },
+   "without": {
+    "n": 0,
+    "vsArcher": null
+   }
+  },
+  "adv": {
+   "bishop": {
+    "n": 63,
+    "vsArcher": -0.3
+   },
+   "monk": {
+    "n": 50,
+    "vsArcher": -11.9
+   },
+   "black_priest": {
+    "n": 47,
+    "vsArcher": -5.6
+   }
+  }
+ },
+ "35": {
+  "force": false,
+  "kit": {
+   "level": 35,
+   "rarityWeights": {
+    "normal": 15,
+    "magic": 50,
+    "rare": 35
+   },
+   "up": 2,
+   "skillUp": 3
+  },
+  "nTeams": 160,
+  "nFights": 51200,
+  "ms": 229146,
+  "win": {
+   "as_is": 0.442,
+   "scarecrow": 0.187,
+   "archer": 0.497,
+   "mage": 0.623
+  },
+  "vsArcher": -5.5,
+  "vsArcherSE": 1.7,
+  "vsMage": -18.1,
+  "vsScare": 25.5,
+  "archerVsScare": 31.0,
+  "share": 0.82,
+  "secMed": 13.3,
+  "timeout": 0.1,
+  "healOverPct": 67.7,
+  "healOfTakenPct": 22.5,
+  "priestDiesPct": 60.8,
+  "priestFirstDeathPct": 22.4,
+  "priestDmgPerFight": 313.0,
+  "castRate": {
+   "pri_atonement": 1.26,
+   "바인드": 1.4,
+   "pri_counter": 1.12,
+   "힐": 4.27,
+   "pri_diamondbody": 1.47,
+   "둠": 1.38,
+   "pri_endure": 1.41,
+   "pri_excommunication": 1.1,
+   "그레이스": 1.25,
+   "헤이스트": 1.33,
+   "힐링라이트": 2.46,
+   "심판": 1.65,
+   "페니턴스": 1.59,
+   "pri_punishment": 1.09,
+   "pri_purify": 1.3,
+   "프레이어": 1.38,
+   "pri_resurrection": 0.42,
+   "pri_sweep": 1.4
+  },
+  "builds": {
+   "페니턴스+프레이어": {
+    "n": 9,
+    "vsArcher": -7.6,
+    "se": 3.9,
+    "vsScare": 20.0
+   },
+   "심판+힐": {
+    "n": 8,
+    "vsArcher": 2.9,
+    "se": 7.5,
+    "vsScare": 29.8
+   },
+   "심판+페니턴스": {
+    "n": 7,
+    "vsArcher": 0.4,
+    "se": 10.1,
+    "vsScare": 28.2
+   },
+   "그레이스+헤이스트": {
+    "n": 7,
+    "vsArcher": -16.8,
+    "se": 7.3,
+    "vsScare": 22.7
+   },
+   "그레이스+심판": {
+    "n": 7,
+    "vsArcher": -13.4,
+    "se": 8.0,
+    "vsScare": 20.7
+   },
+   "둠+페니턴스": {
+    "n": 7,
+    "vsArcher": -1.2,
+    "se": 8.5,
+    "vsScare": 20.9
+   },
+   "그레이스+힐링라이트": {
+    "n": 6,
+    "vsArcher": -0.4,
+    "se": 5.6,
+    "vsScare": 32.3
+   },
+   "바인드+헤이스트": {
+    "n": 6,
+    "vsArcher": -12.5,
+    "se": 7.0,
+    "vsScare": 21.0
+   },
+   "헤이스트+힐링라이트": {
+    "n": 6,
+    "vsArcher": 5.7,
+    "se": 11.5,
+    "vsScare": 37.8
+   },
+   "바인드+페니턴스": {
+    "n": 6,
+    "vsArcher": -10.2,
+    "se": 5.0,
+    "vsScare": 26.1
+   },
+   "프레이어+헤이스트": {
+    "n": 6,
+    "vsArcher": -8.1,
+    "se": 6.1,
+    "vsScare": 9.6
+   },
+   "페니턴스+힐": {
+    "n": 6,
+    "vsArcher": 16.9,
+    "se": 11.5,
+    "vsScare": 44.6
+   },
+   "그레이스+페니턴스": {
+    "n": 6,
+    "vsArcher": -9.8,
+    "se": 6.5,
+    "vsScare": 13.3
+   },
+   "둠+심판": {
+    "n": 5,
+    "vsArcher": -1.3,
+    "se": 2.7,
+    "vsScare": 33.1
+   },
+   "바인드+프레이어": {
+    "n": 5,
+    "vsArcher": -8.3,
+    "se": 4.5,
+    "vsScare": 10.2
+   },
+   "둠+바인드": {
+    "n": 5,
+    "vsArcher": -22.3,
+    "se": 7.6,
+    "vsScare": 18.5
+   },
+   "심판+힐링라이트": {
+    "n": 5,
+    "vsArcher": -5.2,
+    "se": 13.0,
+    "vsScare": 24.0
+   },
+   "그레이스+프레이어": {
+    "n": 4,
+    "vsArcher": -10.0,
+    "se": 5.1,
+    "vsScare": 19.4
+   },
+   "심판+프레이어": {
+    "n": 4,
+    "vsArcher": -5.9,
+    "se": 9.6,
+    "vsScare": 19.1
+   },
+   "프레이어+힐": {
+    "n": 4,
+    "vsArcher": -20.0,
+    "se": 12.3,
+    "vsScare": 25.0
+   },
+   "둠+힐": {
+    "n": 4,
+    "vsArcher": 8.1,
+    "se": 14.2,
+    "vsScare": 40.0
+   },
+   "헤이스트+힐": {
+    "n": 4,
+    "vsArcher": -1.3,
+    "se": 10.8,
+    "vsScare": 44.0
+   },
+   "바인드+심판": {
+    "n": 4,
+    "vsArcher": -0.6,
+    "se": 12.0,
+    "vsScare": 24.4
+   },
+   "페니턴스+헤이스트": {
+    "n": 3,
+    "vsArcher": 4.2,
+    "se": 14.6,
+    "vsScare": 42.9
+   },
+   "둠+헤이스트": {
+    "n": 3,
+    "vsArcher": -23.3,
+    "se": 11.2,
+    "vsScare": 10.4
+   },
+   "그레이스+힐": {
+    "n": 3,
+    "vsArcher": 7.9,
+    "se": 19.8,
+    "vsScare": 40.4
+   },
+   "그레이스+바인드": {
+    "n": 3,
+    "vsArcher": -35.8,
+    "se": 14.5,
+    "vsScare": 7.1
+   },
+   "바인드+힐링라이트": {
+    "n": 3,
+    "vsArcher": 14.0,
+    "se": 12.6,
+    "vsScare": 45.2
+   },
+   "둠+힐링라이트": {
+    "n": 3,
+    "vsArcher": -7.5,
+    "se": 13.8,
+    "vsScare": 31.7
+   },
+   "프레이어+힐링라이트": {
+    "n": 3,
+    "vsArcher": 4.1,
+    "se": 14.8,
+    "vsScare": 37.5
+   },
+   "심판+헤이스트": {
+    "n": 3,
+    "vsArcher": -8.8,
+    "se": 7.6,
+    "vsScare": 25.0
+   },
+   "그레이스+둠": {
+    "n": 2,
+    "vsArcher": -8.8,
+    "se": 6.2,
+    "vsScare": 15.6
+   },
+   "둠+프레이어": {
+    "n": 1,
+    "vsArcher": -35.0,
+    "se": null,
+    "vsScare": 12.5
+   },
+   "바인드+힐": {
+    "n": 1,
+    "vsArcher": -10.0,
+    "se": null,
+    "vsScare": 11.3
+   },
+   "페니턴스+힐링라이트": {
+    "n": 1,
+    "vsArcher": -6.3,
+    "se": null,
+    "vsScare": 13.7
+   }
+  },
+  "heal": {
+   "with": {
+    "n": 57,
+    "vsArcher": 2.0
+   },
+   "without": {
+    "n": 103,
+    "vsArcher": -9.7
+   }
+  },
+  "adv": {
+   "bishop": {
+    "n": 55,
+    "vsArcher": -1.7
+   },
+   "monk": {
+    "n": 60,
+    "vsArcher": -12.7
+   },
+   "black_priest": {
+    "n": 45,
+    "vsArcher": -0.5
+   }
+  }
+ },
+ "40": {
+  "force": false,
+  "kit": {
+   "level": 40,
+   "rarityWeights": {
+    "normal": 7.5,
+    "magic": 45,
+    "rare": 47.5
+   },
+   "up": 3,
+   "skillUp": 4
+  },
+  "nTeams": 160,
+  "nFights": 51200,
+  "ms": 272298,
+  "win": {
+   "as_is": 0.502,
+   "scarecrow": 0.233,
+   "archer": 0.508,
+   "mage": 0.656
+  },
+  "vsArcher": -0.6,
+  "vsArcherSE": 1.3,
+  "vsMage": -15.5,
+  "vsScare": 26.8,
+  "archerVsScare": 27.4,
+  "share": 0.98,
+  "secMed": 13.6,
+  "timeout": 0.6,
+  "healOverPct": 78.3,
+  "healOfTakenPct": 28.0,
+  "priestDiesPct": 55.2,
+  "priestFirstDeathPct": 24.0,
+  "priestDmgPerFight": 470.0,
+  "castRate": {
+   "pri_atonement": 1.21,
+   "바인드": 1.6,
+   "pri_counter": 2.03,
+   "힐": 5.95,
+   "pri_diamondbody": 1.76,
+   "둠": 1.65,
+   "pri_endure": 2.13,
+   "pri_excommunication": 1.2,
+   "그레이스": 1.6,
+   "헤이스트": 1.61,
+   "힐링라이트": 3.36,
+   "심판": 2.38,
+   "페니턴스": 1.95,
+   "pri_punishment": 1.16,
+   "pri_purify": 1.48,
+   "프레이어": 2.02,
+   "pri_resurrection": 0.38,
+   "pri_sweep": 1.95
+  },
+  "builds": {
+   "그레이스+바인드": {
+    "n": 10,
+    "vsArcher": -0.2,
+    "se": 4.1,
+    "vsScare": 24.8
+   },
+   "심판+힐링라이트": {
+    "n": 8,
+    "vsArcher": 2.5,
+    "se": 6.3,
+    "vsScare": 25.8
+   },
+   "프레이어+힐링라이트": {
+    "n": 7,
+    "vsArcher": 4.7,
+    "se": 5.3,
+    "vsScare": 31.2
+   },
+   "둠+프레이어": {
+    "n": 6,
+    "vsArcher": -20.7,
+    "se": 6.0,
+    "vsScare": 16.3
+   },
+   "둠+페니턴스": {
+    "n": 6,
+    "vsArcher": -3.2,
+    "se": 7.5,
+    "vsScare": 25.8
+   },
+   "프레이어+헤이스트": {
+    "n": 6,
+    "vsArcher": -5.4,
+    "se": 7.9,
+    "vsScare": 21.9
+   },
+   "그레이스+힐": {
+    "n": 6,
+    "vsArcher": 11.3,
+    "se": 5.4,
+    "vsScare": 29.7
+   },
+   "둠+힐": {
+    "n": 6,
+    "vsArcher": -7.1,
+    "se": 4.8,
+    "vsScare": 26.9
+   },
+   "그레이스+페니턴스": {
+    "n": 6,
+    "vsArcher": 1.6,
+    "se": 4.1,
+    "vsScare": 24.7
+   },
+   "그레이스+힐링라이트": {
+    "n": 6,
+    "vsArcher": 4.0,
+    "se": 2.3,
+    "vsScare": 30.1
+   },
+   "심판+페니턴스": {
+    "n": 6,
+    "vsArcher": -11.4,
+    "se": 11.5,
+    "vsScare": 19.9
+   },
+   "심판+힐": {
+    "n": 5,
+    "vsArcher": 3.4,
+    "se": 1.3,
+    "vsScare": 26.4
+   },
+   "심판+프레이어": {
+    "n": 5,
+    "vsArcher": -19.5,
+    "se": 9.1,
+    "vsScare": 24.4
+   },
+   "페니턴스+헤이스트": {
+    "n": 5,
+    "vsArcher": -4.0,
+    "se": 3.5,
+    "vsScare": 28.3
+   },
+   "바인드+페니턴스": {
+    "n": 5,
+    "vsArcher": 4.3,
+    "se": 5.7,
+    "vsScare": 22.6
+   },
+   "페니턴스+프레이어": {
+    "n": 5,
+    "vsArcher": 4.5,
+    "se": 3.8,
+    "vsScare": 23.5
+   },
+   "그레이스+둠": {
+    "n": 4,
+    "vsArcher": 0.6,
+    "se": 12.9,
+    "vsScare": 27.5
+   },
+   "바인드+심판": {
+    "n": 4,
+    "vsArcher": 9.7,
+    "se": 12.5,
+    "vsScare": 35.6
+   },
+   "힐+힐링라이트": {
+    "n": 4,
+    "vsArcher": -3.4,
+    "se": 6.9,
+    "vsScare": 37.9
+   },
+   "바인드+헤이스트": {
+    "n": 4,
+    "vsArcher": -11.9,
+    "se": 7.8,
+    "vsScare": 22.5
+   },
+   "페니턴스+힐": {
+    "n": 4,
+    "vsArcher": 6.6,
+    "se": 6.2,
+    "vsScare": 56.2
+   },
+   "그레이스+프레이어": {
+    "n": 4,
+    "vsArcher": 6.2,
+    "se": 8.8,
+    "vsScare": 20.3
+   },
+   "둠+힐링라이트": {
+    "n": 4,
+    "vsArcher": -5.8,
+    "se": 3.1,
+    "vsScare": 18.3
+   },
+   "심판+헤이스트": {
+    "n": 3,
+    "vsArcher": 2.5,
+    "se": 5.1,
+    "vsScare": 30.4
+   },
+   "둠+심판": {
+    "n": 3,
+    "vsArcher": -20.4,
+    "se": 4.2,
+    "vsScare": 16.9
+   },
+   "헤이스트+힐": {
+    "n": 3,
+    "vsArcher": 8.3,
+    "se": 13.6,
+    "vsScare": 32.1
+   },
+   "바인드+힐링라이트": {
+    "n": 3,
+    "vsArcher": 11.3,
+    "se": 11.9,
+    "vsScare": 37.1
+   },
+   "바인드+힐": {
+    "n": 3,
+    "vsArcher": 10.2,
+    "se": 19.6,
+    "vsScare": 29.7
+   },
+   "둠+바인드": {
+    "n": 3,
+    "vsArcher": 1.7,
+    "se": 6.5,
+    "vsScare": 27.1
+   },
+   "둠+헤이스트": {
+    "n": 3,
+    "vsArcher": 2.9,
+    "se": 9.4,
+    "vsScare": 22.1
+   },
+   "페니턴스+힐링라이트": {
+    "n": 3,
+    "vsArcher": 2.1,
+    "se": 2.5,
+    "vsScare": 33.7
+   },
+   "그레이스+헤이스트": {
+    "n": 3,
+    "vsArcher": 2.5,
+    "se": 7.6,
+    "vsScare": 19.2
+   },
+   "헤이스트+힐링라이트": {
+    "n": 2,
+    "vsArcher": 13.1,
+    "se": 4.3,
+    "vsScare": 45.6
+   },
+   "프레이어+힐": {
+    "n": 2,
+    "vsArcher": 9.3,
+    "se": 4.3,
+    "vsScare": 27.5
+   },
+   "바인드+프레이어": {
+    "n": 2,
+    "vsArcher": -4.4,
+    "se": 11.9,
+    "vsScare": 20.0
+   },
+   "그레이스+심판": {
+    "n": 1,
+    "vsArcher": -17.5,
+    "se": null,
+    "vsScare": 16.3
+   }
+  },
+  "heal": {
+   "with": {
+    "n": 66,
+    "vsArcher": 3.8
+   },
+   "without": {
+    "n": 94,
+    "vsArcher": -3.7
+   }
+  },
+  "adv": {
+   "black_priest": {
+    "n": 50,
+    "vsArcher": 2.0
+   },
+   "monk": {
+    "n": 58,
+    "vsArcher": -5.8
+   },
+   "bishop": {
+    "n": 52,
+    "vsArcher": 2.7
+   }
+  }
+ },
+ "45": {
+  "force": false,
+  "kit": {
+   "level": 45,
+   "rarityWeights": {
+    "normal": 0,
+    "magic": 40,
+    "rare": 60
+   },
+   "up": 4,
+   "skillUp": 4
+  },
+  "nTeams": 160,
+  "nFights": 51200,
+  "ms": 217783,
+  "win": {
+   "as_is": 0.507,
+   "scarecrow": 0.258,
+   "archer": 0.507,
+   "mage": 0.652
+  },
+  "vsArcher": 0.0,
+  "vsArcherSE": 1.1,
+  "vsMage": -14.5,
+  "vsScare": 24.9,
+  "archerVsScare": 24.9,
+  "share": 1.0,
+  "secMed": 12.1,
+  "timeout": 0.2,
+  "healOverPct": 78.3,
+  "healOfTakenPct": 21.4,
+  "priestDiesPct": 55.1,
+  "priestFirstDeathPct": 28.8,
+  "priestDmgPerFight": 747.0,
+  "castRate": {
+   "pri_atonement": 1.89,
+   "바인드": 1.42,
+   "pri_counter": 1.26,
+   "힐": 2.43,
+   "pri_diamondbody": 1.34,
+   "둠": 1.42,
+   "pri_endure": 1.28,
+   "pri_excommunication": 0.89,
+   "그레이스": 1.32,
+   "헤이스트": 1.35,
+   "힐링라이트": 3.63,
+   "심판": 1.9,
+   "페니턴스": 1.36,
+   "pri_punishment": 0.98,
+   "pri_purify": 1.06,
+   "프레이어": 1.27,
+   "pri_resurrection": 0.36,
+   "pri_sweep": 1.34
+  },
+  "builds": {
+   "바인드+힐": {
+    "n": 9,
+    "vsArcher": 4.6,
+    "se": 4.4,
+    "vsScare": 27.8
+   },
+   "그레이스+바인드": {
+    "n": 9,
+    "vsArcher": 0.2,
+    "se": 3.7,
+    "vsScare": 28.8
+   },
+   "페니턴스+헤이스트": {
+    "n": 9,
+    "vsArcher": 0.8,
+    "se": 5.1,
+    "vsScare": 24.6
+   },
+   "페니턴스+힐": {
+    "n": 7,
+    "vsArcher": 6.1,
+    "se": 2.6,
+    "vsScare": 25.4
+   },
+   "그레이스+헤이스트": {
+    "n": 6,
+    "vsArcher": -2.9,
+    "se": 7.3,
+    "vsScare": 22.6
+   },
+   "바인드+헤이스트": {
+    "n": 6,
+    "vsArcher": -3.8,
+    "se": 5.5,
+    "vsScare": 20.9
+   },
+   "심판+헤이스트": {
+    "n": 6,
+    "vsArcher": -2.8,
+    "se": 3.2,
+    "vsScare": 32.7
+   },
+   "그레이스+프레이어": {
+    "n": 6,
+    "vsArcher": -2.9,
+    "se": 4.9,
+    "vsScare": 21.4
+   },
+   "심판+힐링라이트": {
+    "n": 6,
+    "vsArcher": 2.7,
+    "se": 4.2,
+    "vsScare": 31.0
+   },
+   "그레이스+둠": {
+    "n": 6,
+    "vsArcher": 0.4,
+    "se": 4.5,
+    "vsScare": 13.9
+   },
+   "둠+페니턴스": {
+    "n": 6,
+    "vsArcher": -4.6,
+    "se": 5.3,
+    "vsScare": 21.5
+   },
+   "바인드+페니턴스": {
+    "n": 6,
+    "vsArcher": 5.4,
+    "se": 6.3,
+    "vsScare": 24.0
+   },
+   "헤이스트+힐": {
+    "n": 6,
+    "vsArcher": -4.2,
+    "se": 3.3,
+    "vsScare": 21.7
+   },
+   "심판+페니턴스": {
+    "n": 5,
+    "vsArcher": 6.5,
+    "se": 7.7,
+    "vsScare": 32.2
+   },
+   "바인드+힐링라이트": {
+    "n": 5,
+    "vsArcher": 1.9,
+    "se": 3.5,
+    "vsScare": 25.9
+   },
+   "바인드+심판": {
+    "n": 5,
+    "vsArcher": 6.7,
+    "se": 6.9,
+    "vsScare": 21.6
+   },
+   "둠+힐": {
+    "n": 4,
+    "vsArcher": 10.6,
+    "se": 3.4,
+    "vsScare": 35.6
+   },
+   "그레이스+페니턴스": {
+    "n": 4,
+    "vsArcher": -3.1,
+    "se": 7.5,
+    "vsScare": 16.5
+   },
+   "그레이스+심판": {
+    "n": 4,
+    "vsArcher": 1.1,
+    "se": 9.9,
+    "vsScare": 28.7
+   },
+   "심판+프레이어": {
+    "n": 4,
+    "vsArcher": -11.9,
+    "se": 6.1,
+    "vsScare": 21.6
+   },
+   "페니턴스+프레이어": {
+    "n": 4,
+    "vsArcher": 8.7,
+    "se": 2.7,
+    "vsScare": 26.3
+   },
+   "둠+바인드": {
+    "n": 3,
+    "vsArcher": -12.9,
+    "se": 16.5,
+    "vsScare": 23.8
+   },
+   "페니턴스+힐링라이트": {
+    "n": 3,
+    "vsArcher": 7.5,
+    "se": 5.4,
+    "vsScare": 40.0
+   },
+   "둠+프레이어": {
+    "n": 3,
+    "vsArcher": -12.5,
+    "se": 14.6,
+    "vsScare": 22.1
+   },
+   "둠+심판": {
+    "n": 3,
+    "vsArcher": 1.5,
+    "se": 6.5,
+    "vsScare": 26.1
+   },
+   "둠+힐링라이트": {
+    "n": 3,
+    "vsArcher": -7.1,
+    "se": 2.5,
+    "vsScare": 32.9
+   },
+   "프레이어+헤이스트": {
+    "n": 3,
+    "vsArcher": -32.3,
+    "se": 14.0,
+    "vsScare": 11.5
+   },
+   "심판+힐": {
+    "n": 3,
+    "vsArcher": 8.6,
+    "se": 11.7,
+    "vsScare": 27.3
+   },
+   "그레이스+힐": {
+    "n": 3,
+    "vsArcher": 11.2,
+    "se": 3.1,
+    "vsScare": 29.6
+   },
+   "바인드+프레이어": {
+    "n": 3,
+    "vsArcher": -10.4,
+    "se": 0.4,
+    "vsScare": 11.2
+   },
+   "그레이스+힐링라이트": {
+    "n": 2,
+    "vsArcher": 3.4,
+    "se": 1.6,
+    "vsScare": 32.8
+   },
+   "둠+헤이스트": {
+    "n": 2,
+    "vsArcher": -7.5,
+    "se": 10.0,
+    "vsScare": 16.9
+   },
+   "힐+힐링라이트": {
+    "n": 2,
+    "vsArcher": 4.0,
+    "se": 3.4,
+    "vsScare": 24.0
+   },
+   "프레이어+힐링라이트": {
+    "n": 2,
+    "vsArcher": 1.2,
+    "se": 2.5,
+    "vsScare": 16.9
+   },
+   "프레이어+힐": {
+    "n": 1,
+    "vsArcher": 6.2,
+    "se": null,
+    "vsScare": 27.5
+   },
+   "헤이스트+힐링라이트": {
+    "n": 1,
+    "vsArcher": 20.0,
+    "se": null,
+    "vsScare": 28.8
+   }
+  },
+  "heal": {
+   "with": {
+    "n": 57,
+    "vsArcher": 4.1
+   },
+   "without": {
+    "n": 103,
+    "vsArcher": -2.2
+   }
+  },
+  "adv": {
+   "monk": {
+    "n": 47,
+    "vsArcher": -4.2
+   },
+   "black_priest": {
+    "n": 54,
+    "vsArcher": 4.9
+   },
+   "bishop": {
+    "n": 59,
+    "vsArcher": -1.1
+   }
+  }
+ },
+ "50": {
+  "force": false,
+  "kit": {
+   "level": 50,
+   "rarityWeights": {
+    "normal": 0,
+    "magic": 20,
+    "rare": 80
+   },
+   "up": 6,
+   "skillUp": 5
+  },
+  "nTeams": 160,
+  "nFights": 51200,
+  "ms": 197056,
+  "win": {
+   "as_is": 0.504,
+   "scarecrow": 0.237,
+   "archer": 0.498,
+   "mage": 0.633
+  },
+  "vsArcher": 0.6,
+  "vsArcherSE": 1.4,
+  "vsMage": -12.8,
+  "vsScare": 26.7,
+  "archerVsScare": 26.1,
+  "share": 1.02,
+  "secMed": 12.0,
+  "timeout": 0.3,
+  "healOverPct": 82.6,
+  "healOfTakenPct": 22.6,
+  "priestDiesPct": 54.6,
+  "priestFirstDeathPct": 18.9,
+  "priestDmgPerFight": 1168.0,
+  "castRate": {
+   "pri_atonement": 1.26,
+   "바인드": 1.42,
+   "pri_counter": 1.54,
+   "힐": 3.57,
+   "pri_diamondbody": 1.21,
+   "둠": 1.37,
+   "pri_endure": 1.21,
+   "pri_excommunication": 1.06,
+   "그레이스": 1.4,
+   "헤이스트": 1.42,
+   "힐링라이트": 3.37,
+   "심판": 1.91,
+   "페니턴스": 1.37,
+   "pri_punishment": 1.49,
+   "pri_purify": 0.95,
+   "프레이어": 1.41,
+   "pri_resurrection": 0.41,
+   "pri_sweep": 1.41
+  },
+  "builds": {
+   "그레이스+둠": {
+    "n": 9,
+    "vsArcher": -14.9,
+    "se": 7.7,
+    "vsScare": 15.8
+   },
+   "바인드+프레이어": {
+    "n": 8,
+    "vsArcher": 4.2,
+    "se": 6.1,
+    "vsScare": 33.0
+   },
+   "바인드+페니턴스": {
+    "n": 8,
+    "vsArcher": 4.7,
+    "se": 4.2,
+    "vsScare": 25.5
+   },
+   "둠+프레이어": {
+    "n": 7,
+    "vsArcher": -2.8,
+    "se": 5.8,
+    "vsScare": 21.6
+   },
+   "둠+헤이스트": {
+    "n": 6,
+    "vsArcher": -11.0,
+    "se": 10.2,
+    "vsScare": 16.7
+   },
+   "심판+힐": {
+    "n": 6,
+    "vsArcher": 7.5,
+    "se": 7.6,
+    "vsScare": 34.0
+   },
+   "심판+힐링라이트": {
+    "n": 6,
+    "vsArcher": 5.5,
+    "se": 5.9,
+    "vsScare": 38.6
+   },
+   "둠+심판": {
+    "n": 6,
+    "vsArcher": 5.6,
+    "se": 5.9,
+    "vsScare": 35.8
+   },
+   "페니턴스+힐": {
+    "n": 6,
+    "vsArcher": 4.9,
+    "se": 4.2,
+    "vsScare": 27.2
+   },
+   "그레이스+힐": {
+    "n": 6,
+    "vsArcher": -0.1,
+    "se": 4.9,
+    "vsScare": 23.0
+   },
+   "심판+페니턴스": {
+    "n": 6,
+    "vsArcher": 13.3,
+    "se": 4.5,
+    "vsScare": 34.8
+   },
+   "헤이스트+힐링라이트": {
+    "n": 5,
+    "vsArcher": 3.9,
+    "se": 5.2,
+    "vsScare": 26.1
+   },
+   "둠+힐링라이트": {
+    "n": 5,
+    "vsArcher": 0.9,
+    "se": 5.1,
+    "vsScare": 26.4
+   },
+   "힐+힐링라이트": {
+    "n": 5,
+    "vsArcher": 11.3,
+    "se": 8.5,
+    "vsScare": 42.0
+   },
+   "프레이어+헤이스트": {
+    "n": 5,
+    "vsArcher": -17.9,
+    "se": 8.2,
+    "vsScare": 12.1
+   },
+   "그레이스+힐링라이트": {
+    "n": 5,
+    "vsArcher": 6.0,
+    "se": 4.3,
+    "vsScare": 27.7
+   },
+   "바인드+심판": {
+    "n": 5,
+    "vsArcher": 17.5,
+    "se": 8.4,
+    "vsScare": 41.2
+   },
+   "심판+프레이어": {
+    "n": 4,
+    "vsArcher": -14.0,
+    "se": 10.2,
+    "vsScare": 15.3
+   },
+   "그레이스+페니턴스": {
+    "n": 4,
+    "vsArcher": 13.4,
+    "se": 6.6,
+    "vsScare": 29.7
+   },
+   "그레이스+프레이어": {
+    "n": 4,
+    "vsArcher": -8.8,
+    "se": 8.4,
+    "vsScare": 19.7
+   },
+   "바인드+헤이스트": {
+    "n": 4,
+    "vsArcher": -0.9,
+    "se": 6.6,
+    "vsScare": 33.1
+   },
+   "프레이어+힐링라이트": {
+    "n": 4,
+    "vsArcher": -3.0,
+    "se": 6.4,
+    "vsScare": 29.5
+   },
+   "그레이스+헤이스트": {
+    "n": 4,
+    "vsArcher": -4.4,
+    "se": 5.2,
+    "vsScare": 18.8
+   },
+   "프레이어+힐": {
+    "n": 4,
+    "vsArcher": -7.8,
+    "se": 9.2,
+    "vsScare": 21.3
+   },
+   "그레이스+심판": {
+    "n": 3,
+    "vsArcher": 4.6,
+    "se": 4.7,
+    "vsScare": 20.8
+   },
+   "헤이스트+힐": {
+    "n": 3,
+    "vsArcher": -5.0,
+    "se": 0.7,
+    "vsScare": 30.8
+   },
+   "그레이스+바인드": {
+    "n": 3,
+    "vsArcher": -14.8,
+    "se": 4.4,
+    "vsScare": 23.9
+   },
+   "페니턴스+프레이어": {
+    "n": 3,
+    "vsArcher": -18.7,
+    "se": 3.3,
+    "vsScare": 7.9
+   },
+   "페니턴스+힐링라이트": {
+    "n": 3,
+    "vsArcher": 22.9,
+    "se": 5.5,
+    "vsScare": 32.5
+   },
+   "둠+페니턴스": {
+    "n": 3,
+    "vsArcher": 9.2,
+    "se": 5.8,
+    "vsScare": 15.0
+   },
+   "둠+힐": {
+    "n": 2,
+    "vsArcher": -3.1,
+    "se": 1.9,
+    "vsScare": 23.8
+   },
+   "심판+헤이스트": {
+    "n": 2,
+    "vsArcher": -14.3,
+    "se": 8.1,
+    "vsScare": 18.1
+   },
+   "페니턴스+헤이스트": {
+    "n": 2,
+    "vsArcher": -1.3,
+    "se": 12.6,
+    "vsScare": 18.8
+   },
+   "둠+바인드": {
+    "n": 2,
+    "vsArcher": 3.8,
+    "se": 11.2,
+    "vsScare": 34.4
+   },
+   "바인드+힐": {
+    "n": 1,
+    "vsArcher": 26.3,
+    "se": null,
+    "vsScare": 60.0
+   },
+   "바인드+힐링라이트": {
+    "n": 1,
+    "vsArcher": 35.0,
+    "se": null,
+    "vsScare": 60.0
+   }
+  },
+  "heal": {
+   "with": {
+    "n": 62,
+    "vsArcher": 4.6
+   },
+   "without": {
+    "n": 98,
+    "vsArcher": -1.8
+   }
+  },
+  "adv": {
+   "bishop": {
+    "n": 55,
+    "vsArcher": 4.1
+   },
+   "black_priest": {
+    "n": 50,
+    "vsArcher": 5.1
+   },
+   "monk": {
+    "n": 55,
+    "vsArcher": -6.8
+   }
+  }
+ }
+}

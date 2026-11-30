@@ -233,8 +233,8 @@ export function createFormula(balance) {
      *   오버레벨은 계수 1 에서 멈춘다(초과 이득 없음) · 100% 는 **최종 결과에서만** 자른다 — 명중을 넘치게 쌓은 만큼 레벨 부족 · 명중 감소를 메운다.
      * `bonus` = 공격자의 **명중률**(비율 — 궁수 T1-3 · 물리 무기 옵션) · `down` = 공격자에게 걸린 **명중 감소**(비율 — 걸린 것 중 가장 센 하나를 넘긴다).
      * `evasion` = 방어자의 **회피**(비율) [2026-11-24 · R569 · §9-4] — 명중률과 **같은 괄호에서 뺀다**(1 + 명중률 − 회피 · 1:1 로 지운다).
-     *   **채우는 출처가 아직 없다** — 늘 0 이라 결과는 종전과 같다(`x − 0` 은 x 그대로).
-     *   없으면 0 이다. 마법 무기를 든 공격자는 이 함수를 안 지난다(`strike` 의 `sureHit` — 항상 맞는다)
+     *   출처 = **반지 분노 ③ 회피율**(`evade_pct` → `option_fx.evasion` → 유닛 `evasion` · 2026-11-30 R617) · 몬스터도 입은 반지로 든다.
+     *   없으면 0 이다(`x − 0` 은 x 그대로). 마법 무기를 든 공격자는 이 함수를 안 지난다(`strike` 의 `sureHit` — 항상 맞는다)
      */
     /** 레벨 계수 — 공격자가 모자란 레벨만큼 적중을 깎는다 · 하한 `hit_level_mult_min` · 오버레벨은 1. `hitChance` 의 곱 하나이고
      *  리포트의 「레벨 차 → 명중」이 같은 식을 부른다 [2026-10-14 떼어 냄 · ADR-0623 — 값은 그대로] */
@@ -252,6 +252,11 @@ export function createFormula(balance) {
      *   능력치를 모르면(수가 아니면) 1 이다
      */
     const statCoef = v => (Number.isFinite(v) ? Math.pow(1 + B.attr_dmg_step_pct, v - B.attr_dmg_pivot) : 1);
+    /**
+     * 스킬 효과 능력치 계수 [2026-11-30 · 사용자 「3%」 · R622 · skill_design §13-1] — `(1 + skill_attr_step_pct) ^ (능력치 − attr_dmg_pivot)`.
+     *   `statCoef` 와 같은 모양이고 비율만 다르다 — 스킬의 데미지 슬롯 밖 칸(지속 · 효과 값 · 감쇠 · 추가 피해 확률 · 배수 · 타수)이 쓴다(`skill.scaleDef`). 능력치를 모르면 1
+     */
+    const skillAttrCoef = v => (Number.isFinite(v) ? Math.pow(1 + B.skill_attr_step_pct, v - B.attr_dmg_pivot) : 1);
 
     /**
      * 직격 1회. rng 는 이 순서로 쓴다 — 적중 → **피해** → 치명 → (추가 피해 확률이 있는 타격만) 추가 피해.
@@ -269,7 +274,7 @@ export function createFormula(balance) {
      * @param d 방어자 {def, res:{fire,cold,lightning,poison}, resMaxBonus, resMaxEl?, dr, drFlat?, lvl} — res 는 **항상 객체**(몬스터도)
      *          `resMaxEl` = 원소별 최대 저항 증가(투구 시기 칸 — 그 타격 원소의 값만 상한에 더한다) · `drFlat` = 절대값 피해 감소(투구 플레이트 — 모든 감소 뒤에 뺀다)
      *          [2026-09-18 · item_design §1 「투구 옵션」] — 둘 다 없으면 0 이라 종전과 같다. rng 소비는 안 바뀐다
-     *          `evasion` = 회피(`hitChance` 다섯째 인자 · 2026-11-24 R569) — 채우는 출처가 없다(없으면 0)
+     *          `evasion` = 회피(`hitChance` 다섯째 인자 · 2026-11-24 R569) — 반지 분노 ③ 회피율(2026-11-30 R617) · 없으면 0
      * @param attackMulBeforeMitigation 값이 있으면 공격자 최종 배수를 적용한 감소 전 피해도 함께 돌려준다.
      */
     function strike(rng, a, d, attackMulBeforeMitigation) {
@@ -374,6 +379,6 @@ export function createFormula(balance) {
 
     return {
         roundPct, pctOption, bellRoll, growthMult, upgradeMult, upgradeSteps, weaponDamage, weaponLine, weaponMid, armorDefense, mitigation, physicalDefense, resCap, appliedResist, reductionMult,
-        hitChance, hitLevelMult, statCoef, strike, indirect, leech, effectiveCd, statBetter,
+        hitChance, hitLevelMult, statCoef, skillAttrCoef, strike, indirect, leech, effectiveCd, statBetter,
     };
 }

@@ -558,11 +558,13 @@ export const EFFECTS = {
     //   phys_to_fire 물리 → 화염 전환(원소 전환 오오라) — 값 = 바꾸는 몫 · 물리 직격을 그 몫만 화염 타격으로 나눠 따로 깎는다(battle.strikeOnce)
     //   conv_amp     전환된 화염 피해 증가(원소 전환 크기)
     //   endure       버티기 — 쓰러질 피해를 받으면 HP 를 최대 HP × 값으로 남기고 창이 닫힌다(battle.js 피해 적용)
-    ember: { state: true },
+    //   `attr` [2026-11-30 · ADR-1468 · INTERFACE §2-11] — 그 장치가 내는 피해 · 흡수량에 battle.js 가 곱하는 **시전자 능력치 계수**(`formula.statCoef`)의 능력치 —
+    //     battle.js 의 그 자리와 스킬 설명창 능력치 칩(`skill.liveAttrs`)이 같은 칸을 읽는다
+    ember: { state: true, attr: 'int' },
     //   tick_hit     창 동안의 주기 타격(히드라 · 블리자드) — 값 = 한 번의 배율 · 간격 · 대상은 battle.js `advTick` 이 스킬마다 안다
     //   strike_passive 늘 켜진 벼락(썬더 스트라이크) — 값 = 벼락 배율 · 간격 · 확률은 balance(`thunderstrike_*`)
-    tick_hit: { state: true },
-    strike_passive: { state: true },
+    tick_hit: { state: true, attr: 'int' },
+    strike_passive: { state: true, attr: 'int' },
     // 3b ~ 3e 표식 [2026-11-14 · R471 · advance_tree_draft §4 ~ §7 · INTERFACE §2-6 「전직 트리 장치」] — 전부 읽는 쪽이 battle.js 다:
     //   berserk      버서크 — 값 = 다른 액티브 스킬 타격의 데미지 % · 직격마다 HP 를 쓴다
     //   devotion · devotion_dr  헌신 — 다른 아군 직격의 값만큼 대신 받는다 · 가져온 피해 감소
@@ -581,10 +583,10 @@ export const EFFECTS = {
     //   ail_immune   정화 — 창 동안 상태이상 · 상대 편 창을 안 받는다
     //   recv_pct     버티기 — 받는 회복 +값(능력치 표 `recv`)
     berserk: { state: true }, devotion: { state: true }, devotion_dr: { state: true }, will: { state: true }, reflect_win: { state: true }, phys_conv: { state: true },
-    snipe_amp: { state: true }, reload: { state: true }, chain_splash: { state: true }, support_fire: { state: true }, counter_win: { state: true }, atone: { state: true },
+    snipe_amp: { state: true }, reload: { state: true }, chain_splash: { state: true }, support_fire: { state: true, attr: 'str' }, counter_win: { state: true, attr: 'str' }, atone: { state: true },
     crit_pct: { state: true }, crit_dmg_pct: { state: true }, lifesteal_pct: { state: true }, buff_cut: { state: true }, buff_lock: { state: true }, ail_immune: { state: true },
     recv_pct: {},
-    elem_shield: { state: true },
+    elem_shield: { state: true, attr: 'int' },
     ailment_cut: { state: true },
     phys_to_fire: { state: true },
     conv_amp: { state: true },

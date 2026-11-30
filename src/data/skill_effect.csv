@@ -13,7 +13,7 @@ war_battlecry,1,apply,-,0,0,0,0,0,-,war_battlecry,effect_value,ldr,0,duration_se
 kni_resistshield,1,apply,-,0,0,0,0,0,-,kni_resistshield,effect_value,vit,0,duration_sec,vit,0,-,-,0,duration_sec,0.5,레벨 = 지속(2026-10-29 R384 — 저항 상한에 막혀 값 레벨이 헛돈다),-,-
 kni_holyshield,1,apply,-,0,0,0,0,0,-,kni_holyshield,effect_value,vit,0,duration_sec,vit,0,-,-,0,effect_value,0.025,-,-,-
 kni_charge,1,hit,-,1,2.5,0,0.1,2,-,-,mult_pct,str,0,proc_chance_pct,luck,0,-,-,0,mult_pct,0.25,-,-,-
-kni_rush,1,hit,-,4,0.6,0,0,0,-,-,mult_pct,str,0,hits,agi,0,-,-,0,hits,0.34,-,mult_pct,0.01
+kni_rush,1,hit,-,4,0.6,0,0,0,-,-,mult_pct,str,0,-,-,0,-,-,0,hits,0.34,-,mult_pct,0.01
 kni_enchant,1,apply,-,0,0,0,0,0,-,kni_enchant,effect_value,int,0,duration_sec,vit,0,-,-,0,effect_value,0.06,-,-,-
 kni_might,1,apply,-,0,0,0,0,0,-,kni_might,effect_value,ldr,0,-,-,0,-,-,0,effect_value,0.01,-,-,-
 kni_fanaticism,1,apply,-,0,0,0,0,0,-,kni_fanaticism,effect_value,ldr,0,-,-,0,-,-,0,effect_value,0.01,-,-,-
@@ -21,7 +21,7 @@ kni_defiance,1,apply,-,0,0,0,0,0,-,kni_defiance,effect_value,ldr,0,-,-,0,-,-,0,e
 kni_sweep,1,hit,-,1,2,0,0,0,-,kni_sweep_def,mult_pct,str,0,-,-,0,-,-,0,mult_pct,0.2,맞은 전열에 방어 감소 창(2026-10-29 R384),-,-
 kni_holyfire,1,apply,-,0,0,0,0,0,-,kni_holyfire,effect_value,int,0,-,-,0,-,-,0,effect_value,0.015,-,-,-
 arc_snipe,1,hit,-,1,5.5,0,0,0,-,-,mult_pct,str,0,-,-,0,-,-,0,mult_pct,0.55,-,-,-
-arc_rapid,1,hit,-,3,0.55,0,0,0,-,-,mult_pct,str,0,hits,agi,0,-,-,0,hits,0.34,레벨 칸 둘 — 타수 Lv4 · 7 · 10 에 +1 · 한 발 배율 +1%p(2026-10-29 R383 · 러시와 같은 모양),mult_pct,0.01
+arc_rapid,1,hit,-,3,0.55,0,0,0,-,-,mult_pct,str,0,-,-,0,-,-,0,hits,0.34,레벨 칸 둘 — 타수 Lv4 · 7 · 10 에 +1 · 한 발 배율 +1%p(2026-10-29 R383 · 러시와 같은 모양),mult_pct,0.01
 arc_multishot,1,hit,-,1,1,0.5,0,0,-,-,mult_pct,str,0,-,-,0,-,-,0,mult_pct,0.1,decay = 전열이 살아 있는 동안 후열 약화(2026-10-29 R383 · HIT_DECAY enemy_all = back),-,-
 arc_guided,1,hit,-,1,1.85,0.15,0,0,-,-,mult_pct,str,0,decay_pct,agi,0,-,-,0,decay_pct,0.015,방어 깎기 겹 상한 [balance.csv:weapon_def_down_stack_max](2026-10-29 R383),-,-
 arc_pierce,1,apply,-,0,0,0,0,0,-,arc_pierce,effect_value,agi,0,duration_sec,vit,0,-,-,0,effect_value,0.05,-,-,-
@@ -33,7 +33,7 @@ mag_inferno,1,apply,-,0,0,0,0,0,-,mag_inferno,effect_value,int,0,-,-,0,-,-,0,eff
 mag_iceblast,1,hit,-,1,1.1,0,0,0,cold,freeze,mult_pct,int,0,duration_sec,cha,0,-,-,0,mult_pct,0.11,-,-,-
 mag_frostnova,1,hit,-,1,0.7,0,0,0,cold,freeze,mult_pct,int,0,duration_sec,cha,0,-,-,0,mult_pct,0.07,-,-,-
 mag_lightning,1,hit,-,1,2.5,0,0.1,2,lightning,-,mult_pct,int,0,proc_mult_pct,luck,0,-,-,0,mult_pct,0.25,-,-,-
-mag_chain,1,hit,-,1,1.3,0.3,0.1,2,lightning,-,mult_pct,int,0,decay_pct,agi,0,proc_mult_pct,luck,0,decay_pct,-0.03,-,-,-
+mag_chain,1,hit,-,1,1.3,0.3,0.1,2,lightning,-,mult_pct,int,0,-,-,0,proc_mult_pct,luck,0,decay_pct,-0.03,-,-,-
 mag_ignite,1,apply,-,0,0,0,0,0,-,mag_ignite,duration_sec,vit,0,-,-,0,-,-,0,-,-,창 동안 화염 스킬 타격 → 화상(받는 회복 감소) · 레벨은 둘째 줄(화상 걸린 적 데미지) · 2026-11-13 R471 · advance_tree_draft §2,-,-
 mag_ignite,2,apply,-,0,0,0,0,0,-,mag_ignite_amp,-,-,0,-,-,0,-,-,0,effect_value,0.01,화상 걸린 적에게 주는 데미지 — 사용자 「10%에서부터 +1%씩」 · 2026-11-13 R471 · advance_tree_draft §2,-,-
 mag_deepfreeze,1,apply,-,0,0,0,0,0,-,mag_deepfreeze,duration_sec,vit,0,-,-,0,-,-,0,-,-,① 긴 결빙(imbue),-,-
@@ -84,12 +84,12 @@ kni_retribution,2,apply,-,0,0,0,0,0,-,kni_retribution_conv,effect_value,str,0,du
 kni_condemnation,1,hit,-,1,2.2,0,0,0,-,-,mult_pct,str,0,-,-,0,-,-,0,mult_pct,0.22,기본 피해 · 크기 · 잃은 체력 몫은 battle.js(고정) · ⚠값 제안 2026-11-13 R471 · advance_tree_draft,-,-
 kni_fallingstrike,1,hit,-,1,3.6,0,0,0,lightning,-,mult_pct,str,0,-,-,0,-,-,0,mult_pct,0.36,⚠값 제안 2026-11-13 R471 · advance_tree_draft,-,-
 mag_meteor,1,hit,-,1,4.2,0,0,0,fire,-,mult_pct,int,0,-,-,0,-,-,0,mult_pct,0.42,-,-,-
-mag_ember,1,apply,-,0,0,0,0,0,-,mag_ember,effect_value,int,0,-,-,0,-,-,0,effect_value,0.12,불씨 — 크기 = 터지는 배율 · ⚠값 제안 2026-11-13 R471 · advance_tree_draft,-,-
-mag_hydra,1,apply,-,0,0,0,0,0,-,mag_hydra,effect_value,int,0,-,-,0,-,-,0,duration_sec,0.8,창 — 크기 = 지속(사용자 「히드라 크기 = 지속 그대로」) · ⚠값 제안 2026-11-13 R471 · advance_tree_draft §3,-,-
+mag_ember,1,apply,-,0,0,0,0,0,-,mag_ember,-,-,0,-,-,0,-,-,0,effect_value,0.12,불씨 — 크기 = 터지는 배율 · ⚠값 제안 2026-11-13 R471 · advance_tree_draft,-,-
+mag_hydra,1,apply,-,0,0,0,0,0,-,mag_hydra,-,-,0,-,-,0,-,-,0,duration_sec,0.8,창 — 크기 = 지속(사용자 「히드라 크기 = 지속 그대로」) · ⚠값 제안 2026-11-13 R471 · advance_tree_draft §3,-,-
 mag_frozenorb,1,hit,-,6,0.55,0,0,0,cold,-,mult_pct,int,0,-,-,0,-,-,0,mult_pct,0.055,한 방 몫 · 타수 = 방 수 · ⚠값 제안 2026-11-13 R471 · advance_tree_draft §3,-,-
-mag_blizzard,1,apply,-,0,0,0,0,0,-,mag_blizzard,effect_value,int,0,-,-,0,-,-,0,effect_value,0.05,창 — 매초 한 번의 배율 · 크기 = 데미지 · ⚠값 제안 2026-11-13 R471 · advance_tree_draft §3,-,-
-mag_frostarmor,1,apply,-,0,0,0,0,0,-,mag_frostarmor,effect_value,int,0,duration_sec,vit,0,-,-,0,effect_value,0.3,크기 = 보호막 수치(지속은 안 오른다) · ⚠값 제안 2026-11-13 R471 · advance_tree_draft,-,-
-mag_thunderstrike,1,apply,-,0,0,0,0,0,-,mag_thunderstrike,effect_value,int,0,-,-,0,-,-,0,effect_value,0.24,늘 켜짐 — 벼락 배율 · 크기 = 데미지 · ⚠값 제안 2026-11-13 R471 · advance_tree_draft §3,-,-
+mag_blizzard,1,apply,-,0,0,0,0,0,-,mag_blizzard,-,-,0,-,-,0,-,-,0,effect_value,0.05,창 — 매초 한 번의 배율 · 크기 = 데미지 · ⚠값 제안 2026-11-13 R471 · advance_tree_draft §3,-,-
+mag_frostarmor,1,apply,-,0,0,0,0,0,-,mag_frostarmor,-,-,0,duration_sec,vit,0,-,-,0,effect_value,0.3,크기 = 보호막 수치(지속은 안 오른다) · ⚠값 제안 2026-11-13 R471 · advance_tree_draft,-,-
+mag_thunderstrike,1,apply,-,0,0,0,0,0,-,mag_thunderstrike,-,-,0,-,-,0,-,-,0,effect_value,0.24,늘 켜짐 — 벼락 배율 · 크기 = 데미지 · ⚠값 제안 2026-11-13 R471 · advance_tree_draft §3,-,-
 mag_nova,1,hit,-,1,0.7,0,0.1,1.5,lightning,-,mult_pct,int,0,-,-,0,-,-,0,cool_sec,-0.7,-,-,-
 mag_thundergod,1,hit,-,1,1.4,0,0.2,2,lightning,-,mult_pct,int,0,proc_mult_pct,luck,0,-,-,0,mult_pct,0.14,벼락 한 방 · 타수는 시전 순간 쌓인 칸 수(spend) · ⚠값 제안 2026-11-13 R471 · advance_tree_draft,-,-
 arc_trueaim,1,apply,-,0,0,0,0,0,-,arc_trueaim,effect_value,agi,0,duration_sec,vit,0,-,-,0,effect_value,0.04,스나이프 데미지 % · 크기 · ⚠값 제안 2026-11-14 R471 · advance_tree_draft,-,-

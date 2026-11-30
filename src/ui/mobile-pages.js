@@ -194,8 +194,8 @@ export function mountMobilePages(main) {
         // No deck: the bottom row is already folder tabs (owned · salvage · craft) with one panel, like the forge (ADR-1326).
     } else if (tab === 'resource') {
         const grid = page.querySelector('.dp-tree-grid');
-        // Turn the desktop coordinate grid into a list of production lines.
-        // Each line keeps its own hero slots and connected research nodes.
+        // Turn the desktop grid into a list of building rows.
+        // Each row keeps its own row card and seats (no research nodes since research was removed · ADR-1478).
         if (grid) {
             const rows = new Map();
             for (const node of [...grid.children]) {
@@ -211,19 +211,9 @@ export function mountMobilePages(main) {
                 card => card.querySelector('.dp-card-n')?.textContent ?? '');
         }
         deck(page, tab, items(page, '.dp-tree, .dp-wrap > .dp-side', ['research','researchDetail']));
-        afterPick(page, '.dp-tree-cell, .dp-card', tab, 1);
-        const side = page.querySelector('.dp-wrap > .dp-side');
-        if (side?.querySelector(':scope > .dp-side-next')) {
-            const decision = document.createElement('div'); decision.className = 'mobile-research-decision';
-            for (const node of all(side, ':scope > .dp-side-h, :scope > .dp-side-next')) decision.appendChild(node);
-            side.appendChild(decision);
-            deck(side, 'research-content', [{node:decision,label:'researchAction'}, {node:side.querySelector(':scope > .dp-lvl'),label:'levels'}]);
-        } else if (side?.querySelector(':scope > .dp-side-fx')) {
-            const production = document.createElement('div'); production.className = 'mobile-research-production';
-            for (const node of all(side, ':scope > .dp-side-h, :scope > .dp-side-line')) production.appendChild(node);
-            side.appendChild(production);
-            deck(side, 'research-line-content', [{node:production,label:'production'}, {node:side.querySelector(':scope > .dp-side-fx'),label:'registration'}]);
-        }
+        // A row card picks its line (seats too, but they also drag — a seat press stays on the rows page).
+        // The right panel is always the picked line now: no research/levels split, no registration page (research removed · ADR-1478).
+        afterPick(page, '.dp-card', tab, 1);
     } else if (tab === 'endless' || tab === 'colosseum' || tab === 'arena') {
         deck(page, tab, items(page, '.arena-rail, .arena-main', ['opponent','prepare']));
         afterPick(page, '.cs-floor:not(.locked), .ar-cand', tab, 1);

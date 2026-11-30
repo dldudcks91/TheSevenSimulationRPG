@@ -86,7 +86,7 @@ import { createFormula, FIXED_DMG } from './formula.js';
 // 원소 어휘만 가져온다 — 시스템 주입이 아니다 (skill.js 와 같은 취급 · INTERFACE §1)
 import { ELEMENTS } from './hero.js';
 import { cooldownSec, createHooks, createSkillRuntime } from './skill_runtime.js';
-import { barrierPut, barrierSum, barrierTake, refreshDerived, weaponOnHit, stateOf, strongestOf, sumOf, ATTACK_TARGETS, CONDITIONS } from './skill_effects.js';
+import { barrierPut, barrierSum, barrierTake, refreshDerived, weaponOnHit, stateOf, strongestOf, sumOf, ATTACK_TARGETS, CONDITIONS, EFFECTS } from './skill_effects.js';
 // 스테이지 편성 예외 — 규칙이 코드라서 주입이 아니라 import 다 (skill_effects.js 와 같은 취급 · INTERFACE §2-13)
 import { STAGE_SPAWN_RULES, spawnRuleKey } from './spawn_rule.js';
 // 만남 줄 — 라운드 씨앗을 용도 · 몬스터 자리 · 장비 부위로 나눈다 (INTERFACE §5-1).
@@ -735,6 +735,8 @@ export function createBattleSystem(data) {
             resBase: { fire: c.res_fire, cold: c.res_cold, lightning: c.res_lightning, poison: c.res_poison },
             lvl: c.level,                            // 적중률의 레벨 — 몬스터는 스테이지 레벨 (§9-4 · R87)
             hitBonus: c.option_fx?.hitBonus ?? 0,     // 명중률 — 적중률에 (1 + 명중률)로 곱한다(궁수 T1-3 · 2026-09-22 R138 · 곱 2026-10-06 R219 · formula.hitChance). 없으면 0
+            // 회피율 — **맞는 쪽** 값(반지 분노 ③ · 2026-11-30 R617) · `formula.strike` 가 대상의 이 값을 `hitChance` 의 회피로 넘긴다(물리 공격만 — `sureHit` 은 안 굴린다). 없으면 0 · 몬스터도 입은 반지로 든다
+            evasion: c.option_fx?.evasion ?? 0,
             resMaxBonus: c.res_max_bonus, dr: c.damage_reduction, drBase: c.damage_reduction,
             // 방어구 옵션 [2026-09-18 · item_design §1 「갑옷 옵션」 · 「투구 옵션」] — 원소별 최대 저항 · 절대값 피해 감소 · 체력 회복 +%.
             //   `strike` 가 앞의 둘을 읽고(방어자) · 회복은 재생 · 회복 스킬 · 흡혈 · 물약이 읽는다. 없으면 0 — 종전과 같다 · ~~반격 확률~~ 2026-11-25 R585 걷음
@@ -743,7 +745,7 @@ export function createBattleSystem(data) {
             recv: c.option_fx?.recv ?? 0, recvBase: c.option_fx?.recv ?? 0,
             // 처치 시 체력 회복(비율 · 장갑 색욕 ① · 2026-10-21 R299 · 투구 색욕 ① 은 2026-11-26 R588 받는 체력 회복으로) — `killHeal` 이 처치마다 최대 HP × 이 값을 회복한다. 없으면 0
             killHeal: c.option_fx?.killHeal ?? 0,
-            // 물약 효과 상승(비율 · 반지 분노 ③ · 2026-10-29 R382) — `drinkPotions` 가 체력 회복 +% 와 한 괄호에 더한다. 없으면 0 — 종전과 같다
+            // 물약 효과 상승(비율 · 옛 반지 분노 ③ · 2026-10-29 R382 — 2026-11-30 R617 부터 이미 가진 반지의 줄만) — `drinkPotions` 가 체력 회복 +% 와 한 괄호에 더한다. 없으면 0 — 종전과 같다
             potionPct: c.option_fx?.potion ?? 0,
             defIgnore: c.def_ignore, resReduction: c.res_reduction,
             // 반지 · 목걸이 옵션 [2026-09-21 · R127] — 원소별 저항 무시(`strike` 가 그 타격 원소만 읽는다) · 버프 지속시간(`castBuff` 가 거는 쪽 값을 읽는다). 없으면 null · 0
@@ -814,7 +816,7 @@ export function createBattleSystem(data) {
     /* 갈아입기가 새로 받는 필드 [2026-09-14 · R89] — **전투 능력치에서 오는 것만**(위 `makeUnit` 의 필드). 전투 안에서 사는 것 —
        HP · 창 · 배리어 · 행동 예약 · 경직 끝 시각 · 스킬 칸 · 재생 누산 · 자리 · 훅 · 스킬 타격 임시 필드 — 은 여기 없고 이어진다 */
     const REFIT_FIELDS = ['hpMax', 'hpMaxBase', 'hpPerVit', 'atkMin', 'atkMax', 'atkMinBase', 'atkMaxBase', 'atkPct', 'dmgPct', 'mainMult', 'matkMin', 'matkMax', 'matkMinBase', 'matkMaxBase', 'atkType', 'noBasic', 'sureHit',
-        'def', 'defBase', 'res', 'resBase', 'lvl', 'hitBonus', 'resMaxBonus', 'resMaxEl', 'dr', 'drBase', 'drFlat', 'counter', 'recv', 'killHeal', 'defIgnore', 'resReduction',
+        'def', 'defBase', 'res', 'resBase', 'lvl', 'hitBonus', 'evasion', 'resMaxBonus', 'resMaxEl', 'dr', 'drBase', 'drFlat', 'counter', 'recv', 'killHeal', 'defIgnore', 'resReduction',
         'resReductionEl', 'buffDur', 'freezeDur', 'recvBase', 'burnDur', 'poisonDur', 'stunDur', 'ddr',
         'staggerDur', 'staggerDurCodex', 'castRefund', 'castStack', 'statusDur', 'debuffDur', 'healOut', 'potionPct',
         'bonusPct', 'crit', 'critDmg', 'ls', 'reflect', 'regen', 'regenBase', 'cdr', 'cdrBase', 'period', 'basePeriod', 'periodRaw', 'speedBase', 'periodWeapon', 'fhr',
@@ -1572,13 +1574,16 @@ export function createBattleSystem(data) {
         let roundLog = null;
         const alive = list => list.filter(u => u.hp > 0);
         let openingTurn = rules?.openingBasic ? 'basic' : null;
-        // 첫 원정은 전열 기본 공격과 아군 스킬 순으로 행동한다. 게이지와 발동 조건은 그대로 쓴다.
+        // 첫 원정은 적의 전열 기본 공격과 아군 스킬 순으로 행동한다. 게이지와 발동 조건은 그대로 쓴다.
         function openingActor(combatants) {
             let candidates;
             if (openingTurn === 'basic') {
                 candidates = combatants.filter(u => u.hp > 0 && !u.noBasic);
                 const withFront = candidates.filter(u => rt.foesOf(u).some(d => d.hp > 0 && d.rank === 0));
                 if (withFront.length) candidates = withFront;
+                // 첫 장면은 적이 우리 전열을 치는 모습이다 — 그런 적이 없을 때만 아군도 후보다 (2026-11-30 사용자 · SCREEN_DESIGN §4-2 「첫 원정 안내」 · ADR-1453)
+                const foes = candidates.filter(u => units.enemies.includes(u));
+                if (foes.length) candidates = foes;
             } else {
                 candidates = party.filter(u => u.hp > 0 && rt.pick(u, t));
             }
@@ -3170,7 +3175,7 @@ export function createBattleSystem(data) {
             const need = Math.max(1, B.ember_stacks - (tf.ember_need_less ?? 0));
             if (n < need) { d.advEmber[o.key] = n; return; }
             d.advEmber[o.key] = 0;
-            const coef = advCoef(o, 'int');
+            const coef = advCoef(o, EFFECTS.ember.attr);
             const r = advHit(o, d, w.v, 'fire', 'mag_ember', { statMult: coef });
             if (r.hit && tf.ember_burn && d.hp > 0 && (tf.ember_burn >= 1 || rng() < tf.ember_burn)) { const x = statusX('mag_ignite_burn', 'mag_ember'); if (x) rt.applyStatus(o, d, x, t); }
             if (tf.ember_spread) for (const x of foesAlive(o).filter(f => f !== d && sameRank(f, d))) {
@@ -3377,7 +3382,7 @@ export function createBattleSystem(data) {
         /** 원소 보호막을 건다(프로스트 아머 · `elem_shield` 창 — skill_runtime.applyStatus 가 부른다) — 흡수량 = 시전자 마법 데미지 중앙값 × 값 × 지능 계수 */
         function advShield(u, d, x, until) {
             const tf = tfOf(u);
-            const amt = Math.round(matkMid(u) * x.value * advCoef(u, 'int'));
+            const amt = Math.round(matkMid(u) * x.value * advCoef(u, EFFECTS.elem_shield.attr));
             d.eshield = { amt, amt0: amt, until, by: u.key, owner: u, s: x.id, phys: (tf.armor_phys ?? 0) * (tf.armor_phys_double ?? 1), refill: tf.armor_refill ?? 0, refilled: false, tf };
         }
         /**
@@ -3429,7 +3434,7 @@ export function createBattleSystem(data) {
         }
         function hydraBite(u, w, tf) {
             const heads = Math.max(1, tf.hydra_heads ?? 1);
-            const coef = advCoef(u, 'int');
+            const coef = advCoef(u, EFFECTS.tick_hit.attr);
             const pool = foesAlive(u).slice();
             u.advHydra ??= [];
             for (let h = 0; h < heads && pool.length; h++) {
@@ -3447,7 +3452,7 @@ export function createBattleSystem(data) {
             }
         }
         function blizzardTick(u, w, tf, iv) {
-            const coef = advCoef(u, 'int');
+            const coef = advCoef(u, EFFECTS.tick_hit.attr);
             if (u.advBlizW !== w) { u.advBlizW = w; if (!tf.blizzard_ramp_keep) u.advBliz = 0; }
             u.advBliz = (u.advBliz ?? 0) + 1;
             const ramp = 1 + (tf.blizzard_ramp ?? 0) * (u.advBliz - 1);
@@ -3462,7 +3467,7 @@ export function createBattleSystem(data) {
         function thunderTick(u, w, tf) {
             if (!(rng() < B.thunderstrike_chance)) return;
             let x = pickRandom(foesAlive(u));
-            const coef = advCoef(u, 'int');
+            const coef = advCoef(u, EFFECTS.strike_passive.attr);
             const max = 1 + B.thunderstrike_chain_max + (tf.ts_chain ?? 0);
             const stunned = new Set();
             for (let k = 0; k < max && x; k++) {
@@ -3771,7 +3776,7 @@ export function createBattleSystem(data) {
                     for (const x of list) {
                         if (m.hp <= 0) break;
                         if (x.hp <= 0) continue;
-                        const r = advHit(m, x, w.v * ratio * (x === a ? 1 : Math.min(1, tf.counter_row ?? 1)), 'physical', 'pri_counter', { statMult: advCoef(m, 'str') });
+                        const r = advHit(m, x, w.v * ratio * (x === a ? 1 : Math.min(1, tf.counter_row ?? 1)), 'physical', 'pri_counter', { statMult: advCoef(m, EFFECTS.counter_win.attr) });
                         if (r.hit && tf.counter_stagger && x.hp > 0) stagger(x, m, 0, tf.counter_stagger);
                     }
                 } finally { countering = false; }
@@ -3785,7 +3790,7 @@ export function createBattleSystem(data) {
                 const tf = tfOf(r);
                 if (!tf.sf_counter) continue;
                 countering = true;
-                try { for (let k = 0; k < (tf.sf_counter_two ?? 1) && a.hp > 0 && r.hp > 0; k++) advHit(r, a, w.v * tf.sf_counter, null, 'arc_supportingfire', { statMult: advCoef(r, 'str') }); }
+                try { for (let k = 0; k < (tf.sf_counter_two ?? 1) && a.hp > 0 && r.hp > 0; k++) advHit(r, a, w.v * tf.sf_counter, null, 'arc_supportingfire', { statMult: advCoef(r, EFFECTS.support_fire.attr) }); }
                 finally { countering = false; }
             }
         }
@@ -3796,7 +3801,7 @@ export function createBattleSystem(data) {
                 if (!w) continue;
                 const tf = tfOf(r);
                 if (!tf.sf_skills || !(rng() < Math.min(1, tf.sf_skills))) continue;
-                for (let k = 0; k < (tf.sf_skill_two ?? 1) && d.hp > 0 && r.hp > 0; k++) advHit(r, d, w.v, null, 'arc_supportingfire', { statMult: advCoef(r, 'str') });
+                for (let k = 0; k < (tf.sf_skill_two ?? 1) && d.hp > 0 && r.hp > 0; k++) advHit(r, d, w.v, null, 'arc_supportingfire', { statMult: advCoef(r, EFFECTS.support_fire.attr) });
             }
         }
         /** 천벌 — 대상에 걸린 디버프 · 상태이상 수(같은 상태이상은 하나) × 하나의 몫(상한) · 변형 2 = 지우고 그만큼 크게(창을 지금 닫는다 — 다음 틱 만료가 이벤트를 낸다) */
@@ -4103,7 +4108,7 @@ export function createBattleSystem(data) {
             if (lead) for (const r of alive(rt.alliesOf(u))) {
                 const w = stateOf(r, 'support_fire')?.[1];
                 if (!w) continue;
-                for (let k = 0; k < (tfOf(r).sf_two ?? 1) && lead.hp > 0 && r.hp > 0; k++) advHit(r, lead, w.v, null, 'arc_supportingfire', { statMult: advCoef(r, 'str') });
+                for (let k = 0; k < (tfOf(r).sf_two ?? 1) && lead.hp > 0 && r.hp > 0; k++) advHit(r, lead, w.v, null, 'arc_supportingfire', { statMult: advCoef(r, EFFECTS.support_fire.attr) });
             }
             if (u.advKillBasic) {
                 u.advKillBasic = false;
