@@ -1,0 +1,57 @@
+seeds 40 ch1 cleared 29
+ch1 min median 65.8 p25-p75 36.4 108.0 lvEnd 10
+progress kill: median 1448 p25 1344 p75 3344
+progress sale: median 3032 p25 2304 p75 4972
+progress kills: median 295 p25 261 p75 690
+progress drops: median 27 p25 18 p75 43
+comm: median 4700 p25 3300 p75 7200
+commN: median 4 p25 3 p75 6
+mission: median 8000 p25 8000 p75 8000
+potion: median 9000 p25 9000 p75 9000
+goldLeft: median 31285 p25 28833 p75 35986
+boss 1051 runs median 1 boss min 1.5
+time excl boss losses: min 37.3
+
+== progress per stage (first pass): runs | min | kill gold | kills | gold/kill | sale
+1011 1 2.83 93 24 3.86 132
+1012 1 2.35 89 22 4.05 166
+1013 1 2.9 123 23 5.22 232
+1021 1 1.75 86 21 4.22 66
+1022 1 1.97 93 21 4.42 166
+1023 1 2.5 123 23 5.5 232
+1031 1 1.73 95 22 4.32 132
+1032 1 1.78 98 22 4.42 166
+1033 1 2.64 137 23 5.52 330
+1041 1 2.28 98 21 4.72 198
+1042 1 2.05 105 22 4.82 66
+1043 1 2.84 134 21 6.4 132
+1051 1 1.47 106 3 34.0 166
+
+== farm after ch1 boss: per stage per run | win% | min/run | kill/run | kill/h | sale/run | sale/h | drops/run | ilvl
+1011 100% 1.47 90.8 3655 181.3 7189 1.65 1.0
+1012 100% 1.65 94.0 3426 188.2 7242 1.65 1.9
+1013 100% 1.79 122.1 4198 290.4 9760 2.25 3.5
+1021 100% 1.32 92.3 4091 155.8 6705 1.4 2.8
+1022 100% 1.43 93.4 3924 143.3 5545 1.25 3.9
+1023 100% 1.58 121.7 4594 234.5 8874 1.85 5.3
+1031 99% 1.33 94.2 4191 161.4 7172 1.45 3.8
+1032 97% 1.45 96.9 4144 148.4 6223 1.4 4.8
+1033 91% 1.78 125.3 4380 209.5 7317 1.7 6.6
+1041 100% 1.78 100.0 3416 145.7 4797 1.35 5.9
+1042 100% 1.99 102.2 3169 131.7 3593 1.3 6.9
+1043 94% 2.18 131.6 3793 246.2 6389 1.85 8.3
+1051 no runs Counter({'respawn': 29})
+farm sale per item by grade: {'normal': 66, 'magic': 166, 'rare': 416} count share {'normal': 0.657, 'magic': 0.269, 'rare': 0.073}
+
+== commission cards claimed (kind, need, gold): count
+('salvage', 4, 900) 54
+('kill', 30, 500) 46
+('elite', 6, 1000) 23
+('salvage', 2, 2700) 11
+('salvage', 3, 1800) 9
+('salvage', 1, 1800) 8
+('collect', 2, 1800) 8
+('kill', 30, 1000) 5
+('boss', 3, 1500) 3
+('kill', 30, 1500) 1
+cards per seed median 4 gold per card median 900.0

@@ -4158,6 +4158,7 @@ export default {
     "스턴 시간 감소\tStun Duration Reduction": "眩暈時間縮短",
     "물약 효과\tPotion Effect": "藥水效果",
     "명중률\tHit Bonus": "命中率",
+    "회피율\tEvasion": "閃避率",
     "최소 데미지\tMinimum Damage": "最小傷害",
     "레벨당 최대 데미지\tMaximum Damage per Level": "每級最大傷害",
     "레벨당 최소 데미지\tMinimum Damage per Level": "每級最小傷害",

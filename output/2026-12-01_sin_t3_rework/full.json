@@ -1,0 +1,287 @@
+{
+ "meta": {
+  "N": 600,
+  "TIERS": [
+   "gold",
+   "platinum",
+   "diamond",
+   "champion"
+  ],
+  "pairs": 2400,
+  "secs": 516.7,
+  "kw": 40.22,
+  "baseWin": 0.5004166666666666,
+  "tierMeta": {
+   "gold": {
+    "level": 25,
+    "hp": 456,
+    "weaponMid": 32,
+    "durP50": 22.7,
+    "slopePerAtk": 52.86
+   },
+   "platinum": {
+    "level": 35,
+    "hp": 854,
+    "weaponMid": 60,
+    "durP50": 16.8,
+    "slopePerAtk": 38.02
+   },
+   "diamond": {
+    "level": 45,
+    "hp": 1611,
+    "weaponMid": 112,
+    "durP50": 16.6,
+    "slopePerAtk": 33.73
+   },
+   "champion": {
+    "level": 50,
+    "hp": 2133,
+    "weaponMid": 146,
+    "durP50": 15.8,
+    "slopePerAtk": 36.27
+   }
+  }
+ },
+ "summary": [
+  {
+   "id": "ref_atk_0.05",
+   "eq": 5.02,
+   "se": 0.69,
+   "dWin": 2.02,
+   "byTier": {
+    "gold": 5,
+    "platinum": 5.5,
+    "diamond": 4.2,
+    "champion": 5.3
+   }
+  },
+  {
+   "id": "ref_atk_0.10",
+   "eq": 9.27,
+   "se": 0.88,
+   "dWin": 3.73,
+   "byTier": {
+    "gold": 9,
+    "platinum": 9.4,
+    "diamond": 9.9,
+    "champion": 9
+   }
+  },
+  {
+   "id": "ref_atk_0.20",
+   "eq": 20.36,
+   "se": 1.12,
+   "dWin": 8.19,
+   "byTier": {
+    "gold": 20.5,
+    "platinum": 20.2,
+    "diamond": 20.3,
+    "champion": 20.4
+   }
+  },
+  {
+   "id": "cdr_0.14",
+   "eq": 7.2,
+   "se": 0.87,
+   "dWin": 2.9,
+   "byTier": {
+    "gold": 6.9,
+    "platinum": 6.4,
+    "diamond": 7.9,
+    "champion": 7.8
+   }
+  },
+  {
+   "id": "crit_0.15",
+   "eq": 6.32,
+   "se": 0.72,
+   "dWin": 2.54,
+   "byTier": {
+    "gold": 5.8,
+    "platinum": 7,
+    "diamond": 8.2,
+    "champion": 4.6
+   }
+  },
+  {
+   "id": "cd_0.20",
+   "eq": 4.92,
+   "se": 0.68,
+   "dWin": 1.98,
+   "byTier": {
+    "gold": 3.8,
+    "platinum": 4.8,
+    "diamond": 5.9,
+    "champion": 5.7
+   }
+  },
+  {
+   "id": "pen_0.06",
+   "eq": 4.56,
+   "se": 0.63,
+   "dWin": 1.83,
+   "byTier": {
+    "gold": 3.3,
+    "platinum": 5.3,
+    "diamond": 5.9,
+    "champion": 4.4
+   }
+  },
+  {
+   "id": "pen_0.12",
+   "eq": 8.34,
+   "se": 0.82,
+   "dWin": 3.35,
+   "byTier": {
+    "gold": 7.1,
+    "platinum": 9.4,
+    "diamond": 9.4,
+    "champion": 8
+   }
+  },
+  {
+   "id": "res_0.10",
+   "eq": 6.27,
+   "se": 0.7,
+   "dWin": 2.52,
+   "byTier": {
+    "gold": 6.8,
+    "platinum": 4.6,
+    "diamond": 9.1,
+    "champion": 4.6
+   }
+  },
+  {
+   "id": "evade_0.05",
+   "eq": 3.47,
+   "se": 0.81,
+   "dWin": 1.4,
+   "byTier": {
+    "gold": 2.4,
+    "platinum": 3.7,
+    "diamond": 3.5,
+    "champion": 4.8
+   }
+  },
+  {
+   "id": "evade_0.10",
+   "eq": 8.18,
+   "se": 1.02,
+   "dWin": 3.29,
+   "byTier": {
+    "gold": 7.3,
+    "platinum": 7,
+    "diamond": 9.9,
+    "champion": 9.2
+   }
+  },
+  {
+   "id": "hp_0.075",
+   "eq": 7.56,
+   "se": 0.82,
+   "dWin": 3.04,
+   "byTier": {
+    "gold": 7.4,
+    "platinum": 3.7,
+    "diamond": 11.6,
+    "champion": 8
+   }
+  },
+  {
+   "id": "hp_0.15",
+   "eq": 15.33,
+   "se": 1.06,
+   "dWin": 6.17,
+   "byTier": {
+    "gold": 14.5,
+    "platinum": 12.5,
+    "diamond": 17.8,
+    "champion": 17.2
+   }
+  },
+  {
+   "id": "maxres_0.10",
+   "eq": 0.05,
+   "se": 0.05,
+   "dWin": 0.02,
+   "byTier": {
+    "gold": 0,
+    "platinum": 0,
+    "diamond": 0.2,
+    "champion": 0
+   }
+  },
+  {
+   "id": "dr_0.05",
+   "eq": 4.97,
+   "se": 0.73,
+   "dWin": 2,
+   "byTier": {
+    "gold": 4.9,
+    "platinum": 2.6,
+    "diamond": 9.9,
+    "champion": 3
+   }
+  },
+  {
+   "id": "drflat_6",
+   "eq": 4.66,
+   "se": 0.66,
+   "dWin": 1.88,
+   "byTier": {
+    "gold": 6.8,
+    "platinum": 4.6,
+    "diamond": 4.7,
+    "champion": 1.6
+   }
+  },
+  {
+   "id": "regen_20",
+   "eq": 22.07,
+   "se": 1.2,
+   "dWin": 8.88,
+   "byTier": {
+    "gold": 41.1,
+    "platinum": 16,
+    "diamond": 13.8,
+    "champion": 8.3
+   }
+  },
+  {
+   "id": "regen_50",
+   "eq": 39.21,
+   "se": 1.54,
+   "dWin": 15.77,
+   "byTier": {
+    "gold": 65.6,
+    "platinum": 32.9,
+    "diamond": 26.4,
+    "champion": 19.3
+   }
+  },
+  {
+   "id": "dmgmax_w10",
+   "eq": 3.83,
+   "se": 0.61,
+   "dWin": 1.54,
+   "byTier": {
+    "gold": 2.8,
+    "platinum": 5.7,
+    "diamond": 2.7,
+    "champion": 4.4
+   }
+  },
+  {
+   "id": "dmgmax_w20",
+   "eq": 8.03,
+   "se": 0.82,
+   "dWin": 3.23,
+   "byTier": {
+    "gold": 7.1,
+    "platinum": 9.9,
+    "diamond": 8.4,
+    "champion": 7.1
+   }
+  }
+ ]
+}

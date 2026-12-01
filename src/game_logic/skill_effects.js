@@ -478,7 +478,7 @@ export const EFFECTS = {
     duel: { state: true },
     taunt: { state: true },
     // 상태이상 전용 셋 [2026-09-28 · R178 · battle_design §2-6 · §2-7] — `AILMENTS[..].stat` 의 짝이라 그 상태이상 행만 쓴다(로드 검사).
-    //   burn    받는 피해 증가 · 받는 회복 감소 — 가장 센 창 하나가 `ATTRS`(dr · recv)에서 민다
+    //   burn    받는 회복 감소 — 가장 센 창 하나가 `ATTRS`(recv)에서 민다 (2026-11-13 R471 — 받는 피해 증가는 걷었다)
     //   poison  초당 피해(절대값 · 거는 순간 굳힌다) — 소비자는 battle.js 의 중독 틱
     //   stun    행동 · 쿨 정지 — 소비자는 battle.js 의 `stun`(런타임이 창을 건 뒤 부른다)
     burn: {},
@@ -614,7 +614,7 @@ export const FIELD_SKILLS = new Set(['mag_inferno', 'mag_blizzard']);
 export const AILMENTS = {
     // 결빙 — 공속 감소(`period_pct` 음수) · 「빙결 시간 감소」가 줄인다 · **거는 것마다 제 시간 · 가장 센 하나만**(2026-11-13 사용자 「가장센하나만 적용으로수정」 · R471 — ~~창 하나 · 시간만 새로~~)
     freeze: { cut: 'freezeDur', stack: 'strongest' },
-    burn: { cut: 'burnDur', stack: 'strongest', stat: 'burn' },         // 화상 — 받는 피해 +값 · 받는 회복 −[balance.csv:burn_heal_cut]
+    burn: { cut: 'burnDur', stack: 'strongest', stat: 'burn' },         // 화상 — 받는 회복 −[balance.csv:burn_heal_cut] (R471)
     poison: { cut: 'poisonDur', stack: 'strongest', stat: 'poison' },   // 중독 — 초당 피해(거는 순간 굳힌다) · 독 저항만
     stun: { cut: 'stunDur', stack: 'one', stat: 'stun', hold: true },   // 스턴 — 행동 차례 · 스킬 쿨 정지 · 경직과 누적 안 함
 };
@@ -786,7 +786,6 @@ const ATTRS = [
     // 받는 피해 감소 — **창 하나 = 원천 하나** — 창 합을 안 쓰고 창마다 곱한다. 밑값(`drBase` — 장비 · 마스터리를 이미 곱으로 합친 값)도 원천 하나다.
     //   ~~`drBase + sum`~~ 은 2026-09-22 에 고쳤다 — 덧셈이라 장비 50% + 결투 20% 가 70%(곱이면 60%)였고 합이 100% 를 넘을 수 있었다.
     //   창이 없으면 밑값을 그대로 둔다(부동소수 왕복 없이 원값 복원) · 음수 창(받는 피해 증가)은 `1 − v` 가 1 보다 커져 그대로 곱해진다
-    //   화상(가장 센 창 하나)은 **원천 하나**로 끝에 선다 — 받는 피해 증가라 `-v` (2026-09-28 · R178 · battle_design §2-6)
     u => {
         const wins = [];
         for (const b of Object.values(u.buffs)) if (b.stat === 'dr_pct') wins.push(b.v);

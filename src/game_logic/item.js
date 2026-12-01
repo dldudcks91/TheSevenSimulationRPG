@@ -589,7 +589,7 @@ export function createItemSystem(data) {
      *   fine   — flat 과 같되 **0.1% 단위**. 1% 보다 작은 값이 본질인 자리다 — 레벨당 %(오만 데미지 · 공격 속도 · 캐스팅 속도),
      *            1% 단위로 올리면 만렙 기여가 2~5배로 뛰어 값 대역부터 다시 정해야 한다 (2026-09-16 보류 · 09-17 사용자 대기 · GAME_DESIGN §10)
      *   wdmg   — 굴림 × **무기 피해 가운데 값(ilvl)**, 정수 [2026-10-05 · R206] — 색욕 최소 · 최대 데미지가 「무기 피해와 같이 자란다」(item_design §1)
-     *   tenth  — 굴림을 **0.1 단위**로 자른 고정값, ilvl 무관 [2026-10-05 · R206 · R209] — 레벨당 최대 데미지(× 영웅 레벨) · 갑옷 체력 재생(초당)
+     *   tenth  — 굴림을 **0.1 단위**로 자른 고정값, ilvl 무관 [2026-10-05 · R206 · R209] — 무기 오만 레벨당 최대 · 최소 데미지(× 영웅 레벨) · 체력 재생은 2026-11-25 R584 로 `growth`
      *   level  — 굴림을 반올림한 **정수 스킬 레벨**(하한 1), ilvl 무관 [2026-11-24 · R567] — 발동 줄의 `skillLv` 가 된다(`v` 는 고정 확률 — `familyOptions`)
      */
     const TENTH = 10;   // `tenth` 스케일의 눈금 — 1 / 0.1 (INTERFACE §2-5 접사 값 규칙)
@@ -1188,6 +1188,28 @@ export function createItemSystem(data) {
     }
 
     /**
+     * **범위 밖 줄을 끝값으로** [신설 2026-12-01 · 사용자 질문 창 「불러올 때 범위 끝으로 자르기」 · R624 · INTERFACE §2-5 · §4] — 값을 줄인 줄의 옛 굴림이
+     *   지금 범위(`optionRange`)와 옛 표 범위(`optionTableRange`) 둘 다의 밖이면 네 끝값 중 가장 가까운 값으로 옮긴다 — 결투장 검사(`arena.validateTeam`)와 같은 기준.
+     *   범위를 못 찾는 줄 · 발동 레벨 줄 · 값이 수가 아닌 줄은 그대로 · **아이템을 고친다**(제자리) · 자른 줄 수를 돌려준다 · 멱등 · rng 0
+     */
+    function clampOutOfRange(item) {
+        if (!item || !Array.isArray(item.affixes)) return 0;
+        let n = 0;
+        item.affixes.forEach((a, i) => {
+            if (typeof a?.v !== 'number') return;
+            const r = optionRange(item, i);
+            if (!r || r.level) return;
+            const t = optionTableRange(item, i);
+            const inside = x => !!x && a.v >= Math.min(x.min, x.max) && a.v <= Math.max(x.min, x.max);
+            if (inside(r) || inside(t)) return;
+            const ends = [r, t].filter(Boolean).flatMap(x => [x.min, x.max]);
+            a.v = ends.reduce((best, e) => (Math.abs(e - a.v) < Math.abs(best - a.v) ? e : best));
+            n++;
+        });
+        return n;
+    }
+
+    /**
      * 옵션 줄 하나의 표 행과 범위 비율 — `{range}`(베이스 · 특성 줄 — 범위가 이미 정해진 줄) 또는 `{d, band}`(죄종 줄 · 랜덤 줄) 또는 null.
      * 그 줄의 표 행을 **굴림이 고른 것과 같은 표**에서 찾는다 — `stat` · `src`(죄종 id · `fixed` · `random`) · 부위 · 무기군(`appliesTo`) · 방어구 갈래
      */
@@ -1471,6 +1493,6 @@ export function createItemSystem(data) {
         return item;
     }
 
-    return { fillZh, stripRetired, retiredStats: [...RETIRED_STATS], rarities: RARITIES, rollDrop, rollGear, basesAt, weaponBasesAt, startingWeapon, startingArmor, pctStat, reqLevel, canEquip, groupOf, fitsClass, groupsFor, salvageDust, salvageMatUnits, hasBase, hasNormal, baseRoll, baseMax, wordRanks, upgradeMax, upgradeable, upgradeCost, upgradeChance, upgradeRisk, upgrade, downgrade, effective, weaponDamage, weaponDamageFixed, weaponBasePreview, armorBasePreview, sinOptionTable, implicitFixed, optionSources, optionRange, optionTableRange, optionScore, autoEquipScore, skillPlusOf, procSkillLevel,
+    return { fillZh, stripRetired, clampOutOfRange, retiredStats: [...RETIRED_STATS], rarities: RARITIES, rollDrop, rollGear, basesAt, weaponBasesAt, startingWeapon, startingArmor, pctStat, reqLevel, canEquip, groupOf, fitsClass, groupsFor, salvageDust, salvageMatUnits, hasBase, hasNormal, baseRoll, baseMax, wordRanks, upgradeMax, upgradeable, upgradeCost, upgradeChance, upgradeRisk, upgrade, downgrade, effective, weaponDamage, weaponDamageFixed, weaponBasePreview, armorBasePreview, sinOptionTable, implicitFixed, optionSources, optionRange, optionTableRange, optionScore, autoEquipScore, skillPlusOf, procSkillLevel,
         enchantable, enchantCost, enchantCount, enchantOption };
 }

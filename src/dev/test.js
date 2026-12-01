@@ -31,6 +31,7 @@ import { createSkillRuntime, createHooks, cooldownSec } from '../game_logic/skil
 import { createTacticSystem } from '../game_logic/tactic.js';
 import { createCommission } from '../game_logic/commission.js';
 import { SAVE_VERSION } from '../game_logic/state.js';
+import { OPENING_SPAWN } from '../game_logic/spawn_rule.js';
 import { checkRaid } from './raid_test.js';
 import {
     buildFingerprint, buildMeta, buildParties, compareGolden, compareBalance, compareCsvHash, compareParties, inputNote, dropSig,
@@ -357,6 +358,44 @@ check('결투장: 검사기 — 판 · 직업 · 레벨 · 마스터리 · 전�
     expect('text', p => { p.heroes[0].hero.name = '<img src=x onerror=alert(1)>'; }, '이름에 태그');
     expect('text', p => { p.heroes[1].gear[0].item.name = { ko: 'a"b', en: 'x' }; }, '장비 이름에 따옴표');
     expect('format', p => { p.heroes[0].hero.face = 'x" onerror="alert(1)'; }, '초상 id 모양');
+    return true;
+});
+check('결투장: 범위 밖 옛 옵션 줄은 불러올 때 끝값으로 자른다 — 자른 팀은 검사를 지난다 · 범위 안 줄은 그대로 · 멱등 (R624 · INTERFACE §2-5 · §4)', () => {
+    // 줄 하나의 끝값 — 지금 범위 · 옛 표 범위의 네 끝 중 가장 큰 · 가장 작은 값 (검사기와 같은 기준)
+    const ends = (it, k) => [SYS.item.optionRange(it, k), SYS.item.optionTableRange(it, k)].filter(Boolean).flatMap(x => [x.min, x.max]);
+    const ranged = (it, k) => { const r = SYS.item.optionRange(it, k); return !!r && !r.level && typeof it.affixes[k]?.v === 'number'; };
+    // ① 결투 팀 — 범위를 아는 줄 하나는 위로 · 하나는 아래로 범위 밖에 놓는다(값을 줄인 줄의 옛 굴림처럼)
+    const { heroes, items, ranks } = arenaParts(SYS.arena.rollTierOpponent(SYS.arena.tiers[0].id, makeRng(141)));
+    const marks = [], keep = [];
+    for (const it of Object.values(items)) (it.affixes ?? []).forEach((a, k) => {
+        if (!ranged(it, k)) return;
+        if (marks.length >= 2) { keep.push({ a, v: a.v }); return; }
+        const e = ends(it, k), up = marks.length === 0;
+        marks.push({ a, want: up ? Math.max(...e) : Math.min(...e) });
+        a.v = up ? Math.max(...e) + 1000 : Math.min(...e) - 1000;
+    });
+    if (marks.length < 2) fail('범위를 아는 옵션 줄이 둘이 안 된다');
+    if (!SYS.arena.validateTeam(SYS.arena.exportTeam(heroes, items, ranks)).some(x => x.code === 'option')) fail('범위 밖 값을 검사기가 못 잡는다 — 이 단정의 전제가 깨졌다');
+    const cut = Object.values(items).reduce((n, it) => n + SYS.item.clampOutOfRange(it), 0);
+    if (cut !== 2) fail(`자른 줄 ${cut} (기대 2)`);
+    marks.forEach(({ a, want }, i) => { if (a.v !== want) fail(`${i ? '아래' : '위'} 범위 밖 ${a.stat} → ${a.v} (기대 끝값 ${want})`); });
+    keep.forEach(({ a, v }) => { if (a.v !== v) fail(`범위 안 줄 ${a.stat} ${v} → ${a.v} 이 바뀌었다`); });
+    const left = SYS.arena.validateTeam(SYS.arena.exportTeam(heroes, items, ranks));
+    if (left.length) fail(`자른 팀이 검사에 걸린다 ${JSON.stringify(left)}`);
+    if (Object.values(items).some(it => SYS.item.clampOutOfRange(it))) fail('두 번째에 또 잘랐다 — 멱등이 아니다');
+    // ② 불러오기 — 세이브 안 장비의 범위 밖 줄이 불러온 뒤 끝값이다
+    const g = SYS.game.newGame(624, SYS.hero.rollCandidates(makeRng(624), 3), 0);
+    const saved = JSON.parse(JSON.stringify(SYS.game.serialize(g, 1)));
+    let hit = null;
+    for (const [uid, it] of Object.entries(saved.items ?? {})) (it?.affixes ?? []).forEach((a, k) => {
+        if (hit || !ranged(it, k)) return;
+        const want = Math.max(...ends(it, k));
+        a.v = want + 1000;
+        hit = { uid, k, want };
+    });
+    if (!hit) fail('새 게임 장비에 범위를 아는 줄이 없다 — 불러오기 길을 못 잰다');
+    const back = SYS.game.deserialize(saved).items[hit.uid]?.affixes?.[hit.k]?.v;
+    if (back !== hit.want) fail(`불러온 값 ${back} (기대 끝값 ${hit.want})`);
     return true;
 });
 /* 작전 카드 표본 도우미 (2026-11-25 · R586 · INTERFACE §2-7 · §2-9) — 아래 단정들이 같이 쓴다 */
@@ -6856,14 +6895,14 @@ check('item: 발동 스킬 레벨은 아이템에 보존되고 옛 줄 · 손상
     const affixes = [{ stat: 'proc_hit_attack', skill: 'war_bash', skillLv: 4, v: 0.1 },
         { stat: 'proc_cast_buff', skill: 'war_ironskin', skillLv: 2, v: 0.2 },
         { stat: 'proc_struck_debuff', skill: 'pri_bind', v: 0.3 },
-        { stat: 'skill_plus', skill: 'war_bash', v: 3, src: 'fixed' }];
+        { stat: 'skill_plus', skill: 'war_bash', v: 2, src: 'fixed' }];   // 목걸이 범위 안(위끝 `amulet_skill_plus_max`) — 범위 밖이면 불러오기가 자른다(R624)
     g.items[uid] = mkItem('amulet', affixes, { uid }); h.equipped.amulet = uid;
     const back = SYS.game.deserialize(JSON.parse(JSON.stringify(SYS.game.serialize(g, NOW))));
     const held = back.items[uid];
     if (!held || !eq(held.affixes, affixes) || SYS.item.effective(held).affixes[0].skillLv !== 4) fail('저장 왕복 · 강화 적용에서 발동 레벨이 사라졌다');
     const fx = SYS.hero.computeCombat(back.heroes.find(x => x.uid === h.uid), [SYS.item.effective(held)]).option_fx;
     if (fx.hitProcs[0].level !== 4 || fx.castProcs[0].level !== 2 || fx.struckProcs[0].level !== 1) fail('저장된 줄의 발동 레벨이 전투로 오지 않았다');
-    if (!eq(SYS.item.skillPlusOf([held]), { war_bash: 3 })) fail('발동 스킬 레벨이 특정 스킬 +n 합산에 섞였다');
+    if (!eq(SYS.item.skillPlusOf([held]), { war_bash: 2 })) fail('발동 스킬 레벨이 특정 스킬 +n 합산에 섞였다');
     for (const level of [undefined, null, 0, -1, 1.5, NaN, Infinity, '4', Number.MAX_SAFE_INTEGER + 1]) {
         if (SYS.item.procSkillLevel(level) !== 1) fail(`손상된 레벨 ${String(level)} 을 Lv1로 읽지 않았다`);
         const item = mkItem('ring', [{ stat: 'proc_hit_attack', skill: 'war_bash', skillLv: level, v: 0.1 }]);
@@ -15448,7 +15487,7 @@ check('skill: 능력치가 스킬 효과를 민다 — 데미지 슬롯 밖 칸�
     if (!near(SYS.skill.scaleDef(cf, { ...base, vit: 18, ldr: 4 }).effects[0].dur, w1.dur)) fail('coef 칸을 읽었다');
     return `1점당 ${(step * 100).toFixed(0)}% · 워 오더스 VIT 18 ${wsSt.dur}초 → ${w1.dur.toFixed(2)}초 · LDR 4 ${wsSt.value} → ${w1.value.toFixed(3)}`;
 });
-check('tip: 피해 · 회복량은 범위로 찍힌다 — 양끝이 다르면 「최소~최대」 · 같으면 한 수 · ko/en (SCREEN_DESIGN §2 · ADR-0108 · R90)', () => {
+check('tip: 피해 · 회복량은 범위로 찍힌다 — 「최소~최대」 · 양끝이 같아도 「14~14」 · ko/en (SCREEN_DESIGN §2 · ADR-0108 · ADR-1489 · R90)', () => {
     const def = SYS.skill.defs.war_bash;
     const stats = { ...G.heroes[0].stats };
     const lineOf = ctx => skillTipCard({ id: def.id }, { period: 2.4, atkType: 'physical', stats, ...ctx }).querySelector('.tip-line').textContent;
@@ -15463,7 +15502,8 @@ check('tip: 피해 · 회복량은 범위로 찍힌다 — 양끝이 다르면 �
             const ranged = lineOf({ atkMin: 400, atkMax: 600 });
             if (!ranged.includes(want)) fail(`${lang} 범위 ${want} 가 안 보인다: ${ranged}`);
             const single = lineOf({ atkMin: 400, atkMax: 400 });
-            if (single.includes(want) || !single.includes(lo.toLocaleString())) fail(`${lang} 양끝이 같은데 한 수가 아니다: ${single}`);
+            const wantSame = i18nT('st.range', { a: lo.toLocaleString(), b: lo.toLocaleString() });
+            if (!single.includes(wantSame)) fail(`${lang} 양끝이 같은데 ${wantSame} 가 안 보인다: ${single}`);
             shown.push(want);
         }
     } finally { setLang('ko'); }
@@ -24591,6 +24631,11 @@ check('codex: 처치 하나 = 그 런 단의 codex_exp — 같은 판을 단만 
     const runAt = (seed, diff) => {
         const g = openAll(S.game.newGame(seed, cands, NOW), S);
         if (!S.game.selectDifficulty(g, diff).ok) fail(`${diff} 고르기`);
+        // 첫 원정(노말 첫 칸의 첫 런 — 1라운드 고정 편성 · 첫 피격 즉사 · R623)을 피한다 — 단마다 **다른 칸**에 한 번 보냈다 바로 철수해 보내기 순번만 넘긴다
+        //   (처치 0 · 도감 0 · 같은 칸이면 철수 뒤 재발급이라 아래 시드 덮어쓰기가 막힌다)
+        const z = S.game.departRun(g, D.stageOrder[1], NOW, 1, null, diff);
+        if (!z.ok) fail(`${diff} 첫 출발 ${z.err}`);
+        S.game.retreatRun(g, z.run, NOW);
         // 실제 발급은 단별로 다른 씨앗이다. 이 단정은 도감 배수만 보므로 외부 발급으로 같은 만남을 명시한다.
         const grant = S.game.stageSeedRequest(g, D.stageOrder[0]);
         grant.rounds.forEach(r => r.seed = deriveSeed(seed, r.round));
@@ -26049,20 +26094,23 @@ const seedWinSystem = () => buildSystems({ ...D, balance: {
 } });
 const seedGame = (S = SYS, seed = 3401) => openAll(S.game.newGame(seed, cands, NOW), S);
 
-check('첫 원정 전투 안내: 적이 우리 전열을 치는 기본 공격 → 아군 스킬 · 안내 멈춤은 넘겨받은 판정만 · 재출발 시 안내 종료 (SCREEN_DESIGN §4-2 · ADR-1453)', () => {
+check('첫 원정 전투 안내: 첫 행동 = 첫 원정 편성의 주인(고블린 전사)이 우리 전열에 준비된 스킬 · 다른 유닛은 그 행동까지 기다린다 · 안내 멈춤은 넘겨받은 판정만 · 재출발 시 안내 종료 (SCREEN_DESIGN §4-2 · ADR-1453 · ADR-1496)', () => {
     const g = SYS.game.newGame(1, SYS.hero.rollStartParty(makeRng(1), 3), NOW);
     const depart = () => SYS.game.departRun(g, D.stageOrder[0], NOW).run;
     const run = depart();
     SYS.game.stepRun(g, run, 30);
     const tl = run.result.timeline;
+    const r1 = tl.find(ev => ev.e === 'round');
+    const opener = r1.enemies.find(e => e.monsterId === OPENING_SPAWN['1-1'].opener);
+    if (!opener) fail('1라운드에 첫 행동 주인이 없다');
+    // 첫 행동 — 그 전사의 준비된 스킬(배시 · 적 스킬은 등장할 때 준비된 채 — R515) · 표식은 그 `skill` 사건 하나
     const first = tl.find(ev => ['skill', 'hit', 'dodge', 'evade'].includes(ev.e));
-    if (!first?.openingBasic || first.s || tl.filter(ev => ev.openingBasic).length !== 1) fail('첫 공격이 안내용 기본 공격이어야 한다');
-    if (tl.find(ev => ev.e === 'round').openingActor !== first.a) fail('입장 때 강조한 게이지의 주인이 첫 공격자가 아니다');
-    if (!tl.find(ev => ev.e === 'round').enemies.some(e => e.key === first.a)) fail('첫 공격자가 적이 아니다');
-    const target = run.result.party.find(p => p.key === first.d);
-    if (!target || (run.fixed.byUid[target.uid] ?? 0) !== 0) fail('첫 공격의 대상이 우리 전열이 아니다');
-    const second = tl.slice(tl.indexOf(first) + 1).find(ev => ['skill', 'hit', 'dodge', 'evade'].includes(ev.e));
-    if (second?.e !== 'skill' || !run.result.party.some(p => p.key === second.u)) fail('두 번째 행동이 아군 스킬이 아니다');
+    if (!first?.openingBasic || tl.filter(ev => ev.openingBasic).length !== 1) fail('첫 행동에 안내 표식이 하나여야 한다');
+    if (first.e !== 'skill' || first.u !== opener.key || first.s !== D.monsters[opener.monsterId].innate_skill) fail(`첫 행동이 전사의 스킬이 아니다 (${first.e} ${first.u ?? first.a} ${first.s})`);
+    if (r1.openingActor !== opener.key) fail('입장 때 강조한 게이지의 주인이 첫 행동 주인이 아니다');
+    const swing = tl.slice(tl.indexOf(first) + 1).find(ev => ev.a === opener.key && ev.s === first.s && ['hit', 'dodge', 'evade'].includes(ev.e));
+    const target = run.result.party.find(p => p.key === swing?.d);
+    if (!target || (run.fixed.byUid[target.uid] ?? 0) !== 0) fail('첫 행동의 대상이 우리 전열이 아니다');
     for (const speed of [1, 16]) {
         // 앱 시계(판정 없음) — 첫 게이지는 배속 1 로 차고, 첫 공격에서 서지 않는다
         const p = paceAt(tl), cfg = paceCfg('off', false, speed);
@@ -26083,6 +26131,49 @@ check('첫 원정 전투 안내: 적이 우리 전열을 치는 기본 공격 �
     const next = depart();
     SYS.game.stepRun(g, next, 5);
     if (next.openingLesson || next.result.timeline.some(ev => ev.openingBasic)) fail('두 번째 원정에 안내가 반복된다');
+});
+
+check('첫 원정 편성: 1-1 칸 I 첫 런 1라운드 = 표대로(전사 · 척후병 · 주술사 · 일반) · 전사는 처음 맞는 직격에 쓰러지고 주술사가 소환 전엔 안 쓰러진 채 되불러낸다 · 둘째 런은 종전 (R623 · INTERFACE §2-13 · ADR-1496)', () => {
+    const want = OPENING_SPAWN['1-1'];
+    const [frail] = want.fragile, caller = want.ids.find(id => id !== frail && D.monsters[id].innate_skill === 'pri_summon');
+    if (!caller) fail('표에 소환사가 없다 — 단정 전제가 깨졌다');
+    const noSummon = [];
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+        const g = SYS.game.newGame(seed, SYS.hero.rollStartParty(makeRng(seed), 3), NOW);
+        const run = SYS.game.departRun(g, D.stageOrder[0], NOW).run;
+        if (!run.openingLesson) fail(`seed ${seed} 첫 런이 첫 원정이 아니다`);
+        SYS.game.stepRun(g, run, 180);
+        const tl = run.result.timeline;
+        const r1 = tl.find(ev => ev.e === 'round');
+        const ids = r1.enemies.map(e => e.monsterId);
+        if (ids.join() !== want.ids.join()) fail(`seed ${seed} 1라운드 편성 ${ids.join()} — 표는 ${want.ids.join()}`);
+        if (r1.enemies.some(e => e.grade !== 'normal')) fail(`seed ${seed} 1라운드에 일반이 아닌 몬스터`);
+        const war = r1.enemies.find(e => e.monsterId === frail).key, sham = r1.enemies.find(e => e.monsterId === caller).key;
+        // 1라운드 안의 사건만 — 다음 `round` 이벤트에서 끊는다(적 키는 라운드마다 다시 쓴다)
+        const r2 = tl.findIndex((ev, i) => i > tl.indexOf(r1) && ev.e === 'round');
+        const round1 = tl.slice(tl.indexOf(r1), r2 < 0 ? tl.length : r2);
+        const firstHit = round1.find(ev => ev.e === 'hit' && ev.d === war);
+        if (!firstHit) fail(`seed ${seed} 전사가 1라운드에 한 번도 안 맞았다`);
+        // 처음 맞은 직격에 쓰러진다 — 피해만으로 쓰러졌으면 지울 체력이 없어 `cull` 은 안 선다
+        if (firstHit.dhp !== 0) fail(`seed ${seed} 전사가 처음 맞은 직격에 안 쓰러졌다 (cull ${firstHit.cull} · dhp ${firstHit.dhp})`);
+        // 되불러낸 전사는 다시 표식이 없다 — 소환 뒤 그 전사가 맞은 직격 중 첫 것은 처형 문턱 밖이면 cull 이 없어야 한다(장비 처형이 없는 시작 파티)
+        const call = round1.findIndex(ev => ev.e === 'call' && ev.u === sham);
+        if (call < 0) { noSummon.push(seed); continue; }
+        // 주술사는 소환 전엔 쓰러지지 않는다(`OPENING_SPAWN.steady` — HP 1 에서 버틴다)
+        const shamDown = round1.findIndex(ev => ev.d === sham && ev.dhp === 0);
+        if (shamDown >= 0 && shamDown < call) fail(`seed ${seed} 주술사가 소환 전에 쓰러졌다`);
+        const after = round1.slice(call).find(ev => ev.e === 'hit' && ev.d === war);
+        if (after?.cull) fail(`seed ${seed} 되불러낸 전사가 또 첫 피격에 쓰러졌다`);
+    }
+    // 소환이 안 선 시드 — 우리 후열이 주술사를 먼저 잡았거나 1라운드가 그 전에 끝났다(R623 보고의 측정값)
+    if (noSummon.length) fail(`1라운드에 주술사 소환이 안 선 시드 ${noSummon.join(' · ')} / 10`);
+    // 둘째 런 — 표를 안 탄다(1-1 주술사는 3라운드부터 — `roundFrom(1103, 3)`)
+    const g = SYS.game.newGame(1, SYS.hero.rollStartParty(makeRng(1), 3), NOW);
+    SYS.game.retreatRun(g, SYS.game.departRun(g, D.stageOrder[0], NOW).run, NOW);
+    const next = SYS.game.departRun(g, D.stageOrder[0], NOW).run;
+    SYS.game.stepRun(g, next, 5);
+    const n1 = next.result.timeline.find(ev => ev.e === 'round');
+    if (n1.enemies.some(e => e.monsterId === caller)) fail('둘째 런 1라운드에 주술사 — 첫 원정 편성이 새 런에도 걸렸다');
 });
 
 /* 굴림 시드 공급자 [2026-11-25 · R580 · INTERFACE §5-1 「시드 공급자」] — 세이브 시드에서 나오는 굴림은 `deps.seedOf` 하나를 지난다.
@@ -26162,7 +26253,12 @@ check('stageSeed: 빈 편성 출발 거절과 잘못된 외부 발급 봉투는 
     return `${variants.length}개 잘못된 봉투 · 활성 원정 보존`;
 });
 check('stageSeed: 철수·다시 보내기는 같은 만남/드롭 후보를 돌려준다 · 전투 시드는 새것 · 이전 핸들은 무효', () => {
-    const g = seedGame(), a = SYS.game.departRun(g, 1011, NOW);
+    // 첫 원정(1011 첫 런)은 1라운드를 표대로 세워 다시 보낸 런과 만남이 다르다(R623 · 게임에선 그 판의 [철수]가 막혀 있다 — ADR-1487) — 먼저 보냈다 철수해 넘긴다
+    const g = seedGame(), z = SYS.game.departRun(g, 1011, NOW);
+    if (!z.ok || !z.run.openingLesson) fail('첫 원정 전제 — 첫 런이 첫 원정이 아니다');
+    SYS.game.retreatRun(g, z.run, NOW);
+    const a = SYS.game.departRun(g, 1011, NOW);
+    if (a.run?.openingLesson) fail('철수 뒤 다시 보낸 런이 또 첫 원정이다');
     if (!a.ok) fail(a.err);
     const grant = seedClone(a.run.stageSeeds), enemies = seedEnemies(a.run.result);
     if (!SYS.game.retreatRun(g, a.run, NOW).ok) fail('철수');

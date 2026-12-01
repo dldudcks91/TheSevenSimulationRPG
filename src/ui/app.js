@@ -968,8 +968,8 @@ function mmRewards(rw) {
     return box;
 }
 /** 미션에 [바로가기]는 없다 [2026-11-30 사용자 「바로가기 걷자 극초반 강제 튜토리얼만 넣고」 · SCREEN_DESIGN §2 「메인미션」 · ADR-1466] —
- *  미션 이름이 「어디(탭)에서 무엇을 하기」라 자리는 이름이 말한다. 길 안내는 1장 튜토리얼 세 줄(`MM_TUTORIAL`)만 — 그 줄이 다음 미션이 되면 저절로 서고(`mmAutoTutorial`),
- *  안내를 놓쳤으면 두루마리 아래 팻말이 다시 세운다(이 함수) */
+ *  미션 이름이 「어디(탭)에서 무엇을 하기」라 자리는 이름이 말한다. 길 안내는 1장 튜토리얼 세 줄(`MM_TUTORIAL`)만 — 첫 줄은 새 게임 첫 화면에서 저절로 서고(`mmAutoTutorial`),
+ *  둘째 · 셋째 줄과 놓친 안내는 두루마리 아래 팻말이 세운다(이 함수 · ADR-1490 · ADR-1491) */
 function mmTutorialGo(m) {
     if (MM_TUTORIAL[m.id] && !m.met) mmGuideMenu(m);
 }
@@ -1021,7 +1021,7 @@ function mmGuideMenu(m) {
     render();
     document.querySelector('.mission-guide')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
-/** 첫 장 길 안내를 세운다 — 그리기는 부르는 쪽이 한다(팻말 · 새 게임의 첫 화면 · 앞 줄 받기) */
+/** 첫 장 길 안내를 세운다 — 그리기는 부르는 쪽이 한다(팻말 · 새 게임의 첫 화면) */
 function mmGuideStart(m) {
     const tab = mmTabOf(m);
     state.modal = null; state.modalBack = null; state.autoArm = false;
@@ -1032,7 +1032,8 @@ function mmGuideStart(m) {
     mmGuide = { owner: G, id: m.id, tab, first: true, menu, from: state.tab, coach, dim: coach && missionDim };
     if (!menu) mmArrive(m);
 }
-/** 다음 미션이 튜토리얼 줄이면 그 길 안내를 저절로 세운다 — 새 게임의 첫 화면(첫 줄 · ADR-1462) · 앞 줄을 받은 순간(둘째 · 셋째 줄 · ADR-1466) */
+/** 다음 미션이 튜토리얼 줄이면 그 길 안내를 저절로 세운다 — 새 게임의 첫 화면(첫 줄 · ADR-1462)에서만.
+ *  둘째 · 셋째 줄은 앞 줄을 받아도 팻말만 걸리고 팻말을 눌러야 선다 [2026-12-01 사용자 「받기 누르면 건설에서 창고짓기가 또 바로 시작하는데?」 · 「연구소도 팻말 눌러야 뜨게 해」 · ADR-1490 · ADR-1491] */
 function mmAutoTutorial() {
     const m = SYS.game.mainMissionState(G).current;
     if (m && !m.met && MM_TUTORIAL[m.id]) mmGuideStart(m);
@@ -1061,6 +1062,11 @@ function mmGuideEnter(id) {
    그 미션을 채우거나 · 다른 탭으로 가거나 · 다른 게임이 되면 걷힌다. 여러 번 눌러야 하는 미션은 앞 단계가 끝나면 다음 것을 찾는다(행동 버튼 → 고르는 칸)
    `first` · 탭 단계 `menu`(누른 자리 `from` 에 머무는 동안) · 어둠 `dim` · 말풍선 `coach` 를 든다 (ADR-1378) */
 let mmGuide = null;   // {owner, id, tab, first?, menu?, from?, coach?(튜토리얼 말풍선), dim?, sel?(말풍선이 보던 단계의 선택자 — 바뀌면 스크롤)}
+/* 첫 원정 안내가 남은 동안 [2026-12-01 사용자 「원정쪽 설명 얼추 다 끝나고 떠야해」 · SCREEN_DESIGN §4-2 「첫 원정 안내」 · §2 「메인미션」 · ADR-1487] —
+   첫 줄 완료 판이 안 선다(`lessonHold` → 메인미션 `hold`) · ~~새 게임으로 들어온 판이면 관전 화면 밖이 안 눌린다(`lessonLock`)~~ — 걷었다 (2026-12-01 사용자 「일단 … 삭제해봐」 · ADR-1498).
+   끝 = 마지막 장면의 [다음](재생기 `onLessonEnd` · ADR-1496) · 장면이 남은 채 런이 끝나면 그때(못 본 장면은 버린다 — 1초 눈금이 완료 판을 세운다) */
+const lessonLeft = B => !!B?.combatLessons && B.combatLessons.step !== 'done' && B.endedAt == null;
+const lessonHold = () => !!G && Object.values(state.battles).some(lessonLeft);
 /** 길 안내가 짚을 자리 — 튜토리얼 세 줄(`MM_TUTORIAL`)의 조건만 · 앞에서부터 처음 보이는 것 (ADR-1466 — 다른 조건의 자리는 [바로가기]와 같이 걷었다) */
 function mmGuideSelectors(m) {
     switch (m.cond) {
@@ -1133,6 +1139,8 @@ function paintMissionRing(target) {
     if (mmRingNode.parentNode !== st) st.appendChild(mmRingNode);
     if (!mmRingFrame) syncMissionRing();
 }
+/** 길 안내 테두리가 누를 것 바깥으로 벌어지는 가장 큰 몫(px) — style.css `.mission-ring` 의 숨 쉬기 `border-image-outset` 끝값(10px)과 같아야 한다 (ADR-1497) */
+const MM_RING_REACH = 10;
 function syncMissionRing() {
     mmRingFrame = 0;
     const g = mmRingTarget;
@@ -1150,8 +1158,11 @@ function syncMissionRing() {
             }
             mmRingNode.hidden = right <= left || bottom <= top;
             if (!mmRingNode.hidden) {
-                const r = stageRect(g);
-                Object.assign(mmRingNode.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.right - r.left}px`, height: `${r.bottom - r.top}px` });
+                const r = stageRect(g), st = $('#stage');
+                // 한 장 가장자리에 붙은 누를 것(왼쪽 탭 열 등) — 바깥으로 벌어지는 몫이 한 장 밖으로 안 나가게 안쪽으로 들인다 (ADR-1497)
+                const E = MM_RING_REACH, W = st?.offsetWidth ?? Infinity, H = st?.offsetHeight ?? Infinity;
+                const L = Math.max(r.left, E), T = Math.max(r.top, E), R = Math.max(L + 1, Math.min(r.right, W - E)), Bt = Math.max(T + 1, Math.min(r.bottom, H - E));
+                Object.assign(mmRingNode.style, { left: `${L}px`, top: `${T}px`, width: `${R - L}px`, height: `${Bt - T}px` });
             }
             if (mmDimNode) paintMissionDim(g);
             if (mmCoachNode) paintMissionCoach(g);
@@ -1225,7 +1236,7 @@ function mmClaim(ids) {
     }
     if (n) save();
     flash(n ? (mail ? 'mm.claimedMail' : 'mm.claimed') : `mm.err.${err}`);
-    if (n) mmAutoTutorial();   // 다음 줄이 튜토리얼 줄이면 그 길 안내가 곧바로 선다 (ADR-1466)
+    // 받아도 다음 줄 길 안내는 저절로 안 선다 — 두루마리 아래 팻말을 누르면 선다 (ADR-1490 · ADR-1491)
     render();
 }
 const mainMission = createMainMission({
@@ -1248,6 +1259,7 @@ const mainMission = createMainMission({
     tutorial: mmMenuFirst,   // 첫 장 줄이면 채웠을 때 완료 판 — 첫 장을 다 받을 때까지 (ADR-1413 · 어둠 · 말풍선은 `MM_TUTORIAL` 줄만)
     sign: m => MM_SIGN.has(m.id),   // 팻말은 튜토리얼 셋 (ADR-1381 · ADR-1417 · ~~「연구」~~ ADR-1478)
     toggled: applyMissionGuide,   // 판을 열고 닫으면 테두리 · 어둠 · 말풍선을 바로 옮긴다 — 판 안의 [모두 받기]를 가리키는 연구 길 (ADR-1382)
+    hold: lessonHold,             // 첫 원정 안내가 남은 동안 두루마리 아래엔 아무것도 안 걸린다 (ADR-1487)
 });
 
 /**
@@ -1691,7 +1703,7 @@ function settingsFx(box) {
 
 /**
  * 새 게임으로 들어오는 문 — 메뉴 [새 게임] · 게임 안 탭 내비 「새 게임」 · 계정으로 불러오기에서 열 세이브가 없을 때.
- * 셋 다 **프롤로그 씬 1** 에서 시작한다 — 씬 1~3 → 시작 파티 고르기 → 씬 4~5 (SCREEN_DESIGN §3 · §3-1 · ADR-1389).
+ * 셋 다 **프롤로그 씬 1** 에서 시작한다 — 씬 1~3 → 시작 파티 고르기 → 씬 4~5(꺼 두면 원정 탭 · `PRO_CHAPTER_ON`) (SCREEN_DESIGN §3 · §3-1 · ADR-1389 · ADR-1495).
  * 아직 게임을 안 만든다 — 세이브는 고르기를 확정할 때 쓴다(`startGame`)
  */
 function openNewGame() {
@@ -1700,14 +1712,15 @@ function openNewGame() {
     state.proFade = true;   // 씬 1 은 어둠에서 떠오른다 — 불쑥 뜨지 않는다 (ADR-1393)
     warmPrologueArt();
 }
-/** 프롤로그 장면 그림 다섯 장을 미리 받아 풀어 둔다 — 넘길 때 처음 보는 그림을 떠오르는 도중에 푸느라 프레임이 끊기지 않게.
+/** 프롤로그 장면 그림을 미리 받아 풀어 둔다 — 넘길 때 처음 보는 그림을 떠오르는 도중에 푸느라 프레임이 끊기지 않게.
+ *  게임에서 서는 씬만 — 씬 4~5 를 꺼 두면 셋(`PRO_CHAPTER_ON` · ADR-1495).
  *  풀린 그림을 쥐고 있어야 브라우저가 버리지 않는다 · 한 번만 (§3-1 · 2026-11-26 「렉걸리는것처럼 넘어간다」) */
 let prologueArtWarm = null;
 function warmPrologueArt() {
     if (prologueArtWarm) return;
-    prologueArtWarm = [1, 2, 3, 4, 5].map(n => {
+    prologueArtWarm = PRO_SCENES.slice(0, PRO_CHAPTER_ON ? PRO_SCENES.length : PRO_CHAPTER_AT).map((_, k) => {
         const img = new Image();
-        img.src = M.prologueArt(n);
+        img.src = M.prologueArt(k + 1);
         img.decode().catch(() => { /* 못 받은 그림은 화면이 쓸 때 다시 받는다 */ });
         return img;
     });
@@ -1718,6 +1731,7 @@ const beginNewGame = () => { warmPrologueArt(); fadeOutThen($('.main'), () => { 
 /**
  * 새 게임 — 세이브를 먼저 쓰고, `prologue` 를 주면 화면만 프롤로그 **Chapter 1 씬(씬 4)** 에 세운다 —
  * 씬 1~3 은 고르기 앞에서 이미 지났다 · 씬 4 는 고르기의 암전에서 떠오른다 (SCREEN_DESIGN §3-1 · ADR-1389).
+ * 씬 4~5 를 꺼 두면(`PRO_CHAPTER_ON`) 씬 4 대신 **원정 탭**이 그 암전에서 떠오른다 (ADR-1495).
  * 기본값이 꺼짐인 이유는 **개발용 경로**다 — ?dev=battle 같은 길이 프롤로그에서 멈추면 헤드리스 검증이 막힌다.
  */
 function startGame({ prologue = false } = {}) {
@@ -1730,6 +1744,8 @@ function startGame({ prologue = false } = {}) {
     state.proFade = prologue;
     state.tab = 'expedition'; state.exp = 'idle'; state.expStage = null;
     dropBattles();
+    // 씬 4~5 를 꺼 두면 씬 5 의 [시작]과 같은 문(`toGame` — 첫 줄 길 안내 · 첫 원정 안내의 판 묶음)을 곧장 지난다 (ADR-1495)
+    if (prologue && !PRO_CHAPTER_ON) toGame();
     render();
 }
 
@@ -1919,7 +1935,7 @@ function renderStart(main) {
     const start = el('button', `btn lg ${live ? 'danger' : 'primary'}`, t(live ? 'ng.overwrite' : 'ng.start'));
     start.onclick = () => {
         if (live) { openModal('ngOverwrite'); return; }
-        // 파티 확정 = 캐릭터 생성 — 이 판이 어둠에 묻힌 끝에 게임을 만들고 프롤로그 씬 4 가 떠오른다 (§3-1 · ADR-1389)
+        // 파티 확정 = 캐릭터 생성 — 이 판이 어둠에 묻힌 끝에 게임을 만들고 원정 탭(켜 두면 프롤로그 씬 4)이 떠오른다 (§3-1 · ADR-1389 · ADR-1495)
         fadeToChapter(main);
     };
     // 뒤로가기 = 메뉴 — 화면 왼쪽 위 · 아이콘 + 글 (ADR-0643 · 사용자 지시). 새 게임을 잘못 눌렀으면 여기서 불러오기로 돌아간다.
@@ -3361,6 +3377,8 @@ function renderExpedition(main) {
         const stop = mountBattle(page, {
             result, stageId, heroes: G.heroes, resume: state.battle.resume,
             combatLessons: state.battle.combatLessons,
+            // 마지막 장면까지 넘겼다 — 미뤄 둔 첫 줄 완료 판을 세우고 길 안내 테두리를 그 [받기]로 (ADR-1487)
+            onLessonEnd: () => { mainMission.refresh(); applyMissionGuide(); },
             potionLocks: potionLocksOpt(),   // 물약 칸의 잠긴 자리 — 다 지은 칸 수 · 자물쇠 · 여는 건물 랭크 (§4-2 · ADR-0716)
             shrine: state.battle.run?.report?.shrine ?? null,   // 이 런이 입은 신단 — 독립 헤드용 폴백.
             // 스테이지 띠 — **그 런에 한 번**(핸들에 적는다 · 다시 그려도 안 뜬다) · 재생기는 런의 처음일 때만 띄운다 · 노말이 아닌 단은 이름을 단다 (§4-2 · ADR-0663)
@@ -5158,11 +5176,14 @@ const PRO_SCENES = ['s1', 's2', 's3', 's4', 's5'];
  *  **시작 파티 고르기가 이 씬 앞에 선다** — 앞 씬의 [다음] · 건너뛰기는 고르기로 간다.
  *  이 값 하나가 프롤로그와 챕터의 경계다 — 옮기면 제목 줄 · 진행 표시 · 고르기 자리가 같이 따라온다 (§3-1 · ADR-1389) */
 const PRO_CHAPTER_AT = 3;
+/** **Chapter 1 씬(씬 4~5)을 게임에서 세우나** — 꺼 두면 고르기를 확정한 암전에서 곧장 원정 탭이 떠오른다(`startGame`).
+ *  지우지 않고 끈 것이다 — 글 · 그림 · 그리기는 그대로이고 `?dev=prologue&s=4` 로는 선다 (§3-1 · ADR-1495 「일단」 2026-12-01) */
+const PRO_CHAPTER_ON = false;
 /** 암전이 꺼지는 시간 — `style.css` 의 `pro-out` 과 **같은 값이어야 한다** (여기가 끝나야 다음 판을 그린다) */
 const PRO_FADE_MS = 450;
 
 /** 프롤로그를 닫고 게임으로 — Chapter 1 씬의 건너뛰기와 마지막 씬이 같은 문을 쓴다 */
-const toGame = () => { state.screen = 'game'; mmAutoTutorial(); };   // 들어서자마자 첫 줄 길 안내 (ADR-1462)
+const toGame = () => { state.screen = 'game'; mmAutoTutorial(); };   // 들어서자마자 첫 줄 길 안내 (ADR-1462) · ~~첫 원정 안내 동안 관전에 묶는 판~~ (ADR-1498 — 걷었다)
 /** 프롤로그 씬 1~3 에서 시작 파티 고르기로 — 씬 3 의 [다음]과 건너뛰기가 같은 문을 쓴다 (ADR-1389) */
 const toStart = () => { state.screen = 'start'; };
 /**
@@ -5210,8 +5231,8 @@ function renderPrologue(main) {
     const art = el('div', 'pro-art');
     art.style.backgroundImage = `url('${M.prologueArt(i + 1)}')`;
     main.appendChild(art);
-    // 씬 1~3 은 글이 짧아 위에 붙으면 아래가 빈다 — 제목 + 본문을 맨 윗줄과 쪽 번호 사이 가운데에 둔다 · 씬 4~5 는 위 정렬 (§3-1 · ADR-1418)
-    const wrap = el('div', chapter ? 'pro-wrap' : 'pro-wrap pro-mid');
+    // 글이 위에 붙으면 아래가 빈다 — 다섯 씬 모두 제목 + 본문(+ 인용)을 맨 윗줄과 쪽 번호 사이 가운데에 둔다(CSS `.pro-h` 위 여백 auto · §3-1 · ADR-1418 · ADR-1492)
+    const wrap = el('div', 'pro-wrap');
     // 암전에서 떠오르기는 `render()` 가 메인의 판 전부에 건다 — 그림과 글이 같이 떠오른다(새로고침 · `?dev=prologue&s=n` 은 그냥 선다)
     // 맨 윗줄이 **지금 어디인지**를 든다 — 프롤로그 씬은 제목, 챕터 씬은 챕터 이름이다.
     //   인용은 마지막 씬에만 선다 — 본문과 층이 다르다 (§3-1)
@@ -7617,13 +7638,11 @@ function skillTreeBody() {
 
 /** 카드 이름 — `tc.name.<카드>`(영어가 원본 · 한글은 직역 — CLAUDE.md 규칙 6) */
 const tacticCardName = id => t(`tc.name.${id}`);
-/** 카드 그림 — 원화 그대로(배지 배경에 등급 색을 안 입힌다 — ADR-1450) · 그림 없는 카드는 회색 원판 위 공통 전술 문양.
- *  등급 = 배지의 원형 검은 줄 색 — 고리 칸(`.tc-ring`)을 그 그림의 고리 마스크로 깔고, 그림을 품은 칸의 `tc-g-*` · `g-*` 가 색을 준다(그림 없는 카드는 CSS 고리 · ADR-1473) */
+/** 카드 그림 — 네모 장면 원화 그대로(등급 색을 안 입힌다 — ADR-1450) · 그림 없는 카드는 공통 전술 문양 */
 function tacticImg(card) {
     if (!card) return '';
-    const art = M.tacticIcon(card.id), ring = M.tacticRingMask(card.id);
-    const ringStyle = ring ? ` style="-webkit-mask-image:url('${ring}');mask-image:url('${ring}')"` : '';
-    return `<span class="tc-badge${art ? '' : ' tc-badge-generic'}"><img src="${art ?? M.RUN_BUFF_ART.tactic}" alt="" loading="lazy" onerror="this.parentElement.remove()"><i class="tc-ring"${ringStyle}></i></span>`;
+    const art = M.tacticIcon(card.id);
+    return `<span class="tc-badge${art ? '' : ' tc-badge-generic'}"><img src="${art ?? M.RUN_BUFF_ART.tactic}" alt="" loading="lazy" onerror="this.parentElement.remove()"></span>`;
 }
 /** 등급 칩 — 다섯 색(아이템 희귀도의 색을 빌린다 · 축은 별개 — §15) */
 const tacticGradeChip = g => `<span class="rs-grade ${g}">${t(`rs.grade.${g}`)}</span>`;
@@ -8700,7 +8719,7 @@ function refreshAdvanceBars(at) {
 
 /* ═══════════ 선술집 ═══════════ */
 
-/* ═══════════ 연구소 — 건물 행 · 칸 · 고른 줄 (SCREEN_DESIGN §8 · ADR-1478 · 행 = 건물 ADR-1457 · 칸 끌기 ADR-1456) ═══════════
+/* ═══════════ 연구소 — 건물 열 · 칸 · 고른 줄 (SCREEN_DESIGN §8 · ADR-1478 · 묶음 = 건물 ADR-1457 · 열 ADR-1488 · 칸 끌기 ADR-1456) ═══════════
    왼쪽 = 트리(행 = 건물 하나: 행 카드 + 칸) · 오른쪽 = 고른 줄(하는 일 · 지금 내는 것) — 늘 선다(들어오면 첫 행 첫 줄).
    **연구는 없다**(R618 · PLAN_lab_seats §5-1) — 지점(`lab_node.csv`)은 기본값(레벨 0)으로 줄을 돌리기만 해 화면에 안 선다
    (~~지점 노드 · 고른 지점 · [연구] / [그만두기] · 레벨 목록~~ ADR-0684 · 1054 · 1356 · 1362 — ADR-1478 이 걷음).
@@ -8787,8 +8806,9 @@ function labGroups(S) {
     return out;
 }
 /**
- * 트리 (ADR-0681 · 행 = 건물 ADR-1457 · 칸만 ADR-1478) — 한 열 · 행 = 건물 하나(행 카드 + 칸) · 행 높이 = 카드 높이(칸 72 · CSS).
- * 행마다 격자 행 번호를 박는다(모바일이 그 번호로 행을 묶는다 — `mobile-pages.js`).
+ * 트리 (ADR-0681 · 묶음 = 건물 ADR-1457 · 칸만 ADR-1478 · 열 ADR-1488) — 건물 하나 = 카드 하나(그림 · 이름 · 칸).
+ * 데스크톱은 건물마다 한 열(가로로 나란히 · 칸은 위 → 아래 · 칸 92 — 전부 CSS) · 모바일은 건물마다 한 행.
+ * 카드마다 격자 행 번호를 박는다(모바일이 그 번호로 행을 묶는다 — `mobile-pages.js` · 데스크톱 열은 flex 라 이 번호를 안 쓴다).
  * 머리(`h2`) = 연구소 이름 · 오른쪽에 지금 랭크 · 오프라인 최대 (~~연구 중 · 남은 시간~~ R618)
  */
 function dpTree(S) {
@@ -8811,10 +8831,18 @@ function dpTreeRow(S, g) {
     const card = el('div', `dp-card${open ? ' open' : ''}${mine ? ' on pick' : ''}`);
     card.dataset.group = g.id;
     card.dataset.lines = g.posts.map(p => p.id).join(' ');   // 튜토리얼 길 안내(자원 줄 등록)가 그 줄의 행을 찾는다 (ADR-1251 · ADR-1466)
-    card.innerHTML = `<div class="dp-card-h"><img class="dp-card-ico" src="${labLineIcon(first)}" alt="" draggable="false"><span class="dp-card-n">${t(`dp.group.${g.id}`)}</span></div>`;
+    // 머리 = 건설 부지 카드 그대로(`.cn-lot` — 그림이 꽉 차고 이름은 아래 어두운 띠 위 · 닫힌 건물은 베일 · 고르면 부지의 고른 표시 · ADR-1493 — ~~그림 96 × 64 + 아래 이름~~ ADR-1488)
+    const head = el('div', 'dp-card-h');
+    const lot = el('div', `cn-lot has-img dp-card-lot${open ? ' on' : ''}${mine ? ' pick' : ''}`);
+    lot.style.setProperty('--lot-img', `url("${new URL(M.buildingImg(first.bld) ?? labLineIcon(first, 'wide'), location.href).href}")`);   // 부지와 같은 원본 그림(작은 정사각 썸네일은 늘리면 지붕만 남는다) · 변수 속 상대 url() 은 스타일시트 기준으로 풀린다 — 절대 경로로 (`buildingLot` 과 같다)
+    const foot = el('div', 'cn-lot-foot');
+    foot.appendChild(el('span', 'cn-lot-name dp-card-n', t(`dp.group.${g.id}`)));   // `.dp-card-n` — 모바일이 행 이름을 읽는다(`mobile-pages.js`)
+    lot.appendChild(foot);
+    head.appendChild(lot);
+    card.appendChild(head);
     if (!open) card.firstElementChild.appendChild(el('span', 'dp-card-lv', lockLine(dpNeedFull(lines[0], lines[0].nodes[0]))));
     else {
-        // 칸 — 이름 오른쪽 같은 줄 · 카드 오른쪽 끝 (ADR-0683 · ADR-1457)
+        // 칸 — 이름 다음(데스크톱 = 이름 아래 위 → 아래 · ADR-1488 / 모바일 = 이름 오른쪽 같은 줄 · ADR-0683 · ADR-1457)
         const row = el('div', 'dp-reg-row');
         for (const s of g.seats) row.appendChild(dpSeat(S, s));
         card.firstElementChild.appendChild(row);

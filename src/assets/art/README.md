@@ -524,15 +524,11 @@ TheSevenRPG 원작 크롭 아트는 폐기(배경 팔레트와 안 맞아 붕 �
 
 ## icons/tactics/ — 작전 카드 그림 [신설 2026-11-26]
 
-작전 카드 원본은 512px PNG이고 게임은 같은 카드 ID의 256px WebP를 읽는다. 그림 목록은 `mock.js:TACTIC_ICON_FILES`에서 관리한다.
+작전 카드 원본은 512px PNG이고 게임은 같은 카드 ID의 256px WebP를 읽는다. 그림 목록은 `mock.js:TACTIC_ICON_FILES`에서 관리한다 — 카드 26장 전부 그림이 있다.
 
-`icons/tactics/ring_masks/<card_id>.webp`는 배지 둘레 원형 검은 줄의 알파다(흰 바탕 + 알파 · 원본 `icons_source/tactics/ring_masks/` · `scripts/build_icons.py`). 화면이 이 마스크를 카드 등급 색으로 칠해 그림 위에 겹친다 — **카드 등급 = 원형 줄 색**(SCREEN_DESIGN §15 · ADR-1473). 카드 그림을 새로 넣거나 바꾸면 `python scripts/build_tactic_ring_masks.py [card_id …]` 로 다시 뽑는다(`--preview <png>` 는 고리를 보라로 칠한 비교판 — 고리에 닿은 인물 외곽선이 안 먹혔나 본다).
+**네모 장면 · 사람은 적게 크게** (2026-12-01 Codex · 사용자 「사람너무 많으니까 그림이 오히려 너무 안보여서」) — 원 · 테두리 없이 네모를 꽉 채운 장면이다. 아군은 파티 수대로 3명(빨간 망토 · 상아색 투구) · 적(파란 천)은 그 카드에 필요할 때만 1~2명 · 한 사람이 그림 높이의 절반 안팎. 머리 · 핵심 동작은 세로 20 ~ 80% 띠 안에 있다 — 화면은 칸 비율대로 가운데를 잘라 채운다(출정 창 96×64 는 위아래 1/6씩). 그림체 앵커는 옛 일기토 · 트로이 원형 원화의 안쪽 네모만 잘라 붙였다. [지금 vs 새 비교판](../../../output/2026-12-01_tactic_card_art/compare_1_formation.png) · [발주 문장](../../../output/2026-12-01_tactic_card_art/prompts.py)
 
-`icons/tactics/grade_masks/<card_id>.webp`(배지 배경 알파 — 원본 `icons_source/tactics/grade_masks/` · `scripts/build_icons.py`)는 남아 있지만 **화면은 쓰지 않는다** — 그림 배경색은 원화 그대로다(ADR-1450). 전용 삽화가 없는 카드는 회색 원판 위에 공통 전술 문양을 표시하고, 원판 둘레의 CSS 고리가 등급 색이다.
-
-일기토·트로이 목마는 2026-11-25 비교판의 `codex_d_scene` 시안에서 가져왔다. 둥근 배지가 투명 캔버스 긴 변의 88%를 차지한다(SCREEN_DESIGN §15 · ADR-1395).
-
-진형 16장은 청회색 원형 배지 안에 아군 병사 최소 6명이 보인다. 쐐기진은 앞에서 뒤로 1·3·5명씩 넓어지고, 방패벽은 방패병과 창병이 네 명씩 두 줄로 선다. [진형 카드 16장 비교판](../../../output/2026-11-29_formation_cards/formation_cards.png) · [카드별 생성 프롬프트](icons_source/tactics/source/formations_prompts.txt)
+옛 원형 배지 원본 18장(진형 16 = 병사 8~10명 · 일기토 · 트로이)은 `icons_source/tactics/source/circle_1129/` 에 남겼다 · 그 판의 원형 줄 · 배지 배경 마스크(`ring_masks` · `grade_masks`)와 `build_tactic_ring_masks.py` 는 지웠다(git 이력에만).
 
 ## icons/classes/ — 직업 아이콘 [신설 2026-09-27]
 

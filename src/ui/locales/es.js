@@ -4278,6 +4278,7 @@ export default {
     "스턴 시간 감소\tStun Duration Reduction": "Reducción de la duración del tablón",
     "물약 효과\tPotion Effect": "Efecto de la pata",
     "명중률\tHit Bonus": "Bonificación al acierto",
+    "회피율\tEvasion": "Evasión",
     "최소 데미지\tMinimum Damage": "Daños mínimos",
     "레벨당 최대 데미지\tMaximum Damage per Level": "Daño máximo por nivel",
     "레벨당 최소 데미지\tMinimum Damage per Level": "Daños mínimos por nivel",

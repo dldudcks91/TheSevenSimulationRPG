@@ -1,0 +1,47 @@
+lv  전사  기사  궁수  마법사  사제   (그 직업이 든 팀 승률 % · ±se)   판초
+ 5  51.7±1.8  55.1±1.6  54.7±1.7  43.8±1.7  32.4±1.6   14.7  to17
+10  52.6±1.4  51.0±1.4  53.6±1.5  51.0±1.5  42.5±1.3   12.7  to20
+15  50.9±1.5  50.4±1.5  51.6±1.5  55.4±1.4  40.1±1.5   12.9  to81
+20  52.0±1.5  49.5±1.6  53.2±1.5  54.9±1.5  41.9±1.5   12.3  to89
+25  51.4±1.6  49.6±1.5  50.2±1.5  59.0±1.5  41.9±1.6   12.6  to145
+30  49.4±1.6  51.8±1.6  46.8±1.6  60.0±1.6  47.3±2.0   10.5  to71
+35  51.8±1.5  51.4±1.7  42.9±1.7  61.8±1.5  46.8±1.9   10.9  to66
+40  50.1±1.7  49.8±1.6  45.1±1.6  62.8±1.4  48.6±1.9   10.2  to121
+45  49.4±1.6  50.1±1.7  45.0±1.6  62.4±1.4  48.6±1.8   10.6  to65
+50  48.1±1.7  50.3±1.6  44.4±1.7  64.5±1.4  51.6±2.0   10.2  to134
+
+사제 0명 / 1명 팀 승률
+5 {0: 58.8, 1: 32.4}  마법사 0/1/2: {0: 55.4, 1: 46.1, 2: 41.3, 3: 33.5}  궁수: {0: 45.9, 1: 52.7, 2: 58.2, 3: 57.8}
+10 {0: 53.8, 1: 42.5}  마법사 0/1/2: {0: 49.1, 1: 52.9, 2: 50.9, 3: 34.0}  궁수: {0: 46.8, 1: 52.6, 2: 58.1, 3: 45.3}
+15 {0: 54.9, 1: 40.1}  마법사 0/1/2: {0: 45.2, 1: 55.6, 2: 56.1, 3: 51.3}  궁수: {0: 48.6, 1: 51.9, 2: 50.1, 3: 55.1}
+20 {0: 54.0, 1: 41.9}  마법사 0/1/2: {0: 45.7, 1: 55.6, 2: 54.3, 3: 51.2}  궁수: {0: 47.2, 1: 55.1, 2: 50.3, 3: 47.2}
+25 {0: 54.0, 1: 41.9}  마법사 0/1/2: {0: 42.1, 1: 59.0, 2: 57.1, 3: 66.7}  궁수: {0: 49.8, 1: 52.4, 2: 45.8, 3: 47.3}
+30 {0: 51.4, 1: 47.3}  마법사 0/1/2: {0: 41.3, 1: 60.2, 2: 60.6, 3: 55.8}  궁수: {0: 52.8, 1: 52.0, 2: 37.3, 3: 38.5}
+35 {0: 51.6, 1: 46.8}  마법사 0/1/2: {0: 39.6, 1: 60.3, 2: 65.9, 3: 59.6}  궁수: {0: 56.2, 1: 47.3, 2: 38.2, 3: 22.5}
+40 {0: 50.7, 1: 48.6}  마법사 0/1/2: {0: 38.8, 1: 60.7, 2: 68.6, 3: 58.7}  궁수: {0: 54.3, 1: 50.0, 2: 39.1, 3: 24.9}
+45 {0: 50.7, 1: 48.6}  마법사 0/1/2: {0: 39.2, 1: 60.8, 2: 67.3, 3: 56.9}  궁수: {0: 54.4, 1: 50.3, 2: 36.8, 3: 30.0}
+50 {0: 49.2, 1: 51.6}  마법사 0/1/2: {0: 37.3, 1: 62.0, 2: 69.9, 3: 65.2}  궁수: {0: 54.9, 1: 50.9, 2: 35.9, 3: 18.7}
+
+사제 빌드 · 전직
+5 {'심판': (46, 27.4, 2.5), '힐': (41, 40.7, 2.9), '힐링라이트': (33, 29.1, 2.6)} {}
+10 {'심판+힐': (38, 44.6, 2.1), '심판+힐링라이트': (44, 38.4, 2.2), '힐+힐링라이트': (38, 45.1, 2.4)} {}
+15 {'심판+힐': (40, 42.2, 2.5), '심판+힐링라이트': (46, 37.2, 2.5), '힐+힐링라이트': (34, 41.5, 2.7)} {}
+20 {'심판+힐': (48, 43.5, 2.6), '심판+힐링라이트': (27, 39.0, 2.6), '힐+힐링라이트': (45, 42.1, 2.5)} {}
+25 {'심판+힐': (42, 40.4, 2.5), '심판+힐링라이트': (36, 37.6, 3.1), '힐+힐링라이트': (42, 47.2, 2.8)} {}
+30 {'심판+힐': (41, 45.5, 3.0), '심판+힐링라이트': (35, 52.4, 3.7), '힐+힐링라이트': (44, 44.8, 3.7)} {'검은사제': (33, 46.9, 4.1), '몽크': (39, 39.8, 3.0), '비숍': (48, 53.6, 3.2)}
+35 {'심판+힐': (32, 47.8, 3.9), '심판+힐링라이트': (35, 47.2, 3.9), '힐+힐링라이트': (53, 45.9, 2.5)} {'검은사제': (35, 51.6, 3.3), '몽크': (50, 41.8, 3.0), '비숍': (35, 49.1, 3.4)}
+40 {'심판+힐': (38, 46.2, 3.0), '심판+힐링라이트': (38, 51.2, 3.4), '힐+힐링라이트': (44, 48.4, 3.2)} {'검은사제': (34, 50.0, 3.5), '몽크': (48, 43.4, 2.6), '비숍': (38, 53.8, 3.5)}
+45 {'심판+힐': (42, 47.6, 2.9), '심판+힐링라이트': (37, 47.7, 3.2), '힐+힐링라이트': (41, 50.5, 3.5)} {'검은사제': (43, 51.1, 3.0), '몽크': (30, 44.3, 3.4), '비숍': (47, 49.1, 3.1)}
+50 {'심판+힐': (36, 56.3, 3.1), '심판+힐링라이트': (47, 52.0, 3.2), '힐+힐링라이트': (37, 46.6, 4.0)} {'검은사제': (36, 54.4, 3.0), '몽크': (42, 42.0, 3.4), '비숍': (42, 58.9, 3.4)}
+
+사제 든 조합
+5 [(45.2, 'archer+archer+priest'), (39.6, 'knight+archer+priest'), (35.6, 'knight+knight+priest'), (35.2, 'warrior+knight+priest'), (31.9, 'mage+archer+priest'), (30.7, 'warrior+warrior+priest'), (29.8, 'warrior+archer+priest'), (29.3, 'knight+mage+priest'), (26.1, 'mage+mage+priest'), (20.7, 'warrior+mage+priest')]
+10 [(47.1, 'warrior+warrior+priest'), (47.1, 'knight+archer+priest'), (46.2, 'knight+mage+priest'), (43.4, 'warrior+archer+priest'), (42.4, 'warrior+mage+priest'), (41.5, 'warrior+knight+priest'), (40.3, 'knight+knight+priest'), (40.3, 'archer+archer+priest'), (39.6, 'mage+archer+priest'), (36.9, 'mage+mage+priest')]
+15 [(55.6, 'knight+mage+priest'), (48.7, 'warrior+mage+priest'), (43.0, 'mage+archer+priest'), (40.5, 'knight+archer+priest'), (39.9, 'warrior+archer+priest'), (37.2, 'mage+mage+priest'), (37.1, 'knight+knight+priest'), (36.5, 'warrior+warrior+priest'), (34.4, 'warrior+knight+priest'), (28.1, 'archer+archer+priest')]
+20 [(56.2, 'warrior+mage+priest'), (46.5, 'knight+mage+priest'), (45.7, 'knight+archer+priest'), (43.8, 'warrior+archer+priest'), (41.1, 'mage+archer+priest'), (40.4, 'warrior+warrior+priest'), (39.2, 'warrior+knight+priest'), (36.4, 'archer+archer+priest'), (35.5, 'mage+mage+priest'), (34.5, 'knight+knight+priest')]
+25 [(61.8, 'knight+mage+priest'), (56.3, 'warrior+mage+priest'), (46.5, 'knight+archer+priest'), (44.2, 'warrior+archer+priest'), (39.5, 'warrior+warrior+priest'), (39.3, 'warrior+knight+priest'), (39.0, 'knight+knight+priest'), (35.6, 'mage+archer+priest'), (34.8, 'mage+mage+priest'), (22.3, 'archer+archer+priest')]
+30 [(63.3, 'knight+mage+priest'), (61.9, 'warrior+mage+priest'), (55.8, 'mage+archer+priest'), (51.6, 'warrior+archer+priest'), (49.8, 'knight+archer+priest'), (45.1, 'warrior+knight+priest'), (43.4, 'mage+mage+priest'), (41.6, 'knight+knight+priest'), (38.0, 'warrior+warrior+priest'), (22.4, 'archer+archer+priest')]
+35 [(73.9, 'knight+mage+priest'), (58.7, 'warrior+mage+priest'), (52.8, 'mage+mage+priest'), (46.3, 'warrior+warrior+priest'), (45.3, 'knight+knight+priest'), (44.5, 'mage+archer+priest'), (44.2, 'warrior+knight+priest'), (41.4, 'warrior+archer+priest'), (33.2, 'knight+archer+priest'), (28.0, 'archer+archer+priest')]
+40 [(64.8, 'warrior+mage+priest'), (58.2, 'mage+mage+priest'), (57.0, 'mage+archer+priest'), (56.7, 'knight+mage+priest'), (49.0, 'warrior+knight+priest'), (47.0, 'warrior+archer+priest'), (45.7, 'knight+archer+priest'), (42.8, 'knight+knight+priest'), (38.5, 'warrior+warrior+priest'), (25.9, 'archer+archer+priest')]
+45 [(69.0, 'knight+mage+priest'), (63.6, 'warrior+mage+priest'), (60.2, 'mage+mage+priest'), (47.5, 'knight+archer+priest'), (47.4, 'mage+archer+priest'), (44.8, 'knight+knight+priest'), (43.9, 'warrior+knight+priest'), (42.8, 'warrior+warrior+priest'), (41.6, 'warrior+archer+priest'), (25.3, 'archer+archer+priest')]
+50 [(74.5, 'knight+mage+priest'), (64.5, 'mage+mage+priest'), (63.4, 'warrior+mage+priest'), (54.8, 'knight+archer+priest'), (52.7, 'mage+archer+priest'), (48.9, 'warrior+archer+priest'), (48.4, 'knight+knight+priest'), (47.3, 'warrior+knight+priest'), (41.6, 'warrior+warrior+priest'), (20.1, 'archer+archer+priest')]

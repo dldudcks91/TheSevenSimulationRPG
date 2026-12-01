@@ -131,8 +131,9 @@ render()
 | Python `http.server` | `serve.py` (← `start.bat`) | ES Modules 가 `file://` 에서 막혀서. `serve.py` 는 그걸 얇게 감싸 **`Cache-Control: no-cache` + ETag**(수정 시각 + 크기)만 더한다 — 같은 파일명으로 아트를 갈아끼우면 브라우저 휴리스틱 캐시가 옛 그림을 계속 쓴다. 쓸 때마다 재검증하고 안 바뀐 파일은 304 (2026-09-24 · 옛 `no-store` 는 다시 그릴 때마다 그림을 본문째 다시 받았다) |
 
 | GitHub Pages · GitHub Actions | `.github/workflows/pages.yml` · `scripts/build_deploy.py` | 배포판 — `main` 에 푸시하면 주석을 뗀 사본을 지어 올린다(§11) |
+| **서버 함수** — Firebase Functions(Node 24 · callable `arenaDefend` · `arenaFight` · `arenaFriendly`) · Firestore 보안 규칙 | `functions/` · `firebase.json` · `firestore.rules` · `scripts/build_server.py` | **결투장 · 콜로세움 판정만**(2026-12-01 · R625 · INTERFACE §4 「플레이 기록」). 서버는 `src/game_logic` · `src/data` · 조립층(`ui/data.js` 와 그것이 불러오는 화면 모듈)을 **그대로 복사해** 화면과 같은 조립으로 선다 — 다시 짜지 않는다. 복사본 `functions/game/` 과 규칙 사본은 짓는 스크립트가 만들고 git 은 무시한다 · 배포는 Pages 와 따로다(§11) |
 
-패키지 매니저·빌드 도구·프레임워크 없음 — **개발은 저장소를 그대로 돌린다.** 배포판만 주석을 떼는 한 단계(Python 표준 라이브러리)를 지난다(§11).
+게임은 패키지 매니저·빌드 도구·프레임워크 없음 — **개발은 저장소를 그대로 돌린다.** 배포판만 주석을 떼는 한 단계(Python 표준 라이브러리)를 지난다(§11). npm 의존은 서버 함수(`functions/package.json` — `firebase-functions` · `firebase-admin`)뿐이다.
 
 ---
 
@@ -197,6 +198,8 @@ render()
 - **사본을 검증하는 법** — `--with-dev` 로 테스트 페이지까지 지어 그 사본에서 `dev/test.html` 을 돌린다. 결과가 원본과 같아야 한다(명령은 스크립트 머리)
 - ⚠ 이 길은 저장소 Settings → Pages → Source 가 「GitHub Actions」일 때 선다. 「Deploy from a branch」인 동안은 저장소를 통째로 내보내는 옛 배포가 돈다
 
+**서버 함수는 Pages 와 따로 올린다** [2026-12-01 · R625] — `python scripts/build_server.py` 가 `functions/game/`(게임 파일 복사본)과 규칙 사본을 짓고 `firebase deploy` 로 올린다(절차 · 관리자 uid 는 src/dev/README 「서버 함수」). **게임 CSV 가 바뀌면 서버도 다시 올린다** — 서버와 게임의 CSV 지문(`D.fingerprint`)이 다르면 서버가 결투를 거절하고 게임은 실패 알림만 띄운다(옛 규칙으로 판정하고 새 규칙으로 재생하는 어긋남을 막는다 · `game_logic` 코드만 바뀐 경우는 지문이 못 잡는다).
+
 ---
 
-*마지막 업데이트: 2026-11-23*
+*마지막 업데이트: 2026-12-01*

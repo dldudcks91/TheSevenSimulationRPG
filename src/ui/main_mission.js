@@ -27,8 +27,9 @@ const node = (tag, cls, text) => {
  * guides(m) → true for a line with a tutorial guide — only its sign is pressable, and pressing it calls guide(m) to raise the guide again
  * Missions have no Go To button — the name says where (ADR-1466)
  * toggled() → after the panel opens or closes, so a guide outline pointing into the panel moves at once (ADR-1382)
+ * hold() → true while the first expedition's lesson is still running — nothing hangs under the icon (no sign, no completion card) until it ends (ADR-1487)
  */
-export function createMainMission({ read, label, rewards, claim, claimAll, guide, guides, hideTip, readSeen, writeSeen, tutorial, sign, toggled }) {
+export function createMainMission({ read, label, rewards, claim, claimAll, guide, guides, hideTip, readSeen, writeSeen, tutorial, sign, toggled, hold }) {
     let owner = null, model = null, signature = '', host = null;
     let open = false, restoreFocus = null, scroll = 0, seen = null;
     let bubble = '', bubbleUntil = 0, bubbleTimer = null, ringAt = 0;
@@ -63,7 +64,8 @@ export function createMainMission({ read, label, rewards, claim, claimAll, guide
         markSeen();
         // A loaded save does not replay what it had already filled — only lines filled while the game is on ring the icon.
         const fresh = changedOwner ? [] : next.fresh ?? [];
-        const nextSignature = JSON.stringify([model.claimable.map(m => m.id), model.current?.id, model.current?.have, model.got, seen]);
+        // The lesson hold is in the signature — the one-second refresh repaints the moment it lifts (a run that ends with scenes left · ADR-1487)
+        const nextSignature = JSON.stringify([model.claimable.map(m => m.id), model.current?.id, model.current?.have, model.got, seen, !!hold?.()]);
         const changed = changedOwner || signature !== nextSignature;
         signature = nextSignature;
         if (fresh.length) {
@@ -159,6 +161,8 @@ export function createMainMission({ read, label, rewards, claim, claimAll, guide
             const note = node('div', 'notification-bubble', bubble);
             note.setAttribute('role', 'status');
             host.appendChild(note);
+        } else if (hold?.()) {
+            // First expedition's lesson still running — the completion card waits for it, and the next line's sign would skip ahead of the claim (ADR-1487)
         } else if (!open && model.claimable.some(m => tutorial?.(m))) {
             // Completion card — a filled chapter-1 line not yet claimed: the sign turns into the panel's own claim card, hung on the same strings (ADR-1388 · ADR-1413).
             // Its [Claim] keeps a marker of its own (`mission-tut-claim`) so the panel's claim path (ADR-1382) never mistakes it for the panel's button.

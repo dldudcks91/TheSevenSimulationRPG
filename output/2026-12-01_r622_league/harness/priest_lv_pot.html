@@ -1,0 +1,327 @@
+<!doctype html><meta charset="utf-8"><title>running</title><pre id="out"></pre><pre id="err"></pre>
+<script type="module">
+// 사제 진단 — 레벨 단위 (2026-11-30 · 스냅샷 dev/ 에서만 연다 · 저장소에 넣지 않는다 · 11-29 pilot.html part=priest 를 옮겼다)
+//   ?lv=5&r=8&t1max=30
+//   · 차림 = 결투장 등급 행 사이를 레벨로 잇는다(arena.kitOfRating — 희귀도 · 강화 · 스킬 업그레이드) · 맞춘 장비(11-29 C2 규칙 그대로)
+//   · lv ≤ t1max 이면 모든 영웅(사제 · 상대 · 바꿔 넣는 궁수 · 마법사)의 고유 · 책 스킬을 그 직업 Tier 1(skill.csv tier=1 · innate_pool=1)에서 서로 다르게 굴린다
+//     전직 스킬(Lv30~)은 그대로 · lv > t1max 는 게임의 AI 굴림 그대로(직업 스킬 전체)
+//   · 사제가 하나 든 조합 10 × 굴림 r 팀 · 변형 넷(그대로 · 허수아비(스킬 칸 비움) · 궁수 · 마법사로 바꿈) · 상대 = 벤치 40 팀 · 양쪽 자리 · 변형끼리 같은 시드
+import { loadData, buildSystems, D } from '../ui/data.js';
+import { makeRng } from '../game_logic/rng.js';
+const q = new URL(location.href).searchParams;
+const out = document.getElementById('out');
+try {
+    await loadData('../data/');
+    const SYS = buildSystems(D);
+    const AR = SYS.arena, IT = SYS.item, H = SYS.hero, SK = SYS.skill, BAL = D.balance;
+    const CLS = D.classes.filter(c => c.stage === 'main').map(c => c.id);
+    const lv = +(q.get('lv') || 5), R = +(q.get('r') || 8), T1MAX = +(q.get('t1max') || 30);
+    const FORCE = lv <= T1MAX;
+    if (q.get('nosure')) globalThis.__noSureHit = true;   // 실험 — 마법 무기도 적중 굴림(스냅샷 battle.js 패치)
+    const comps = [];
+    for (let a = 0; a < CLS.length; a++) for (let b = a; b < CLS.length; b++) for (let c = b; c < CLS.length; c++) comps.push([CLS[a], CLS[b], CLS[c]]);
+
+    // ── 차림 — 레벨 → 레이팅 → kitOfRating ──
+    const TS = AR.tiers;
+    let rating, tierId;
+    if (lv <= TS[0].level) { rating = TS[0].ratingMin; tierId = TS[0].id; }
+    else if (lv >= TS[TS.length - 1].level) { rating = TS[TS.length - 1].ratingMin; tierId = TS[TS.length - 1].id; }
+    else {
+        const i = TS.findIndex((t, k) => k + 1 < TS.length && t.level <= lv && lv < TS[k + 1].level);
+        const T = TS[i], N = TS[i + 1];
+        rating = T.ratingMin + (lv - T.level) / (N.level - T.level) * (N.ratingMin - T.ratingMin);
+        tierId = T.id;
+    }
+    const KIT = AR.kitOfRating(rating);
+    if (KIT.level !== lv) throw new Error(`kit level ${KIT.level} != ${lv}`);
+
+    // ── Tier 1 강제 ──
+    const T1 = Object.fromEntries(CLS.map(c => [c, SK.list.filter(d => d.ownerKind === 'job' && d.ownerId === c && Number(d.tier) === 1 && d.innatePool).map(d => d.id)]));
+    function forceT1(h, rng) {
+        const pool = T1[h.cls].slice();
+        const lvNow = Math.max(0, ...Object.values(h.skillLv ?? {}));
+        h.innate = pool.splice(Math.floor(rng() * pool.length), 1)[0];
+        if (h.bookSkill != null) h.bookSkill = pool[Math.floor(rng() * pool.length)];
+        if (lvNow > 0) { h.skillLv = {}; for (const id of [h.innate, h.bookSkill]) if (id) h.skillLv[id] = lvNow; }
+    }
+
+    // ── 맞춘 장비 (11-29 pilot.html 그대로 · 희귀도는 이 레벨의 차림) ──
+    const POS = D.equipSlots.map(s => ({ id: s.id, part: s.part }));
+    const W1 = BAL.auto_equip_primary_weight, SIN_MIN = BAL.mastery_t3_sin_gear_min, NCAND = +(q.get('nc') || 10);
+    const DUEL_FOE = { monsterType: null, grade: 'normal' };
+    const DEAD = new Set(['xp_gain_pct', 'vs_demon_dmg', 'vs_undead_dmg', 'vs_normal_dmg', 'vs_elite_dmg', 'vs_demon_dr', 'vs_undead_dr', 'vs_normal_dr', 'vs_elite_dr', 'cull_normal_pct', 'potion_effect_pct']);
+    const GREED_ONLY = new Set(['gold_find', 'magic_find']);
+    const deadFor = (h, st) => DEAD.has(st) || (GREED_ONLY.has(st) && (h.sin !== 'greed' || h.level < BAL.mastery_t3_unlock_level));
+    const scrub = (h, it) => ({ ...it, affixes: it.affixes.map(a => deadFor(h, a.stat) ? { ...a, v: NaN } : a) });
+    const kindOf = w => IT.groupOf(w)?.damageKind === 'magic' ? 'magic' : 'physical';
+    const pickIndex = (rng, w) => { const t = w.reduce((s, x) => s + x, 0); let x = rng() * t; for (let i = 0; i < w.length; i++) { x -= w[i]; if (x < 0) return i; } return w.length - 1; };
+    const rw = KIT.rarityWeights, rwSum = rw.normal + rw.magic + rw.rare;
+    const RARE_N = Math.round(POS.length * rw.rare / rwSum);
+    const rarityAt = j => (j < RARE_N ? 'rare' : 'magic');
+    function rollCands(h, part, rarity, rng, up) {
+        const groups = IT.groupsFor(h.cls);
+        const wts = { normal: 0, magic: rarity === 'magic' ? 1 : 0, rare: rarity === 'rare' ? 1 : 0 };
+        const ownPossible = !(h.sin === 'pride' && rarity !== 'rare');
+        const any = [], own = [];
+        for (let k = 0; k < 600 && (any.length < NCAND || (ownPossible && own.length < NCAND)); k++) {
+            const g = part === 'weapon' ? groups[Math.floor(rng() * groups.length)].id : undefined;
+            const [it] = IT.rollGear(rng, { slots: [part], ilvl: h.level, weaponGroup: g, rarityWeights: wts });
+            if (IT.canEquip(h, it) || !IT.fitsClass(it, h.cls)) continue;
+            if (up > 0 && IT.upgradeable(it)) it.up = up;
+            if (any.length < NCAND) any.push(it);
+            if (own.length < NCAND && (it.sins ?? []).includes(h.sin)) own.push(it);
+        }
+        return { any, own };
+    }
+    function respend(h, gear, rng) {
+        const spent = Object.values(h.mastery ?? {}).reduce((s, v) => s + v, 0);
+        h.masteryPoints = (h.masteryPoints ?? 0) + spent;
+        h.mastery = {};
+        const main = ['class', 'sin'][Math.floor(rng() * 2)];
+        const nodes = H.masteryNodesFor(h);
+        while (h.masteryPoints > 0) {
+            const open = nodes.filter(n => n.unlockLevel <= h.level && H.masteryRowOpen(h, n) && (h.mastery[n.id] ?? 0) < n.maxRank
+                && H.masteryRowUsed(h, n) < BAL.mastery_row_points && !H.masteryPickOneBlocked(h, n) && H.gateOn(n, gear, h));
+            if (!open.length) break;
+            const n = open[pickIndex(rng, open.map(x => (x.treeKind === main ? BAL.arena_ai_main_tree_weight : 1) * ((h.mastery[x.id] ?? 0) > 0 ? BAL.arena_ai_continue_weight : 1)))];
+            h.mastery[n.id] = (h.mastery[n.id] ?? 0) + 1;
+            h.masteryPoints -= 1;
+        }
+    }
+    const ownCount = (h, gear) => gear.filter(it => (it.sins ?? []).includes(h.sin)).length;
+    function optTeam(T0, seed, frng) {
+        const rng = makeRng(seed);
+        const up = Math.max(0, ...T0.flatMap(p => p.gear.map(it => it.up ?? 0)));
+        const heroes = T0.map(p => structuredClone(p.hero)), items = {};
+        if (frng) heroes.forEach(h => forceT1(h, frng));
+        heroes.forEach((h, i) => {
+            const C = POS.map((p, j) => rollCands(h, p.part, rarityAt(j), rng, up));
+            const wAll = [...C[0].any, ...C[0].own];
+            const dps = new Map(wAll.map(w => [w, H.finalDamagePerSec(H.computeCombat(h, [IT.effective(w)], {}, null), SK.equipFit(h, kindOf(w)).hits, DUEL_FOE)]));
+            const top = Math.max(0, ...dps.values());
+            const val = (j, it, kind) => j === 0
+                ? W1 * (top > 0 ? dps.get(it) / top : 0) + IT.autoEquipScore(scrub(h, it), SK.equipFit(h, kindOf(it)), h.level, h.cls, 0)
+                : IT.autoEquipScore(scrub(h, it), SK.equipFit(h, kind), h.level, h.cls, POS[j].part === 'armor' ? W1 : undefined);
+            const best = (j, list, kind) => list.reduce((b, it) => { const v = val(j, it, kind); return !b || v > b.v ? { it, v } : b; }, null);
+            const wA = best(0, C[0].any, null), kind = kindOf(wA.it);
+            const pick = C.map((c, j) => ({ a: j === 0 ? wA : best(j, c.any, kind), o: best(j, c.own, kind) }));
+            const chosen = pick.map(x => x.a.it);
+            let own = ownCount(h, chosen);
+            const swaps = pick.map((x, j) => ({ j, loss: x.o ? x.a.v - x.o.v : Infinity })).filter(s => !(chosen[s.j].sins ?? []).includes(h.sin) && Number.isFinite(s.loss)).sort((a, b) => a.loss - b.loss);
+            for (const s of swaps) { if (own >= SIN_MIN) break; chosen[s.j] = pick[s.j].o.it; own++; }
+            h.equipped = {};
+            chosen.forEach((it, j) => { const uid = `opt-${i}-${j}`; it.uid = uid; items[uid] = it; h.equipped[POS[j].id] = uid; });
+            respend(h, chosen, rng);
+        });
+        const team = AR.snapshotTeam(heroes, items);
+        if (team.some(p => H.startRankOf(p.hero.cls) === 0)) team.forEach(p => { p.rank = H.startRankOf(p.hero.cls); });
+        else { let f = 0; team.forEach((p, i) => { if (p.combat.hp_max > team[f].combat.hp_max) f = i; }); team.forEach((p, i) => { p.rank = i === f ? 0 : 1; }); }
+        team.forEach(p => { p.startOrder = 'buffFirst'; });
+        return team;
+    }
+
+    const t0 = performance.now();
+    const B = lv * 100_000;
+    const teamOf = (ci, r) => {
+        const T0 = AR.rollTierOpponent(tierId, makeRng(3_000_000 + B + ci * 100 + r), [], { floorRules: true, heroTier: 'rare', party: { heroes: comps[ci].map(cls => ({ cls })) }, kit: KIT });
+        const T = optTeam(T0, 16_000_000 + B + ci * 100 + r, FORCE ? makeRng(26_000_000 + B + ci * 100 + r) : null);
+        // 실험 resfull=1 — 모든 영웅의 화염 · 냉기 · 전기 저항을 기본 상한(res_cap_base)으로 (2026-11-30 「레벨 50에 풀마법저항」)
+        //   resval=0.5 — 상한 대신 그 값으로 (「마법저항력 50% 기준」)
+        const RV = q.get('resval') ? +q.get('resval') : q.get('resfull') ? BAL.res_cap_base : null;
+        if (RV != null) T.forEach(p => { p.combat = { ...p.combat, res_fire: RV, res_cold: RV, res_lightning: RV }; });
+        return T;
+    };
+    if (q.get('part') === 'league') {
+        // ── 리그 — 사제 1명 이하 30 조합 × 굴림 R 팀 · 순서를 섞어(시드) 팀 i 가 i+1..i+K 와 양쪽 자리 · 무승부 0.5 ──
+        //   팀마다 4K 판(내가 i 일 때 2K + j 일 때 2K) · 전체 평균 = 50%
+        const K = +(q.get('k') || 60);
+        const list = [];
+        comps.forEach((comp, ci) => { if (comp.filter(c => c === 'priest').length <= 1) for (let r = 0; r < R; r++) list.push([ci, r]); });
+        const srng = makeRng(41_000_000 + B);
+        for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(srng() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+        const teams = list.map(([ci, r]) => teamOf(ci, r));
+        // 실험 — mit=def,res(모든 영웅 방어 · 저항 0) · nosure=1(마법 무기도 적중 굴림 · 스냅샷 battle.js 패치가 읽는다)
+        const MITL = (q.get('mit') || '').split(',').filter(Boolean);
+        if (MITL.length) teams.forEach(T => T.forEach(p => {
+            const c = { ...p.combat };
+            if (MITL.includes('def')) c.defense = 0;
+            if (MITL.includes('res')) { c.res_fire = 0; c.res_cold = 0; c.res_lightning = 0; }
+            p.combat = c;
+        }));
+        if (q.get('nosure')) globalThis.__noSureHit = true;
+        const meta = list.map(([ci, r], k) => ({ ci, comp: comps[ci].join('+'), r, h: teams[k].map(p => [p.hero.cls, p.hero.innate, p.hero.bookSkill ?? null, p.hero.advance ?? null, p.hero.advanceSkill ?? null]) }));
+        // 물약 — 양쪽 모두 그 레벨 차림의 물약 · 칸 수(arena_tier.csv potion_id · potion_slots) · 마시는 선 = balance.csv:potion_use_hp_pct (2026-12-01 「물약은 적용시켜야지」)
+        const POTROW = (D.potions ?? []).find(p => p.id === KIT.potion);
+        const POT = q.get('pot') && KIT.potionSlots > 0 && POTROW
+            ? { potions: Array.from({ length: KIT.potionSlots }, () => ({ id: KIT.potion, heal: POTROW.heal })), slotMax: KIT.potionSlots, potionHp: null } : null;
+        if (q.get('pot') && !POT) throw new Error('pot=1 인데 물약 차림이 없다');
+        const N = teams.length, w = new Array(N).fill(0), g = new Array(N).fill(0), secs = [];
+        let nTo = 0;
+        for (let i = 0; i < N; i++) {
+            for (let d = 1; d <= K; d++) {
+                const j = (i + d) % N;
+                const ra = AR.fight(teams[i], teams[j], makeRng(5_000_000 + B + i * 1000 + d), POT, POT), rb = AR.fight(teams[j], teams[i], makeRng(9_000_000 + B + i * 1000 + d), POT, POT);
+                const s1 = ra.reason === 'timeout' ? 0.5 : ra.won ? 1 : 0, s2 = rb.reason === 'timeout' ? 0.5 : rb.won ? 1 : 0;
+                nTo += (ra.reason === 'timeout') + (rb.reason === 'timeout');
+                w[i] += s1 + (1 - s2); w[j] += (1 - s1) + s2; g[i] += 2; g[j] += 2;
+                if (d <= 3) secs.push(ra.durationSec);
+            }
+            if (i % 20 === 0) document.title = `run league lv${lv} ${i}/${N}`;
+        }
+        out.textContent = JSON.stringify({ part: 'league', lv, R, K, N, force: FORCE, t1max: T1MAX, pot: POT ? { id: KIT.potion, slots: KIT.potionSlots, heal: POTROW.heal } : null, kit: { level: KIT.level, rarityWeights: KIT.rarityWeights, up: KIT.up, skillUp: KIT.skillUp },
+            nFights: N * K * 2, timeouts: nTo, ms: Math.round(performance.now() - t0), secs, meta, win: w.map((x, k) => Math.round(x / g[k] * 10000) / 10000) });
+        document.title = 'DONE';
+        throw 'league-done';
+    }
+    if (q.get('part') === 'stats') {
+        // ── 리그와 같은 팀의 영웅별 저항 · 방어 · 피해 감소 (싸움 없음) ──
+        const rows = [];
+        comps.forEach((comp, ci) => { if (comp.filter(c => c === 'priest').length <= 1) for (let r = 0; r < R; r++) teamOf(ci, r).forEach(p => {
+            const c = p.combat;
+            rows.push([p.hero.cls, c.res_fire, c.res_cold, c.res_lightning, c.res_max_bonus ?? 0, c.res_max_el?.fire ?? 0, c.res_max_el?.cold ?? 0, c.res_max_el?.lightning ?? 0, c.defense, c.damage_reduction, Math.round(c.hp_max)]);
+        }); });
+        out.textContent = JSON.stringify({ part: 'stats', lv, cols: ['cls', 'fire', 'cold', 'lightning', 'resMaxBonus', 'maxF', 'maxC', 'maxL', 'def', 'dr', 'hp'], resCap: BAL.res_cap_base, defK: BAL.def_curve_k, rows });
+        document.title = 'DONE';
+        throw 'league-done';
+    }
+    if (q.get('part') === 'dmg') {
+        // ── 직업별 피해 쪼개기 — 리그와 같은 팀(사제 1명 이하 30 조합 × R · 섞은 순서) · 팀 i 가 i+1..i+K 와 양쪽 자리 ──
+        //   타임라인에서 공격자 직업별: 평타 · 스킬 · 도트 피해(넘친 몫 뺌) · 시전 수 · 스킬별 타수(광역) · 빗나감 · 치명 · 피해 종류 · 받은 피해 · 쓰러짐
+        const K = +(q.get('k') || 20);
+        const list = [];
+        comps.forEach((comp, ci) => { if (comp.filter(c => c === 'priest').length <= 1) for (let r = 0; r < R; r++) list.push([ci, r]); });
+        const srng = makeRng(41_000_000 + B);
+        for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(srng() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+        const teams = list.map(([ci, r]) => teamOf(ci, r));
+        // 감소 빼기 실험 — mit=def,res,dr 중 고른 것을 모든 영웅에서 0 으로(전투 시작 값 · 스킬 · 버프로 붙는 것은 그대로)
+        const MIT = (q.get('mit') || '').split(',').filter(Boolean);
+        if (MIT.length) teams.forEach(T => T.forEach(p => {
+            const c = { ...p.combat };
+            if (MIT.includes('def')) c.defense = 0;
+            if (MIT.includes('res')) { c.res_fire = 0; c.res_cold = 0; c.res_lightning = 0; }
+            if (MIT.includes('dr')) c.damage_reduction = 0;
+            p.combat = c;
+        }));
+        const agg = {};
+        const G = c => agg[c] ??= { units: 0, sec: 0, dealt: 0, basic: 0, skill: 0, dot: 0, hitsBasic: 0, hitsSkill: 0, casts: 0, miss: 0, crit: 0, hits: 0, taken: 0, died: 0, won: 0, byType: {}, sk: {} };
+        const S = (c, s) => (G(c).sk[s] ??= { casts: 0, hits: 0, dmg: 0, targets: 0 });
+        const stat = {};
+        teams.forEach(T => T.forEach(p => {
+            const c = p.hero.cls, x = (stat[c] ??= { n: 0, hp: 0, def: 0, res: 0, dr: 0, period: 0, crit: 0 });
+            x.n++; x.hp += p.combat.hp_max; x.def += p.combat.defense; x.res += (p.combat.res_fire + p.combat.res_cold + p.combat.res_lightning) / 3;
+            x.dr += p.combat.damage_reduction; x.period += p.combat.action_period; x.crit += p.combat.crit_rate;
+        }));
+        const N = teams.length;
+        for (let i = 0; i < N; i++) {
+            for (let d = 1; d <= K; d++) {
+                const j = (i + d) % N;
+                for (const [P, E, seed] of [[teams[i], teams[j], 5_000_000 + B + i * 1000 + d], [teams[j], teams[i], 9_000_000 + B + i * 1000 + d]]) {
+                    const res = AR.fight(P, E, makeRng(seed));
+                    const cls = {}; P.forEach((p, k) => { cls[`p${k}`] = p.hero.cls; }); E.forEach((p, k) => { cls[`e${k}`] = p.hero.cls; });
+                    const hp = {}; P.forEach((p, k) => { hp[`p${k}`] = p.combat.hp_max; }); E.forEach((p, k) => { hp[`e${k}`] = p.combat.hp_max; });
+                    const dead = {}, lastCast = {};
+                    for (const [k, c] of Object.entries(cls)) { const g = G(c); g.units++; g.sec += res.durationSec; if ((k[0] === 'p') === !!res.won && res.reason !== 'timeout') g.won++; }
+                    for (const e of res.timeline) {
+                        if (e.e === 'skill' && cls[e.u]) { G(cls[e.u]).casts++; S(cls[e.u], e.s).casts++; lastCast[e.u] = e.s; }
+                        else if ((e.e === 'hit' || e.e === 'dot') && cls[e.d] !== undefined) {
+                            const real = Math.max(0, (e.dmg ?? 0) - (e.ov ?? 0));
+                            if (cls[e.a]) {
+                                const g = G(cls[e.a]);
+                                g.dealt += real;
+                                g.byType[e.ty ?? '?'] = (g.byType[e.ty ?? '?'] ?? 0) + real;
+                                if (e.e === 'dot') { g.dot += real; if (e.s) S(cls[e.a], e.s).dmg += real; }
+                                else if (e.s) { g.skill += real; g.hitsSkill++; g.hits++; if (e.crit) g.crit++; const z = S(cls[e.a], e.s); z.hits++; z.dmg += real; }
+                                else { g.basic += real; g.hitsBasic++; g.hits++; if (e.crit) g.crit++; }
+                            }
+                            G(cls[e.d]).taken += real;
+                            if (e.dhp <= 0 && hp[e.d] > 0 && !dead[e.d]) { dead[e.d] = 1; G(cls[e.d]).died++; }
+                            hp[e.d] = e.dhp;
+                        } else if ((e.e === 'dodge' || e.e === 'evade') && cls[e.a]) G(cls[e.a]).miss++;
+                        else if ((e.e === 'heal' || e.e === 'regen') && (e.d ?? e.u) in hp) hp[e.d ?? e.u] = e.dhp;
+                    }
+                }
+            }
+            if (i % 20 === 0) document.title = `run dmg lv${lv} ${i}/${N}`;
+        }
+        out.textContent = JSON.stringify({ part: 'dmg', lv, R, K, N, force: FORCE, kit: { level: KIT.level, up: KIT.up, skillUp: KIT.skillUp, rarityWeights: KIT.rarityWeights }, ms: Math.round(performance.now() - t0), agg, stat });
+        document.title = 'DONE';
+        throw 'league-done';
+    }
+    // ── 사제 진단 ──
+    const bench = [];
+    for (let ci = 0; ci < comps.length; ci++) bench.push(teamOf(ci, 0));
+    for (let ci = 0; ci < 5; ci++) bench.push(teamOf(ci, 1));
+    const pool = { archer: [], mage: [] };
+    bench.forEach(T => T.forEach(p => { if (pool[p.hero.cls]) pool[p.hero.cls].push(p); }));
+    const pcomps = comps.map((c, ci) => [c, ci]).filter(([c]) => c.filter(x => x === 'priest').length === 1);
+    const variants = ['as_is', 'scarecrow', 'archer', 'mage'];
+    const rows = [], acts = [];
+    let nF = 0;
+    pcomps.forEach(([comp, ci], pc) => {
+        for (let r = 0; r < R; r++) {
+            const T = teamOf(ci, r);
+            const pi = T.findIndex(p => p.hero.cls === 'priest');
+            const pr = T[pi];
+            const make = v => {
+                if (v === 'as_is') return T;
+                const X = T.map(p => ({ ...p }));
+                if (v === 'scarecrow') X[pi] = { ...pr, actives: [] };
+                else { const src = pool[v][(pc * R + r) % pool[v].length]; X[pi] = { ...src, uid: pr.uid, hero: { ...src.hero, uid: pr.uid }, rank: pr.rank }; }
+                return X;
+            };
+            const score = Object.fromEntries(variants.map(v => [v, 0]));
+            bench.forEach((O, k) => {
+                const sa = 7_100_000 + B + ci * 1000 + r * 50 + k, sb = 7_900_000 + B + ci * 1000 + r * 50 + k;
+                for (const v of variants) {
+                    const X = make(v);
+                    const ra = AR.fight(X, O, makeRng(sa)), rb = AR.fight(O, X, makeRng(sb));
+                    score[v] += (ra.reason === 'timeout' ? 0.5 : ra.won ? 1 : 0) + (rb.reason === 'timeout' ? 0.5 : rb.won ? 0 : 1);
+                    nF += 2;
+                    if (v !== 'as_is') continue;
+                    for (const [res, side, A, Bt] of [[ra, 'p', X, O], [rb, 'e', O, X]]) {
+                        const mine = side === 'p' ? A : Bt, foe = side === 'p' ? Bt : A;
+                        const me = `${side}${pi}`, fs = side === 'p' ? 'e' : 'p';
+                        const hpMax = {}; mine.forEach((p, i) => { hpMax[`${side}${i}`] = p.combat.hp_max; }); foe.forEach((p, i) => { hpMax[`${fs}${i}`] = p.combat.hp_max; });
+                        const hp = { ...hpMax };
+                        const a = { sec: res.durationSec, won: side === 'p' ? (res.won ? 1 : 0) : (res.won ? 0 : 1), to: res.reason === 'timeout' ? 1 : 0, casts: {}, healEff: 0, healOver: 0, healBySkill: {}, dmg: 0, teamTaken: 0, dieAt: null, firstDeath: null, allyDeaths: 0,
+                            t: rows.length, allyHpMax: mine.reduce((s, p) => s + p.combat.hp_max, 0) };
+                        for (const e of res.timeline) {
+                            if (e.e === 'skill' && e.u === me) a.casts[e.s] = (a.casts[e.s] ?? 0) + 1;
+                            else if (e.e === 'heal' && e.d in hp) {
+                                const eff = Math.max(0, e.dhp - hp[e.d]);
+                                if (e.a === me) { a.healEff += eff; a.healOver += Math.max(0, e.amt - eff); a.healBySkill[e.s] = (a.healBySkill[e.s] ?? 0) + eff; }
+                                hp[e.d] = e.dhp;
+                            } else if ((e.e === 'hit' || e.e === 'dot') && e.d in hp) {
+                                const before = hp[e.d];
+                                if (e.a === me) a.dmg += e.dmg ?? 0;
+                                if (e.d[0] === side) a.teamTaken += Math.max(0, before - e.dhp);
+                                hp[e.d] = e.dhp;
+                                if (before > 0 && e.dhp <= 0) {
+                                    if (e.d === me && a.dieAt === null) a.dieAt = e.t;
+                                    if (e.d[0] === side) { a.allyDeaths++; if (a.firstDeath === null) a.firstDeath = e.d === me ? 'priest' : 'ally'; }
+                                }
+                            } else if (e.e === 'regen' && e.u in hp) hp[e.u] = e.dhp;
+                        }
+                        acts.push(a);
+                    }
+                }
+            });
+            const hh = pr.hero;
+            rows.push([ci, comp.join('+'), r, hh.innate, hh.bookSkill ?? null, hh.advance ?? null, hh.advanceSkill ?? null, Math.round(pr.combat.hp_max), ...variants.map(v => Math.round(score[v] / (2 * bench.length) * 1000) / 1000)]);
+        }
+        document.title = `run lv${lv} ${pc + 1}/${pcomps.length}`;
+    });
+    // 바꿔 넣은 궁수 · 마법사 · 벤치의 스킬 — Tier 1 강제가 먹었나 확인용
+    const benchSkills = {};
+    bench.forEach(T => T.forEach(p => { const k = `${p.hero.cls}:${p.hero.innate}|${p.hero.bookSkill ?? '-'}`; benchSkills[k] = (benchSkills[k] ?? 0) + 1; }));
+    out.textContent = JSON.stringify({ lv, R, force: FORCE, t1max: T1MAX, rating, tierId, kit: { level: KIT.level, rarityWeights: KIT.rarityWeights, up: KIT.up, skillUp: KIT.skillUp }, RARE_N,
+        t1: T1, nFights: nF, ms: Math.round(performance.now() - t0), variants,
+        cols: ['ci', 'comp', 'r', 'innate', 'book', 'adv', 'advSkill', 'hp', ...variants], rows, acts, benchSkills });
+    document.title = 'DONE';
+} catch (e) {
+    if (e !== 'league-done') {
+        document.getElementById('err').textContent = String(e?.stack ?? e);
+        document.title = 'DONE ERR';
+    }
+}
+</script>

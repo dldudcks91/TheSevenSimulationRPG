@@ -88,7 +88,7 @@ import { ELEMENTS } from './hero.js';
 import { cooldownSec, createHooks, createSkillRuntime } from './skill_runtime.js';
 import { barrierPut, barrierSum, barrierTake, refreshDerived, weaponOnHit, stateOf, strongestOf, sumOf, ATTACK_TARGETS, CONDITIONS, EFFECTS } from './skill_effects.js';
 // 스테이지 편성 예외 — 규칙이 코드라서 주입이 아니라 import 다 (skill_effects.js 와 같은 취급 · INTERFACE §2-13)
-import { STAGE_SPAWN_RULES, spawnRuleKey } from './spawn_rule.js';
+import { OPENING_SPAWN, STAGE_SPAWN_RULES, spawnRuleKey } from './spawn_rule.js';
 // 만남 줄 — 라운드 씨앗을 용도 · 몬스터 자리 · 장비 부위로 나눈다 (INTERFACE §5-1).
 /* @include hell */
 import { chapterDebuffLookup } from './chapter_debuff.js';
@@ -689,6 +689,18 @@ export function createBattleSystem(data) {
             if (draws && [...d.roundPool, ...d.elitePool].some(id => d.summoners.has(id)) && !d.plain.length) throw new Error(`${at} 소환사를 뺀 풀이 비었다 — 채울 몬스터가 없다 (spawn_rule.js)`);
         }
     }
+    // 첫 원정 편성 표도 로드에서 멈춘다 [2026-12-01 · R623 · INTERFACE §2-13] — 그 장소의 일반몹 · 라운드 상한 안 · 쓰러질 몬스터는 목록 안 · 그 라운드가 보스가 아니다
+    for (const [sid, o] of Object.entries(OPENING_SPAWN)) {
+        const st = Object.values(data.stages).find(s => spawnRuleKey(s) === sid);
+        if (!st) throw new Error(`battle: 첫 원정 편성의 장소 ${sid} 가 stage.csv 에 없다 (spawn_rule.js OPENING_SPAWN)`);
+        const pool = stagePool(st);
+        for (const id of o.ids) if (!pool.includes(id)) throw new Error(`battle: 첫 원정 편성 ${sid} 의 몬스터 ${id} 가 그 장소의 일반몹이 아니다 (spawn_rule.js OPENING_SPAWN)`);
+        if (!o.ids.length || o.ids.length > B.wave_monster_max) throw new Error(`battle: 첫 원정 편성 ${sid} 의 수 ${o.ids.length} — 1 ~ 라운드 상한 ${B.wave_monster_max} (spawn_rule.js OPENING_SPAWN)`);
+        for (const id of o.fragile) if (!o.ids.includes(id)) throw new Error(`battle: 첫 원정 편성 ${sid} 의 쓰러질 몬스터 ${id} 가 목록에 없다 (spawn_rule.js OPENING_SPAWN)`);
+        if (o.opener != null && !o.ids.includes(o.opener)) throw new Error(`battle: 첫 원정 편성 ${sid} 의 첫 행동 주인 ${o.opener} 가 목록에 없다 (spawn_rule.js OPENING_SPAWN)`);
+        for (const id of o.steady ?? []) if (!o.ids.includes(id) || o.fragile.includes(id)) throw new Error(`battle: 첫 원정 편성 ${sid} 의 버티는 몬스터 ${id} 가 목록에 없거나 쓰러질 몬스터다 (spawn_rule.js OPENING_SPAWN)`);
+        if (stageRounds(st).find(r => r.round_num === o.round)?.round_type === 'boss') throw new Error(`battle: 첫 원정 편성 ${sid} 의 라운드 ${o.round} 는 보스 라운드다 (spawn_rule.js OPENING_SPAWN)`);
+    }
 
     /**
      * 전투 유닛 하나 — **영웅도 몬스터도 여기를 지난다** (§8-1). 필드명은 `formula.strike` 가 읽는 이름 그대로다.
@@ -1084,6 +1096,9 @@ export function createBattleSystem(data) {
                 const escorts = fix?.escorts ?? between(...draw.escorts);
                 for (let i = 0; i < escorts; i++) add(pick(), 'normal');
             }
+        } else if (fix?.ids) {
+            // 첫 원정 편성 [2026-12-01 · R623 · spawn_rule `OPENING_SPAWN` · INTERFACE §2-13] — 목록 순서대로 일반 등급 · 편성 굴림 0회(정예 · 수 · 뽑기)
+            for (const id of fix.ids) add(id, 'normal');
         } else {
             for (let i = 0; i < bd.elite_count; i++) {
                 // 정예 = 일반몹 1종 + 특성 칸(단이 연다 · R344 · monster_design §6). 죄종은 이 판에서 7 중 무작위 — 후보를 뽑은 뒤 특성 3회
@@ -1105,7 +1120,8 @@ export function createBattleSystem(data) {
         }
         // 소환 — 소환사가 섰으면 라운드를 상한 [balance.csv:wave_monster_max] 까지 채운다 · 채움마다 1회 (INTERFACE §5-2).
         //   소환사 뒤의 몫은 **대기**다(`add`) — 장비는 아래 2단에서 다른 유닛과 같은 순서로 굴리고(편성 수열 불변) 서는 것만 불러내기가 한다
-        if (called()) while (specs.length < B.wave_monster_max) add(pick(), 'normal');
+        //   첫 원정 편성(`fix.ids`)은 채우지 않는다 — 표가 그 라운드의 전부다 (R623)
+        if (called() && !fix?.ids) while (specs.length < B.wave_monster_max) add(pick(), 'normal');
         // 전역 상한 [balance.csv:wave_monster_max] — 어떤 편성도 넘지 못한다
         const kept = specs.slice(0, B.wave_monster_max);
 
@@ -1257,6 +1273,8 @@ export function createBattleSystem(data) {
         if (rules?.bossId != null && !data.monsters[rules.bossId]) throw new Error(`battle: rules.bossId '${rules.bossId}' — monster.csv 에 없다 (INTERFACE §2-6)`);
         if (rules?.dropMult != null && !(Number.isFinite(rules.dropMult) && rules.dropMult >= 0)) throw new Error(`battle: rules.dropMult '${rules.dropMult}' — 0 이상 수 (INTERFACE §2-6)`);
         const spawnFix = solo || rules?.bossId != null ? { ...(solo ?? {}), ...(rules?.bossId != null ? { bossId: rules.bossId } : {}) } : null;
+        // 첫 원정 편성 [2026-12-01 · R623 · INTERFACE §2-6 `rules.openingSpawn` · §2-13] — 그 장소 표가 있으면 그 라운드만 표대로 세우고 쓰러질 몬스터에 표식 · 없으면 null 이라 종전 그대로
+        const openingSpawn = !encounter && !solo && rules?.openingSpawn ? OPENING_SPAWN[spawnRuleKey(stage)] ?? null : null;
         const runDrop = rules?.dropMult ?? 1;
         const pool = encounter ? [] : solo ? solo.pool : stagePool(stage);
         const rounds = encounter || solo ? 1 : stageRounds(stage).length;
@@ -1574,21 +1592,18 @@ export function createBattleSystem(data) {
         let roundLog = null;
         const alive = list => list.filter(u => u.hp > 0);
         let openingTurn = rules?.openingBasic ? 'basic' : null;
-        // 첫 원정은 적의 전열 기본 공격과 아군 스킬 순으로 행동한다. 게이지와 발동 조건은 그대로 쓴다.
+        // 첫 원정의 첫 행동 [ADR-1453 · 개정 2026-12-01 · R623 · ADR-1496] — 한 유닛이 먼저 행동하고 나머지는 그 행동까지 기다린다(게이지 · 칸은 찬다).
+        //   주인 = 첫 원정 편성의 `opener`(1-1 고블린 전사) · 없으면 우리 전열을 칠 수 있는 적 중 가장 먼저 차는 쪽(그런 적이 없을 때만 아군) ·
+        //   그 행동은 평소 차례(`rt.act` — 준비된 스킬이 있으면 그 스킬)다 · ~~기본 공격 강제 → 둘째 행동 = 아군 스킬~~(ADR-1453)
         function openingActor(combatants) {
-            let candidates;
-            if (openingTurn === 'basic') {
-                candidates = combatants.filter(u => u.hp > 0 && !u.noBasic);
-                const withFront = candidates.filter(u => rt.foesOf(u).some(d => d.hp > 0 && d.rank === 0));
-                if (withFront.length) candidates = withFront;
-                // 첫 장면은 적이 우리 전열을 치는 모습이다 — 그런 적이 없을 때만 아군도 후보다 (2026-11-30 사용자 · SCREEN_DESIGN §4-2 「첫 원정 안내」 · ADR-1453)
-                const foes = candidates.filter(u => units.enemies.includes(u));
-                if (foes.length) candidates = foes;
-            } else {
-                candidates = party.filter(u => u.hp > 0 && rt.pick(u, t));
-            }
-            const wait = u => u.noBasic && u.charges > 0 ? 0 : u.next;
-            return candidates.reduce((first, u) => !first || wait(u) < wait(first) ? u : first, null);
+            const lead = openingSpawn?.opener != null ? units.enemies.find(u => u.hp > 0 && u.monsterId === openingSpawn.opener) : null;
+            if (lead) return lead;
+            let candidates = combatants.filter(u => u.hp > 0 && !u.noBasic);
+            const withFront = candidates.filter(u => rt.foesOf(u).some(d => d.hp > 0 && d.rank === 0));
+            if (withFront.length) candidates = withFront;
+            const foes = candidates.filter(u => units.enemies.includes(u));
+            if (foes.length) candidates = foes;
+            return candidates.reduce((first, u) => !first || u.next < first.next ? u : first, null);
         }
         const hooks = createHooks();
         // 액티브 실행은 런타임 몫 — 전투 하나마다 새로 만든다(모듈 전역 상태 없음)
@@ -1811,7 +1826,14 @@ export function createBattleSystem(data) {
                 // 시작 순서 — 결투장 팀 스냅샷이 정한다(다른 플레이어의 방어 편성 = 그 주인의 `fixed` · `random` · AI 팀 = `buffFirst` · R515) · 없으면 적의 기본(`startRanks`)
                 ...(p.startOrder ? { startOrder: p.startOrder } : {}),
             })) } : spawnRound(roundSeedOf(round), stage, pool, solo ? solo.n : round, magicFind, stageLevel, difficulty,
-                cxOf ? id => cxOf(id)?.farm.magic ?? 0 : null, spawnFix);   // 단판은 그 종류의 라운드 번호로 편성한다(R554) · `round` 이벤트의 `n` 은 런의 라운드 · 보스 바꿔 세우기(R590)
+                cxOf ? id => cxOf(id)?.farm.magic ?? 0 : null,
+                openingSpawn && round === openingSpawn.round ? { ...(spawnFix ?? {}), ids: openingSpawn.ids } : spawnFix);   // 단판은 그 종류의 라운드 번호로 편성한다(R554) · `round` 이벤트의 `n` 은 런의 라운드 · 보스 바꿔 세우기(R590) · 첫 원정 편성(R623)
+            // 첫 원정의 쓰러질 몬스터 — 처음 맞는 직격이 남은 체력을 지운다(아래 `strikeOnce` · R623) · 되불러내도 다시 안 붙는다(표식은 그 유닛에 한 번)
+            //   버티는 몬스터 — 첫 행동(마법 무기 = 첫 시전 · `chargeTick`)을 하기 전엔 HP 1 에서 버틴다(아래 `advSave` · 처형도 안 먹는다)
+            if (openingSpawn && round === openingSpawn.round) for (const e of sp.list) {
+                if (openingSpawn.fragile.includes(e.monsterId)) e.fragile = true;
+                if (openingSpawn.steady?.includes(e.monsterId)) e.steady = true;
+            }
             units.enemies = sp.list;
             const roundCard = stageEnemy && (sp.type === 'normal' || sp.type === 'elite') ? stageCard : null;
             TAC.enemy = roundCard ? stageEnemy : fixedEnemy;
@@ -2660,6 +2682,7 @@ export function createBattleSystem(data) {
             const full = u.charges >= max;
             u.charges -= 1;
             if (!rt.act(u, t)) { u.charges += 1; return; }
+            if (u.steady) u.steady = false;   // 첫 원정의 버티는 몬스터 — 첫 시전을 했다 · 이제 평소대로 쓰러진다 (R623)
             openingTurn = null;
             if (full) u.next = u.period;
             // 저절로 넘어가는 책장(마법사 마스터리 T4 ② · `adv.cast_refill_chance` · R437)은 무기의 시전 칸 충전과 같은 굴림에 더한다 — 둘 다 없으면 굴리지 않는다
@@ -3651,6 +3674,8 @@ export function createBattleSystem(data) {
          */
         function advSave(d) {
             if (d.summon) return false;
+            // 첫 원정의 버티는 몬스터(R623 · `OPENING_SPAWN.steady` — 1-1 주술사) — 첫 행동 전엔 HP 1 에서 선다 · 창 · 횟수 없음 · rng 0
+            if (d.steady) { d.hp = 1; return true; }
             const e = stateOf(d, 'endure');
             if (e) {
                 const [key, w] = e;
@@ -4519,8 +4544,13 @@ export function createBattleSystem(data) {
             //   최대 HP × 값 이하면 그 자리에서 쓰러뜨린다 — 남은 체력이 `ev.cull` 이고 아래 처치 판정이 그대로 센다(기여 · 처치 시 회복 · 보상).
             //   영웅(결투장 상대 포함) · 정예 · 보스 · 소환은 아니다 · 도트 · 반사 · 비직격은 안 건다 · rng 0
             const cullR = (fx?.cullNormal ?? 0) + (u.adv?.glut_cull ?? 0);   // 폭식 T4 ① 먹어 치우기 — 장비 처형과 같은 판정에 더한다 (2026-11-14)
-            const cull = cullR > 0 && target.hp > 0 && target.grade === 'normal' && !target.hero && !target.summon && target.side !== u.side
-                && target.hp <= target.hpMax * cullR ? target.hp : 0;
+            // 첫 원정의 쓰러질 몬스터 [2026-12-01 · R623 · spawn_rule `OPENING_SPAWN.fragile` · INTERFACE §2-6 `rules.openingSpawn`] — 처음 맞는 직격(다른 편)이 맞은 뒤 남은 체력을 지운다 ·
+            //   처형과 같은 길(`cull` · 처치 · 보상) · 맞으면 표식이 걷힌다 · rng 0
+            const fragile = !!target.fragile && target.side !== u.side;
+            if (fragile) target.fragile = false;
+            const cull = fragile && target.hp > 0 ? target.hp
+                : cullR > 0 && target.hp > 0 && target.grade === 'normal' && !target.hero && !target.summon && !target.steady && target.side !== u.side
+                    && target.hp <= target.hpMax * cullR ? target.hp : 0;
             if (cull) target.hp = 0;
             // 기여 — **실제로 깎은 값**을 센다 [2026-10-23 · R326]: 배리어가 먹은 몫 + 깎인 HP(넘친 몫 빼고) + 처형으로 지운 체력. 관전의 누적 데미지 판과 같은 값이다
             //   (이벤트의 `dmg` 는 넘친 몫까지 그대로 — 피해 숫자 · 로그 줄)
@@ -4891,7 +4921,7 @@ export function createBattleSystem(data) {
                 if (tacOn) { tacRetreat('party'); tacRetreat('enemy'); }
                 const combatants = [...party, ...units.enemies];
                 const opener = openingTurn && openingActor(combatants);
-                if (!opener) openingTurn = null; // 발동 가능한 아군 스킬이 없으면 다음 정상 행동에서 전투를 잇는다.
+                if (!opener) openingTurn = null; // 첫 행동을 할 유닛이 없으면(쓰러졌다) 평소대로 잇는다
                 for (const u of combatants) {
                     if (u.hp <= 0) continue;
                     if (rules?.skipActor?.(u)) continue;
@@ -4905,15 +4935,14 @@ export function createBattleSystem(data) {
                     if (u.next <= STEP_EPS) {
                         if (waitForTurn) continue;
                         u.next = u.period;
-                        if (openingTurn === 'basic') {
-                            const start = timeline.length;
-                            rt.basicAttack(u, t, alive(rt.foesOf(u)));
-                            const swing = timeline.slice(start).find(ev => ev.a === u.key && !ev.s
-                                && ['hit', 'dodge', 'evade'].includes(ev.e));
-                            if (swing) swing.openingBasic = true;
-                            openingTurn = 'skill';
-                        } else {
-                            rt.act(u, t);
+                        const start = timeline.length;
+                        rt.act(u, t);
+                        if (u.steady) u.steady = false;   // 첫 원정의 버티는 몬스터 — 첫 행동을 했다 (R623 · 마법 무기는 위 `chargeTick`)
+                        // 첫 원정의 첫 행동 — 그 행동의 첫 사건(스킬이면 `skill` · 기본 공격이면 그 타격)에 표식 · 재생기의 첫 안내 장면 · 박자의 첫 게이지가 읽는다 (ADR-1496)
+                        if (openingTurn) {
+                            const first = timeline.slice(start).find(ev => (ev.e === 'skill' && ev.u === u.key && !ev.trigger)
+                                || (ev.a === u.key && !ev.s && ['hit', 'dodge', 'evade'].includes(ev.e)));
+                            if (first) first.openingBasic = true;
                             openingTurn = null;
                         }
                     }

@@ -382,20 +382,20 @@ const STRINGS = {
     'pro.s1.h': { ko: '왕좌', en: 'The Throne', zh: '王座' },
     'pro.s1.b': {
         ko: '지옥에는 왕이 있었다. 대악마 바알이었다.\n\n'
-            + '이 땅의 모든 것이 그의 것이었다.\n바알은 자신의 일곱 감정을 나누어 부하들에게 깃들게 했다.\n분노, 시기, 탐욕, 나태, 폭식, 색욕, 오만.\n\n'
-            + '왕좌 아래 일곱 부하는 그의 명을 기다렸다.',
+            + '지옥의 모든 것이 그의 것이었다.\n바알은 제 일곱 감정을 떼어 부하들에게 깃들게 했다.\n분노, 시기, 탐욕, 나태, 폭식, 색욕, 오만.\n\n'
+            + '일곱 부하는 왕좌 아래 엎드려 그의 명을 기다렸다.',
         en: 'Hell had a king. His name was Baal, the archdemon.\n\n'
-            + 'Everything in this land was his.\nBaal divided his seven emotions among his servants.\nWrath, Envy, Greed, Sloth, Gluttony, Lust, Pride.\n\n'
-            + 'At the foot of the throne, the seven servants waited for his command.',
+            + 'Everything in Hell was his.\nBaal tore away his seven emotions and made them dwell in his servants.\nWrath, Envy, Greed, Sloth, Gluttony, Lust, Pride.\n\n'
+            + 'The seven servants lay prostrate beneath the throne, awaiting his command.',
         zh: '地狱曾有一位王。他便是大恶魔巴尔。\n\n'
-            + '这片土地上的一切都属于他。\n巴尔将自己的七种情感分给了部下。\n愤怒、嫉妒、贪婪、怠惰、暴食、色欲、傲慢。\n\n'
-            + '王座之下，七名部下等候他的命令。',
+            + '地狱的一切都属于他。\n巴尔从自己身上剥下七种情感，让它们寄宿在部下体内。\n愤怒、嫉妒、贪婪、怠惰、暴食、色欲、傲慢。\n\n'
+            + '七名部下伏在王座之下，等候他的命令。',
     },
 
     'pro.s2.h': { ko: '배신의 밤', en: 'Night of Betrayal', zh: '背叛之夜' },
     'pro.s2.b': {
         ko: '유난히 어두웠던 어느 날 밤, 일곱 개의 칼이 바알의 등에 꽂혔다.\n\n'
-            + '돌아본 자리에는 낯익은 얼굴들이 서있었다.\n맞서 싸우려 했으나, 이미 힘을 뺏긴 뒤였다.\n\n'
+            + '돌아본 자리에는 낯익은 얼굴들이 서 있었다.\n맞서 싸우려 했으나, 이미 힘을 뺏긴 뒤였다.\n\n'
             + '누군가 열쇠를 넘겼다. 바알은 뒤로 밀려났다. 발밑이 무너졌다.\n왕좌가, 그를 내려보는 얼굴들이, 지옥의 붉은 빛이 위로 멀어져 갔다.',
         en: 'One unusually dark night, seven blades sank into Baal’s back.\n\n'
             + 'He turned and saw familiar faces.\nHe tried to fight back, but his power had already been taken from him.\n\n'
@@ -407,16 +407,16 @@ const STRINGS = {
 
     'pro.s3.h': { ko: '추락', en: 'The Fall', zh: '坠落' },
     'pro.s3.b': {
-        ko: '돌아보았을 때 본 얼굴들이 하나씩 흐려졌다.\n칼이 정말 일곱이었는지조차 알 수 없었다.\n\n'
-            + '살을 태우는 통증이 밀려왔다. 바알의 몸에 낙인이 새겨지고 있었다.\n\n'
+        ko: '떨어지는 동안, 그 밤에 본 얼굴들이 흐려져 갔다.\n칼이 정말 일곱이었는지조차 알 수 없었다.\n\n'
+            + '살을 태우는 통증이 밀려왔다. 바알의 몸에 낙인이 새겨지고 있었다.\n낙인은 남은 힘마저 몸 깊은 곳에 가두었다.\n\n'
             + '다시 싸우려면 그의 명을 따라 칼을 들 자들이 필요했다.\n\n'
             + '<em>내 등에 칼을 꽂은 놈들을 하나씩 찾아내겠다.</em>',
-        en: 'The faces he had seen when he turned began to fade, one by one.\nHad there really been seven blades? He could no longer tell.\n\n'
-            + 'Pain seared his flesh. A brand was being burned into his body.\n\n'
+        en: 'As he fell, the faces he had seen that night faded away.\nHad there really been seven blades? He could no longer tell.\n\n'
+            + 'Pain seared his flesh. A brand was being burned into his body.\nThe brand locked even what power he had left deep within him.\n\n'
             + 'To fight again, he would need people who would take up arms at his command.\n\n'
             + '<em>I’ll find the ones who put their blades in my back, one by one.</em>',
-        zh: '回头时看见的面孔一张张模糊了。\n就连那些刀是不是真有七把，他都说不准。\n\n'
-            + '灼烧般的剧痛袭来。巴尔身上正被刻下一道烙印。\n\n'
+        zh: '坠落途中，那一夜看见的面孔渐渐模糊了。\n就连那些刀是不是真有七把，他都说不准。\n\n'
+            + '灼烧般的剧痛袭来。巴尔身上正被刻下一道烙印。\n烙印将他仅剩的力量也锁进了身体深处。\n\n'
             + '要再战一场，他就得找到肯听他号令、为他举刀的人。\n\n'
             + '<em>那些在我背后捅刀的家伙，我要一个个找出来。</em>',
     },
@@ -2716,7 +2716,7 @@ const STRINGS = {
     /* ── 장비 ── */
     'eq.slots': { ko: '장비는 8칸 — 무기 · 투구 · 갑옷 · 장갑 · 신발 · 목걸이 · 반지 2. 모든 무기는 양손이라 잠기는 칸이 없습니다', en: '8 gear slots — weapon, helm, armor, gloves, boots, amulet, 2 rings. Every weapon is two-handed, so no slot is ever locked', zh: '装备共8格——武器、头盔、铠甲、手套、靴子、项链、两枚戒指。所有武器都是双手武器，不会有被锁住的格' },
     'st.atk': { ko: '데미지', en: 'Damage', zh: '伤害' },
-    // 범위 표기 — 무기 피해 · 스킬 피해 · 회복량 (R90 · SCREEN_DESIGN §2 · §6 · ADR-0108). 양끝이 같으면 이 틀을 안 쓰고 한 수만 찍는다
+    // 범위 표기 — 무기 피해 · 스킬 피해 · 회복량 (R90 · SCREEN_DESIGN §2 · §6 · ADR-0108). 양끝이 같아도 이 틀로 찍는다(「14~14」 · ADR-1489)
     'st.range': { ko: '{a}~{b}', en: '{a}–{b}', zh: '{a}~{b}' },
     'st.atkType.physical': { ko: '물리', en: 'Physical', zh: '物理' },
     'st.atkType.magic': { ko: '마법', en: 'Magic', zh: '魔法' },

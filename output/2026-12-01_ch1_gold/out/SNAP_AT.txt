@@ -1,0 +1,138 @@
+2026-12-01 16:56:30 HEAD 00da20c1
+M src/assets/art/README.md
+ M src/assets/art/icons/tactics/aimed_fire.webp
+ M src/assets/art/icons/tactics/desperate_charge.webp
+ M src/assets/art/icons/tactics/duel.webp
+ M src/assets/art/icons/tactics/field_medics.webp
+ D src/assets/art/icons/tactics/grade_masks/aimed_fire.webp
+ D src/assets/art/icons/tactics/grade_masks/desperate_charge.webp
+ D src/assets/art/icons/tactics/grade_masks/duel.webp
+ D src/assets/art/icons/tactics/grade_masks/field_medics.webp
+ D src/assets/art/icons/tactics/grade_masks/guard.webp
+ D src/assets/art/icons/tactics/grade_masks/guardian.webp
+ D src/assets/art/icons/tactics/grade_masks/hammer_anvil.webp
+ D src/assets/art/icons/tactics/grade_masks/iron_line.webp
+ D src/assets/art/icons/tactics/grade_masks/mutual_cover.webp
+ D src/assets/art/icons/tactics/grade_masks/open_order.webp
+ D src/assets/art/icons/tactics/grade_masks/pursuit.webp
+ D src/assets/art/icons/tactics/grade_masks/rapid_deployment.webp
+ D src/assets/art/icons/tactics/grade_masks/shieldwall.webp
+ D src/assets/art/icons/tactics/grade_masks/trojan.webp
+ D src/assets/art/icons/tactics/grade_masks/turtle.webp
+ D src/assets/art/icons/tactics/grade_masks/vanguard_barrier.webp
+ D src/assets/art/icons/tactics/grade_masks/volley.webp
+ D src/assets/art/icons/tactics/grade_masks/wedge.webp
+ M src/assets/art/icons/tactics/guard.webp
+ M src/assets/art/icons/tactics/guardian.webp
+ M src/assets/art/icons/tactics/hammer_anvil.webp
+ M src/assets/art/icons/tactics/iron_line.webp
+ M src/assets/art/icons/tactics/mutual_cover.webp
+ M src/assets/art/icons/tactics/open_order.webp
+ M src/assets/art/icons/tactics/pursuit.webp
+ M src/assets/art/icons/tactics/rapid_deployment.webp
+ D src/assets/art/icons/tactics/ring_masks/aimed_fire.webp
+ D src/assets/art/icons/tactics/ring_masks/desperate_charge.webp
+ D src/assets/art/icons/tactics/ring_masks/duel.webp
+ D src/assets/art/icons/tactics/ring_masks/field_medics.webp
+ D src/assets/art/icons/tactics/ring_masks/guard.webp
+ D src/assets/art/icons/tactics/ring_masks/guardian.webp
+ D src/assets/art/icons/tactics/ring_masks/hammer_anvil.webp
+ D src/assets/art/icons/tactics/ring_masks/iron_line.webp
+ D src/assets/art/icons/tactics/ring_masks/mutual_cover.webp
+ D src/assets/art/icons/tactics/ring_masks/open_order.webp
+ D src/assets/art/icons/tactics/ring_masks/pursuit.webp
+ D src/assets/art/icons/tactics/ring_masks/rapid_deployment.webp
+ D src/assets/art/icons/tactics/ring_masks/shieldwall.webp
+ D src/assets/art/icons/tactics/ring_masks/trojan.webp
+ D src/assets/art/icons/tactics/ring_masks/turtle.webp
+ D src/assets/art/icons/tactics/ring_masks/vanguard_barrier.webp
+ D src/assets/art/icons/tactics/ring_masks/volley.webp
+ D src/assets/art/icons/tactics/ring_masks/wedge.webp
+ M src/assets/art/icons/tactics/shieldwall.webp
+ M src/assets/art/icons/tactics/trojan.webp
+ M src/assets/art/icons/tactics/turtle.webp
+ M src/assets/art/icons/tactics/vanguard_barrier.webp
+ M src/assets/art/icons/tactics/volley.webp
+ M src/assets/art/icons/tactics/wedge.webp
+ M src/assets/art/icons_source/tactics/aimed_fire.png
+ M src/assets/art/icons_source/tactics/desperate_charge.png
+ M src/assets/art/icons_source/tactics/duel.png
+ M src/assets/art/icons_source/tactics/field_medics.png
+ D src/assets/art/icons_source/tactics/grade_masks/aimed_fire.png
+ D src/assets/art/icons_source/tactics/grade_masks/desperate_charge.png
+ D src/assets/art/icons_source/tactics/grade_masks/duel.png
+ D src/assets/art/icons_source/tactics/grade_masks/field_medics.png
+ D src/assets/art/icons_source/tactics/grade_masks/guard.png
+ D src/assets/art/icons_source/tactics/grade_masks/guardian.png
+ D src/assets/art/icons_source/tactics/grade_masks/hammer_anvil.png
+ D src/assets/art/icons_source/tactics/grade_masks/iron_line.png
+ D src/assets/art/icons_source/tactics/grade_masks/mutual_cover.png
+ D src/assets/art/icons_source/tactics/grade_masks/open_order.png
+ D src/assets/art/icons_source/tactics/grade_masks/pursuit.png
+ D src/assets/art/icons_source/tactics/grade_masks/rapid_deployment.png
+ D src/assets/art/icons_source/tactics/grade_masks/shieldwall.png
+ D src/assets/art/icons_source/tactics/grade_masks/trojan.png
+ D src/assets/art/icons_source/tactics/grade_masks/turtle.png
+ D src/assets/art/icons_source/tactics/grade_masks/vanguard_barrier.png
+ D src/assets/art/icons_source/tactics/grade_masks/volley.png
+ D src/assets/art/icons_source/tactics/grade_masks/wedge.png
+ M src/assets/art/icons_source/tactics/guard.png
+ M src/assets/art/icons_source/tactics/guardian.png
+ M src/assets/art/icons_source/tactics/hammer_anvil.png
+ M src/assets/art/icons_source/tactics/iron_line.png
+ M src/assets/art/icons_source/tactics/mutual_cover.png
+ M src/assets/art/icons_source/tactics/open_order.png
+ M src/assets/art/icons_source/tactics/pursuit.png
+ M src/assets/art/icons_source/tactics/rapid_deployment.png
+ D src/assets/art/icons_source/tactics/ring_masks/aimed_fire.png
+ D src/assets/art/icons_source/tactics/ring_masks/desperate_charge.png
+ D src/assets/art/icons_source/tactics/ring_masks/duel.png
+ D src/assets/art/icons_source/tactics/ring_masks/field_medics.png
+ D src/assets/art/icons_source/tactics/ring_masks/guard.png
+ D src/assets/art/icons_source/tactics/ring_masks/guardian.png
+ D src/assets/art/icons_source/tactics/ring_masks/hammer_anvil.png
+ D src/assets/art/icons_source/tactics/ring_masks/iron_line.png
+ D src/assets/art/icons_source/tactics/ring_masks/mutual_cover.png
+ D src/assets/art/icons_source/tactics/ring_masks/open_order.png
+ D src/assets/art/icons_source/tactics/ring_masks/pursuit.png
+ D src/assets/art/icons_source/tactics/ring_masks/rapid_deployment.png
+ D src/assets/art/icons_source/tactics/ring_masks/shieldwall.png
+ D src/assets/art/icons_source/tactics/ring_masks/trojan.png
+ D src/assets/art/icons_source/tactics/ring_masks/turtle.png
+ D src/assets/art/icons_source/tactics/ring_masks/vanguard_barrier.png
+ D src/assets/art/icons_source/tactics/ring_masks/volley.png
+ D src/assets/art/icons_source/tactics/ring_masks/wedge.png
+ M src/assets/art/icons_source/tactics/shieldwall.png
+ M src/assets/art/icons_source/tactics/trojan.png
+ M src/assets/art/icons_source/tactics/turtle.png
+ M src/assets/art/icons_source/tactics/vanguard_barrier.png
+ M src/assets/art/icons_source/tactics/volley.png
+ M src/assets/art/icons_source/tactics/wedge.png
+ M src/dev/test.js
+ M src/game_logic/battle.js
+ M src/game_logic/spawn_rule.js
+ M src/game_logic/state.js
+ M src/ui/app.js
+ M src/ui/battle.js
+ M src/ui/i18n.js
+ M src/ui/main_mission.js
+ M src/ui/mock.js
+ M src/ui/style.css
+ M src/ui/tip.js
+?? src/assets/art/icons/tactics/baggage.webp
+?? src/assets/art/icons/tactics/charge.webp
+?? src/assets/art/icons/tactics/dying_curse.webp
+?? src/assets/art/icons/tactics/fire_arrow.webp
+?? src/assets/art/icons/tactics/giant.webp
+?? src/assets/art/icons/tactics/poison_arrow.webp
+?? src/assets/art/icons/tactics/retreat.webp
+?? src/assets/art/icons/tactics/unity.webp
+?? src/assets/art/icons_source/tactics/baggage.png
+?? src/assets/art/icons_source/tactics/charge.png
+?? src/assets/art/icons_source/tactics/dying_curse.png
+?? src/assets/art/icons_source/tactics/fire_arrow.png
+?? src/assets/art/icons_source/tactics/giant.png
+?? src/assets/art/icons_source/tactics/poison_arrow.png
+?? src/assets/art/icons_source/tactics/retreat.png
+?? src/assets/art/icons_source/tactics/source/circle_1129/
+?? src/assets/art/icons_source/tactics/unity.png

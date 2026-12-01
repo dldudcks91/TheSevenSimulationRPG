@@ -605,7 +605,8 @@ export function createArenaSystem({ hero, item, skill, battle, tactic = null, ba
         return out;
     }
 
-    function importTeam(payload, codex = {}) {
+    /** `prefix` = uid 앞머리(기본 'ghost') — 두 쪽을 다 팀 코드로 세우는 판정(`state.arenaJudge` · `tagJudge`)은 내 쪽을 'mine' 으로 들여 uid 가 안 겹친다 (2026-12-01 · R625) */
+    function importTeam(payload, codex = {}, prefix = 'ghost') {
         const problems = validateTeam(payload);
         if (problems.length) return { ok: false, problems };
         const items = {}, ranks = {};
@@ -613,9 +614,9 @@ export function createArenaSystem({ hero, item, skill, battle, tactic = null, ba
             // 정해진 영웅 칸만 들인다 — 코드에 덧붙은 다른 칸은 버린다
             const src = clone(entry.hero);
             if (src.mastery) src.mastery = hero.migrateMasteryRanks(src);
-            const h = { ...Object.fromEntries(HERO_KEYS.filter(k => k in src).map(k => [k, src[k]])), uid: `ghost-${i}`, xp: 0, masteryPoints: 0, equipped: {} };
+            const h = { ...Object.fromEntries(HERO_KEYS.filter(k => k in src).map(k => [k, src[k]])), uid: `${prefix}-${i}`, xp: 0, masteryPoints: 0, equipped: {} };
             entry.gear.forEach((g, j) => {
-                const it = { ...clone(g.item), uid: `ghost-gear-${i}-${j}` };
+                const it = { ...clone(g.item), uid: `${prefix}-gear-${i}-${j}` };
                 items[it.uid] = it;
                 h.equipped[g.pos] = it.uid;
             });

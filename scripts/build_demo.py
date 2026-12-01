@@ -268,8 +268,6 @@ def build_resources(out, tables, scope, manifest):
     add("icons/skills", skills)
     cards = [r["card_id"] for r in tables["tactic_card"]]
     add("icons/tactics", cards)
-    add("icons/tactics/grade_masks", cards)
-    add("icons/tactics/ring_masks", cards)
     for r in tables["weapon_base"]:
         add("icons/items/weapon_base/" + r["group_id"], [r["base_id"]])
     for group, stems in manifest["legacy_weapon_art"].items():

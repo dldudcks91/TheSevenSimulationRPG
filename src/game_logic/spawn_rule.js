@@ -87,3 +87,18 @@ export const STAGE_SPAWN_RULES = Object.freeze({
 
 /** 그 스테이지(칸)의 규칙 키 — 장소 (`STAGE_SPAWN_RULES` 의 키) */
 export const spawnRuleKey = stage => `${stage.chapter}-${stage.stage_num}`;
+
+/**
+ * **첫 원정 편성** [2026-12-01 사용자 「1-1 시작할때 고블린 주술사를 무조건 하나 넣어서」 · 「1-1-1 맨처음」 · R623 · INTERFACE §2-13 · SCREEN_DESIGN §4-2 「첫 원정 안내」 · ADR-1494] —
+ *   첫 원정(`createRun` 의 `rules.openingSpawn` — 1장 첫 칸 · 노말 · 그 칸의 첫 런)에서만 읽는다. 키 = 장소(`spawnRuleKey`).
+ *   `round` 라운드는 굴리지 않고 `ids` 를 목록 순서대로 일반 등급으로 세운다 — 위 표의 소환사 · 무리 규칙은 그대로 탄다(1-1 주술사 = 무리와 함께 서는 소환사).
+ *   `opener` = 그 라운드의 **첫 행동 주인** — 다른 유닛은 그 행동까지 기다리고, 준비된 스킬이 있으면 그 스킬이 나간다(첫 원정 안내 ① · ADR-1496).
+ *   `fragile` = 그 라운드에서 처음 맞는 직격에 쓰러지는 몬스터 — 쓰러진 전사를 주술사가 소환으로 되불러내는 순간이 첫 원정 안내 ② 다.
+ *   `steady` = 그 라운드에서 **첫 행동(마법 무기 = 첫 시전)을 하기 전엔 쓰러지지 않는** 몬스터 — HP 1 에서 버틴다 · 우리 큰 한 방이 소환 전에 주술사를 잡던 판을 막는다
+ *     [사용자 「ㄱㄱ 주술사 소환 전엔 안 쓰러지게 해」 — 측정 40판 중 2판]
+ *   1-1 은 위 표에서 주술사가 3라운드부터지만(`roundFrom(1103, 3)`) 이 한 판의 1라운드만 예외다
+ */
+export const OPENING_SPAWN = Object.freeze({
+    // 고블린 전사(앞) · 척후병 · 주술사 — 전사가 먼저 배시를 쓰고, 처음 맞는 공격에 쓰러진다 · 주술사는 소환 전엔 안 쓰러진다
+    '1-1': Object.freeze({ round: 1, ids: Object.freeze([1102, 1101, 1103]), opener: 1102, fragile: Object.freeze([1102]), steady: Object.freeze([1103]) }),
+});

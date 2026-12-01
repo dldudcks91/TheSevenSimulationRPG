@@ -1152,13 +1152,13 @@ const num = v => String(Number(Number(v).toFixed(1)));
 /** 쿨 자리 — 괄호가 안 붙는다(능력치가 미는 슬롯이 없다) */
 const sec = v => hl(num(v));
 /**
- * 범위 표기 `{min, max}` — 양끝이 다르면 `st.range`(「1,200~1,800」) · 같으면 한 수 (R90 · SCREEN_DESIGN §2 · §6 · ADR-0108).
+ * 범위 표기 `{min, max}` — 늘 `st.range`(「1,200~1,800」) · **양끝이 같아도 「14~14」** (R90 · SCREEN_DESIGN §2 · §6 · ADR-0108 · ADR-1489).
  * 무기 피해 · 스킬 피해 · 회복량이 쓴다 — 캐릭터 시트 · 아이템 툴팁 · 대장간도 같은 함수를 부른다(app.js)
  */
 export const rangeText = r => {
     // 양끝은 정수로 찍는다 — 데미지 % 가 곱해진 값이 `1,234.567` 처럼 나왔다(2026-11-13 사용자 지시 · SCREEN_DESIGN §2) · 계산은 소수 그대로
     const a = Math.round(r.min), b = Math.round(r.max);
-    return a === b ? a.toLocaleString() : t('st.range', { a: a.toLocaleString(), b: b.toLocaleString() });
+    return t('st.range', { a: a.toLocaleString(), b: b.toLocaleString() });
 };
 
 /** 숫자 자리의 단위 — 틀이 아니라 **자리 안에** 든다. 틀이 `{s}초간` 처럼 단위를 들면 Alt 의 식이 값과 단위 사이에 끼인다.

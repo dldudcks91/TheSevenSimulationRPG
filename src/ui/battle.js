@@ -398,6 +398,8 @@ export function mountBattle(container, opts) {
             if (!passLesson(state)) return;
             e.stopPropagation();
             paintLesson(state);
+            // 마지막 장면까지 넘겼다 — 앱이 미뤄 둔 첫 줄 완료 판을 세운다 (ADR-1487 · ADR-1496 · ~~관전 밖 막기를 푼다~~ ADR-1498)
+            if (state.lesson.step === 'done') opts.onLessonEnd?.();
         }, true);
     }
     bindControls(state, container, opts);
@@ -1959,7 +1961,7 @@ function step(state, root, opts) {
     state.t = state.pace.t;
     drain(state, root, opts);
     if (state.lesson && shown !== `${state.lesson.step}|${!!state.lesson.held}`) paintLesson(state);   // 장면이 바뀐 걸음만
-    else if (state.lessonPlace && !state.lessonBox.hidden) placeLesson(state.lessonBox, ...state.lessonPlace);
+    else if (state.lessonPlace && !state.lessonBox.hidden) { placeLesson(state.lessonBox, ...state.lessonPlace); placeLessonRings(state); }
     syncOffRise(state, root, opts);   // Focus Off — 다가오는 행동의 카드를 미리 올리고 지난 행동의 카드를 내린다
     wake(state, root, opts);
     if (state.t === t0 && state.idx === i0) return;   // 선 채 — 그릴 것이 없다(② 동안 행동한 카드의 게이지가 꽉 찬 채 남는다)
@@ -1984,13 +1986,14 @@ function drain(state, root, opts) {
     fxRoundClear(state, root);      // 라운드 숨 동안 적 줄을 비운다 — 다음 `round` 가 새 카드를 지은 뒤 같은 걸음에 걷힌다 (ADR-0948)
 }
 
-/* 첫 원정 안내 [2026-11-30 사용자 · SCREEN_DESIGN §4-2 「첫 원정 안내」 · ADR-1453] — 장면 넷이 **그 사건의 순간**에 선다:
- *   `attack` 적의 첫 기본 공격(게이지가 다 차 우리 전열을 치기 **직전**에 선다 · 처음부터는 안 뜬다 — ADR-1458) → `skill` 아군 물리 영웅의 스킬 →
- *   `charge` 마법 무기 유닛이 칸 하나를 모은 순간 → `cast` 그 유닛의 시전.
+/* 첫 원정 안내 [2026-11-30 사용자 · SCREEN_DESIGN §4-2 「첫 원정 안내」 · ADR-1453 · 장면 둘 2026-12-01 · ADR-1496] — 장면 둘이 **그 사건의 순간**에 선다:
+ *   `attack` 첫 원정 1라운드 고블린 전사의 첫 행동(준비된 스킬 배시 — 게이지가 다 차 우리 전열을 치기 **직전**에 선다 · 처음부터는 안 뜬다 — ADR-1458) — 공격 · 스킬 두 규칙 →
+ *   `cast` 그 전사가 쓰러진 뒤 적 마법 유닛(고블린 주술사)이 스킬(소환)을 쓴 순간 — 마법 무기 · 차징 · 시전 규칙.
+ *   ~~`skill` 아군 물리 영웅의 스킬 · `charge` 칸 하나를 모은 순간~~(ADR-1453 · 1494 — 1496 이 걷었다)
  *   선 동안 그 카드만 밝고 카드 옆에 말풍선(1장 튜토리얼 말풍선 `.mission-coach` 와 같은 판)이 선다 — [다음] · 아레나 아무 곳이나 누르면 다음 장면을 기다린다.
  *   멈춤은 박자의 `lesson` 세움(`pace.js`)이다 — 이 재생기가 떠 있고 보일 때만 건다 · 걷히면(탭 이동 · 숨긴 탭) 그 장면은 본 것으로 치고 푼다(원정은 안 선다).
- *   마법 장면의 주인은 우리 마법 무기 영웅 → 없으면 적 마법 유닛. 진행(`state.lesson`)은 런 핸들이 들고 있어 관전을 다시 열어도 이어 간다 */
-const LESSON_NEXT = { attack: 'skill', skill: 'charge', charge: 'cast', cast: 'done' };
+ *   진행(`state.lesson`)은 런 핸들이 들고 있어 관전을 다시 열어도 이어 간다 */
+const LESSON_NEXT = { attack: 'cast', cast: 'done' };
 
 /** 안내를 걸 수 있나 — 남은 장면이 있고, 이 재생기가 실제로 보인다 */
 function lessonLive(state) {
@@ -2010,13 +2013,10 @@ function lessonUnitAt(state, tl, key, j) {
     return state.units.get(key) ?? null;
 }
 
-/** 마법 장면의 주인인가 — 우리 마법 무기 영웅(살아 있으면) → 없으면 적 마법 유닛 · 시전 장면은 칸 장면의 그 유닛이 살아 있으면 그 유닛만 */
+/** 마법 장면의 주인인가 — 적 마법 유닛만(우리 마법 영웅 · 소환의 차징 · 시전은 장면 없이 지나간다 · ADR-1494 · ADR-1496) */
 function lessonMage(state, tl, key, j) {
-    if (!lessonUnitAt(state, tl, key, j)?.noBasic) return false;
-    const ours = state.party.some(u => u.hp > 0 && u.noBasic);
-    if (ours && !state.party.some(u => u.key === key)) return false;
-    const seen = state.lesson.step === 'cast' && state.lesson.mage && state.units.get(state.lesson.mage);
-    return !seen || seen.hp <= 0 || seen.key === key;
+    const unit = lessonUnitAt(state, tl, key, j);
+    return !!unit?.noBasic && unit.side !== 'party' && !state.party.some(u => u.key === key);
 }
 
 /** 박자에 넘기는 멈춤 판정 — 참이면 그 행동을 적용한 채 · `'before'` 면 적용하기 직전에 선다(`pace.js` 「lesson」). 선 사건을 `held` 에 받아 둔다 */
@@ -2024,11 +2024,15 @@ function lessonStopOf(state, tl) {
     return (ev, j) => {
         const note = state.lesson;
         if (note.held) return false;
-        let hit = false;
-        if (note.step === 'attack') hit = ev.openingBasic ? 'before' : false;   // 공격이 나가기 직전 — 게이지가 꽉 찬 채 선다 (ADR-1458)
-        else if (note.step === 'skill') hit = ev.e === 'skill' && !ev.trigger && state.party.some(u => u.key === ev.u && !u.noBasic);
-        else if (note.step === 'charge') hit = ev.e === 'charge' && lessonMage(state, tl, ev.u, j);
-        else if (note.step === 'cast') hit = ev.e === 'skill' && !ev.trigger && lessonMage(state, tl, ev.u, j);
+        if (note.step === 'attack') {
+            // 첫 행동이 나가기 직전 — 게이지가 꽉 찬 채 선다 (ADR-1458) · 스킬이면 그 스킬의 첫 타격이 맞을 카드를 받아 둔다(아직 적용 전이라 화면이 모른다 · ADR-1496)
+            if (!ev.openingBasic) return false;
+            const by = ev.a ?? ev.u;
+            const to = ev.d ?? tl.slice(j + 1).find(x => x.a === by && x.s === ev.s && ['hit', 'dodge', 'evade'].includes(x.e))?.d ?? null;
+            note.held = { step: 'attack', ev, to };
+            return 'before';
+        }
+        const hit = note.step === 'cast' && ev.e === 'skill' && !ev.trigger && lessonMage(state, tl, ev.u, j);
         if (hit) note.held = { step: note.step, ev };
         return hit;
     };
@@ -2038,7 +2042,6 @@ function lessonStopOf(state, tl) {
 function passLesson(state) {
     const note = state.lesson, held = note?.held;
     if (!held) return false;
-    if (held.step === 'charge') note.mage = held.ev.u;
     note.step = LESSON_NEXT[held.step];
     note.held = null;
     if (state.pace.phase === 'lesson') state.pace.hold = 0;
@@ -2069,7 +2072,9 @@ function paintLesson(state) {
     const note = state.lesson, box = state.lessonBox;
     if (!note || !box || state.catchUp) return;
     for (const n of state.lessonMarks ?? []) n.classList.remove('lesson-mark', 'lesson-lit');
+    for (const [, ring] of state.lessonRings ?? []) ring.remove();
     state.lessonMarks = [];
+    state.lessonRings = [];
     state.lessonPlace = null;
     const held = note.held, ev = held?.ev;
     const scene = held ? held.step : null;   // 선 장면만 그린다 — 첫 게이지가 차는 동안은 안 뜬다 (ADR-1458)
@@ -2081,21 +2086,22 @@ function paintLesson(state) {
     if (!scene) return;
     const U = key => state.units.get(key);
     let anchor, head, lines, lit = [], marks = [];
-    if (scene === 'attack') {   // 치기 직전 — 꽉 찬 게이지와 맞을 우리 전열을 짚는다
-        anchor = U(ev.a);
-        lit = [anchor, U(ev.d)]; marks = [anchor?.node?.querySelector('.act-row'), U(ev.d)?.node];
-        head = t('bt.basicAttack'); lines = [t('bt.lesson.gauge'), t('bt.lesson.front')];
-    } else if (scene === 'charge') {
-        anchor = U(ev.u);
-        lit = [anchor]; marks = [anchor?.node?.querySelector('.act-row')];
-        head = t('bt.lesson.magic'); lines = [t('bt.lesson.charge')];
-    } else {   // skill · cast — 쓴 스킬의 칸 · 대상 · 이름
+    if (scene === 'attack') {   // 치기 직전 — 꽉 찬 게이지 · 쓸 스킬 칸 · 맞을 우리 전열을 짚는다 · 공격 · 스킬 두 규칙 (ADR-1496)
+        const to = ev.d ?? held.to;
+        anchor = U(ev.a ?? ev.u);
+        const sk = ev.e === 'skill' ? anchor?.skills?.find(x => x.id === ev.s) ?? null : null;
+        const slot = sk ? cdSlots(anchor).indexOf(sk) : -1;
+        lit = [anchor, U(to)];
+        marks = [anchor?.node?.querySelector('.act-row'), slot >= 0 ? anchor?.node?.querySelectorAll('.cd-slot')[slot] : null, U(to)?.node];
+        head = sk ? L(sk.name) : t('bt.basicAttack');
+        lines = [t('bt.lesson.gauge'), t('bt.lesson.front'), ...(sk ? [t('bt.lesson.skill')] : [])];
+    } else {   // cast — 적 마법 유닛의 시전(소환) · 차징 칸 · 쓴 칸 · 이름 · 마법 무기 · 시전 두 규칙 (ADR-1496)
         const c = held.cast;
         anchor = U(ev.u);
         lit = [anchor, ...(c?.targets ?? []).map(x => U(x.key))];
-        marks = [c && c.slot >= 0 ? anchor?.node?.querySelectorAll('.cd-slot')[c.slot] : null];
+        marks = [anchor?.node?.querySelector('.act-row'), c && c.slot >= 0 ? anchor?.node?.querySelectorAll('.cd-slot')[c.slot] : null];
         head = c ? L(c.skill.name) : t('bt.logh.skill');
-        lines = [t(scene === 'skill' ? 'bt.lesson.skill' : 'bt.lesson.cast')];   // 규칙 한 줄 — 그 스킬의 효과는 칸 툴팁의 몫 (ADR-1460)
+        lines = [t('bt.lesson.charge'), t('bt.lesson.cast')];   // 규칙 둘 — 그 스킬의 효과는 칸 툴팁의 몫 (ADR-1460)
     }
     const b = document.createElement('b');
     b.textContent = head;
@@ -2114,10 +2120,33 @@ function paintLesson(state) {
     }
     const litNodes = lit.map(u => u?.node).filter(Boolean);
     for (const n of litNodes) n.classList.add('lesson-lit');
-    for (const n of marks.filter(Boolean)) n.classList.add('lesson-mark');
+    // 짚는 자리 — 요소에는 표지(`.lesson-mark`)만 달고 선은 아레나 맨 위 층 상자(`.lesson-ring`)로 따로 긋는다:
+    //   카드의 넘침 자르기 · 이웃 칸 · 말풍선에 안 가린다 (SCREEN_DESIGN §4-2 · ADR-1497 — ~~요소 outline~~ ADR-1453)
+    for (const n of marks.filter(Boolean)) {
+        n.classList.add('lesson-mark');
+        const ring = document.createElement('div');
+        ring.className = 'lesson-ring';
+        ring.setAttribute('aria-hidden', 'true');
+        arena.append(ring);
+        state.lessonRings.push([n, ring]);
+    }
     state.lessonMarks = [...litNodes, ...marks.filter(Boolean)];
+    placeLessonRings(state);
     // 카드가 떠오르는 중(라운드 등장 연출)이면 자리가 바뀐다 — 재생기 걸음마다 다시 맞춘다(`step`)
     if (anchor?.node) { state.lessonPlace = [anchor.node, litNodes]; placeLesson(box, ...state.lessonPlace); }
+}
+
+/** 짚는 자리 상자를 그 요소 자리로 — 한 장 좌표(배율을 되돌린 px · `placeLesson` 과 같은 셈) · 요소가 빠졌으면 숨긴다 (ADR-1497) */
+function placeLessonRings(state) {
+    const arena = state.lessonBox?.parentElement;
+    if (!arena || !state.lessonRings?.length) return;
+    const a = arena.getBoundingClientRect(), k = a.width / arena.offsetWidth || 1;
+    for (const [n, ring] of state.lessonRings) {
+        const r = n.isConnected ? n.getBoundingClientRect() : null;
+        ring.hidden = !r?.width;
+        if (ring.hidden) continue;
+        Object.assign(ring.style, { left: `${(r.left - a.left) / k}px`, top: `${(r.top - a.top) / k}px`, width: `${r.width / k}px`, height: `${r.height / k}px` });
+    }
 }
 
 function skillLessonTargets(state, timeline, cast) {
@@ -2180,7 +2209,7 @@ const enemyEntry = (e, at) => ({
 function apply(state, root, opts, ev) {
     const U = k => state.units.get(k);
     // 첫 공격이 안내 없이 지나갔다(보이지 않던 재생 · 되감기) — 그 장면은 건너뛰고 다음 장면을 기다린다 (ADR-1453)
-    if (ev.openingBasic && state.lesson?.step === 'attack' && state.lesson.held?.ev !== ev) state.lesson.step = 'skill';
+    if (ev.openingBasic && state.lesson?.step === 'attack' && state.lesson.held?.ev !== ev) state.lesson.step = LESSON_NEXT.attack;
     switch (ev.e) {
         case 'round': {
             state.round = ev.n;

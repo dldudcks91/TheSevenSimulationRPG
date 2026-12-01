@@ -337,7 +337,7 @@ export const baseValue = (stat, v, fallback) => {
     return `${pct ? pctNum(v) : typeof v === 'number' && !Number.isInteger(v) ? Number(v.toFixed(3)) : v}${pct ? '%' : ''}`;
 };
 
-/** 범위만 — `최소~최대` · 양끝이 같으면 한 수(데미지 범위와 같다 — ADR-0108) · 부호 없음 · 단위(%)는 끝에 한 번
+/** 범위만 — `최소~최대` · 양끝이 같으면 한 수(옵션 굴림 범위 — 데미지 범위 `tip.js:rangeText` 는 같아도 둘 다 찍는다 · ADR-1489) · 부호 없음 · 단위(%)는 끝에 한 번
  *  (아이템 툴팁 옵션 줄의 Shift 범위 — SCREEN_DESIGN §6 · ADR-0617). 단위를 붙이는 곳은 이 파일 하나다 */
 export const rangeValue = (stat, min, max, fallback) => {
     const pct = statLabel(stat, fallback).fmt === 'pct';
@@ -583,17 +583,16 @@ export const SKILL_ICON_FILES = [
 /** 죄종 아이콘 — 스킬 아이콘 규격의 회색 실루엣 7장. 화면은 마스크로 쓰고 판 색으로 칠한다 (SCREEN_DESIGN §7 · ADR-0368) */
 export const SIN_ICON_DIR = './assets/art/icons/sins/';
 export const sinIcon = sin => SINS[sin] ? SIN_ICON_DIR + sin + ICON_EXT : null;
-/** 작전 카드 원형 배지 — 파일 이름 = `tactic_card.csv:card_id` (SCREEN_DESIGN §15 · ADR-1395). */
+/** 작전 카드 그림 — 네모 장면(원 · 테두리 없음 · 2026-12-01 Codex) · 파일 이름 = `tactic_card.csv:card_id` (SCREEN_DESIGN §15 · ADR-1395). */
 export const TACTIC_ICON_DIR = './assets/art/icons/tactics/';
 export const TACTIC_ICON_FILES = [
     'duel', 'trojan',
     'wedge', 'shieldwall', 'guard', 'turtle', 'guardian', 'desperate_charge',
     'mutual_cover', 'open_order', 'iron_line', 'pursuit', 'hammer_anvil',
     'field_medics', 'vanguard_barrier', 'aimed_fire', 'volley', 'rapid_deployment',
+    'charge', 'retreat', 'poison_arrow', 'fire_arrow', 'baggage', 'unity', 'dying_curse', 'giant',
 ];
 export const tacticIcon = id => TACTIC_ICON_FILES.includes(id) ? TACTIC_ICON_DIR + id + ICON_EXT : null;
-/** 작전 카드 고리 마스크 — 그 그림의 원형 검은 줄 알파(`icons/tactics/ring_masks/<card_id>`). 화면이 등급 색으로 칠한다 (SCREEN_DESIGN §15 · ADR-1473) */
-export const tacticRingMask = id => TACTIC_ICON_FILES.includes(id) ? TACTIC_ICON_DIR + 'ring_masks/' + id + ICON_EXT : null;
 /** 직업 아이콘 — 스킬 아이콘과 같은 Gemini 단색 실루엣 시트에서 잘랐다(`icons/classes/source/`). 마스터리 직업 판 머리가 판 색으로 칠한다 (SCREEN_DESIGN §7 · ADR-0375) */
 export const CLASS_ICON_DIR = './assets/art/icons/classes/';
 export const CLASS_ICON_FILES = ['warrior', 'knight', 'mage', 'archer', 'priest', 'assassin', 'necromancer'];

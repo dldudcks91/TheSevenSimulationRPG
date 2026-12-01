@@ -1145,6 +1145,8 @@ export function createGameSystem(deps) {
         //   **같은 값으로 이름만** 옮긴다 — 같은 행 자리 · 같은 굴림이라 지금 굴렸어도 같은 값이 났다 · 옮기지 않으면 캐스터에게 아무 일도 안 하는 줄이 남는다
         for (const it of Object.values(s.items ?? {}))
             if (I?.groupOf?.(it)?.damageKind === 'magic') for (const a of it.affixes ?? []) if (a.stat === 'aspd_pct') a.stat = 'cast_speed_pct';
+        // 범위 밖 옛 옵션 줄 [2026-12-01 · R624 · 버전 무변경 — INTERFACE §4] — 값을 줄인 줄의 옛 굴림을 끝값으로 옮긴다(`item.clampOutOfRange` · 걷은 줄 지우기 · 이름 옮기기 뒤 · 결투장 검사와 같은 기준)
+        for (const it of Object.values(s.items ?? {})) if (it) I.clampOutOfRange(it);
         s.advancing = (Array.isArray(s.advancing) ? s.advancing : []).filter(w => {
             const h = w && s.heroes.find(x => x.uid === w.uid);
             return h && !h.advance && advanceById[w.branch]?.cls === h.cls && Number.isFinite(w.since) && Number.isFinite(w.until);
@@ -4373,7 +4375,8 @@ export function createGameSystem(deps) {
         // 파티 카드 규칙만 넘긴다. 적 카드는 전투가 장소와 라운드 종류로 고른다.
         const opening = stageSeeds.sequence === 1 && stageId === deps.stageOrder[0] && dif === BASE_DIFF;
         const battle = BT.createRun(partyUnits(view, going, no, tactics, fixed), stageId, rng, level, fillSlots(state, squad), limitsOf(state).potionSlots, null, dif,
-            id => codexLadder(state, id), squad.potionHp ?? null, opening ? { openingBasic: true } : null, stageSeeds.rounds.map(r => r.seed), null, rulesArg(rules));
+            // 첫 원정 — 행동 순서(`openingBasic` · ADR-1453) + 1라운드 고정 편성 · 첫 피격 즉사(`openingSpawn` · R623 · INTERFACE §2-6)
+            id => codexLadder(state, id), squad.potionHp ?? null, opening ? { openingBasic: true, openingSpawn: true } : null, stageSeeds.rounds.map(r => r.seed), null, rulesArg(rules));
         // 엔진 입력까지 검사한 뒤 한 번만 예약한다. 재출발은 자기 판을 먼저 반환한다.
         cutRun(state, 'retreat', no);
         // **그 편성이 탐험 판에 나가 있으면 걷는다** [2026-11-15 사용자 · R500 · 개정 2026-11-26 · R590 D16] — 일찍 부르기와 같다(모은 것 · 표 반환 없음 · 이어 돌기 멈춤 ·

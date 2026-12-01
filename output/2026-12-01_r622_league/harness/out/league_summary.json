@@ -1,0 +1,1342 @@
+{
+ "5": {
+  "force": true,
+  "N": 360,
+  "K": 60,
+  "nFights": 43200,
+  "timeouts": 17,
+  "ms": 97106,
+  "secMed": 14.7,
+  "kit": {
+   "level": 5,
+   "rarityWeights": {
+    "normal": 80,
+    "magic": 18,
+    "rare": 2
+   },
+   "up": 0,
+   "skillUp": 0
+  },
+  "class": {
+   "warrior": {
+    "n": 168,
+    "win": 51.7,
+    "se": 1.8
+   },
+   "knight": {
+    "n": 168,
+    "win": 55.1,
+    "se": 1.6
+   },
+   "archer": {
+    "n": 168,
+    "win": 54.7,
+    "se": 1.7
+   },
+   "mage": {
+    "n": 168,
+    "win": 43.8,
+    "se": 1.7
+   },
+   "priest": {
+    "n": 120,
+    "win": 32.4,
+    "se": 1.6
+   }
+  },
+  "count": {
+   "warrior": {
+    "0": 48.5,
+    "1": 49.4,
+    "2": 54.3,
+    "3": 62.0
+   },
+   "knight": {
+    "0": 45.5,
+    "1": 51.4,
+    "2": 59.4,
+    "3": 71.3
+   },
+   "archer": {
+    "0": 45.9,
+    "1": 52.7,
+    "2": 58.2,
+    "3": 57.8
+   },
+   "mage": {
+    "0": 55.4,
+    "1": 46.1,
+    "2": 41.3,
+    "3": 33.5
+   },
+   "priest": {
+    "0": 58.8,
+    "1": 32.4
+   }
+  },
+  "priestBuilds": {
+   "심판": {
+    "n": 46,
+    "win": 27.4,
+    "se": 2.5
+   },
+   "힐": {
+    "n": 41,
+    "win": 40.7,
+    "se": 2.9
+   },
+   "힐링라이트": {
+    "n": 33,
+    "win": 29.1,
+    "se": 2.6
+   }
+  },
+  "priestAdv": {},
+  "comps": {
+   "warrior+archer+archer": 67.2,
+   "archer+archer+priest": 45.2,
+   "warrior+mage+archer": 54.4,
+   "knight+knight+priest": 35.6,
+   "knight+mage+priest": 29.3,
+   "knight+mage+mage": 48.2,
+   "warrior+warrior+warrior": 62.0,
+   "warrior+knight+archer": 67.7,
+   "mage+mage+mage": 33.5,
+   "warrior+knight+priest": 35.2,
+   "knight+archer+archer": 66.0,
+   "mage+archer+archer": 54.5,
+   "knight+knight+knight": 71.3,
+   "warrior+warrior+archer": 74.9,
+   "knight+archer+priest": 39.6,
+   "knight+knight+mage": 60.9,
+   "warrior+warrior+knight": 62.2,
+   "warrior+knight+mage": 52.7,
+   "mage+mage+priest": 26.1,
+   "mage+mage+archer": 43.2,
+   "archer+archer+archer": 57.8,
+   "knight+knight+archer": 71.4,
+   "mage+archer+priest": 31.9,
+   "warrior+knight+knight": 69.7,
+   "knight+mage+archer": 61.5,
+   "warrior+mage+mage": 47.6,
+   "warrior+warrior+mage": 49.3,
+   "warrior+mage+priest": 20.7,
+   "warrior+warrior+priest": 30.7,
+   "warrior+archer+priest": 29.8
+  }
+ },
+ "10": {
+  "force": true,
+  "N": 360,
+  "K": 60,
+  "nFights": 43200,
+  "timeouts": 20,
+  "ms": 104059,
+  "secMed": 12.7,
+  "kit": {
+   "level": 10,
+   "rarityWeights": {
+    "normal": 67.5,
+    "magic": 28,
+    "rare": 4.5
+   },
+   "up": 0,
+   "skillUp": 1
+  },
+  "class": {
+   "warrior": {
+    "n": 168,
+    "win": 52.6,
+    "se": 1.4
+   },
+   "knight": {
+    "n": 168,
+    "win": 51.0,
+    "se": 1.4
+   },
+   "archer": {
+    "n": 168,
+    "win": 53.6,
+    "se": 1.5
+   },
+   "mage": {
+    "n": 168,
+    "win": 51.0,
+    "se": 1.5
+   },
+   "priest": {
+    "n": 120,
+    "win": 42.5,
+    "se": 1.3
+   }
+  },
+  "count": {
+   "warrior": {
+    "0": 47.7,
+    "1": 53.6,
+    "2": 54.2,
+    "3": 37.4
+   },
+   "knight": {
+    "0": 49.1,
+    "1": 53.8,
+    "2": 47.0,
+    "3": 42.4
+   },
+   "archer": {
+    "0": 46.8,
+    "1": 52.6,
+    "2": 58.1,
+    "3": 45.3
+   },
+   "mage": {
+    "0": 49.1,
+    "1": 52.9,
+    "2": 50.9,
+    "3": 34.0
+   },
+   "priest": {
+    "0": 53.8,
+    "1": 42.5
+   }
+  },
+  "priestBuilds": {
+   "심판+힐": {
+    "n": 38,
+    "win": 44.6,
+    "se": 2.1
+   },
+   "심판+힐링라이트": {
+    "n": 44,
+    "win": 38.4,
+    "se": 2.2
+   },
+   "힐+힐링라이트": {
+    "n": 38,
+    "win": 45.1,
+    "se": 2.4
+   }
+  },
+  "priestAdv": {},
+  "comps": {
+   "knight+knight+archer": 52.7,
+   "mage+mage+mage": 34.0,
+   "knight+mage+priest": 46.2,
+   "mage+archer+priest": 39.6,
+   "warrior+archer+archer": 70.6,
+   "warrior+archer+priest": 43.4,
+   "knight+knight+priest": 40.3,
+   "knight+mage+mage": 52.0,
+   "warrior+warrior+knight": 46.3,
+   "warrior+knight+knight": 39.9,
+   "warrior+mage+archer": 61.6,
+   "warrior+knight+mage": 61.3,
+   "archer+archer+archer": 45.3,
+   "mage+archer+archer": 49.1,
+   "warrior+knight+priest": 41.5,
+   "mage+mage+priest": 36.9,
+   "warrior+warrior+archer": 61.2,
+   "warrior+warrior+priest": 47.1,
+   "knight+archer+archer": 72.5,
+   "archer+archer+priest": 40.3,
+   "knight+knight+mage": 55.2,
+   "warrior+knight+archer": 58.0,
+   "knight+mage+archer": 58.9,
+   "warrior+mage+priest": 42.4,
+   "mage+mage+archer": 50.8,
+   "knight+knight+knight": 42.4,
+   "warrior+warrior+mage": 62.0,
+   "knight+archer+priest": 47.1,
+   "warrior+warrior+warrior": 37.4,
+   "warrior+mage+mage": 64.0
+  }
+ },
+ "15": {
+  "force": true,
+  "N": 360,
+  "K": 60,
+  "nFights": 43200,
+  "timeouts": 81,
+  "ms": 117833,
+  "secMed": 12.9,
+  "kit": {
+   "level": 15,
+   "rarityWeights": {
+    "normal": 55,
+    "magic": 38,
+    "rare": 7
+   },
+   "up": 0,
+   "skillUp": 1
+  },
+  "class": {
+   "warrior": {
+    "n": 168,
+    "win": 50.9,
+    "se": 1.5
+   },
+   "knight": {
+    "n": 168,
+    "win": 50.4,
+    "se": 1.5
+   },
+   "archer": {
+    "n": 168,
+    "win": 51.6,
+    "se": 1.5
+   },
+   "mage": {
+    "n": 168,
+    "win": 55.4,
+    "se": 1.4
+   },
+   "priest": {
+    "n": 120,
+    "win": 40.1,
+    "se": 1.5
+   }
+  },
+  "count": {
+   "warrior": {
+    "0": 49.2,
+    "1": 53.4,
+    "2": 47.6,
+    "3": 41.9
+   },
+   "knight": {
+    "0": 49.7,
+    "1": 52.2,
+    "2": 50.1,
+    "3": 35.0
+   },
+   "archer": {
+    "0": 48.6,
+    "1": 51.9,
+    "2": 50.1,
+    "3": 55.1
+   },
+   "mage": {
+    "0": 45.2,
+    "1": 55.6,
+    "2": 56.1,
+    "3": 51.3
+   },
+   "priest": {
+    "0": 54.9,
+    "1": 40.1
+   }
+  },
+  "priestBuilds": {
+   "심판+힐": {
+    "n": 40,
+    "win": 42.2,
+    "se": 2.5
+   },
+   "심판+힐링라이트": {
+    "n": 46,
+    "win": 37.2,
+    "se": 2.5
+   },
+   "힐+힐링라이트": {
+    "n": 34,
+    "win": 41.5,
+    "se": 2.7
+   }
+  },
+  "priestAdv": {},
+  "comps": {
+   "warrior+mage+archer": 58.1,
+   "knight+archer+priest": 40.5,
+   "knight+mage+archer": 66.5,
+   "archer+archer+priest": 28.1,
+   "warrior+warrior+warrior": 41.9,
+   "mage+archer+archer": 49.7,
+   "knight+knight+archer": 56.5,
+   "warrior+archer+priest": 39.9,
+   "knight+knight+knight": 35.0,
+   "archer+archer+archer": 55.1,
+   "warrior+mage+mage": 72.3,
+   "warrior+warrior+archer": 50.7,
+   "knight+archer+archer": 57.0,
+   "warrior+archer+archer": 65.5,
+   "mage+mage+mage": 51.3,
+   "warrior+warrior+priest": 36.5,
+   "knight+mage+priest": 55.6,
+   "warrior+knight+priest": 34.4,
+   "mage+mage+archer": 56.0,
+   "knight+mage+mage": 59.0,
+   "warrior+knight+knight": 47.2,
+   "mage+archer+priest": 43.0,
+   "knight+knight+mage": 59.7,
+   "knight+knight+priest": 37.1,
+   "warrior+mage+priest": 48.7,
+   "warrior+knight+mage": 58.6,
+   "mage+mage+priest": 37.2,
+   "warrior+warrior+mage": 60.6,
+   "warrior+knight+archer": 55.9,
+   "warrior+warrior+knight": 42.5
+  }
+ },
+ "20": {
+  "force": true,
+  "N": 360,
+  "K": 60,
+  "nFights": 43200,
+  "timeouts": 89,
+  "ms": 112854,
+  "secMed": 12.3,
+  "kit": {
+   "level": 20,
+   "rarityWeights": {
+    "normal": 45,
+    "magic": 43,
+    "rare": 12
+   },
+   "up": 1,
+   "skillUp": 2
+  },
+  "class": {
+   "warrior": {
+    "n": 168,
+    "win": 52.0,
+    "se": 1.5
+   },
+   "knight": {
+    "n": 168,
+    "win": 49.5,
+    "se": 1.6
+   },
+   "archer": {
+    "n": 168,
+    "win": 53.2,
+    "se": 1.5
+   },
+   "mage": {
+    "n": 168,
+    "win": 54.9,
+    "se": 1.5
+   },
+   "priest": {
+    "n": 120,
+    "win": 41.9,
+    "se": 1.5
+   }
+  },
+  "count": {
+   "warrior": {
+    "0": 48.2,
+    "1": 54.7,
+    "2": 50.2,
+    "3": 35.3
+   },
+   "knight": {
+    "0": 50.4,
+    "1": 52.1,
+    "2": 47.5,
+    "3": 34.2
+   },
+   "archer": {
+    "0": 47.2,
+    "1": 55.1,
+    "2": 50.3,
+    "3": 47.2
+   },
+   "mage": {
+    "0": 45.7,
+    "1": 55.6,
+    "2": 54.3,
+    "3": 51.2
+   },
+   "priest": {
+    "0": 54.0,
+    "1": 41.9
+   }
+  },
+  "priestBuilds": {
+   "심판+힐": {
+    "n": 48,
+    "win": 43.5,
+    "se": 2.6
+   },
+   "심판+힐링라이트": {
+    "n": 27,
+    "win": 39.0,
+    "se": 2.6
+   },
+   "힐+힐링라이트": {
+    "n": 45,
+    "win": 42.1,
+    "se": 2.5
+   }
+  },
+  "priestAdv": {},
+  "comps": {
+   "archer+archer+priest": 36.4,
+   "mage+mage+priest": 35.5,
+   "knight+archer+priest": 45.7,
+   "warrior+mage+priest": 56.2,
+   "warrior+archer+priest": 43.8,
+   "warrior+warrior+mage": 62.1,
+   "mage+mage+archer": 53.8,
+   "warrior+archer+archer": 65.6,
+   "warrior+warrior+warrior": 35.3,
+   "knight+mage+priest": 46.5,
+   "warrior+mage+mage": 63.2,
+   "knight+knight+archer": 61.0,
+   "knight+archer+archer": 54.9,
+   "knight+knight+mage": 53.1,
+   "knight+mage+mage": 64.8,
+   "archer+archer+archer": 47.2,
+   "warrior+knight+archer": 52.9,
+   "warrior+knight+knight": 41.3,
+   "warrior+warrior+knight": 38.4,
+   "warrior+knight+priest": 39.2,
+   "warrior+warrior+priest": 40.4,
+   "warrior+warrior+archer": 60.0,
+   "knight+knight+knight": 34.2,
+   "mage+archer+archer": 44.2,
+   "mage+archer+priest": 41.1,
+   "knight+mage+archer": 67.2,
+   "knight+knight+priest": 34.5,
+   "warrior+knight+mage": 59.2,
+   "mage+mage+mage": 51.2,
+   "warrior+mage+archer": 70.9
+  }
+ },
+ "25": {
+  "force": true,
+  "N": 360,
+  "K": 60,
+  "nFights": 43200,
+  "timeouts": 145,
+  "ms": 113654,
+  "secMed": 12.6,
+  "kit": {
+   "level": 25,
+   "rarityWeights": {
+    "normal": 35,
+    "magic": 48,
+    "rare": 17
+   },
+   "up": 1,
+   "skillUp": 2
+  },
+  "class": {
+   "warrior": {
+    "n": 168,
+    "win": 51.4,
+    "se": 1.6
+   },
+   "knight": {
+    "n": 168,
+    "win": 49.6,
+    "se": 1.5
+   },
+   "archer": {
+    "n": 168,
+    "win": 50.2,
+    "se": 1.5
+   },
+   "mage": {
+    "n": 168,
+    "win": 59.0,
+    "se": 1.5
+   },
+   "priest": {
+    "n": 120,
+    "win": 41.9,
+    "se": 1.6
+   }
+  },
+  "count": {
+   "warrior": {
+    "0": 48.8,
+    "1": 54.2,
+    "2": 50.6,
+    "3": 29.3
+   },
+   "knight": {
+    "0": 50.3,
+    "1": 54.3,
+    "2": 43.8,
+    "3": 31.3
+   },
+   "archer": {
+    "0": 49.8,
+    "1": 52.4,
+    "2": 45.8,
+    "3": 47.3
+   },
+   "mage": {
+    "0": 42.1,
+    "1": 59.0,
+    "2": 57.1,
+    "3": 66.7
+   },
+   "priest": {
+    "0": 54.0,
+    "1": 41.9
+   }
+  },
+  "priestBuilds": {
+   "심판+힐": {
+    "n": 42,
+    "win": 40.4,
+    "se": 2.5
+   },
+   "심판+힐링라이트": {
+    "n": 36,
+    "win": 37.6,
+    "se": 3.1
+   },
+   "힐+힐링라이트": {
+    "n": 42,
+    "win": 47.2,
+    "se": 2.8
+   }
+  },
+  "priestAdv": {},
+  "comps": {
+   "warrior+knight+knight": 32.9,
+   "warrior+mage+archer": 69.8,
+   "warrior+archer+priest": 44.2,
+   "knight+mage+priest": 61.8,
+   "warrior+warrior+archer": 59.6,
+   "warrior+knight+mage": 71.7,
+   "knight+knight+mage": 50.4,
+   "archer+archer+priest": 22.3,
+   "mage+mage+archer": 52.5,
+   "knight+mage+mage": 68.5,
+   "warrior+warrior+mage": 70.2,
+   "warrior+warrior+warrior": 29.3,
+   "archer+archer+archer": 47.3,
+   "warrior+knight+priest": 39.3,
+   "warrior+mage+mage": 72.6,
+   "mage+archer+priest": 35.6,
+   "knight+knight+priest": 39.0,
+   "knight+mage+archer": 61.8,
+   "mage+mage+priest": 34.8,
+   "warrior+archer+archer": 51.4,
+   "warrior+warrior+knight": 32.9,
+   "warrior+knight+archer": 49.4,
+   "mage+mage+mage": 66.7,
+   "knight+archer+archer": 56.5,
+   "warrior+mage+priest": 56.3,
+   "knight+knight+knight": 31.3,
+   "mage+archer+archer": 53.2,
+   "knight+knight+archer": 52.6,
+   "warrior+warrior+priest": 39.5,
+   "knight+archer+priest": 46.5
+  }
+ },
+ "30": {
+  "force": true,
+  "N": 360,
+  "K": 60,
+  "nFights": 43200,
+  "timeouts": 71,
+  "ms": 141818,
+  "secMed": 10.5,
+  "kit": {
+   "level": 30,
+   "rarityWeights": {
+    "normal": 25,
+    "magic": 49,
+    "rare": 26
+   },
+   "up": 2,
+   "skillUp": 3
+  },
+  "class": {
+   "warrior": {
+    "n": 168,
+    "win": 49.4,
+    "se": 1.6
+   },
+   "knight": {
+    "n": 168,
+    "win": 51.8,
+    "se": 1.6
+   },
+   "archer": {
+    "n": 168,
+    "win": 46.8,
+    "se": 1.6
+   },
+   "mage": {
+    "n": 168,
+    "win": 60.0,
+    "se": 1.6
+   },
+   "priest": {
+    "n": 120,
+    "win": 47.3,
+    "se": 2.0
+   }
+  },
+  "count": {
+   "warrior": {
+    "0": 50.5,
+    "1": 52.4,
+    "2": 46.8,
+    "3": 32.9
+   },
+   "knight": {
+    "0": 48.4,
+    "1": 54.0,
+    "2": 49.0,
+    "3": 43.2
+   },
+   "archer": {
+    "0": 52.8,
+    "1": 52.0,
+    "2": 37.3,
+    "3": 38.5
+   },
+   "mage": {
+    "0": 41.3,
+    "1": 60.2,
+    "2": 60.6,
+    "3": 55.8
+   },
+   "priest": {
+    "0": 51.4,
+    "1": 47.3
+   }
+  },
+  "priestBuilds": {
+   "심판+힐": {
+    "n": 41,
+    "win": 45.5,
+    "se": 3.0
+   },
+   "심판+힐링라이트": {
+    "n": 35,
+    "win": 52.4,
+    "se": 3.7
+   },
+   "힐+힐링라이트": {
+    "n": 44,
+    "win": 44.8,
+    "se": 3.7
+   }
+  },
+  "priestAdv": {
+   "검은사제": {
+    "n": 33,
+    "win": 46.9,
+    "se": 4.1
+   },
+   "몽크": {
+    "n": 39,
+    "win": 39.8,
+    "se": 3.0
+   },
+   "비숍": {
+    "n": 48,
+    "win": 53.6,
+    "se": 3.2
+   }
+  },
+  "comps": {
+   "warrior+mage+archer": 63.3,
+   "warrior+warrior+mage": 65.6,
+   "mage+archer+archer": 40.5,
+   "archer+archer+archer": 38.5,
+   "knight+knight+archer": 53.9,
+   "archer+archer+priest": 22.4,
+   "knight+archer+archer": 42.8,
+   "warrior+warrior+warrior": 32.9,
+   "mage+mage+priest": 43.4,
+   "knight+mage+priest": 63.3,
+   "knight+knight+priest": 41.6,
+   "warrior+knight+archer": 35.3,
+   "warrior+warrior+priest": 38.0,
+   "mage+mage+archer": 49.9,
+   "mage+mage+mage": 55.8,
+   "warrior+archer+archer": 43.5,
+   "knight+mage+mage": 78.6,
+   "mage+archer+priest": 55.8,
+   "knight+knight+knight": 43.2,
+   "warrior+mage+priest": 61.9,
+   "knight+archer+priest": 49.8,
+   "warrior+knight+priest": 45.1,
+   "warrior+warrior+knight": 42.3,
+   "warrior+archer+priest": 51.6,
+   "knight+mage+archer": 67.4,
+   "warrior+warrior+archer": 41.3,
+   "warrior+knight+knight": 38.5,
+   "warrior+mage+mage": 70.5,
+   "knight+knight+mage": 61.9,
+   "warrior+knight+mage": 61.8
+  }
+ },
+ "35": {
+  "force": true,
+  "N": 360,
+  "K": 60,
+  "nFights": 43200,
+  "timeouts": 66,
+  "ms": 175571,
+  "secMed": 10.9,
+  "kit": {
+   "level": 35,
+   "rarityWeights": {
+    "normal": 15,
+    "magic": 50,
+    "rare": 35
+   },
+   "up": 2,
+   "skillUp": 3
+  },
+  "class": {
+   "warrior": {
+    "n": 168,
+    "win": 51.8,
+    "se": 1.5
+   },
+   "knight": {
+    "n": 168,
+    "win": 51.4,
+    "se": 1.7
+   },
+   "archer": {
+    "n": 168,
+    "win": 42.9,
+    "se": 1.7
+   },
+   "mage": {
+    "n": 168,
+    "win": 61.8,
+    "se": 1.5
+   },
+   "priest": {
+    "n": 120,
+    "win": 46.8,
+    "se": 1.9
+   }
+  },
+  "count": {
+   "warrior": {
+    "0": 48.4,
+    "1": 53.9,
+    "2": 49.8,
+    "3": 41.2
+   },
+   "knight": {
+    "0": 48.7,
+    "1": 55.4,
+    "2": 46.4,
+    "3": 35.9
+   },
+   "archer": {
+    "0": 56.2,
+    "1": 47.3,
+    "2": 38.2,
+    "3": 22.5
+   },
+   "mage": {
+    "0": 39.6,
+    "1": 60.3,
+    "2": 65.9,
+    "3": 59.6
+   },
+   "priest": {
+    "0": 51.6,
+    "1": 46.8
+   }
+  },
+  "priestBuilds": {
+   "심판+힐": {
+    "n": 32,
+    "win": 47.8,
+    "se": 3.9
+   },
+   "심판+힐링라이트": {
+    "n": 35,
+    "win": 47.2,
+    "se": 3.9
+   },
+   "힐+힐링라이트": {
+    "n": 53,
+    "win": 45.9,
+    "se": 2.5
+   }
+  },
+  "priestAdv": {
+   "검은사제": {
+    "n": 35,
+    "win": 51.6,
+    "se": 3.3
+   },
+   "몽크": {
+    "n": 50,
+    "win": 41.8,
+    "se": 3.0
+   },
+   "비숍": {
+    "n": 35,
+    "win": 49.1,
+    "se": 3.4
+   }
+  },
+  "comps": {
+   "warrior+knight+archer": 44.1,
+   "knight+archer+priest": 33.2,
+   "warrior+warrior+mage": 64.4,
+   "knight+knight+priest": 45.3,
+   "knight+knight+knight": 35.9,
+   "warrior+knight+mage": 69.9,
+   "knight+mage+mage": 77.4,
+   "warrior+mage+mage": 80.3,
+   "mage+archer+priest": 44.5,
+   "archer+archer+priest": 28.0,
+   "warrior+warrior+warrior": 41.2,
+   "mage+mage+archer": 53.3,
+   "warrior+knight+knight": 37.9,
+   "knight+mage+priest": 73.9,
+   "archer+archer+archer": 22.5,
+   "mage+mage+priest": 52.8,
+   "knight+knight+mage": 67.6,
+   "warrior+archer+priest": 41.4,
+   "knight+mage+archer": 64.7,
+   "mage+archer+archer": 33.9,
+   "warrior+warrior+archer": 45.0,
+   "warrior+warrior+priest": 46.3,
+   "warrior+mage+priest": 58.7,
+   "warrior+mage+archer": 64.8,
+   "warrior+warrior+knight": 43.5,
+   "knight+archer+archer": 47.5,
+   "mage+mage+mage": 59.6,
+   "warrior+archer+archer": 43.5,
+   "knight+knight+archer": 34.9,
+   "warrior+knight+priest": 44.2
+  }
+ },
+ "40": {
+  "force": true,
+  "N": 360,
+  "K": 60,
+  "nFights": 43200,
+  "timeouts": 121,
+  "ms": 185837,
+  "secMed": 10.2,
+  "kit": {
+   "level": 40,
+   "rarityWeights": {
+    "normal": 7.5,
+    "magic": 45,
+    "rare": 47.5
+   },
+   "up": 3,
+   "skillUp": 4
+  },
+  "class": {
+   "warrior": {
+    "n": 168,
+    "win": 50.1,
+    "se": 1.7
+   },
+   "knight": {
+    "n": 168,
+    "win": 49.8,
+    "se": 1.6
+   },
+   "archer": {
+    "n": 168,
+    "win": 45.1,
+    "se": 1.6
+   },
+   "mage": {
+    "n": 168,
+    "win": 62.8,
+    "se": 1.4
+   },
+   "priest": {
+    "n": 120,
+    "win": 48.6,
+    "se": 1.9
+   }
+  },
+  "count": {
+   "warrior": {
+    "0": 49.9,
+    "1": 54.1,
+    "2": 44.4,
+    "3": 36.1
+   },
+   "knight": {
+    "0": 50.1,
+    "1": 52.8,
+    "2": 46.8,
+    "3": 35.3
+   },
+   "archer": {
+    "0": 54.3,
+    "1": 50.0,
+    "2": 39.1,
+    "3": 24.9
+   },
+   "mage": {
+    "0": 38.8,
+    "1": 60.7,
+    "2": 68.6,
+    "3": 58.7
+   },
+   "priest": {
+    "0": 50.7,
+    "1": 48.6
+   }
+  },
+  "priestBuilds": {
+   "심판+힐": {
+    "n": 38,
+    "win": 46.2,
+    "se": 3.0
+   },
+   "심판+힐링라이트": {
+    "n": 38,
+    "win": 51.2,
+    "se": 3.4
+   },
+   "힐+힐링라이트": {
+    "n": 44,
+    "win": 48.4,
+    "se": 3.2
+   }
+  },
+  "priestAdv": {
+   "검은사제": {
+    "n": 34,
+    "win": 50.0,
+    "se": 3.5
+   },
+   "몽크": {
+    "n": 48,
+    "win": 43.4,
+    "se": 2.6
+   },
+   "비숍": {
+    "n": 38,
+    "win": 53.8,
+    "se": 3.5
+   }
+  },
+  "comps": {
+   "mage+mage+archer": 59.5,
+   "knight+knight+knight": 35.3,
+   "warrior+mage+mage": 77.5,
+   "mage+mage+priest": 58.2,
+   "warrior+mage+priest": 64.8,
+   "warrior+knight+knight": 36.6,
+   "knight+mage+archer": 55.4,
+   "warrior+knight+archer": 41.2,
+   "warrior+knight+mage": 68.1,
+   "warrior+warrior+warrior": 36.1,
+   "warrior+warrior+mage": 63.2,
+   "knight+knight+mage": 66.3,
+   "archer+archer+priest": 25.9,
+   "archer+archer+archer": 24.9,
+   "knight+archer+archer": 42.2,
+   "warrior+knight+priest": 49.0,
+   "knight+mage+mage": 79.2,
+   "warrior+archer+archer": 38.5,
+   "warrior+warrior+knight": 37.8,
+   "mage+mage+mage": 58.7,
+   "warrior+archer+priest": 47.0,
+   "warrior+warrior+archer": 38.1,
+   "knight+knight+priest": 42.8,
+   "warrior+mage+archer": 64.5,
+   "knight+mage+priest": 56.7,
+   "mage+archer+priest": 57.0,
+   "warrior+warrior+priest": 38.5,
+   "mage+archer+archer": 49.8,
+   "knight+archer+priest": 45.7,
+   "knight+knight+archer": 41.5
+  }
+ },
+ "45": {
+  "force": true,
+  "N": 360,
+  "K": 60,
+  "nFights": 43200,
+  "timeouts": 65,
+  "ms": 183970,
+  "secMed": 10.6,
+  "kit": {
+   "level": 45,
+   "rarityWeights": {
+    "normal": 0,
+    "magic": 40,
+    "rare": 60
+   },
+   "up": 4,
+   "skillUp": 4
+  },
+  "class": {
+   "warrior": {
+    "n": 168,
+    "win": 49.4,
+    "se": 1.6
+   },
+   "knight": {
+    "n": 168,
+    "win": 50.1,
+    "se": 1.7
+   },
+   "archer": {
+    "n": 168,
+    "win": 45.0,
+    "se": 1.6
+   },
+   "mage": {
+    "n": 168,
+    "win": 62.4,
+    "se": 1.4
+   },
+   "priest": {
+    "n": 120,
+    "win": 48.6,
+    "se": 1.8
+   }
+  },
+  "count": {
+   "warrior": {
+    "0": 50.6,
+    "1": 52.2,
+    "2": 46.6,
+    "3": 35.3
+   },
+   "knight": {
+    "0": 49.9,
+    "1": 51.2,
+    "2": 52.5,
+    "3": 30.7
+   },
+   "archer": {
+    "0": 54.4,
+    "1": 50.3,
+    "2": 36.8,
+    "3": 30.0
+   },
+   "mage": {
+    "0": 39.2,
+    "1": 60.8,
+    "2": 67.3,
+    "3": 56.9
+   },
+   "priest": {
+    "0": 50.7,
+    "1": 48.6
+   }
+  },
+  "priestBuilds": {
+   "심판+힐": {
+    "n": 42,
+    "win": 47.6,
+    "se": 2.9
+   },
+   "심판+힐링라이트": {
+    "n": 37,
+    "win": 47.7,
+    "se": 3.2
+   },
+   "힐+힐링라이트": {
+    "n": 41,
+    "win": 50.5,
+    "se": 3.5
+   }
+  },
+  "priestAdv": {
+   "검은사제": {
+    "n": 43,
+    "win": 51.1,
+    "se": 3.0
+   },
+   "몽크": {
+    "n": 30,
+    "win": 44.3,
+    "se": 3.4
+   },
+   "비숍": {
+    "n": 47,
+    "win": 49.1,
+    "se": 3.1
+   }
+  },
+  "comps": {
+   "warrior+warrior+archer": 45.1,
+   "warrior+knight+priest": 43.9,
+   "knight+mage+priest": 69.0,
+   "knight+mage+mage": 77.2,
+   "knight+mage+archer": 59.9,
+   "archer+archer+archer": 30.0,
+   "knight+archer+archer": 39.7,
+   "warrior+knight+archer": 35.5,
+   "warrior+mage+archer": 65.7,
+   "warrior+warrior+warrior": 35.3,
+   "knight+knight+knight": 30.7,
+   "mage+archer+priest": 47.4,
+   "mage+archer+archer": 35.3,
+   "mage+mage+archer": 62.3,
+   "warrior+mage+priest": 63.6,
+   "warrior+warrior+mage": 70.4,
+   "knight+archer+priest": 47.5,
+   "warrior+knight+mage": 60.6,
+   "knight+knight+archer": 47.8,
+   "warrior+archer+priest": 41.6,
+   "warrior+knight+knight": 42.2,
+   "knight+knight+mage": 75.1,
+   "knight+knight+priest": 44.8,
+   "mage+mage+mage": 56.9,
+   "warrior+warrior+priest": 42.8,
+   "warrior+warrior+knight": 27.9,
+   "warrior+archer+archer": 46.9,
+   "mage+mage+priest": 60.2,
+   "warrior+mage+mage": 69.6,
+   "archer+archer+priest": 25.3
+  }
+ },
+ "50": {
+  "force": true,
+  "N": 360,
+  "K": 60,
+  "nFights": 43200,
+  "timeouts": 134,
+  "ms": 183782,
+  "secMed": 10.2,
+  "kit": {
+   "level": 50,
+   "rarityWeights": {
+    "normal": 0,
+    "magic": 20,
+    "rare": 80
+   },
+   "up": 6,
+   "skillUp": 5
+  },
+  "class": {
+   "warrior": {
+    "n": 168,
+    "win": 48.1,
+    "se": 1.7
+   },
+   "knight": {
+    "n": 168,
+    "win": 50.3,
+    "se": 1.6
+   },
+   "archer": {
+    "n": 168,
+    "win": 44.4,
+    "se": 1.7
+   },
+   "mage": {
+    "n": 168,
+    "win": 64.5,
+    "se": 1.4
+   },
+   "priest": {
+    "n": 120,
+    "win": 51.6,
+    "se": 2.0
+   }
+  },
+  "count": {
+   "warrior": {
+    "0": 51.7,
+    "1": 52.0,
+    "2": 43.7,
+    "3": 29.9
+   },
+   "knight": {
+    "0": 49.7,
+    "1": 54.1,
+    "2": 44.8,
+    "3": 38.5
+   },
+   "archer": {
+    "0": 54.9,
+    "1": 50.9,
+    "2": 35.9,
+    "3": 18.7
+   },
+   "mage": {
+    "0": 37.3,
+    "1": 62.0,
+    "2": 69.9,
+    "3": 65.2
+   },
+   "priest": {
+    "0": 49.2,
+    "1": 51.6
+   }
+  },
+  "priestBuilds": {
+   "심판+힐": {
+    "n": 36,
+    "win": 56.3,
+    "se": 3.1
+   },
+   "심판+힐링라이트": {
+    "n": 47,
+    "win": 52.0,
+    "se": 3.2
+   },
+   "힐+힐링라이트": {
+    "n": 37,
+    "win": 46.6,
+    "se": 4.0
+   }
+  },
+  "priestAdv": {
+   "검은사제": {
+    "n": 36,
+    "win": 54.4,
+    "se": 3.0
+   },
+   "몽크": {
+    "n": 42,
+    "win": 42.0,
+    "se": 3.4
+   },
+   "비숍": {
+    "n": 42,
+    "win": 58.9,
+    "se": 3.4
+   }
+  },
+  "comps": {
+   "knight+mage+mage": 75.6,
+   "knight+mage+priest": 74.5,
+   "knight+knight+knight": 38.5,
+   "archer+archer+archer": 18.7,
+   "warrior+archer+priest": 48.9,
+   "warrior+mage+archer": 68.3,
+   "warrior+mage+priest": 63.4,
+   "knight+archer+priest": 54.8,
+   "knight+mage+archer": 58.5,
+   "knight+knight+priest": 48.4,
+   "mage+mage+archer": 66.4,
+   "warrior+knight+archer": 38.0,
+   "mage+archer+priest": 52.7,
+   "warrior+archer+archer": 36.5,
+   "mage+mage+priest": 64.5,
+   "warrior+knight+priest": 47.3,
+   "warrior+warrior+priest": 41.6,
+   "warrior+warrior+mage": 64.0,
+   "warrior+knight+knight": 28.8,
+   "warrior+warrior+knight": 34.0,
+   "mage+mage+mage": 65.2,
+   "warrior+knight+mage": 63.6,
+   "archer+archer+priest": 20.1,
+   "warrior+warrior+warrior": 29.9,
+   "warrior+mage+mage": 73.2,
+   "knight+knight+mage": 66.4,
+   "knight+knight+archer": 35.6,
+   "knight+archer+archer": 40.5,
+   "mage+archer+archer": 46.7,
+   "warrior+warrior+archer": 35.3
+  }
+ }
+}

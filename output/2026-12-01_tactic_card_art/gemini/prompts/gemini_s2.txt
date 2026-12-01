@@ -1,0 +1,10 @@
+Create an image: a 3x3 grid of nine square card illustrations for a grim dark-fantasy medieval strategy game, in the style of the attached picture (flat-shaded dark cartoon, thick black outlines, muted colours, slate-blue ground). Thin black lines between the cells. Each cell is a full scene with only a few big figures: allies are knights in brick-red capes and pale steel helmets, enemies wear blue. No text.
+1. three red knights chasing one limping wounded blue enemy
+2. three red knights in a crescent closing around two trapped blue enemies
+3. a kneeling medic in an apron tosses a bandage roll to two bandaged knights fighting in front
+4. one knight wrapped in a bright cyan crescent barrier, two knights behind him
+5. two archers aiming over a crouching shieldbearer at one point, a small glint
+6. three archers loosing arrows at one blue shieldbearer whose shield bristles with arrows
+7. three red knights sprinting forward and fanning apart, one raises a small yellow pennant
+8. red knight and blue horned knight crossing swords, a red banner and a blue banner behind, ochre sky
+9. a big wooden horse beside a stone castle gate, one red soldier climbing down a rope from its belly
