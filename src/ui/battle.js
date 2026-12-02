@@ -150,7 +150,7 @@ export const shrineFxText = id => shrineFxList(id).map(f => f.text).join(' · ')
 /** 신단 효과 — 효과마다 `{k: 능력치, text}` 하나(탐욕은 둘) · 적 진영의 신단 카드는 효과마다 줄 하나 · 칸 하나를 세운다 (ADR-0449 · ADR-0452) */
 const shrineFxList = id => {
     const s = shrineInfo(id);
-    return s ? Object.entries(s.fx).map(([k, v]) => ({ k, text: t(`shrine.fx.${k}`, { v: Math.round(v * 100) }) })) : [];
+    return s ? Object.entries(s.fx).map(([k, v]) => ({ k, v, text: t(`shrine.fx.${k}`, { v: Math.round(v * 100) }) })) : [];
 };
 /** 신단 칩 — 그림 + 이름 · 올리면 효과만(CLAUDE.md 규칙 7) · 결과 띠 · 리포트와 버프 아이콘 없는 독립 헤드가 쓴다. */
 export const shrineChip = id => {
@@ -178,16 +178,26 @@ const buffLabel = k => D.combatStats.find(s => s.id === k);
 const buffStat = (k, v) => L(M.affixText(k, v, buffLabel(k)));
 const RUN_BUFF_KEYS = ['shrine', 'tactic', 'codex'];
 /** 비어 있는 출처도 자리를 지킨다 — 그림만 흐리고 툴팁에는 「없음」을 적는다. */
-const runBuffParts = (key, b) => {
-    if (key === 'shrine') return shrineFxList(b.shrine).map(f => f.text);
+const runBuffEntries = (key, b) => {
+    if (key === 'shrine') return shrineFxList(b.shrine);
     const flat = key === 'tactic' ? b.tactics?.flat : b.codex;
     const dr = key === 'tactic' ? b.tactics?.dr ?? [] : [];
-    return [...Object.entries(flat ?? {}).map(([k, v]) => buffStat(k, v)), ...dr.map(v => buffStat('damage_reduction', v))];
+    return [...Object.entries(flat ?? {}).map(([k, v]) => ({ k, v, text: buffStat(k, v) })),
+        ...dr.map((v, i) => ({ k: 'dr:' + i, v, text: buffStat('damage_reduction', v) }))];
 };
+const runBuffParts = (key, b) => runBuffEntries(key, b).map(f => f.text);
 const runBuffName = (key, b) => {
     const shrine = key === 'shrine' ? shrineInfo(b.shrine) : null;
     return t(`bt.buff.${key}`) + (shrine ? ` · ${L(shrine.name)}` : '');
 };
+function setPartyRunEffects(party, opts) {
+    if (!opts.buffsOf && !opts.shrine) return;
+    const buffs = opts.buffsOf?.() ?? { shrine: opts.shrine };
+    const rows = RUN_BUFF_KEYS.flatMap(key => runBuffEntries(key, buffs).map(f => ({
+        id: key + ':' + f.k, key, name: runBuffName(key, buffs), summary: f.text, bad: f.v < 0,
+    })));
+    for (const u of party) u.runEffects = rows;
+}
 /**
  * 헬 디버프 칸 [2026-11-12 · SCREEN_DESIGN §4-2 「헬 디버프」 · ADR-1061] — 그 칸 × 그 런의 단의 장 디버프(`battle.debuffOf` — 헬)와
  *   설명창의 이름(「단 이름 · 죄종 이름」) · 효과 한 줄(출정 창 머리와 같은 문구 · 같은 값 — 챕터보스 칸은 배수가 곱해진 값). 장 디버프가 없으면 null
@@ -838,7 +848,7 @@ const cardV2 = () => CARD_V2;
    **세움은 시계의 일이다** [2026-10-17 사용자 지시 · ADR-0654] — 언제 · 얼마나 서나는 `pace.js` 의 걸음이 정하고 재생기는 그 박자를 그린다.
    앱 시계(안 보는 부대 · 숨긴 탭)도 같은 걸음을 쓰므로 세운 만큼 원정이 늦게 가는 것은 **보든 안 보든 같다** */
 export const FOCUS_MODES = ['off', 'stop', 'dim', 'skillstop', 'skill'];
-const FOCUS_DEFAULT = 'off';   // 2026-10-22 ADR-0713 (~~dim~~ ADR-0621)
+const FOCUS_DEFAULT = 'stop';   // 2026-12-02 ADR-1509 — 관리자 모드가 꺼진 화면(배포판은 늘)도 이 값이다 (~~off~~ ADR-0713 · ~~dim~~ ADR-0621)
 export const focusMode = () => { const v = document.documentElement.dataset.focus; return FOCUS_MODES.includes(v) ? v : FOCUS_DEFAULT; };
 /** 지금 설정의 세움 길이 — 포커스 · 공격 시 흔들림 · 배속 배수(`SPEED_K`). 재생기와 앱 시계가 같이 읽는다 (`pace.js:paceCfg`) ·
  *  라운드 사이 숨(ADR-0500)은 포커스와 상관없이 선다 */
@@ -1256,7 +1266,7 @@ function refreshUnit(state, u) {
     // 모으기 (ADR-1252 · ADR-1255) — 모으는 동안 기운 그림이 빨려 들며 진해진다(카드는 안 움직인다) · 쏘는 방부터(남은 방 0) · 쓰러지면 걷힌다
     fxCharge(state, u, chargeOf(u, state.t));
     // 켜져 있는 창 — 카드 전체가 「무언가 걸려 있다」를, 카드 밖 아래 뱃지 줄이 「무엇이 걸려 있나」를 든다 (SCREEN_DESIGN §4-2)
-    u.node.classList.toggle('buffed', u.hp > 0 && u.buffs?.size > 0);
+    u.node.classList.toggle('buffed', u.hp > 0 && (u.effects ?? u.buffs)?.size > 0);
     refreshBuffs(u, state.t);
     // 파리 떼 (스웜 · R380 · ADR-0944) — 창 동안 초상 아래쪽에 파리 마리마다 작은 HP 막대 한 줄 · 쓰러진 파리는 흐린 빈 칸 · 걷히면 줄째 뺀다
     const fr = u.node.querySelector('.fly-row');
@@ -1357,6 +1367,14 @@ function effectSummaryText(stat, value = 0, element = null, cut = 0) {
             case 'def_ignore': return 'bt.effect.defIgnore';
             case 'shatter': return 'bt.effect.shatter';
             case 'formation_break': return 'bt.effect.formation';
+            // 죄종 T4 창 · 표식 · 겹 (2026-12-02 · R634 · ADR-1510) — 칩 이름 · 그림은 출처 노드 ID 가 정한다(`effectAppearance`)
+            case 'brand': return 'bt.effect.brand';
+            case 'charm': return 'bt.effect.charm';
+            case 'intoxicate': return 'bt.effect.intoxicate';
+            case 'slumber': return 'bt.effect.slumber';
+            case 'hunger': return 'bt.effect.hunger';
+            case 'chew': return 'bt.effect.chew';
+            case 'deferred_death': return 'bt.effect.deferredDeath';
             default: return 'bt.effect.active';
         }
     })();
@@ -1368,7 +1386,7 @@ function effectSummaryText(stat, value = 0, element = null, cut = 0) {
  * 창 뱃지 툴팁 — 이름 + **실제 적용 효과** + 남은 시간. 스킬의 대상·쿨·원문 설명은 되풀이하지 않는다.
  * `until === null`인 오오라는 상시, 경직은 스킬 그림 대신 뱃지와 같은 멈춤 표시를 쓴다.
  */
-function effectTipCard({ owner, info = null, name = '', stat = null, value = 0, element = null, cut = 0, until = null, now = 0, stagger = false, iconHtml = null, summaryHtml = null }) {
+function effectTipCard({ owner, info = null, name = '', stat = null, value = 0, element = null, cut = 0, until = null, now = 0, stagger = false, active = false, iconHtml = null, summaryHtml = null }) {
     const c = document.createElement('div');
     c.className = 'tip-card effect-tip';
     c.dataset.effectOwner = String(owner ?? '');
@@ -1378,7 +1396,7 @@ function effectTipCard({ owner, info = null, name = '', stat = null, value = 0, 
     c.innerHTML = `
         <div class="tip-effect-head">
             <div class="tip-name"><span class="tip-sk-ico">${icon}</span>${name}</div>
-            <b class="tip-effect-duration"${until == null ? '' : ` data-effect-until="${until}"`}>${until == null ? t('bt.effect.permanent') : effectTimeText(until, now)}</b>
+            <b class="tip-effect-duration"${until == null ? '' : ` data-effect-until="${until}"`}>${until == null ? t(active ? 'bt.effect.active' : 'bt.effect.permanent') : effectTimeText(until, now)}</b>
         </div>
         <div class="tip-effect-summary">${summary}</div>`;
     return c;
@@ -1464,70 +1482,75 @@ function traitEffectText(f, u = null) {
     return t(has(key) ? key : 'sk.masteryEffect', { stat: L(M.statLabel(f.stat, fb)), v });
 }
 
-/**
- * 창 뱃지 줄 — 걸려 있는 창 하나 = 칩 하나. 칩은 그 창을 만든 스킬의 아이콘이고 이름·실제 적용 효과·남은 시간은 전용 툴팁이 든다.
- * **이로운 창은 초록 · 해로운 창은 빨강** 테두리 — 가르는 것은 창의 값 부호다(`buff` 이벤트의 `v`).
- * ⚠ 지금 도는 창 4종은 전부 이로워서 빨강은 아직 안 켜진다 (skill.csv · SCREEN_DESIGN §4-2).
- * 자리는 **카드 밖 · 카드 바로 아래**(`.unit-slot` 의 둘째 줄) — 카드 크기를 건드리지 않는다 (2026-08-31 사용자 지시).
- * 줄은 창이 없어도 **자리를 지킨다** — 높이가 창 개수를 따라 흔들리면 카드가 위아래로 흔들린다.
- * **물리 경직**도 칩 하나다 (R110 · ADR-0154) — 옅은 빨간 테두리 + 멈춤 표시(그림 없음 · CSS 가 그린다) · 끝 시각까지.
- *   **줄 끝**에 선다 — 0.5초씩 켜졌다 꺼지므로 앞에 두면 스킬 칩들이 그때마다 옆으로 밀린다.
- */
-function refreshBuffs(u, now) {
-    const row = u.buffRow;   // 카드 밖(.unit-slot 의 둘째 줄)이라 u.node 아래서는 못 찾는다
+// Keep each applied effect on its recipient, with stagger last so brief hits
+// don't move the other icons. Older recordings supply their original buff map.
+export function refreshBuffs(u, now) {
+    const row = u.buffRow;
     if (!row) return;
     u.buffTipNow = now;
     refreshEffectTipTime(now);
-    const live = u.hp > 0 ? [...(u.buffs ?? new Map())] : [];
-    // 정예 특성 칩 — 줄 맨 앞 · 산 동안만(쓰러지면 다른 창처럼 걷힌다 · ADR-1194)
+    const source = u.effects ?? u.buffs;
+    const alive = u.hp > 0;
+    const stagger = alive && staggered(u, now) ? lastStagger(u).to : null;
+    if (u.effects && row._effects === source && row._runEffects === u.runEffects && row._traits === u.traits &&
+        row._stagger === stagger && row._alive === alive) return;
+    Object.assign(row, { _effects: source, _runEffects: u.runEffects, _traits: u.traits, _stagger: stagger, _alive: alive });
+    const live = alive ? [...(source ?? [])] : [];
     const traits = u.hp > 0 ? (u.traits ?? []).filter(f => f?.stat) : [];
-    const stag = u.hp > 0 && staggered(u, now);
-    const stagUntil = stag ? lastStagger(u)?.to ?? now : null;
-    // 끝 시각도 지문이다 — 같은 창이 갱신되면 칩 노드와 툴팁의 `until`도 새 값으로 갈아야 한다.
-    const sig = `t${traits.length}|` + live.map(([id, b]) => `${id}:${b?.stat ?? ''}:${b?.v ?? 0}:${b?.until ?? 'always'}`).join('|')
-        + (stag ? `|stagger:${stagUntil}` : '');
-    if (row.dataset.sig === sig) return;      // 안 바뀌었으면 손대지 않는다 — 매 틱 다시 그리는 자리다
-    row.dataset.sig = sig;
+    const runEffects = alive ? u.runEffects ?? [] : [];
+    const sig = JSON.stringify([traits, live, runEffects, stagger]);
+    if (row._signature === sig) return;
+    row._signature = sig;
     refreshAilmentLook(u, live);
-    // 이 유닛의 칩을 갈아 끼우면 떠 있던 툴팁의 앵커가 DOM에서 빠진다. 유령 툴팁으로 남기지 않는다.
-    const open = document.querySelector('#tooltip .effect-tip');
-    if (open?.dataset.effectOwner === String(u.key)) hideTip();
-    // 상태이상 칩(`b.k` — 열쇠가 상태이상 이름)은 **늘 해롭다** · 그림은 적용 중인 것을 건 스킬(`b.s`) · 이름은 상태이상 (R178 · ADR-0405)
-    row.innerHTML = traits.map((f, i) => `<span class="buff-chip good trait${f.slot === 'enchant' ? ' enchant' : ''}" data-trait="${i}"${f.slot === 'enchant' ? ` style="--chip-dt:var(--dt-${f.id})"` : ''}>${traitIconHtml(f)}</span>`).join('')
-        + live.map(([id, b]) => {
-            // 정예 강화가 건 창(서리 오라 · 피격 결빙 · 독구름 — `s: elite:*` · R528) — 그 강화 칩 그림 · 늘 해롭다 (ADR-1246)
-            const ench = enchantSrcIcon(b?.s);
-            if (ench) return `<span class="buff-chip bad trait" data-effect="${id}">${ench}</span>`;
-            const info = srcInfo(b?.s ?? id);   // 작전 카드가 건 창(불화살 화상 — `s = tactic:<카드>`)은 카드 그림 (ADR-1385)
-            return `<span class="buff-chip ${b?.k || (b?.v ?? 0) < 0 ? 'bad' : 'good'}" data-effect="${id}">${srcImg(info)}</span>`;
-        }).join('') + (stag ? '<span class="buff-chip stagger" data-stagger="1"></span>' : '');
 
-    row.querySelectorAll('[data-trait]').forEach(chip => {
-        const f = traits[Number(chip.dataset.trait)];
-        const name = L(traitName(f) ?? { ko: f.id, en: f.id });
-        chip.setAttribute('aria-label', name);
-        bindTipNode(chip, () => effectTipCard({ owner: u.key, name, until: null, iconHtml: traitIconHtml(f), summaryHtml: traitEffectText(f, u) }));
-    });
-    const byId = new Map(live);
-    row.querySelectorAll('[data-effect]').forEach(chip => {
-        const id = chip.dataset.effect;
-        const b = byId.get(id);
-        const info = srcInfo(b?.s ?? id);
-        const name = b?.k ? t(`bt.ail.${b.k}`) : L(info.name);
-        // 창의 원소 — 그 창을 건 스킬의 **첫 줄**이 거는 걸린 효과가 든다(`skill_status.csv` · 이벤트가 창 열쇠를 안 실어 칩은 스킬 id 로 선다 · 부채 #68 —
-        //   여러 줄 스킬은 결투 하나이고 두 줄 다 원소가 없다). 무기 옵션 창(`wx:`)은 스킬이 아니라 null
-        const element = b?.k ? null : SYS.skill?.statuses?.[SYS.skill.defs?.[id]?.effects[0].status]?.element ?? null;
-        chip.setAttribute('aria-label', `${name} — ${effectSummaryText(b?.stat, b?.v, element, b?.cut)}`);
-        const ench = enchantSrcIcon(b?.s) ?? (info.card ? tacticImg(info.card) : null);   // 정예 강화 · 작전 카드가 건 창 — 칩과 같은 그림 (R528 · ADR-1246 · ADR-1385)
-        bindTipNode(chip, () => effectTipCard({
-            owner: u.key, info, name, stat: b?.stat, value: b?.v, element, cut: b?.cut ?? 0,
-            until: b?.until ?? null, now: u.buffTipNow, ...(ench ? { iconHtml: ench } : {}),
-        }));
-    });
-    const staggerChip = row.querySelector('[data-stagger]');
-    if (staggerChip) {
-        staggerChip.setAttribute('aria-label', t('bt.stagger'));
-        bindTipNode(staggerChip, () => effectTipCard({ owner: u.key, name: t('bt.stagger'), until: stagUntil, now: u.buffTipNow, stagger: true }));
+    // Keep focus, touch tooltips and scroll position when another effect changes.
+    const chips = new Map(Array.from(row.children, chip => [chip.dataset.chip, chip]));
+    let next = row.firstElementChild;
+    function paint(id, cls, icon, name, summary, until, data, count) {
+        let chip = chips.get(id);
+        if (!chip) {
+            chip = document.createElement('span');
+            chip.dataset.chip = id;
+            chip.setAttribute('role', 'img');
+            Object.assign(chip.dataset, data);
+        }
+        chips.delete(id);
+        if (chip !== next) row.insertBefore(chip, next);
+        next = chip.nextElementSibling;
+        chip.className = 'buff-chip ' + cls;
+        const html = icon + (count > 1 ? `<small class="buff-count">${count}</small>` : '');
+        if (chip._icon !== html) { chip.innerHTML = html; chip._icon = html; }
+        const label = [name, summary, count > 1 ? '×' + count : null].filter(Boolean).join(' · ');
+        chip.setAttribute('aria-label', label.replace(/<[^>]+>/g, ''));
+        const build = () => {
+            const tip = effectTipCard({ owner: u.key, name, summaryHtml: summary, iconHtml: icon || null,
+                until, now: u.buffTipNow, stagger: data.stagger, active: !!data.effect });
+            tip.dataset.chip = id;
+            return tip;
+        };
+        bindTipNode(chip, build, { keyboard: true });
+        const tip = document.querySelector('#tooltip .effect-tip');
+        if (tip?.dataset.effectOwner === String(u.key) && tip.dataset.chip === id) {
+            tip.replaceWith(build());
+        }
+        return chip;
+    }
+    for (const [i, f] of traits.entries()) {
+        const chip = paint('trait:' + i, 'good trait' + (f.slot === 'enchant' ? ' enchant' : ''), traitIconHtml(f),
+            L(traitName(f) ?? f.id), traitEffectText(f, u), null, { trait: i });
+        if (f.slot === 'enchant') chip.style.setProperty('--chip-dt', `var(--dt-${f.id})`);
+    }
+    for (const [id, b] of live) {
+        const { name, icon, summary } = effectAppearance(id, b);
+        const bad = b.bad ?? (!!b.k || b.v < 0);
+        paint('effect:' + id, bad ? 'bad' : 'good', icon, name, summary, b.until, { effect: id }, b.n);
+    }
+    for (const r of runEffects) paint('run:' + r.id, r.bad ? 'bad' : 'good', effectImage(M.RUN_BUFF_ART[r.key]), r.name, r.summary, null, { runEffect: r.id });
+    if (stagger != null) paint('stagger', 'stagger', '', t('bt.stagger'), t('bt.effect.stagger'), stagger, { stagger: '1' });
+    for (const [id, chip] of chips) {
+        const tip = document.querySelector('#tooltip .effect-tip');
+        if (tip?.dataset.effectOwner === String(u.key) && tip.dataset.chip === id) hideTip();
+        chip.remove();
     }
 }
 
@@ -1574,6 +1597,77 @@ const tacticImg = card => { const c = SYS.tactic?.cardById?.(card); const src = 
 const srcInfo = id => { const c = tacticSrc(id); return c ? { id, name: t(`tc.name.${c}`), cd: 0, icon: '', desc: null, card: c } : skillInfo(id); };
 /** 출처 그림 — 카드면 그 카드 그림 · 아니면 스킬 그림 */
 const srcImg = info => (info?.card ? tacticImg(info.card) : skillImg(info));
+
+const effectImage = src => `<img src="${src}" alt="" draggable="false">`;
+const rowText = (r, field = 'name') => L({ ko: r[field + '_kr'], en: r[field + '_en'], zh: r[field + '_zh'] });
+const effectStats = { recv_pct: 'hp_recovery_pct', crit_pct: 'crit_rate', crit_dmg_pct: 'crit_damage', lifesteal_pct: 'life_steal',
+    buff_cut: 'buff_dur_pct', snipe_amp_next: 'skill_dmg_pct' };
+function effectAppearance(id, b) {
+    const source = b.s ?? id;
+    const info = srcInfo(source);
+    const skill = SYS.skill?.defs?.[source];
+    const element = b.element ?? (!b.id && !b.k ? SYS.skill?.statuses?.[skill?.effects?.[0]?.status]?.element : null);
+    let name = L(info.name), icon = enchantSrcIcon(source);
+    let summary = effectSummaryText(b.stat, b.stat === 'evade' ? b.n ?? b.v : b.v, element, b.cut);
+    const stat = effectStats[b.stat] ?? b.stat;
+    if (effectStats[b.stat] || M.AFFIX_LABELS[stat] || buffLabel(stat)) {
+        if (effectStats[b.stat] || summary === t('bt.effect.active')) {
+            summary = buffStat(stat, b.stat === 'buff_cut' ? -b.v : b.v);
+        }
+    }
+    if (b.stat === 'barrier' || b.amt != null) summary = t('log.v.barrier', { amt: b.amt ?? b.v });
+    if (b.stat === 'dot') summary = t('bt.effect.dot', { n: Math.round(b.v) });
+    if (b.stat === 'buff_lock' || b.stat === 'ail_immune') summary = t('bt.effect.' + b.stat);
+    if (b.stat === 'ember_mark') summary = '×' + b.n;
+    if (b.stat === 'shared_damage') summary = t('bt.effect.shared_damage', { v: M.pctText(b.v) });
+    // 발목 잡기(죄종 T4 · R634) — 창 값은 밀린 초의 음수(해로운 칩) · 줄은 부호 없는 초
+    if (b.stat === 'cd_push') summary = t('bt.effect.cdPush', { n: Number(Math.abs(b.v).toFixed(1)) });
+    if (skill && summary === t('bt.effect.active')) {
+        const node = D.advanceNodeRows.find(r => r.skill_id === source && (r.bonus_fx === b.stat || r.fx === b.stat));
+        if (node) {
+            const bonus = node.bonus_fx === b.stat;
+            const value = (bonus ? node.bonus_unit : node.unit) === 'pct' ? M.pctText(b.v) : b.v;
+            summary = rowText(node, bonus ? 'bonus' : 'desc').replace('{v}', value).replace('{a}', node.arg);
+        }
+    }
+    if (b.stat === 'hit_stun_chance') summary = t('sk.masteryEffect.hit_stun_chance', { v: M.pctText(b.v) });
+    if (info.card) {
+        icon = tacticImg(info.card);
+        const card = SYS.tactic?.cardById?.(info.card);
+        if (card && b.stat === 'formation_card') summary = tacticEffectText(card);
+    } else if (source.startsWith('sin_') || source.startsWith('cls_')) {
+        const r = D.masteryNodes.find(x => x.node_id === source);
+        if (r) {
+            name = rowText(r);
+            icon = effectImage(M.packed(`./assets/art/icons/mastery/${r.tree_kind}/${M.MASTERY_ICON_STAND_IN[source] ?? source}${M.ICON_EXT}`));
+            if (summary === t('bt.effect.active') && has('sk.masteryEffect.' + r.stat)) summary = t('sk.masteryEffect.' + r.stat, { v: M.pctText(b.v) });
+        }
+    } else if (source.startsWith('common:')) {
+        const r = D.advanceCommonRows.find(x => x.stat === source.slice(7));
+        if (r) {
+            name = rowText(r);
+            icon = effectImage(M.packed(`./assets/art/icons/mastery/advance/${r.advance_id}_${r.slot}${M.ICON_EXT}`));
+            if (b.stat === 'party_onhit_pct') summary = name + ' +' + M.pctText(b.v);
+        }
+    } else if (source.startsWith('curse:')) {
+        const sin = source.slice(6);
+        name = /* @include hell */ t('bt.buff.curse', { sin: L(M.SINS[sin]) }) || /* @end */ L(M.SINS[sin]);
+        icon = effectImage(M.sinIcon(sin) ?? M.RUN_BUFF_ART.codex);
+    } else if (source === 'codex' || source === 'weapon' || source === 'raid:exposed' || source === 'mastery') {
+        name = t({ codex: 'bt.buff.codex', weapon: 'box.part.weapon', 'raid:exposed': 'raid.exposed', mastery: 'sk.mastery' }[source], { cls: '' }).trim();
+        icon = effectImage(source === 'weapon' ? M.slotArt('weapon') : M.RUN_BUFF_ART.codex);
+    }
+    if (b.k) name = t('bt.ail.' + b.k);
+    icon ||= effectImage(M.skillIcon(source) ?? M.RUN_BUFF_ART.tactic);
+    return { name, icon, summary };
+}
+
+/** Use the same localized rule parameters on a formation card and its battle chip. */
+export function tacticEffectText(card) {
+    const kinds = SYS.tactic.RULE_PARAMS?.[card.rule] ?? [];
+    const fmt = (v, kind) => (v == null ? '' : kind === 'frac' ? `${Math.round(v * 100)}%` : `${Math.round(v * 10) / 10}`);
+    return t(`tc.desc.${card.id}`, { p1: fmt(card.p1, kinds[0]), p2: fmt(card.p2, kinds[1]), p3: fmt(card.p3, kinds[2]) });
+}
 
 /* ───────── 누적 데미지 — 이벤트가 실어 온 값을 더할 뿐이다. 재생기는 계산하지 않는다 (정산은 game_logic) ───────── */
 
@@ -2216,6 +2310,9 @@ function apply(state, root, opts, ev) {
             for (const e of state.enemies) state.units.delete(e.key);
             state.enemies = ev.enemies.map(e => enemyEntry(e, ev.t));
             for (const e of state.enemies) state.units.set(e.key, e);
+            state.effectRows = !!ev.effectRows;
+            if (state.effectRows) for (const u of state.units.values()) u.effects ??= new Map();
+            setPartyRunEffects(state.party, opts);
             if (state.arrive) fxArriveMark(state, state.enemies);   // 원정의 새 적은 소환되는 방식으로 떠오르며 선다 — 카드를 짓기 전에 단다 (ADR-0951)
             if (state.teamPane) { for (const e of state.enemies) dmgEntry(state, e); state.dmgDirty = true; }   // 두 팀 판 — 상대도 0 부터 찍는다 (ADR-0769)
             // 전투 시작 시 행동 게이지(R303) — 원정의 라운드가 바뀌면 파티 게이지가 그 초만큼 앞당겨진다. 시뮬이 실어 온 값을 그대로 민다(계산하지 않는다)
@@ -2242,6 +2339,7 @@ function apply(state, root, opts, ev) {
                 const old = U(e.key);
                 if (!old) {
                     const u = enemyEntry(e, ev.t);
+                    if (state.effectRows) u.effects = new Map();
                     state.enemies.push(u);
                     state.units.set(u.key, u);
                     grew = true;
@@ -2496,6 +2594,15 @@ function apply(state, root, opts, ev) {
             if (u) { u.hp = ev.dhp; popup(state, u, `-${ev.amt}`, 'pay'); refreshUnit(state, u); }
             break;
         }
+        case 'effects': {
+            const u = U(ev.u);
+            if (!u) break;
+            u.effects = new Map(u.effects);
+            for (const id of ev.remove ?? []) u.effects.delete(id);
+            for (const b of ev.put ?? []) u.effects.set(b.id, b);
+            refreshUnit(state, u);
+            break;
+        }
         case 'buff': {   // 창 적용 · 갱신. 배리어면 총량(amt)도, 최대 HP 를 민 창이면 새 최대치(hpMax·dhp)도 온다
             const u = U(ev.u);
             if (!u) break;
@@ -2629,6 +2736,7 @@ function apply(state, root, opts, ev) {
             const u = U(ev.u);
             if (!u) break;
             const had = u.skills ?? [];
+            setPartyRunEffects(state.party, opts);
             Object.assign(u, { hp: ev.dhp, hpMax: ev.hpMax, period: ev.period, atkMin: ev.atkMin, atkMax: ev.atkMax, matkMin: ev.matkMin, matkMax: ev.matkMax, atkType: ev.atkType, noBasic: ev.noBasic, charges: ev.ch ?? u.charges, stats: ev.stats ?? null });
             // 오오라 칸(준비 `0` · `null`)은 갈아입기로 켜짐 · 꺼짐이 바뀔 수 있어 옛 칸을 잇지 않고 새로 받는다 (R98).
             //   잇는 것은 **같은 자리의 같은 스킬**뿐이다 — 같은 스킬이 고유 · 무기 두 칸에 앉아도 칸마다 제 쿨 표시를 지킨다 (R130 · 시뮬의 칸마다 쿨과 같은 규칙)

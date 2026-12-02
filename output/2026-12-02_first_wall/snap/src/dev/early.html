@@ -1,0 +1,103 @@
+<!doctype html><meta charset="utf-8"><title>running</title><pre id="head"></pre><pre id="sim"></pre>
+<script type="module">
+// 새 게임 → 1-1 III(1013) 첫 클리어까지 — 2026-12-02 재측정 (스냅샷 snap/src/dev/ 에 복사해 쓴다)
+//   봇 규칙은 11-19 하네스(session 7ee3ca95 의 scratchpad/econ/snap/src/dev/early.html — 지금은 지워져 transcript 에서 복원)와 같다:
+//   시작 상태 그대로(건물 시작 랭크 · 시작 골드 · 시작 물약) · 길 = 이기면 다음 칸 · 지면 같은 칸
+//   판마다: 미션 받기(채운 줄 전부) · 선술집 짓기(못 지었으면 매번 시도) · 자동 장착 · 가방 분해(상자 빼고) · 마스터리 첫 칸부터 · 물약 칸 = 가진 물약(높은 단계부터)
+//   더한 것(측정만 — 봇 행동은 안 바꾼다): 칸마다 원정 플레이 시간(durationSec 합) e0/e1 · 판 기록 전부 · 물약 사용 수 · 장착 · 분해 · 마스터리 · 미션 횟수
+//   손잡이: seeds=1-200 · target=1013 · tavern=0(선술집 안 지음) · card=1(시작 작전 카드를 칸 1 에 장착 — 11-19 엔 카드가 없었다 · 변형) · cap=400
+import { loadData, buildSystems, D } from '../ui/data.js';
+import { makeRng } from '../game_logic/rng.js';
+const q = new URLSearchParams(location.search);
+const NOW = 1_700_000_000_000;
+const r2 = v => Math.round(v * 100) / 100;
+const parseList = spec => String(spec).split(',').flatMap(part => {
+    const m = part.trim().match(/^(\d+)-(\d+)$/);
+    return m ? Array.from({ length: +m[2] - +m[1] + 1 }, (_, i) => +m[1] + i) : [+part];
+});
+try {
+    await loadData('../data/');
+    const SYS = buildSystems(D);
+    const B = D.balance;
+    const seeds = parseList(q.get('seeds') || '1-2');
+    const target = +(q.get('target') ?? 1013);
+    const tavern = q.get('tavern') !== '0';
+    const card = q.get('card') === '1';
+    const cap = +(q.get('cap') ?? 400);
+    const partyHeroes = G => SYS.game.partyOf(G).map(uid => SYS.game.heroById(G, uid));
+    const order = D.stageOrder.filter(id => D.stages[id].chapter <= 1);
+    const TIER = {};
+    const rows = [];
+    for (const seed of seeds) {
+        const G = SYS.game.newGame(seed, SYS.hero.rollStartParty(makeRng(1000 + seed), B.party_size_max), NOW);
+        for (const p of SYS.game.shopState(G, NOW)?.potions ?? []) TIER[p.id] = p.tier;
+        const cnt = { equip: 0, salvage: 0, mastery: 0, claim: [], tavernAt: null, potUsed: 0, card: null };
+        if (card) {
+            const key = Object.keys(G.tacticBag ?? {}).find(k => (G.tacticBag[k] ?? 0) > 0);
+            const r = key ? SYS.game.equipTactic(G, '1', key) : { ok: false, err: 'noKey' };
+            cnt.card = r.ok ? key : 'fail:' + r.err;
+        }
+        const setPots = () => {
+            const n = SYS.game.limitsOf(G).potionSlots;
+            const stock = Object.entries(G.potions ?? {}).filter(([, k]) => k > 0).map(([id, k]) => ({ id, k, tier: TIER[id] ?? 0 })).sort((a, b) => b.tier - a.tier);
+            const want = [];
+            for (const s of stock) for (let i = 0; i < s.k && want.length < n; i++) want.push(s.id);
+            for (let i = 0; i < n; i++) SYS.game.setPotionSlot(G, i, want[i] ?? null);
+        };
+        let nBattle = 0;
+        const tidy = () => {
+            SYS.game.mainMissionSync(G);
+            for (const m of SYS.game.mainMissionState(G).claimable) if (SYS.game.mainMissionClaim(G, m.id).ok) cnt.claim.push(m.id);
+            if (tavern && (G.buildings.tavern ?? 0) < 1) {
+                const r = SYS.game.construct?.(G, 'tavern', NOW);
+                if (r?.ok && cnt.tavernAt == null) cnt.tavernAt = nBattle;
+            }
+            for (const h of partyHeroes(G)) { const r = SYS.game.autoEquip(G, h.uid, 1); cnt.equip += r?.changes?.length ?? 0; }
+            for (const uid of G.bags.flat()) { const it = G.items[uid]; if (it && !it.box && SYS.game.salvage(G, uid)?.ok) cnt.salvage++; }
+            for (const h of partyHeroes(G)) for (;;) {
+                const node = SYS.game.masteryState(G, h.uid)?.nodes.find(x => x.canLearn);
+                if (!node || !SYS.game.learnMastery(G, h.uid, node.id).ok) break;
+                cnt.mastery++;
+            }
+            setPots();
+        };
+        tidy();
+        const potSum = () => Object.values(G.potions ?? {}).reduce((a, k) => a + (k > 0 ? k : 0), 0);
+        const avgLv = () => r2(partyHeroes(G).reduce((a, h) => a + h.level, 0) / 3);
+        let t = 0, e = 0, n = 0;
+        const cells = [];
+        const log = [];
+        let stuck = null;
+        outer:
+        for (const id of order) {
+            const c = { id, t0: r2(t), e0: r2(e), lv0: avgLv(), tries: 0, first: null };
+            cells.push(c);
+            while (!SYS.game.stageCleared(G, id, 'normal')) {
+                if (n >= cap) { stuck = id; break outer; }
+                const p0 = potSum(), lv = avgLv();
+                const r = SYS.game.resolveBattle(G, id, NOW + Math.round(t * 1000), G.preset, 'normal');
+                if (!r.ok) { stuck = id + ':' + r.err; break outer; }
+                n++; nBattle = n; c.tries++;
+                cnt.potUsed += Math.max(0, p0 - potSum());
+                t += r.report.durationSec + B.repeat_restart_sec; e += r.report.durationSec;
+                if (c.first == null) c.first = r.report.won ? 1 : 0;
+                log.push([id, r.report.won ? 1 : 0, Math.round(r.report.durationSec), r.report.roundsCleared ?? null, r.report.reason ?? null, lv]);
+                tidy();
+            }
+            c.t1 = r2(t); c.e1 = r2(e); c.lv = avgLv();
+            if (id === target) break;
+        }
+        rows.push({ seed, cls: partyHeroes(G).map(h => h.cls), grades: partyHeroes(G).map(h => h.grade ?? null), cells, n, t: r2(t), e: r2(e), stuck, gold: G.resources.gold, tavern: G.buildings.tavern ?? 0, cnt, log });
+        document.getElementById('head').textContent = `early … ${rows.length}/${seeds.length}`;
+        await new Promise(r => setTimeout(r, 0));
+    }
+    document.getElementById('sim').textContent = JSON.stringify({ meta: { target, tavern, card, cap, restart: B.repeat_restart_sec, order: order.slice(0, order.indexOf(target) + 1),
+        bot: 'new game as-is · win → next cell · loss → same cell · per battle: claim met main missions · build tavern if unbuilt (tavern=1) · autoEquip party (bag 1) · salvage non-box bag items · learn mastery (first learnable, repeat) · potion slots = owned potions, highest tier first' + (card ? ' · starter tactic card equipped in slot 1 at start' : ''),
+        assume: 'time = durationSec + repeat_restart_sec per battle (t) · expedition playtime = durationSec only (e) · no shop buying · no hiring · no tactic card (unless card=1) · no book learning · instant resolveBattle (same seeds/rng as departRun)' }, rows });
+    document.title = `DONE ${rows.length}`;
+} catch (err) {
+    const pre = document.createElement('pre'); pre.id = 'err';
+    pre.textContent = String(err && err.stack ? err.stack : err);
+    document.body.appendChild(pre); document.title = 'FAIL';
+}
+</script>

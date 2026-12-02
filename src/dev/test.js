@@ -12,8 +12,8 @@
  */
 
 import * as M from '../ui/mock.js';
-import { loadData, buildSystems, D, FILES, fillStory, pickJosa, STORY_TOKEN, tacticBalance } from '../ui/data.js';
-import { bindTipNode, heroTipCard, monsterTipCard, skillTipCard, codexMonsterTipCard, codexSkillTipCard, sheetPages, detailLayoutIds, attrRowsHtml, sheetRowsHtml, sheetDeltaRows, bindStatTips, withLive } from '../ui/tip.js';
+import { loadData, buildSystems, D, FILES, fillStory, pickJosa, STORY_TOKEN, tacticBalance, csvFingerprint } from '../ui/data.js';
+import { bindTipNode, heroTipCard, monsterTipCard, skillTipCard, skillCalcLines, codexMonsterTipCard, codexSkillTipCard, sheetPages, detailLayoutIds, attrRowsHtml, sheetRowsHtml, sheetDeltaRows, bindStatTips, withLive } from '../ui/tip.js';
 import { setLang, t as i18nT, L as i18nL, dictEntries } from '../ui/i18n.js';
 import { createNaming } from '../game_logic/naming.js';
 import { isDevHostname } from '../ui/env.js';
@@ -146,6 +146,10 @@ const upCap = SYS.game.limitsOf({ buildings: Object.fromEntries(SYS.construction
  *  +4 위 구간(강등 · 파괴 · 막기 · 대성공)의 규칙은 그대로라 그 구간을 재는 단정은 이 상한을 기본값으로 둔 시스템(`SYS_UP`)으로 돈다(칸 레벨이 상한을 올리면 그 길로) */
 const UP_END = B.equip_upgrade_max + (D.labNodes.find(n => n.line === 'forge' && n.node === 'upgrade')?.max ?? 0);
 const SYS_UP = buildSystems({ ...D, balance: { ...B, equip_upgrade_max: UP_END } });
+/** 칸 레벨이 사실상 안 오르는 판 — Lv1 까지 1e9 초(2026-12-02 · R626) · 레벨 0(지점 기본값)을 전제로 시간 · 시계를 정확히 세는 옛 단정이 쓴다(`const SYS = SYS_LV0` — 그 단정 안에서만) ·
+ *  칸 레벨 자체는 `lab seat level:` 단정이 실제 시스템으로 본다 · 표(lab_seat_level.csv)의 모든 칸을 1e9 초로 바꾼 판 — `D` 위에 펼친다 */
+const LAB_LV_FROZEN = { labSeatLevels: D.labSeatLevels.map(r => ({ ...r, sec: 1e9 })) };
+const SYS_LV0 = buildSystems({ ...D, ...LAB_LV_FROZEN, balance: B });
 check('결투장: 등급 상대 — 레벨 · 착용 위치 전부 · 아이템 레벨 · 강화 · 마스터리 · 책 · 전직 · 스킬 업그레이드가 등급과 게임 규칙대로 (arena_design §7)', () => {
     const tiers = SYS.arena.tiers;
     if (!tiers.length) fail('등급이 없다');
@@ -359,6 +363,53 @@ check('결투장: 검사기 — 판 · 직업 · 레벨 · 마스터리 · 전�
     expect('text', p => { p.heroes[1].gear[0].item.name = { ko: 'a"b', en: 'x' }; }, '장비 이름에 따옴표');
     expect('format', p => { p.heroes[0].hero.face = 'x" onerror="alert(1)'; }, '초상 id 모양');
     return true;
+});
+check('결투장: 검사 보강 — 출처 · 풀 밖 줄은 결투에서 뺀다 · 고유 방어력은 규칙 값 · 아이템 레벨 끝 · 줄 구조 · 능력치 합 (R631 · 보안 점검 · INTERFACE §2-17)', () => {
+    // 발동 줄이 있는 최상위 등급 팀 — 풀 밖 스킬 검사에 쓴다
+    const top = SYS.arena.tiers.at(-1).id;
+    let base = null, proc = null;
+    for (let seed = 151; seed < 191 && !proc; seed++) {
+        base = SYS.arena.exportTeam(...Object.values(arenaParts(SYS.arena.rollTierOpponent(top, makeRng(seed)))));
+        base.heroes.forEach((e, i) => e.gear.forEach((x, j) => (x.item.affixes ?? []).forEach((a, k) => { if (!proc && String(a.stat).startsWith('proc_') && a.skill) proc = { i, j, k }; })));
+    }
+    if (!proc) fail('발동 줄이 있는 등급 팀을 못 찾았다');
+    if (SYS.arena.validateTeam(base).length) fail(`기준 팀이 이미 걸린다 ${JSON.stringify(SYS.arena.validateTeam(base))}`);
+    const copy = () => JSON.parse(JSON.stringify(base));
+    const combatOf = p => { const r = SYS.arena.importTeam(p); if (!r.ok) fail(`들이기 실패 ${JSON.stringify(r.problems)}`); return r.team.map(x => x.combat); };
+    const want = combatOf(copy());
+    const codesOf = mutate => { const p = copy(); mutate(p); return SYS.arena.validateTeam(p).map(x => x.code); };
+    const expect = (code, mutate, why) => { if (!codesOf(mutate).includes(code)) fail(`${why} → ${code} 가 안 나왔다 (${codesOf(mutate)})`); };
+    const weaponOf = p => p.heroes[0].gear.find(x => x.item.slot === 'weapon').item;
+    // ① 출처를 모르는 줄 — 팀은 받고 결투에서 뺀다(사용자 「그 줄만 빼고 싸운다」)
+    const p1 = copy(); weaponOf(p1).affixes.push({ stat: 'atk_pct', src: 'zz', v: 50 });
+    if (SYS.arena.validateTeam(p1).length) fail('출처 모르는 줄로 팀을 거절했다');
+    if (!eq(combatOf(p1), want)) fail('출처 모르는 줄이 능력치에 들어갔다');
+    // ② 고유 방어력 — 받은 값 대신 부위 · 아이템 레벨 · 갈래의 규칙 값 · 무기는 없다
+    const p2 = copy(), arm = p2.heroes.flatMap(e => e.gear).find(x => x.item.implicit);
+    if (!arm) fail('고유 방어력이 있는 장비가 없다');
+    arm.item.implicit = { stat: 'hp_flat', v: 1e6 };
+    weaponOf(p2).implicit = { stat: 'hp_flat', v: 1e6 };
+    if (SYS.arena.validateTeam(p2).length || !eq(combatOf(p2), want)) fail('받은 고유 방어력이 능력치에 들어갔다');
+    // ③ 풀 밖 발동 스킬 — 그 줄은 남는 줄로 안 센다 · 팀은 받는다
+    const p3 = copy(), it3 = p3.heroes[proc.i].gear[proc.j].item;
+    if (!SYS.item.lineSkillOk(it3, proc.k)) fail('굴린 발동 줄의 스킬이 풀 밖이라고 한다');
+    it3.affixes[proc.k].skill = '없는스킬';
+    if (SYS.item.lineSkillOk(it3, proc.k)) fail('풀 밖 발동 스킬을 못 알아본다');
+    if (SYS.arena.validateTeam(p3).length) fail('풀 밖 발동 스킬로 팀을 거절했다');
+    // ④ 아이템 레벨 끝 = 만렙
+    expect('slot', p => { weaponOf(p).ilvl = B.hero_level_cap + 1; }, '아이템 레벨 만렙 초과');
+    // ⑤ 줄 구조 — 같은 베이스 줄 둘 · 받은 줄 수 끝 · 죄종 겹침 · 모르는 죄종 · 모르는 희귀도
+    expect('lines', p => { const w = weaponOf(p); w.affixes.push({ ...w.affixes.find(a => a.src === 'fixed') }); }, '베이스 줄 복제');
+    expect('lines', p => { const w = weaponOf(p); while (w.affixes.length <= 12) w.affixes.push({ stat: 'atk_pct', src: 'zz', v: 0.01 }); }, '받은 줄 수 끝 초과');
+    expect('lines', p => { weaponOf(p).sins = ['wrath', 'wrath']; }, '죄종 겹침');
+    expect('lines', p => { weaponOf(p).sins = ['없는죄종']; }, '모르는 죄종');
+    expect('lines', p => { weaponOf(p).rarity = 'mythic'; }, '모르는 희귀도');
+    // ⑥ 능력치 합 — 끝(일곱 × 생성 끝 + 별)은 받고 넘으면 거절
+    const ids = SYS.hero.statIds, cap = ids.length * B.hero_attr_roll_max + B.hero_star_max;
+    const fill = (p, total) => { const h = p.heroes[0].hero; let left = total; ids.forEach((id, n) => { const v = Math.min(B.hero_attr_max, left - (ids.length - 1 - n) * B.hero_attr_min); h.stats[id] = v; left -= v; }); };
+    if (codesOf(p => fill(p, cap)).includes('stats')) fail(`능력치 합 끝 ${cap} 을 거절했다`);
+    expect('stats', p => fill(p, cap + 1), `능력치 합 ${cap + 1}`);
+    return `발동 줄 ${proc.i}·${proc.j}·${proc.k} · 합 끝 ${cap}`;
 });
 check('결투장: 범위 밖 옛 옵션 줄은 불러올 때 끝값으로 자른다 — 자른 팀은 검사를 지난다 · 범위 안 줄은 그대로 · 멱등 (R624 · INTERFACE §2-5 · §4)', () => {
     // 줄 하나의 끝값 — 지금 범위 · 옛 표 범위의 네 끝 중 가장 큰 · 가장 작은 값 (검사기와 같은 기준)
@@ -1343,8 +1394,7 @@ check('csv: combat_stat impl=1 집합 == computeCombat 출력 키 집합 (부채
         'find_own', 'find_party', 'mastery_cond',    // 파티 정산의 제 몫 · 파티 몫 · 죄종 T2 조건부 줄 (2026-10-05) — 시트에 안 서고 전투만 읽는다
         'hp_per_vit',   // 전투 중 건강이 바뀔 때 쓰는 레벨·장비 포함 HP 증가분
         'period_raw', 'speed_pct', 'period_weapon',   // 주기의 재료 — 전투가 버프 공속을 같은 합에 넣어 다시 쓴다 (2026-10-29 · R386)
-        'advance_fx',   // 전직 공통 줄의 새 능력치 — 시트에 안 서고 전투만 읽는다 (2026-11-13 · R471)
-        't4_cond'];   // 죄종 T4 의 조건(그 죄종 T3 조건 · 문턱) — 전투만 읽는다 (2026-11-14)
+        'advance_fx'];   // 전직 공통 줄의 새 능력치 — 시트에 안 서고 전투만 읽는다 (2026-11-13 · R471) · ~~t4_cond~~ 2026-12-02 R634 걷음(죄종 T4 조건 없음)
     //   // 주기의 재료 — 전투가 버프 공속을 같은 합에 넣어 다시 쓴다 (2026-10-29 · R386)   // option_fx = 장비 옵션 묶음(R78 · 방어구 2026-09-18) · res_max_el = 원소별 최대 저항(저항 행의 상한에만 먹는다) · res_reduction_el = 원소별 저항 무시(반지 시기 칸 · 2026-09-21) · basic_attack = 평타 여부(마법 무기 = 거짓 · 2026-10-02 R198) — 시트에 안 서는 축
     const got = new Set(Object.keys(c).filter(k => !EXCLUDE.includes(k)));
     got.add('atk_physical'); got.add('atk_magic');          // 둘은 배타 (INTERFACE §8 항목 5)
@@ -1563,6 +1613,7 @@ check('balance: 시스템이 쓰는 키가 전부 있다', () => {
         // 연구소 등록 효과(단계 — 2026-11-29 · R612 · ~~능력치 일곱의 덤 · 숙련 · 동료 아홉 · 대장간 줄 제작 넷~~) · 훈련 · 도박장 (2026-10-21 · R298 — ~~lab_level_* 여섯~~ R288 칸 레벨 퇴역 → lab_node.csv)
         //   ~~lab_tier_sum_* · lab_<줄>_<능력치>_* 열~~ — 2026-11-30 · R615 D9 꺼 둠(코드가 안 읽는다 · 키는 「⚠ 꺼 둠」으로 남는다) · ~~lab_seats~~ D12 걷음(칸 = lab_seat.csv)
         'lab_forge_temper_hours', 'lab_hero_base', 'lab_seat_share',   // 연구소 인원 기본값 · 칸 하나의 몫 (2026-11-30 · R615 D3 · D6)
+        'lab_study_hours',   // 서재 시계 (2026-12-02 · R626 — 칸 레벨 곡선은 lab_seat_level.csv · ~~lab_seat_lv_max · sec · pow~~)
         'lab_hero_mult', 'train_level_per_hour', 'gamble_gold_per_hour', 'gamble_gold_unit',   // ~~lab_node_lv_per_rank~~ 2026-11-30 · R618 연구 걷음(코드가 안 읽는다 · 키는 「⚠ 연구 걷음」으로 남는다)
         // 자원 미니게임 (2026-10-06 · PLAN_dispatch_watch D8)
         'mg_lives', 'mg_rare_value', 'mg_combo_step', 'mg_combo_add', 'mg_combo_max', 'mg_sec', 'mg_rare_pct', 'mg_bad_pct',
@@ -1597,10 +1648,14 @@ check('balance: 시스템이 쓰는 키가 전부 있다', () => {
         'mastery_point_per_level', 'mastery_point_start', 'mastery_t1_max_rank', 'mastery_t2_unlock_level', 'growth_attr_per_level', 'growth_attr_start',
         // 죄종 마스터리 T2 장비 단(쓰는 칸 없음 · R463) · T3 조건의 1랭크 문턱 · 랭크 간격 · 파티 정산 체감 (2026-10-05 · 2026-11-13 R468 — 노드 값 키는 mastery_node 단정이 따로 본다)
         'mastery_t2_sin_gear_1', 'mastery_t2_sin_gear_2', 'mastery_t2_sin_gear_3',
-        'mastery_wrath_t3_hp_pct', 'mastery_wrath_t3_hp_step_pct', 'mastery_envy_t3_gap_pct', 'mastery_envy_t3_gap_step_pct',
-        'mastery_sloth_t3_sec', 'mastery_sloth_t3_sec_rank2', 'mastery_sloth_t3_sec_step', 'mastery_gluttony_t3_sec', 'mastery_gluttony_t3_sec_step',
-        'mastery_lust_t3_hp_pct', 'mastery_lust_t3_hp_step_pct', 'mastery_pride_t3_gap_pct', 'mastery_pride_t3_gap_step_pct',
-        'mastery_greed_t3_input_cap',   // 탐욕 T3 의 탐욕 합 상한 (2026-10-24 · R325)
+        // ~~T3 조건 문턱 · 간격 열셋(mastery_*_t3_hp_pct · _gap_pct · _sec …)~~ — 2026-12-02 R634 지움(죄종 T4 조건을 걷어 읽는 노드가 없다)
+        'mastery_greed_t3_input_cap',   // 탐욕 T3 의 탐욕 합 상한 (2026-10-24 · R325) · 탐욕 T4 ② 투자의 입력 상한 (R634)
+        // 죄종 T4 보조 키 (2026-12-02 · R634 · battle.js SIN_T4_KEYS) — 노드 값 키는 mastery_node 단정이 따로 본다
+        'mastery_t4_frenzy_taken_pct', 'mastery_t4_frenzy_sec', 'mastery_t4_snatch_pct', 'mastery_t4_snatch_sec', 'mastery_t4_covet_pct', 'mastery_t4_covet_sec',
+        'mastery_t4_hamstring_sec', 'mastery_t4_hamstring_cap_pct', 'mastery_t4_spoils_full_mult', 'mastery_t4_deferpain_sec', 'mastery_t4_slumber_max_sec',
+        'mastery_t4_deferdeath_start_pct', 'mastery_t4_deferdeath_drain_pct', 'mastery_t4_hunger_cap_pct', 'mastery_t4_chew_max', 'mastery_t4_digest_max',
+        'mastery_t4_intoxicate_sec', 'mastery_t4_command_ally_ratio',
+        'mastery_t3_last_rank_mult', 'mastery_lust_t3_overheal_cap_pct',   // 죄종 T3 5랭크 배수 · 색욕 ③ 보호막 상한 — 노드 값 키가 아니라 hero · skill_runtime 이 읽는다 (2026-12-01 · R627)
         'party_gold_find_k', 'party_item_find_k', 'party_magic_find_k',
         // 작전 카드 (2026-11-25 · R586) — 등급 다섯마다 드랍 카드 가중치 · 장착 줄 가중치 · 줄 범위 둘 · 인챈트 골드(R611 — 옛 분해 조각) + 줄 수 · 인챈트 걷기 · 합성 둘 · 드랍 확률 둘
         //   (~~tactic_grade_weight_* · tactic_reroll_* · tactic_grade_mult_*~~ 걷음)
@@ -1637,6 +1692,14 @@ check('balance: 시스템이 쓰는 키가 전부 있다', () => {
         'lab_ldr_peer_pct', 'lab_cha_quality_pct', 'lab_forge_gear_hours', 'lab_forge_potion_hours', 'lab_forge_slots', 'lab_forge_mat_mult',
         'make_rarity_w_normal', 'make_rarity_w_magic', 'make_rarity_w_rare'].filter(k => B[k] !== undefined);
     if (labRetired.length) fail(`연구소 퇴역 키가 남아 있다: ${labRetired.join(', ')} (R612 — 단계 효과 lab_<줄>_<능력치>_* · 대장간 줄 = 담금질)`);
+    // 죄종 T4 옛 판(2026-11-14 · T3 조건) 퇴역 (2026-12-02 · R634 · PLAN_sin_t4 §8 D1) — 남아 있으면 옛 조건 · 장치가 되살아난다
+    const t4Retired = ['mastery_t4_wrath_hp_cost', 'mastery_t4_sloth_slow_ratio', 'mastery_t4_sloth_defer_sec', 'mastery_t4_lust_sec', 'mastery_t4_charm_pct', 'mastery_t4_charm_sec',
+        'mastery_t4_pride_nth', 'mastery_t4_pride_sec', 'mastery_t4_pride_cap_pct',
+        ...['wrath_t4_blood', 'wrath_t4_rally', 'wrath_t4_steady', 'envy_t4_strip', 'envy_t4_grudge', 'envy_t4_misery', 'greed_t4_bounty', 'greed_t4_search', 'greed_t4_ward',
+            'sloth_t4_heavy', 'sloth_t4_idle', 'sloth_t4_defer', 'gluttony_t4_consume', 'gluttony_t4_feast', 'gluttony_t4_stomach', 'lust_t4_exposed', 'lust_t4_embrace', 'lust_t4_beguile',
+            'pride_t4_contempt', 'pride_t4_charge', 'pride_t4_unbowed', 'wrath_t3_hp_pct', 'wrath_t3_hp_step_pct', 'envy_t3_gap_pct', 'envy_t3_gap_step_pct', 'sloth_t3_sec', 'sloth_t3_sec_rank2',
+            'sloth_t3_sec_step', 'gluttony_t3_sec', 'gluttony_t3_sec_step', 'lust_t3_hp_pct', 'lust_t3_hp_step_pct', 'pride_t3_gap_pct', 'pride_t3_gap_step_pct'].map(k => `mastery_${k}`)].filter(k => B[k] !== undefined);
+    if (t4Retired.length) fail(`죄종 T4 옛 판 키가 남아 있다: ${t4Retired.join(', ')} (R634)`);
     return true;
 });
 check('monster.csv: 저항은 원소별 4컬럼 — 공통 소재값(resist)은 퇴역했다 (monster_design §7-1)', () => {
@@ -2287,20 +2350,27 @@ check('formula: 피해 굴림 — 직격 피해는 범위 × 배율 안 · 많�
     if (same.n !== 3) fail(`양끝이 같은 적중 ${same.n}회 (3 이어야)`);
     return `100~200 × 1.5 → ${lo}~${hi} · 평균 ${mean.toFixed(1)} (가운데 225 · 적중 ${n})`;
 });
-check('formula: weaponDamage — 가운데 × (1 ∓ 폭) × 강화 배율을 한 번 반올림 · 최소 ≥ 1 · 최대 ≥ 최소 · 무기군을 모르면 전역 폭 (INTERFACE §2-3 · R90)', () => {
+check('formula: weaponDamage — 가운데(아이템 레벨 + 강화 단계) × (1 ∓ 폭)을 한 번 반올림 · 최소 ≥ 1 · 최대 ≥ 최소 · 무기군을 모르면 전역 폭 (INTERFACE §2-3 · R90 · R636)', () => {
     for (const g of Object.values(WG)) for (const ilvl of [1, 10, 40]) for (const up of [0, 3]) {
         const d = F.weaponDamage(ilvl, g, up);
-        const mid = bandMid(ilvl) * g.hitMult, w = g.variance, m = F.upgradeMult(up);   // 폭은 비율 (R111) · 가운데 × 한 방 배율 (R434)
-        const want = { min: Math.max(1, Math.round(mid * (1 - w) * m)), max: 0 };
-        want.max = Math.max(want.min, Math.round(mid * (1 + w) * m));
+        const mid = bandMid(ilvl + up) * g.hitMult, w = g.variance;   // 폭은 비율 (R111) · 가운데 × 한 방 배율 (R434) · 강화 한 단계 = 아이템 레벨 한 칸 (R636)
+        const want = { min: Math.max(1, Math.round(mid * (1 - w))), max: 0 };
+        want.max = Math.max(want.min, Math.round(mid * (1 + w)));
         if (!eq(d, want)) fail(`${g.id} ilvl ${ilvl} +${up} → ${JSON.stringify(d)} ≠ ${JSON.stringify(want)}`);
         if (!Number.isInteger(d.min) || d.min < 1 || d.max < d.min) fail(`${g.id} 양끝 규칙 ${d.min}~${d.max}`);
     }
+    // 사용자 11-23 「아이템레벨 50짜리를 9강하면 아이템레벨 59수준의 무기」 — 만렙 위 칸도 선다 · 대성공 한 번은 칸 둘(upgradeSteps)
+    for (const g of Object.values(WG)) {
+        if (!eq(F.weaponDamage(50, g, 9), F.weaponDamage(59, g, 0))) fail(`${g.id} 50 +9 ${JSON.stringify(F.weaponDamage(50, g, 9))} ≠ 59 ${JSON.stringify(F.weaponDamage(59, g, 0))}`);
+        if (!(F.weaponDamage(59, g).max > F.weaponDamage(50, g).max)) fail(`${g.id} 59레벨 칸이 50레벨보다 안 크다 — 표가 만렙에서 멈췄다`);
+    }
+    const greatSteps = F.upgradeSteps({ up: 1, great: 1 });
+    if (!eq(F.weaponDamage(20, WG.axe, greatSteps), F.weaponDamage(20 + B.equip_upgrade_great_mult, WG.axe, 0))) fail(`대성공 한 번 = 칸 ${B.equip_upgrade_great_mult} 이 아니다 (단계 ${greatSteps})`);
     const bare = F.weaponDamage(10, null), mid = bandMid(10);
     if (bare.max !== Math.round(mid * (1 + B.dmg_variance_pct))) fail(`무기군 없음 → ${JSON.stringify(bare)} (dmg_variance_pct 여야)`);
-    if (F.upgradeMult(0) !== 1 || Math.abs(F.upgradeMult(2) - (1 + 2 * B.equip_upgrade_base_pct)) > 1e-12) fail('upgradeMult');
-    const axe = F.weaponDamage(1, WG.axe);
-    return `axe ilvl1 ${axe.min}~${axe.max} · 무기군 없음 ilvl10 ${bare.min}~${bare.max}`;
+    if (F.upgradeMult(0) !== 1 || Math.abs(F.upgradeMult(2) - (1 + 2 * B.equip_upgrade_base_pct)) > 1e-12) fail('upgradeMult(방어구)');
+    const axe = F.weaponDamage(1, WG.axe), a50 = F.weaponDamage(50, WG.axe), a59 = F.weaponDamage(50, WG.axe, 9);
+    return `axe ilvl1 ${axe.min}~${axe.max} · Lv50 ${a50.min}~${a50.max} → +9 ${a59.min}~${a59.max} · 무기군 없음 ilvl10 ${bare.min}~${bare.max}`;
 });
 check('weapon_group: 한 방 배율 — 가운데에 곱한다 · 기사 = 양손검 빠르고 좁게 / 창 느리고 한 방 크고 넓게 (weapon_group_draft §4 · R434)', () => {
     for (const g of Object.values(WG)) if (!(g.hitMult > 0)) fail(`${g.id} hitMult ${g.hitMult}`);
@@ -2745,6 +2815,113 @@ check('콜로세움: 아홉 영웅 등록 · 방어 순서 · 도감 왕복 · �
     if (old.tagDefense !== null || old.tagLeague.win !== 0 || old.tagLeague.rating !== B.arena_elo_start) fail('옛 세이브');
     return true;
 });
+/* 결투 서버 판정 (2026-12-01 · R625 · INTERFACE §2-7 · §4 「플레이 기록」 · arena_design §9) — 서버 함수와 브라우저가 같은 판정 함수를 돈다 */
+/** 작전 카드 · 물약 · 도감을 든 만렙 편성 1 — 결투장 판정 단정이 같이 쓴다 */
+const judgeGame = seed => {
+    const g = tacGame(seed);
+    for (const h of g.heroes) h.level = B.hero_level_cap;
+    for (const h of g.heroes.slice(0, 3)) if (!SYS.game.partyOf(g).includes(h.uid)) SYS.game.toggleParty(g, h.uid, 0);
+    tacEquip(g, '1', 'duel', 'legendary');
+    tacEquip(g, '2', 'shieldwall', 'epic');
+    tacEquip(g, '3', 'baggage', 'rare');
+    const opt = D.codexOptions.find(o => SYS.game.codexOptionOf(o.monsterId ?? o.monster_id));
+    if (opt) g.codexExp[opt.monsterId ?? opt.monster_id] = 1e9;
+    return g;
+};
+const ghostCodeOf = seed => JSON.parse(JSON.stringify(SYS.arena.exportTeam(...Object.values(arenaParts(SYS.arena.rollTierOpponent(SYS.arena.tiers.at(-1).id, makeRng(seed)))))));
+check('결투 판정: arenaPayload 왕복 = 세이브에서 바로 세운 내 팀 — 능력치 · 스킬 · 랭크 · 물약 · 카드 규칙 · 도감이 같다 (R625 — 서버는 팀 코드밖에 모른다)', () => {
+    const g = judgeGame(171);
+    const before = JSON.stringify(g);
+    const pay = JSON.parse(JSON.stringify(SYS.game.arenaPayload(g)));
+    if (JSON.stringify(g) !== before) fail('arenaPayload 가 세이브를 바꿨다');
+    if (!Object.keys(pay.codex).length) fail('도감 옵션 레벨이 비었다 — 표본 없음');
+    const heroes = SYS.game.partyOf(g).map(uid => g.heroes.find(h => h.uid === uid));
+    const lo = SYS.game.arenaLoadout(g);
+    const direct = SYS.arena.snapshotTeam(heroes, g.items, SYS.game.formationState(g).byUid, lo);
+    const j = SYS.game.arenaJudge(pay, ghostCodeOf(172), 173);
+    if (!j.ok) fail(`판정 거절 ${j.err} ${JSON.stringify(j.problems ?? [])}`);
+    j.team.forEach((p, i) => {
+        if (!eq(p.combat, direct[i].combat)) fail(`${i} 능력치가 다르다(도감 · 옵션 줄 포함)`);
+        if (!eq(p.actives, direct[i].actives) || p.rank !== direct[i].rank || p.startOrder !== direct[i].startOrder) fail(`${i} 스킬 · 진형 · 시작 순서가 다르다`);
+        if (p.uid !== `mine-${i}`) fail(`내 쪽 uid ${p.uid} — mine-${i} 이어야`);
+    });
+    if (!eq(j.loadout.potions, lo.potions) || j.loadout.slotMax !== lo.slotMax || j.loadout.potionHp !== lo.potionHp) fail(`물약 ${JSON.stringify(j.loadout)} ≠ ${JSON.stringify({ potions: lo.potions, slotMax: lo.slotMax, potionHp: lo.potionHp })}`);
+    if (!eq(j.loadout.rules, lo.rules)) fail(`카드 규칙 ${JSON.stringify(j.loadout.rules)} ≠ ${JSON.stringify(lo.rules)}`);
+    return true;
+});
+check('결투 판정: arenaJudge — 같은 시드 = 같은 판 · 팀 코드로 세운 두 팀의 fight 그대로 · 상대 uid ghost- · 잘못된 입력은 사유 (R625)', () => {
+    const g = judgeGame(181), pay = SYS.game.arenaPayload(g), ghost = ghostCodeOf(182);
+    const a = SYS.game.arenaJudge(pay, ghost, 1001), b = SYS.game.arenaJudge(structuredClone(pay), structuredClone(ghost), 1001);
+    if (!a.ok || JSON.stringify(a.result) !== JSON.stringify(b.result)) fail('같은 시드가 다른 판');
+    const me = SYS.arena.importTeam(pay.team, {}, 'mine');
+    const opp = SYS.arena.importTeam(ghost);
+    if (!opp.ok || opp.team.some((p, i) => p.uid !== `ghost-${i}`) || a.opponent.some((p, i) => p.uid !== `ghost-${i}`)) fail('상대 uid');
+    if (me.ok && !me.team.every((p, i) => p.uid === `mine-${i}`)) fail('importTeam 앞머리');
+    const direct = SYS.arena.fight(a.team, a.opponent, makeRng(1001), a.loadout, a.oppLoadout);
+    if (JSON.stringify(direct) !== JSON.stringify(a.result)) fail('arenaJudge 가 fight 와 다른 판');
+    const want = a.result.reason === 'timeout' ? 'draw' : a.result.won ? 'win' : 'loss';
+    if (a.outcome !== want) fail(`outcome ${a.outcome} ≠ ${want}`);
+    const seeds = [1002, 1003, 1004, 1005].map(s => JSON.stringify(SYS.game.arenaJudge(pay, ghost, s).result));
+    if (new Set([JSON.stringify(a.result), ...seeds]).size < 2) fail('시드 다섯이 다 같은 판 — 시드가 안 먹는다');
+    const bad = structuredClone(ghost); bad.heroes[0].hero.level = 9999;
+    if (SYS.game.arenaJudge(pay, bad, 1).err !== 'theirs') fail('검사기에 걸리는 상대를 받았다');
+    if (SYS.game.arenaJudge({ ...pay, codex: { nope: 1 } }, ghost, 1).err !== 'mine') fail('모르는 도감 옵션을 받았다');
+    if (SYS.game.arenaJudge(pay, ghost, -1).err !== 'seed' || SYS.game.arenaJudge(pay, ghost, 2 ** 32).err !== 'seed') fail('uint32 밖 시드');
+    return `${a.outcome} ${a.result.durationSec}s`;
+});
+check('결투 판정: ratingAfter = arenaRecord 와 같은 값 · 받은 stats 불변 · setRatingCopy 는 로드 규칙으로 덮고 null 은 시작값 (R625 — 서버가 레이팅의 주인)', () => {
+    const g = freshG();
+    const stats = { rating: 1210, peak: 1300, win: 4, draw: 1, loss: 2 };
+    for (const [opp, out] of [[1100, 'win'], [1500, 'loss'], [1210, 'draw']]) {
+        const copy = structuredClone(stats);
+        const r = SYS.game.ratingAfter(copy, opp, out);
+        if (!eq(copy, stats)) fail('ratingAfter 가 받은 stats 를 바꿨다');
+        g.arena = structuredClone(stats);
+        const w = SYS.game.arenaRecord(g, opp, out);
+        if (!r.ok || r.before !== w.before || r.after !== w.after || r.delta !== w.delta || !eq(r.stats, g.arena)) fail(`${opp} ${out} — ${JSON.stringify(r)} ≠ ${JSON.stringify(w)}`);
+    }
+    if (SYS.game.ratingAfter(null, 1000, 'win').before !== B.arena_elo_start) fail('없는 stats 는 시작값에서');
+    if (SYS.game.ratingAfter(stats, 1000, 'nope').err !== 'outcome' || SYS.game.ratingAfter(stats, NaN, 'win').err !== 'opp') fail('사유');
+    if (!SYS.game.setRatingCopy(g, 'arena', { rating: 1234, peak: 1000, win: 3, draw: -1, loss: 1.5 }).ok) fail('받기 거절');
+    if (!eq(g.arena, { rating: 1234, peak: 1234, win: 3, draw: 0, loss: 0 })) fail(`맞추기 ${JSON.stringify(g.arena)}`);
+    g.tagLeague = { rating: 1999, peak: 2100, win: 9, draw: 9, loss: 9 };
+    SYS.game.setRatingCopy(g, 'tagLeague', null);
+    if (!eq(g.tagLeague, { rating: B.arena_elo_start, peak: B.arena_elo_start, win: 0, draw: 0, loss: 0 })) fail(`null → 시작값 ${JSON.stringify(g.tagLeague)}`);
+    if (SYS.game.setRatingCopy(g, 'colosseum', {}).err !== 'invalid' || SYS.game.setRatingCopy(g, 'arena', [1]).err !== 'invalid') fail('모르는 key · 배열');
+    return true;
+});
+check('결투 판정: tagJudge — 공격 순서 그대로 · 같은 시드 = 같은 판 · 내 쪽 mine- · 잘못된 입력은 사유 (R625)', () => {
+    const g = freshG(), rng = makeRng(1191);
+    for (let no = 1; no <= 3; no++) {
+        const ids = [];
+        for (const cls of ['knight', 'mage', 'priest']) {
+            const h = SYS.hero.rollHeroOf(rng, cls, 'rare');
+            h.uid = 'judge-tag-' + no + cls;
+            g.heroes.push(h); ids.push(h.uid);
+        }
+        g.presets[no - 1].party = ids;
+    }
+    if (!SYS.game.setTagDefense(g, [1, 2, 3])) fail('등록');
+    const theirs = JSON.parse(JSON.stringify(SYS.game.tagExport(g)));
+    const mine = JSON.parse(JSON.stringify(SYS.game.tagExport(g, [3, 1, 2])));
+    if (!eq(mine.parties.map(p => p.no), [3, 1, 2]) || !eq(theirs.parties.map(p => p.no), [1, 2, 3])) fail('tagExport 순서');
+    const a = SYS.game.tagJudge(mine, theirs, 77), b = SYS.game.tagJudge(structuredClone(mine), structuredClone(theirs), 77);
+    if (!a.ok || JSON.stringify(a.series) !== JSON.stringify(b.series)) fail('같은 시드가 다른 판');
+    if (!eq(a.series.rounds.map(r => r.no), [3, 1, 2].slice(0, a.series.rounds.length))) fail('공격 순서');
+    if (a.series.rounds.some(r => r.team.some(p => !p.uid.startsWith('mine-')) || r.opponent.some(p => !p.uid.startsWith('ghost-')))) fail('uid 앞머리');
+    if (a.outcome !== a.series.outcome) fail('outcome');
+    if (SYS.game.tagJudge(mine, { ...theirs, v: 9 }, 1).err !== 'theirs' || SYS.game.tagJudge({ ...mine, codex: { nope: 1 } }, theirs, 1).err !== 'mine' || SYS.game.tagJudge(mine, theirs, 1.5).err !== 'seed') fail('사유');
+    return a.outcome;
+});
+check('결투 판정: CSV 지문 — 8자리 · \\r 을 안 센다 · 파일 이름 · 글 · 순서가 걸린다 · D.fingerprint = 읽은 CSV 의 지문 (R625 — 서버와 게임의 판 대조)', () => {
+    const base = [['a', 'x,y\n1,2\n'], ['b', 'z\n3\n']];
+    const fp = csvFingerprint(base);
+    if (!/^[0-9a-f]{8}$/.test(fp)) fail(`모양 ${fp}`);
+    if (csvFingerprint([['a', 'x,y\r\n1,2\r\n'], ['b', 'z\r\n3\r\n']]) !== fp) fail('CRLF 가 다른 지문');
+    if (csvFingerprint([['a', 'x,y\n1,3\n'], base[1]]) === fp || csvFingerprint([base[1], base[0]]) === fp || csvFingerprint([['c', base[0][1]], base[1]]) === fp) fail('글 · 순서 · 이름이 안 걸린다');
+    if (D.fingerprint !== csvFingerprint(FILES.map(f => [f, D.csvText[f]]))) fail(`D.fingerprint ${D.fingerprint}`);
+    return D.fingerprint;
+});
 check('콜로세움: 2연승 조기 종료 · 역전 · 무승부 · 양쪽 편성별 물약과 카드', () => {
     const local = buildSystems(D);
     const group = (no, base) => ({ no, team: [{}, {}, {}], loadout: { slotMax: 1, potions: [{ heal: base + no }], rules: [{ card: String(base + no) }] } });
@@ -2841,10 +3018,11 @@ check('시련의 탑: 몬스터 단 — 31층(나이트메어)은 같은 무리�
     if (traits(nm) !== Math.min(3, D.difficulties.nightmare.eliteTraitSlots) || traits(lo) !== Math.min(3, D.difficultyList[0].eliteTraitSlots)) fail(`정예 특성 칸 ${traits(nm)} / ${traits(lo)}`);
     return `HP ${Math.round(hp(lo))} → ${Math.round(hp(nm))} · 특성 ${traits(lo)} → ${traits(nm)}`;
 });
-check('시련의 탑: 단판 — 결과가 끝난다(승 · 패 · 무) · 같은 rng = 같은 판 · 세이브가 안 바뀐다(골드 · XP · 인벤 · 도감 · 물약 재고 · 부대) · 오른 층은 시련의 탑과 같은 규칙 (R554 · endless_tower_design §0)', () => {
+check('시련의 탑: 단판 — 결과가 끝난다(승 · 패 · 무) · 같은 rng = 같은 판 · 세이브가 안 바뀐다(골드 · XP · 인벤 · 도감 경험치 · 물약 재고 · 부대) — 도감의 본 몬스터(codexSeen)만 는다 · 층 미리보기는 안 센다(R633) · 오른 층은 시련의 탑과 같은 규칙 (R554 · endless_tower_design §0)', () => {
     const g = freshG();
     g.colosseum = { cleared: SYS.game.endlessFloors.length };
-    const before = JSON.stringify(g);
+    const noSeen = s => JSON.stringify({ ...s, codexSeen: null });   // 본 몬스터는 보상이 아니라 사실이라 탑도 적는다 (R633 · ADR-1504)
+    const before = noSeen(g);
     const ends = [];
     for (const no of [1, 2, 9, 10, 19, 29, 31, 39, 49, 50]) {
         const r = SYS.game.endlessFight(g, no, makeRng(no));
@@ -2857,9 +3035,10 @@ check('시련의 탑: 단판 — 결과가 끝난다(승 · 패 · 무) · 같�
         const units = rival ? r.team : r.units;
         if (units.length !== B.party_size_max || units.some(u => !SYS.game.partyOf(g).includes(u.uid))) fail(`${no}층 파티 유닛`);
         if (!eq(R, SYS.game.endlessFight(g, no, makeRng(no)).result)) fail(`${no}층 같은 rng 가 다른 판`);
+        if (!rival && (!R.seen?.length || R.seen.some(id => !g.codexSeen.includes(Number(id))))) fail(`${no}층 — 선 몬스터 ${JSON.stringify(R.seen)} 가 본 몬스터에 없다 ${JSON.stringify(g.codexSeen)}`);
         ends.push(`${no}:${R.reason}`);
     }
-    if (JSON.stringify(g) !== before) fail('단판이 세이브를 바꿨다');
+    if (noSeen(g) !== before) fail('단판이 세이브를 바꿨다');
     // 거절 — 없는 층 · 안 열린 층 · 셋이 아닌 편성 (세이브 불변)
     const h = freshG();
     if (SYS.game.endlessFight(h, 0, makeRng(1)).err !== 'floor' || SYS.game.endlessFight(h, 51, makeRng(1)).err !== 'floor') fail('없는 층을 받았다');
@@ -2867,6 +3046,7 @@ check('시련의 탑: 단판 — 결과가 끝난다(승 · 패 · 무) · 같�
     SYS.game.toggleParty(h, SYS.game.partyOf(h)[0], 0);
     if (SYS.game.endlessFight(h, 1, makeRng(1)).err !== 'noParty') fail('둘뿐인 편성으로 싸웠다');
     if (SYS.game.endlessPreview(h, 1).enemies.length !== 3) fail('편성이 비어도 무리는 선다');
+    if (h.codexSeen.length) fail(`층 미리보기가 본 몬스터를 적었다 ${JSON.stringify(h.codexSeen)}`);
     // 오른 층 — colosseumRecord 와 같은 규칙
     const e = freshG(), st = () => SYS.game.endlessState(e);
     if (st().cleared !== 0 || st().next !== 1) fail(`시작 ${JSON.stringify(st())}`);
@@ -3816,6 +3996,9 @@ check('xp: 성장 고블린이 자랄 칸은 직업 · 죄종 비율로 고른�
  * 직업 T1 마법사 · 사제 · 궁수가 바뀌었고, 직업 T2 는 **낀 장비가 켜는 세 칸**이다 — T2-1 · T2-2 = 5직업 공통(든 무기군) ·
  * T2-3 = 갑옷 마스터리(직업별 · 갑옷 칸의 갑옷군). 옛 T2-3 넷(방어 무시 · 반사 · 저항 감소 · 마법 데미지)은 걷혔다.
  */
+/** 죄종 T3 개편(2026-12-01 · PLAN_sin_t3 §1 · D3 · R627)에서 걷은 11칸 — 뜻이 바뀐 칸만 새 id · 옛 랭크는 불러올 때 포인트로 돌려준다 */
+const SIN_T3_RETIRED = ['sin_wrath_t3_dmgmax', 'sin_envy_t3_crit', 'sin_envy_t3_cdr', 'sin_greed_t3_cdr', 'sin_sloth_t3_dr', 'sin_sloth_t3_regen',
+    'sin_gluttony_t3_atk', 'sin_lust_t3_resall', 'sin_lust_t3_crit', 'sin_pride_t3_dr', 'sin_pride_t3_fhr'];
 check('csv: mastery_node 126행 — 죄종 T1 공통 3칸 · 죄종 및 직업의 나머지 각 줄 3칸 (skill_design §3)', () => {
     if (D.masteryNodes.length !== 126) fail(`${D.masteryNodes.length}행 ≠ 126`);
     for (const n of D.masteryNodes) {
@@ -3824,12 +4007,16 @@ check('csv: mastery_node 126행 — 죄종 T1 공통 3칸 · 죄종 및 직업�
     const by = {};
     for (const n of D.masteryNodes) { const k = `${n.tree_kind}${n.tier}`; by[k] = (by[k] ?? 0) + 1; }
     if (by.sin1 !== 3 || by.sin2 !== 21 || by.sin3 !== 21 || by.class1 !== 15 || by.class2 !== 15 || by.class3 !== 15 || by.class4 !== 15 || by.sin4 !== 21) fail(JSON.stringify(by));
-    // 죄종 T4 = 죄종마다 셋(① 공격 · ② 유틸 · ③ 방어) · 조건 칸은 그 죄종 T3 조건으로 켜진다(행의 cond 는 비운다 — 전투가 `t4_cond` 로 판정) · T4 해금 레벨 (2026-11-14 · skill_design §3-3 「죄종 T4」)
-    const SIN_T4 = { wrath: 'wrath_blood,wrath_party_crit,wrath_steady', envy: 'envy_strip,envy_party_pierce,envy_return', greed: 'greed_mark,greed_reroll,greed_barrier',
-        sloth: 'sloth_heavy,sloth_party_cdr,sloth_defer', gluttony: 'glut_cull,glut_party_dmg,glut_absorb', lust: 'lust_crit_vuln,lust_share_heal,lust_charm', pride: 'pride_nth,pride_party_haste,pride_cap' };
+    // 죄종 T4 = 죄종마다 셋 · 조건 없음(cond · requires 비움) · T4 해금 레벨 · 칸 상한 T1 키 · 값 키 = mastery_<죄종>_t4_<칸> · node id = sin_<죄종>_t4_<칸> (2026-12-02 · R634 · PLAN_sin_t4 §8 D2)
+    const SIN_T4 = { wrath: 'followup:wrath_followup,frenzy:wrath_frenzy,firstblood:wrath_firstblood', envy: 'snatch:envy_snatch,covet:envy_covet,hamstring:envy_hamstring',
+        greed: 'pickpocket:greed_pickpocket,invest:greed_invest,spoils:greed_spoils', sloth: 'deferpain:sloth_deferpain,slumber:sloth_slumber,deferdeath:sloth_deferdeath',
+        gluttony: 'hunger:glut_hunger,chew:glut_chew,digest:glut_digest', lust: 'brand:lust_brand,charm:lust_charm_side,intoxicate:lust_intoxicate',
+        pride: 'laststand:pride_laststand,command:pride_command,lookdown:pride_lookdown' };
     for (const [sin, want] of Object.entries(SIN_T4)) {
         const t4 = D.masteryNodes.filter(n => n.tree_kind === 'sin' && n.owner_id === sin && n.tier === 4);
-        if (t4.map(n => n.stat).join() !== want || t4.some(n => n.unlock_key !== 'mastery_t4_unlock_level' || n.requires !== '-' || n.cond !== '-')) fail(`${sin} T4 ${t4.map(n => n.stat).join()}`);
+        const got = t4.map(n => `${n.node_id.replace(`sin_${sin}_t4_`, '')}:${n.stat}`).join();
+        if (got !== want || t4.some(n => n.unlock_key !== 'mastery_t4_unlock_level' || n.max_rank_key !== 'mastery_t1_max_rank' || n.requires !== '-' || n.cond !== '-'
+            || n.value_key !== `mastery_${n.node_id.slice(4)}`)) fail(`${sin} T4 ${got}`);
     }
     // 직업 T4 = 직업마다 셋(① 공격 · ② 유틸 · ③ 방어) · 조건 · 장비 없음 · T4 해금 레벨 (2026-11-14 R437 · skill_design §3-5 「새 T4」) — 죄종 T4 는 아직 없다(PLAN_mastery_tiers §5 기획 대기)
     const T4S = { warrior: 'basic_cleave,skill_repeat_chance,elem_to_phys', knight: 'hit_stun_chance,aura_guard_share,crit_taken_cut', mage: 'skill_fixed_share,cast_refill_chance,round_barrier',
@@ -3850,6 +4037,16 @@ check('csv: mastery_node 126행 — 죄종 T1 공통 3칸 · 죄종 및 직업�
         wrath: 'dmg_max_flat,crit_rate,crit_damage', envy: 'crit_rate,res_all,cooldown_reduction', greed: 'gold_find,xp_gain_pct,magic_find',
         sloth: 'hp_pct,hp_regen,cooldown_reduction', gluttony: 'hp_pct,atk_pct,dr_flat', lust: 'hp_regen,res_all,crit_rate', pride: 'atk_pct,damage_reduction,fhr',
     };
+    // 죄종 T3 표 (2026-12-01 · PLAN_sin_t3 §1 · R627) — 칸 순서 = 행 순서 = 화면 순서
+    const T3S = {
+        wrath: 'sin_wrath_t3_cdr:cooldown_reduction,sin_wrath_t3_crit:crit_rate,sin_wrath_t3_critdmg:crit_damage',
+        envy: 'sin_envy_t3_penamp:gear_pen_amp_pct,sin_envy_t3_resall:res_all,sin_envy_t3_evade:evade_pct',
+        greed: 'sin_greed_t3_dmg:atk_pct_per_greed,sin_greed_t3_hp:hp_pct_per_greed,sin_greed_t3_gearamp:gear_greed_amp_pct',
+        sloth: 'sin_sloth_t3_hpgrow:hp_flat_growth,sin_sloth_t3_procamp:gear_proc_amp_pct,sin_sloth_t3_cdr:cooldown_reduction',
+        gluttony: 'sin_gluttony_t3_resmax:res_max_bonus,sin_gluttony_t3_dr:damage_reduction,sin_gluttony_t3_drflat:dr_flat_growth',
+        lust: 'sin_lust_t3_regen:hp_regen_maxhp_pct,sin_lust_t3_dmgmax:dmg_max_weapon_pct,sin_lust_t3_overheal:overheal_shield_pct',
+        pride: 'sin_pride_t3_hp:hp_pct,sin_pride_t3_atk:atk_pct,sin_pride_t3_resall:res_all',
+    };
     for (const sin of Object.keys(M.SINS)) {
         const t2 = D.masteryNodes.filter(n => n.tree_kind === 'sin' && n.owner_id === sin && n.tier === 2);
         const t3 = D.masteryNodes.filter(n => n.tree_kind === 'sin' && n.owner_id === sin && n.tier === 3);
@@ -3858,12 +4055,12 @@ check('csv: mastery_node 126행 — 죄종 T1 공통 3칸 · 죄종 및 직업�
         if (t2.some(n => n.requires !== '-' || n.cond !== '-' || n.unlock_key !== 'mastery_t2_unlock_level')) fail(`${sin} T2 ${t2.map(n => `${n.requires}:${n.cond}:${n.unlock_key}`).join()}`);
         if (t2.map(n => n.stat).join() !== T2S[sin]) fail(`${sin} T2 ${t2.map(n => n.stat).join()} ≠ ${T2S[sin]}`);
         if (t3.some(n => n.cond !== '-' || n.unlock_key !== 'mastery_t3_unlock_level' || n.requires !== 'sin_gear:mastery_t3_sin_gear_min')) fail(`${sin} T3 장비 조건`);
-        // T3 ①②③ = 같은 번호 T2 칸의 능력치 — 체력 % 칸(나태 · 폭식 ①)만 피해 감소로 (사용자 「체력%가 늘어나는건 좀 별로」 · R468) · 탐욕은 변환 셋
-        if (sin !== 'greed') {
-            const want = T2S[sin].split(',').map(s => s === 'hp_pct' ? 'damage_reduction' : s).join();
-            if (t3.map(n => n.stat).join() !== want) fail(`${sin} T3 ${t3.map(n => n.stat).join()} ≠ ${want}`);
-        }
+        // T3 ①②③ = 12-01 판 칸 표 (PLAN_sin_t3 §1 · R627 — 죄종마다 채우기 / 극대화를 섞는다 · ~~같은 번호 T2 칸의 능력치~~ R468) — 노드 id · 능력치 · 순서
+        if (t3.map(n => `${n.node_id}:${n.stat}`).join() !== T3S[sin]) fail(`${sin} T3 ${t3.map(n => `${n.node_id}:${n.stat}`).join()} ≠ ${T3S[sin]}`);
     }
+    // 걷은 11칸은 표에 없다 — 옛 랭크는 불러올 때 포인트로 돌아온다(D3 · 아래 `save: 죄종 T3 개편` 단정)
+    const gone = SIN_T3_RETIRED.filter(id => D.masteryNodes.some(n => n.node_id === id));
+    if (gone.length) fail(`걷은 T3 칸이 남았다: ${gone.join()}`);
     if (!(B.mastery_t2_sin_gear_1 < B.mastery_t2_sin_gear_2 && B.mastery_t2_sin_gear_2 < B.mastery_t2_sin_gear_3)) fail('T2 장비 단이 오르지 않는다');
     // 직업 T1 표 (skill_design §3-4 · 09-22 · 10-09 R230 마법사 · 사제 캐스팅 속도 · 마법사 데미지 % · 10-15 전사 · 기사 체력 +상수) — 칸 순서가 곧 화면 순서다
     //   2026-11-09 R432 — 새 배치: T2 = 옛 T1 % 칸 + 새 칸 · T3 = 옛 T2 장비 칸 (skill_design §3-4 · §3-5)
@@ -4113,6 +4310,8 @@ check('mastery_node: 참조하는 balance 키가 전부 실재하고 stat 이 �
         'hp_pct', 'hit_bonus',
         'atk_pct',   // 데미지 % — 2026-11-13 장갑 분노 ② 가 무기 데미지 +%(weapon_atk_pct)로 바뀌어 장비 죄종 줄에서 사라졌지만 채널은 산다(마스터리 · 전술 · 버프가 쓴다 · hero.computeCombat 의 Σ 데미지 %)
         'cool_minus_sec', 'period_minus_sec',
+        // 죄종 T3 새 능력치(2026-12-01 · R627 · INTERFACE §2-4 「죄종 T3 새 능력치 여덟」) — 장비에 없는 마스터리 채널 · computeCombat 이 읽는다(색욕 ③ overheal_shield_pct 는 ADV_KEYS)
+        'gear_pen_amp_pct', 'gear_greed_amp_pct', 'gear_proc_amp_pct', 'hp_flat_growth', 'dr_flat_growth', 'dmg_max_weapon_pct', 'hp_regen_maxhp_pct',
         ...ADV_KEYS));   // 전직 공통 줄 · 직업 T4 의 새 능력치 — `computeCombat:advance_fx` → 전투 `u.adv` 가 읽는 채널(2026-11-14 R437 · hero.js ADV_KEYS)   // 초 단위 채널(2026-11-09 R432 · 2026-11-13 R459 로 쓰는 칸 0 — 채널은 남긴다) — 장비에 없는 마스터리 채널 · computeCombat 이 쿨 · 주기에 먼저 뺀다
     const stats = new Set(D.combatStats.map(x => x.id));
     // 탐욕 T3 의 「탐욕 합에 비례」 축 — 새 채널이 아니라 기존 칸에 더한다(hero.computeCombat · 2026-10-24 R325). 들어갈 칸이 실재해야 한다
@@ -4227,7 +4426,9 @@ check('mastery: 일곱 죄종 T3 21칸 모두 본인 장비 6부위에서 켜지
         const gear = slots.map(({ id, part }, i) => {
             const uid = 'sin-t3-' + id;
             const extra = part === 'weapon' ? { group: 'axe', ilvl: h.level } : {};
-            const affixes = i === 0 ? [{ stat: 'gold_find', v: 0.1, src: 'greed' }] : [];
+            // 첫 칸에 골드 · 관통 · 발동 줄 — 「장비 ~ +%」 칸(탐욕 ③ · 시기 ① · 나태 ②)이 키울 장비 몫이 있어야 시트가 움직인다 (R627)
+            const affixes = i === 0 ? [{ stat: 'gold_find', v: 0.1, src: 'greed' }, { stat: 'def_ignore', v: 0.1, src: 'envy' },
+                { stat: 'proc_hit_attack', skill: 'test_proc', v: 0.05, skillLv: 1, src: 'sloth' }] : [];
             const it = mkItem(part, affixes, { ...extra, uid, sins: [sin] });
             g.items[uid] = it;
             if (i < 5) h.equipped[id] = uid;
@@ -4239,22 +4440,24 @@ check('mastery: 일곱 죄종 T3 21칸 모두 본인 장비 6부위에서 켜지
         const before = SYS.hero.computeCombat(h, gear.slice(0, 5));
         const baseline = SYS.hero.computeCombat(h, gear);
         for (const node of nodes) {
-            h.mastery = { [node.id]: 5 };
+            h.mastery = { [node.id]: node.maxRank };
             if (!eq(SYS.hero.computeCombat(h, gear.slice(0, 5)), before)) fail(`${node.id} 5부위에 적용됐다`);
             h.equipped[slots[5].id] = gear[5].uid;
             const after = SYS.hero.computeCombat(h, gear);
             const state = states(), viewed = state.nodes.find(n => n.id === node.id);
-            if (state.sinGear !== 6 || !viewed.on || viewed.total !== Number((node.value * 5).toFixed(3))) fail(`${node.id} 6부위 화면 상태 또는 5랭크 효과량`);
+            // 5랭크 = 앞 랭크의 두 배 — 칸 값 = 랭크당 값 × (상한 + 배수 − 1) (PLAN_sin_t3 §1 · R627)
+            const top = Number((node.value * (node.maxRank + B.mastery_t3_last_rank_mult - 1)).toFixed(4));   // 넷째 자리 — `masteryState.total` 과 같은 눈금
+            if (state.sinGear !== 6 || !viewed.on || viewed.total !== top) fail(`${node.id} 6부위 화면 상태 또는 5랭크 효과량 ${viewed.total} ≠ ${top}`);
             if (after.mastery_cond || eq(after, baseline)) fail(`${node.id} 6부위의 전투 수치가 달라지지 않았다`);
             delete h.equipped[slots[5].id];
         }
     }
     return '일곱 죄종 × 세 칸 · 5부위 미발동 · 6부위 전투·화면 효과 확인';
 });
-check('mastery: 분노 T3는 본인 죄종 장비 6개부터 켜지고 세 칸 모두 1랭크당 3만큼 오른다', () => {
+check('mastery: 분노 T3는 본인 죄종 장비 6개부터 켜진다 — 쿨감 · 치명 확률 · 치명 피해(운 계수) · 1 ~ 4랭크 = 랭크 × 값 · 5랭크는 앞 랭크의 두 배 (PLAN_sin_t3 §1 · R627)', () => {
     const g = freshG(), h = g.heroes[0];
     Object.assign(h, { sin: 'wrath', level: B.mastery_t3_unlock_level, equipped: {} });
-    h.mastery = { sin_wrath_t3_dmgmax: 2, sin_wrath_t3_crit: 1, sin_wrath_t3_critdmg: 2 };
+    h.mastery = { sin_wrath_t3_cdr: 1, sin_wrath_t3_crit: 4 };
     for (const [i, { id, part }] of D.equipSlots.slice(0, 6).entries()) {
         const uid = 'wrath-t3-' + id;
         const extra = part === 'weapon' ? { group: 'axe', ilvl: h.level, up: 0 } : {};
@@ -4271,31 +4474,38 @@ check('mastery: 분노 T3는 본인 죄종 장비 6개부터 켜지고 세 칸 �
     g.items[h.equipped.amulet].sins = ['envy', 'wrath'];
     const on = screen();
     if (on.sinGear !== 6 || nodes(on).length !== 3 || nodes(on).some(n => !n.on || n.gate?.need !== 6 || n.cond)) fail('분노 6부위에서 세 칸이 켜지지 않았다');
-    if (!eq(nodes(on).map(n => n.total), [6, 0.03, 0.06])) fail('화면 효과량이 랭크에 따라 늘지 않는다');
+    const cdr = B.mastery_wrath_t3_cdr_pct, crit = B.mastery_wrath_t3_critchance_pct, cd = B.mastery_wrath_t3_critdamage_pct;
+    const want = [cdr * 1, crit * 4, 0].map(v => Number(v.toFixed(3)));
+    if (!eq(nodes(on).map(n => n.total), want)) fail(`화면 효과량 ${nodes(on).map(n => n.total)} ≠ ${want} — 1 ~ 4랭크는 랭크 × 값`);
     const base = combat({}), up = combat();
     if (up.mastery_cond !== null) fail('분노 T3에 전투 조건이 남았다');
-    if (up.atk_physical.min !== base.atk_physical.min || up.atk_physical.max - base.atk_physical.max !== 9)
-        fail('최대 데미지 +6에 무기 데미지 +50%를 적용한 값이 아니다');
-    if (Math.abs(up.crit_rate - base.crit_rate - 0.03) > 1e-6) fail('치명타 확률 +3%p가 적용되지 않았다');
-    if (Math.abs(up.crit_damage - base.crit_damage - 0.06 * F.statCoef(h.stats.luck)) > 0.000101) fail('치명타 피해 +6%p에 운 계수가 적용되지 않았다');
-    return '분노 장비 5개는 꺼짐 · 6개는 켜짐 · 혼합 5랭크 전투 수치 확인';
+    if (Math.abs(up.cooldown_reduction - base.cooldown_reduction - cdr) > 1e-9) fail(`쿨감 +${up.cooldown_reduction - base.cooldown_reduction} ≠ ${cdr}`);
+    if (Math.abs(up.crit_rate - base.crit_rate - crit * 4) > 1e-9) fail(`치명타 확률 4랭크 +${up.crit_rate - base.crit_rate} ≠ ${crit * 4}`);
+    if (up.crit_damage !== base.crit_damage) fail('찍지 않은 치명 피해가 움직였다');
+    // 5랭크 = 앞 랭크의 두 배 — 치명 피해 한 칸에 다 찍으면 랭크당 값 × (5 + 배수 − 1) · 운 계수(치명 보너스 몫)는 그대로 탄다
+    const k = B.mastery_t1_max_rank + B.mastery_t3_last_rank_mult - 1;
+    const full = combat({ sin_wrath_t3_critdmg: B.mastery_t1_max_rank });
+    if (Math.abs(full.crit_damage - base.crit_damage - cd * k * F.statCoef(h.stats.luck)) > 0.000101) fail(`치명 피해 5랭크 +${full.crit_damage - base.crit_damage} ≠ ${cd} × ${k} × 운 계수`);
+    if (nodes(screen()).find(n => n.id === 'sin_wrath_t3_crit').total !== want[1]) fail('화면 상태가 바뀌었다');
+    return `분노 장비 5개는 꺼짐 · 6개는 켜짐 · 쿨감 +${M.pctNum(cdr)}% · 치명 4랭크 +${M.pctNum(crit * 4)}%p · 치명 피해 5랭크 ×${k}`;
 });
-check('mastery: 탐욕 T3 — 제 몫 골드 · 드랍 · 매직의 합에 비례해 데미지 % · 체력 % · 쿨감이 오른다 · 합은 상한에서 잘린다 · 합 0 · 다른 죄종이면 그대로 (skill_design §3-3 · R325)', () => {
+check('mastery: 탐욕 T3 — ① ② 제 몫 골드 · 드랍 · 매직의 합에 비례해 데미지 % · 체력 % 가 오른다 · ③ 장비 탐욕 옵션 +%(장비 몫만 · 합을 재기 전 — ① ② 로 이어진다) · 합은 상한에서 잘린다 · 합 0 · 다른 죄종이면 그대로 (skill_design §3-3 · R325 · PLAN_sin_t3 · R627)', () => {
     const r = B.mastery_t1_max_rank, cap = B.mastery_greed_t3_input_cap;
-    const ranks = { sin_greed_t3_dmg: r, sin_greed_t3_hp: r, sin_greed_t3_cdr: r };
+    const k = r + B.mastery_t3_last_rank_mult - 1;   // 5랭크 = 앞 랭크의 두 배 — 칸 값 = 랭크당 값 × k
+    const ranks = { sin_greed_t3_dmg: r, sin_greed_t3_hp: r };
     const h = { ...G.heroes[0], sin: 'greed', level: B.mastery_t3_unlock_level, mastery: {} };
-    const cc = (m, items, sin = 'greed') => SYS.hero.computeCombat({ ...h, sin, mastery: m }, items);
+    const cc = (m, items, sin = 'greed', codex = {}) => SYS.hero.computeCombat({ ...h, sin, mastery: m }, items, codex);
     const check3 = (items, label) => {
         const base = cc({}, items), up = cc(ranks, items);
         const o = base.find_own, g = Math.min(o.gold + o.item + o.magic, cap);
         if (!(g > 0)) fail(`${label}: 탐욕 합이 0`);
-        const dAtk = up.atk_pct_sum - base.atk_pct_sum, dCdr = up.cooldown_reduction - base.cooldown_reduction;
-        if (Math.abs(dAtk - B.mastery_greed_t3_dmg_pct * r * g) > 1e-9) fail(`${label}: 데미지 % +${dAtk} ≠ ${B.mastery_greed_t3_dmg_pct} × ${r} × ${g}`);
-        if (Math.abs(dCdr - B.mastery_greed_t3_cdr_pct * r * g) > 1e-9) fail(`${label}: 쿨감 +${dCdr} ≠ ${B.mastery_greed_t3_cdr_pct} × ${r} × ${g}`);
+        const dAtk = up.atk_pct_sum - base.atk_pct_sum;
+        if (Math.abs(dAtk - B.mastery_greed_t3_dmg_pct * k * g) > 1e-9) fail(`${label}: 데미지 % +${dAtk} ≠ ${B.mastery_greed_t3_dmg_pct} × ${k} × ${g}`);
+        if (up.cooldown_reduction !== base.cooldown_reduction) fail(`${label}: 쿨감이 움직였다 — ③ 은 쿨감이 아니다(R627)`);
         // 체력 % — 장비에 체력 % 가 없어 바탕이 그대로 곱해진다 · 반올림 1 여유
-        const wantHp = base.hp_max * (1 + B.mastery_greed_t3_hp_pct * r * g);
+        const wantHp = base.hp_max * (1 + B.mastery_greed_t3_hp_pct * k * g);
         if (Math.abs(up.hp_max - wantHp) > 1) fail(`${label}: 체력 ${up.hp_max} ≠ ${wantHp.toFixed(1)}`);
-        return { g, dAtk, dCdr, hp: [base.hp_max, up.hp_max] };
+        return { g, dAtk, hp: [base.hp_max, up.hp_max] };
     };
     const matchGear = overrides => D.equipSlots.slice(0, 6).map(({ part }) => ({
         ...(overrides.find(it => it.slot === part) ?? mkItem(part, [])), sins: ['greed'],
@@ -4312,7 +4522,121 @@ check('mastery: 탐욕 T3 — 제 몫 골드 · 드랍 · 매직의 합에 비�
     if (!eq(cc(ranks, noFind), cc({}, noFind))) fail('탐욕 합 0 인데 움직였다');
     if (!eq(cc(ranks, items.slice(0, 5)), cc({}, items.slice(0, 5)))) fail('탐욕 장비 5부위에서 변환했다');
     if (!eq(cc(ranks, items, 'wrath'), cc({}, items, 'wrath'))) fail('분노 영웅에게 탐욕 T3 가 붙었다');
-    return `합 ${M.pctNum(a.g)}% → 데미지 +${M.pctNum(a.dAtk)}% · 쿨감 +${M.pctNum(a.dCdr)}% · 체력 ${a.hp[0]} → ${a.hp[1]} · 상한 ${M.pctNum(cap)}% 에서 잘림`;
+    // ③ 장비 탐욕 옵션 +% — 장비 몫(골드 · 드랍 · 매직 · 경험치)만 × (1 + 값 × k) · 마스터리(T2 경험치) · 도감(골드 · 경험치) 몫은 그대로 ·
+    //   경험치는 운 계수를 안 타서 정확히 잰다 · 골드는 제 몫 · 탐욕 합을 재기 전에 커져 ① 이 같이 오른다
+    const amp = B.mastery_greed_t3_gearamp_pct * k;
+    const t2xp = SYS.hero.masteryNodesFor({ sin: 'greed', cls: h.cls }).find(n => n.treeKind === 'sin' && n.tier === 2 && n.stat === 'xp_gain_pct') ?? fail('탐욕 T2 경험치 칸');
+    const xpGear = matchGear([mkItem('helmet', [{ stat: 'gold_find', v: 0.1 }, { stat: 'xp_gain_pct', v: 0.1 }])]);
+    const cx = { flat: { gold_find: 0.2, xp_gain_pct: 0.05 } };
+    const m0 = { [t2xp.id]: 1, sin_greed_t3_dmg: r }, m1 = { ...m0, sin_greed_t3_gearamp: r };
+    const x0 = cc(m0, xpGear, 'greed', cx), x1 = cc(m1, xpGear, 'greed', cx);
+    if (Math.abs(x1.option_fx.xpGain - x0.option_fx.xpGain - 0.1 * amp) > 1e-9) fail(`③ 경험치 +${x1.option_fx.xpGain - x0.option_fx.xpGain} ≠ 장비 0.1 × ${amp}`);
+    if (!(x1.find_own.gold > x0.find_own.gold) || !(x1.atk_pct_sum > x0.atk_pct_sum)) fail('③ 이 제 몫 골드 · ① 로 안 이어졌다');
+    if (!eq(x1.find_party, x0.find_party)) fail('③ 이 도감(파티) 몫을 키웠다');
+    // 장비에 탐욕 옵션이 없으면 마스터리 · 도감 몫이 있어도 그대로
+    if (!eq(cc(m1, noFind, 'greed', cx), cc(m0, noFind, 'greed', cx))) fail('③ 이 장비 밖 몫을 키웠다');
+    return `합 ${M.pctNum(a.g)}% → 데미지 +${M.pctNum(a.dAtk)}% · 체력 ${a.hp[0]} → ${a.hp[1]} · 상한 ${M.pctNum(cap)}% 에서 잘림 · ③ 장비 경험치 10% → ${M.pctNum(0.1 * (1 + amp))}%`;
+});
+check('mastery: 죄종 T3 5랭크 = 앞 랭크의 두 배 — masteryRankValue 1 ~ 4랭크 = 랭크 × 값 · 5랭크 = 값 × (5 + 배수 − 1) · 넘친 랭크는 자른다 · masteryBonus 의 flat · 피해 감소 원천이 같은 값 · T1 · T2 · 직업 · T4 는 값 × 랭크 그대로 (PLAN_sin_t3 §1 · D4 · R627)', () => {
+    const H = SYS.hero, last = B.mastery_t3_last_rank_mult;
+    if (!(last > 1)) fail(`mastery_t3_last_rank_mult ${last}`);
+    const t3 = H.masteryNodes.filter(n => n.treeKind === 'sin' && n.tier === 3);
+    if (t3.length !== 21) fail(`죄종 T3 ${t3.length}칸`);
+    for (const n of t3) {
+        for (let r = 0; r < n.maxRank; r++) if (Math.abs(H.masteryRankValue(n, r) - n.value * r) > 1e-12) fail(`${n.id} ${r}랭크 ${H.masteryRankValue(n, r)} ≠ ${n.value * r}`);
+        const top = H.masteryRankValue(n, n.maxRank), want = n.value * (n.maxRank + last - 1);
+        if (Math.abs(top - want) > 1e-12) fail(`${n.id} ${n.maxRank}랭크 ${top} ≠ ${want}`);
+        if (H.masteryRankValue(n, n.maxRank + 2) !== top) fail(`${n.id} 상한 넘친 랭크를 안 잘랐다`);
+    }
+    for (const n of H.masteryNodes.filter(x => !(x.treeKind === 'sin' && x.tier === 3) && !x.cond))
+        if (H.masteryRankValue(n, n.maxRank) !== n.value * n.maxRank) fail(`${n.id} 상한 랭크가 값 × 랭크가 아니다`);
+    // masteryBonus — 오만 ② 데미지 % 4랭크 = 4a · 5랭크 = (4 + 배수)a · 폭식 ② 피해 감소 원천도 같은 값 · 오만 T2 는 5a 그대로
+    const gearOf = sin => D.equipSlots.slice(0, 6).map(({ part }) => mkItem(part, [], { sins: [sin] }));
+    const h = { ...G.heroes[0], sin: 'pride', level: B.mastery_t3_unlock_level };
+    const atk = r => H.masteryBonus({ ...h, mastery: { sin_pride_t3_atk: r } }, gearOf('pride')).flat.atk_pct ?? 0;
+    const a = B.mastery_pride_t3_atk_pct;
+    if (Math.abs(atk(4) - 4 * a) > 1e-12 || Math.abs(atk(5) - (4 + last) * a) > 1e-12) fail(`오만 ② 4랭크 ${atk(4)} · 5랭크 ${atk(5)}`);
+    const dr = H.masteryBonus({ ...h, sin: 'gluttony', mastery: { sin_gluttony_t3_dr: 5 } }, gearOf('gluttony')).dr;
+    if (dr.length !== 1 || Math.abs(dr[0] - (4 + last) * B.mastery_gluttony_t3_dr_pct) > 1e-12) fail(`폭식 ② 피해 감소 원천 ${dr}`);
+    const t2 = H.masteryNodesFor(h).find(n => n.treeKind === 'sin' && n.tier === 2 && n.stat === 'atk_pct') ?? fail('오만 T2 데미지 칸');
+    const b2 = H.masteryBonus({ ...h, mastery: { [t2.id]: t2.maxRank } }, []).flat.atk_pct;
+    if (b2 !== t2.value * t2.maxRank) fail(`오만 T2 상한 ${b2} ≠ ${t2.value * t2.maxRank}`);
+    return `21칸 · 5랭크 배수 ${last} — 오만 ② 4랭크 ${M.pctNum(atk(4))}% → 5랭크 ${M.pctNum(atk(5))}% · T2 ${M.pctNum(b2)}%`;
+});
+check('mastery: 죄종 T3 새 능력치 여덟 — 도감 옵션 칸({flat})으로도 시트에 닿는다 · 레벨 비례 칸은 25 · 만렙 값 · 「장비 ~ +%」는 장비 몫만 키운다(마스터리 · 도감 몫은 그대로) · 0 이면 시트가 그대로 (PLAN_sin_t3 §3-2 · R627 · INTERFACE §2-4)', () => {
+    const H = SYS.hero, h0 = { ...G.heroes[0], mastery: {} };
+    const cc = (h, items, flat = null) => H.computeCombat(h, items, flat ? { flat } : {});
+    const lines = [];
+    // 레벨 비례 셋 + 최대 HP 비례 재생 — 맨몸(무기 % · 데미지 % 0)이라 더한 값이 그대로 보인다
+    for (const L of [25, B.hero_level_cap]) {
+        const h = { ...h0, level: L }, base = cc(h, []), g = F.growthMult(L);
+        const hp = cc(h, [], { hp_flat_growth: 7.2 }), hpPct = cc(h, [], { hp_flat_growth: 7.2, hp_pct: 0.5 }), pct = cc(h, [], { hp_pct: 0.5 });
+        if (Math.abs(hp.hp_max - base.hp_max - 7.2 * g) > 1) fail(`Lv${L} 체력 +${hp.hp_max - base.hp_max} ≠ 7.2 × ${g.toFixed(3)}`);
+        if (Math.abs(hpPct.hp_max - pct.hp_max - 7.2 * g * 1.5) > 1) fail(`Lv${L} 체력 + 가 체력 % 곱 전이 아니다`);
+        const dr = cc(h, [], { dr_flat_growth: 1.2 });
+        if (dr.option_fx.drFlat !== Math.round(1.2 * g)) fail(`Lv${L} 고정 피해 감소 ${dr.option_fx.drFlat} ≠ round(1.2 × ${g.toFixed(3)})`);
+        const add = Math.round(0.15 * F.weaponMid(L)), dm = cc(h, [], { dmg_max_weapon_pct: 0.15 });
+        if (!(add > 0) || dm.atk_physical.min !== base.atk_physical.min || dm.atk_physical.max - base.atk_physical.max !== add) fail(`Lv${L} 최대 데미지 +${dm.atk_physical.max - base.atk_physical.max} ≠ ${add}`);
+        const rg = cc(h, [], { hp_regen_maxhp_pct: 0.0072 }), rgPct = cc(h, [], { hp_regen_maxhp_pct: 0.0072, hp_pct: 0.5 });
+        if (Math.abs(rg.hp_regen - base.hp_regen - 0.0072 * base.hp_max) > 0.0011) fail(`Lv${L} 재생 +${rg.hp_regen - base.hp_regen} ≠ 0.72% × ${base.hp_max}`);
+        if (Math.abs(rgPct.hp_regen - pct.hp_regen - 0.0072 * pct.hp_max) > 0.0011) fail(`Lv${L} 재생이 최대 HP 확정 뒤 값을 안 쓴다`);
+        lines.push(`Lv${L} 체력 +${hp.hp_max - base.hp_max} · 고정 감소 ${dr.option_fx.drFlat.toFixed(1)} · 최대 데미지 +${add} · 재생 +${(rg.hp_regen - base.hp_regen).toFixed(2)}/초`);
+    }
+    const h = { ...h0, level: B.mastery_t3_unlock_level };
+    // 관통 — 장비 몫만 × (1 + 값) · 도감 몫(방어 무시)은 그대로
+    const pen = [mkItem('weapon', [{ stat: 'def_ignore', v: 0.1 }, { stat: 'res_reduction', v: 0.1 }, { stat: 'res_reduction_fire', v: 0.2 }], { group: 'axe', ilvl: h.level })];
+    const p0 = cc(h, pen, { def_ignore: 0.05 }), p1 = cc(h, pen, { def_ignore: 0.05, gear_pen_amp_pct: 0.66 });
+    if (Math.abs(p1.def_ignore - p0.def_ignore - 0.1 * 0.66) > 1e-9) fail(`방어 무시 +${p1.def_ignore - p0.def_ignore} ≠ 장비 0.1 × 0.66(도감 0.05 는 그대로)`);
+    if (Math.abs(p1.res_reduction - p0.res_reduction - 0.1 * 0.66) > 1e-9 || Math.abs(p1.res_reduction_el.fire - p0.res_reduction_el.fire - 0.2 * 0.66) > 1e-9) fail('저항 감소 · 원소 저항 무시가 장비 몫 × 값만큼 안 늘었다');
+    // 마스터리가 낸 증폭도 같다 · 마스터리 몫(궁수 석궁 T3 방어 무시)은 안 키운다 — 시기 궁수 · 본인 장비 여섯(석궁 — 무기군 특성 방어 무시도 장비 몫) · ① 5랭크
+    const xbow = mkItem('weapon', [{ stat: 'def_ignore', v: 0.1 }], { group: 'crossbow', ilvl: h.level });
+    const envyGear = [xbow, ...D.equipSlots.slice(1, 6).map(({ part }) => mkItem(part, []))].map(it => ({ ...it, sins: ['envy'] }));
+    const ah = { ...h, sin: 'envy', cls: 'archer' }, xm = { cls_archer_t3_crossbow: 5 };
+    const e0 = H.computeCombat({ ...ah, mastery: {} }, envyGear), e1 = H.computeCombat({ ...ah, mastery: xm }, envyGear);
+    const e2 = H.computeCombat({ ...ah, mastery: { ...xm, sin_envy_t3_penamp: 5 } }, envyGear);
+    const eAmp = H.masteryRankValue(H.masteryById.sin_envy_t3_penamp, 5);
+    if (!(e1.def_ignore > e0.def_ignore)) fail('석궁 T3 마스터리 몫이 안 섰다');
+    if (Math.abs(e2.def_ignore - (e1.def_ignore + e0.def_ignore * eAmp)) > 1e-9) fail(`시기 ① 5랭크 방어 무시 ${e2.def_ignore} ≠ 마스터리 포함 ${e1.def_ignore} + 장비 ${e0.def_ignore} × ${eAmp}`);
+    // 발동 확률 — 줄마다 × (1 + 값) · 1 에서 자른다
+    const proc = [mkItem('ring', [{ stat: 'proc_hit_attack', skill: 'test_a', v: 0.05, skillLv: 1 }, { stat: 'proc_struck_buff', skill: 'test_b', v: 0.8, skillLv: 1 }])];
+    const q0 = cc(h, proc), q1 = cc(h, proc, { gear_proc_amp_pct: 0.6 });
+    if (Math.abs(q1.option_fx.hitProcs[0].chance - 0.05 * 1.6) > 1e-12 || q1.option_fx.struckProcs[0].chance !== 1 || q0.option_fx.hitProcs[0].chance !== 0.05) fail(`발동 확률 ${q1.option_fx.hitProcs[0].chance} · ${q1.option_fx.struckProcs[0].chance}`);
+    // 색욕 ③ — 시트에는 안 서고 advance_fx 로 전투에 간다
+    if (cc(h, [], { overheal_shield_pct: 0.6 }).advance_fx?.overheal_shield_pct !== 0.6) fail('overheal_shield_pct 가 advance_fx 로 안 갔다');
+    // 0 이면 시트가 그대로 — 여덟 키를 0 으로 넣어도 같다
+    const KEYS = ['gear_pen_amp_pct', 'gear_greed_amp_pct', 'gear_proc_amp_pct', 'hp_flat_growth', 'dr_flat_growth', 'dmg_max_weapon_pct', 'hp_regen_maxhp_pct', 'overheal_shield_pct'];
+    const all = [...pen, ...proc, mkItem('helmet', [{ stat: 'gold_find', v: 0.1 }, { stat: 'xp_gain_pct', v: 0.1 }])];
+    if (!eq(cc(h, all, Object.fromEntries(KEYS.map(k => [k, 0]))), cc(h, all))) fail('새 능력치 0 인데 시트가 움직였다');
+    return `${lines.join(' · ')} · 관통 ×1.66 · 발동 5% → 8% · 80% → 100%`;
+});
+check('save: 죄종 T3 개편(R627 · 세이브 버전 그대로) — 걷은 11칸의 랭크는 불러올 때 포인트로 돌아온다 · 남은 T3 칸 · 윗줄 랭크는 그대로 (PLAN_sin_t3 §2 D3)', () => {
+    if (SIN_T3_RETIRED.length !== 11 || SIN_T3_RETIRED.some(id => SYS.hero.masteryById[id])) fail(`걷은 칸 ${SIN_T3_RETIRED.filter(id => SYS.hero.masteryById[id])}`);
+    const lines = [];
+    for (const [sin, gone, kept] of [['wrath', 'sin_wrath_t3_dmgmax', 'sin_wrath_t3_crit'], ['lust', 'sin_lust_t3_crit', 'sin_lust_t3_regen'], ['pride', 'sin_pride_t3_fhr', 'sin_pride_t3_atk']]) {
+        const g = freshG(), h = g.heroes[0];
+        const row = tier => SYS.hero.masteryNodesFor({ ...h, sin }).filter(n => n.treeKind === 'sin' && n.tier === tier);
+        // 윗줄(T1 · T2)은 채워 둔다 — 안 열린 줄은 따로 통째로 돌려준다(R502 · 이 단정은 걷은 칸만 본다)
+        const full = Object.fromEntries([...row(1), ...row(2)].map((n, i, xs) => [n.id, i % 3 === 0 ? B.mastery_row_points : 0]).filter(([, r]) => r));
+        Object.assign(h, { sin, level: B.mastery_t4_unlock_level, masteryPoints: 0, mastery: { ...full, [gone]: 2, [kept]: 3 } });
+        const back = SYS.game.deserialize(SYS.game.serialize(g, NOW)).heroes.find(x => x.uid === h.uid);
+        if (gone in back.mastery || back.mastery[kept] !== 3) fail(`${sin} 랭크 ${JSON.stringify(back.mastery)}`);
+        if (back.masteryPoints !== 2) fail(`${sin} 돌려받은 포인트 ${back.masteryPoints} ≠ 2`);
+        if (Object.keys(full).some(id => back.mastery[id] !== full[id])) fail(`${sin} 윗줄 랭크가 바뀌었다`);
+        lines.push(`${gone} 2 → +2점`);
+    }
+    return lines.join(' · ');
+});
+check('결투장: AI 팀은 개편된 죄종 T3 칸을 찍는다 — 걷은 칸 id 가 없다 · 찍힌 칸은 전부 표에 있다 (arena.spendMastery · PLAN_sin_t3 §3-2 · R627)', () => {
+    let t3 = 0;
+    const picked = new Set();
+    for (const t of SYS.arena.tiers) for (let s = 0; s < 4; s++) for (const p of SYS.arena.rollTierOpponent(t.id, makeRng(700 + t.order * 10 + s))) {
+        for (const [id, r] of Object.entries(p.hero.mastery ?? {})) {
+            const n = SYS.hero.masteryById[id];
+            if (!n) fail(`${t.id} ${p.hero.cls} 표에 없는 칸 ${id}`);
+            if (n.treeKind === 'sin' && n.tier === 3 && r > 0) { t3++; picked.add(id); }
+        }
+    }
+    return `T3 찍힌 칸 ${t3}회 · ${picked.size}종${picked.size ? ` (${[...picked].join(' · ')})` : ' — 본인 죄종 장비 여섯이 안 선 판'}`;
 });
 check('mastery: 남의 트리 노드는 안 붙는다 — 죄종·직업이 다르면 무시한다', () => {
     const h = { ...G.heroes[0], sin: 'wrath', cls: 'mage' };
@@ -4774,7 +5098,7 @@ function aimUpgrade(g, pick) {
     fail('그 결과를 내는 회차를 5000 안에서 못 찾았다');
 }
 
-check('강화 구간: 표 — 사용자 「3강까지는 올리기만」(+1 ~ +3 도전 = 강등 · 파괴 0) · 「4~6강까지 강등 가능」(강등 > 0 · 파괴 0 · 성공 > 강등) · 「7강부터 파괴가능」(파괴 > 0 · 강등 0) · 강화 상한 = 기본값 — 대장간 랭크도(R566) · 세이브의 「강화」 지점 레벨도(R618 D14 — 연구 걷음) 안 올린다 · 표는 옛 상한 끝(UP_END)까지 · `item.upgradeRisk` — 강등 = 표 그대로(등급 · 레벨 무관) · 파괴 = 표 ÷ 등급 배수 × (1 + `equip_upgrade_destroy_ilvl_step` × 레벨 구간) — 사용자 「파괴가 … 더 높아야지 등급이 높으면」 · 「레벨업하면바뀌고」(좋은 등급 · 높은 레벨일수록 크다) · 표가 망가지면 생성 때 던진다 (item_design §7-2 · R530 · R548)', () => {
+check('강화 구간: 표 — 사용자 「3강까지는 올리기만」(+1 ~ +3 도전 = 강등 · 파괴 0) · 「4~6강까지 강등 가능」(강등 > 0 · 파괴 0 · 성공 > 강등) · 「7강부터 파괴가능」(파괴 > 0 · 강등 0) · 강화 상한 = 기본값 · 대장간 r6 이 강등 구간 끝 · r7 이 표 끝까지 올린다(R628) · 세이브의 「강화」 지점 레벨은 안 올린다(R618 D14 — 연구 걷음) · 표는 옛 상한 끝(UP_END)까지 · `item.upgradeRisk` — 강등 = 표 그대로(등급 · 레벨 무관) · 파괴 = 표 ÷ 등급 배수 × (1 + `equip_upgrade_destroy_ilvl_step` × 레벨 구간) — 사용자 「파괴가 … 더 높아야지 등급이 높으면」 · 「레벨업하면바뀌고」(좋은 등급 · 높은 레벨일수록 크다) · 표가 망가지면 생성 때 던진다 (item_design §7-2 · R530 · R548)', () => {
     const rows = D.upgradeChanceRows;
     if (rows.length < UP_END) fail(`표 ${rows.length}줄 < 옛 상한 끝 +${UP_END}`);
     for (const r of rows) {
@@ -4786,8 +5110,13 @@ check('강화 구간: 표 — 사용자 「3강까지는 올리기만」(+1 ~ +3
     const all = Object.fromEntries(SYS.construction.list.map(b => [b.id, b.maxRank])), up = D.labNodes.find(n => n.line === 'forge' && n.node === 'upgrade');
     const capAt = lv => SYS.game.limitsOf({ buildings: all, labNodes: { 'forge:upgrade': lv } }).upgrade;
     const firstDestroy = rows.find(r => r.destroy > 0).step;
-    if (SYS.game.limitsOf({ buildings: all, labNodes: {} }).upgrade !== B.equip_upgrade_max) fail('대장간을 끝까지 지어도 상한이 기본값 위로 올랐다 — 랭크는 상한을 안 올린다 (R566)');
-    if (capAt(up.max) !== B.equip_upgrade_max || upCap !== B.equip_upgrade_max) fail(`세이브의 「강화」 지점 레벨 ${up.max} 이 상한을 +${capAt(up.max)} 로 올렸다 — 지점 레벨은 늘 0 (R618 D14)`);
+    // 대장간 r6 · r7 이 +3 씩 — 다 지으면 +9(2026-12-02 · R628 「나이트에 +6, 헬에서 +9」 · 옛 R566 「랭크는 상한을 안 올린다」)
+    const forgeUp = n => SYS.construction.rankInfo('forge', n).effects.filter(e => e.kind === 'add' && e.target === 'upgrade').reduce((s, e) => s + e.value, 0);
+    const forgeCap = r => SYS.game.limitsOf({ buildings: { ...all, forge: r }, labNodes: {} }).upgrade;
+    if (forgeCap(5) !== B.equip_upgrade_max || forgeCap(6) !== B.equip_upgrade_max + forgeUp(6) || forgeCap(7) !== forgeCap(6) + forgeUp(7)) fail(`대장간 r5 · r6 · r7 상한 +${forgeCap(5)} · +${forgeCap(6)} · +${forgeCap(7)}`);
+    const downEnd = Math.max(...rows.filter(r => r.down > 0).map(r => r.step)), lastStep = Math.max(...rows.map(r => r.step));
+    if (forgeCap(6) !== downEnd || forgeCap(7) !== lastStep) fail(`상한이 구간 끝과 어긋난다 — r6 +${forgeCap(6)}(강등 구간 끝 +${downEnd}) · r7 +${forgeCap(7)}(표 끝 +${lastStep})`);
+    if (capAt(up.max) !== upCap || upCap !== forgeCap(7)) fail(`세이브의 「강화」 지점 레벨 ${up.max} 이 상한을 +${capAt(up.max)} 로 올렸다 — 지점 레벨은 늘 0 (R618 D14) · 다 지은 상한 +${upCap}`);
     const lvStep = B.equip_upgrade_destroy_ilvl_step, band = B.equip_upgrade_mat_ilvl_band, firstDown = rows.find(r => r.down > 0).step;
     if (!(lvStep >= 0)) fail(`레벨 몫 ${lvStep} — 0 이상이어야 한다`);
     const riskAt = (rarity, ilvl, up) => SYS.item.upgradeRisk({ ...mkItem('armor', [], { implicit: { stat: 'def_flat', v: 10 } }), rarity, ilvl, up }, UP_END);   // 상한은 인자 — 옛 끝까지 본다 (R618)
@@ -5376,6 +5705,7 @@ check('forge: forgeLabState — 새 게임은 닫힘(rows 없음) · 담금질 �
 });
 
 check('forge: 줄 담금질 — 간격마다 그 영웅이 낀 장비 하나에(강화 부위 · 담금질 없음 · 상한 아래 · 목걸이 · 반지 빼고) · 장비 하나에 하나 · 몫 = temper_action.csv 단계 1 · lab: true · 붙일 곳이 다 차면 진행 1 로 쉰다(스트림 안 연다) · 담금질이 쓰여 칸이 생기면 그 정산 now 에 바로 하나 · 등록을 풀면 시계도 지운다 · 비용 없음 (R612 D4)', () => {
+    const SYS = SYS_LV0;   // 담금질 칸 레벨 0 — 간격을 표 시간 그대로 센다(칸 레벨이 간격을 줄이는 것은 `lab seat level:` 단정 · R626)
     const g = forgeFixture(1);
     const [a] = g.heroes;
     const [w, h] = forgeWear(g, a, ['weapon', 'helmet', 'amulet']);
@@ -5391,7 +5721,7 @@ check('forge: 줄 담금질 — 간격마다 그 영웅이 낀 장비 하나에(
     if (r2.forge.tempers.length !== 1 || r2.forge.tempers[0].item === t1.item || !w.temper || !h.temper) fail('둘째 간격이 남은 하나에 안 붙었다 — 장비 하나에 하나');
     const c2 = g.counters.labTemper;
     const r3 = SYS.game.labSettle(g, NOW + 10 * step);
-    const rest = forgeRow(g, a.uid, NOW + 10 * step).clock;
+    const rest = forgeRow(g, a.uid, NOW + 10 * step, SYS).clock;   // 같은 시스템(칸 레벨 0)으로 본다 (R626)
     if (r3.forge.tempers.length || !rest.rest || rest.frac !== 1 || rest.nextAt !== null || g.counters.labTemper !== c2) fail(`붙일 곳이 없는데 ${JSON.stringify(rest)} · 회차 +${g.counters.labTemper - c2}`);
     const ck = g.labForge.clocks[a.uid];
     if (!ck?.rest || ck.carry !== 1 || Math.abs(ck.at - (NOW + 3 * step)) > 1e-3) fail(`쉬는 시계 ${JSON.stringify(ck)} — 찬 시각(NOW + 3 간격)에 진행 1`);
@@ -5401,7 +5731,7 @@ check('forge: 줄 담금질 — 간격마다 그 영웅이 낀 장비 하나에(
     if (!SYS.game.upgradeItem(g, w.uid).ok || w.temper) fail('fixture: 강화가 담금질을 안 썼다');
     const T = NOW + 20 * step, r4 = SYS.game.labSettle(g, T);
     if (r4.forge.tempers.length !== 1 || r4.forge.tempers[0].item !== w.uid) fail(`깬 정산 ${r4.forge.tempers.length}개 — 칸이 생긴 now 에 바로 하나`);
-    const nx = forgeRow(g, a.uid, T).clock;
+    const nx = forgeRow(g, a.uid, T, SYS).clock;
     if (nx.rest || Math.abs(nx.nextAt - (T + step)) > 1e-3) fail(`다음 ${JSON.stringify(nx)} — 그때부터 한 간격`);
     // 등록을 풀면 시계가 사라진다
     SYS.game.labUnregister(g, a.uid, T);
@@ -10001,38 +10331,33 @@ check('battle: 마스터리 조건부 — 켜진 조건만 그 타격에 얹힌�
     if (!eq(run([{ cond: 'lower', stat: 'atk_pct', v: 0.5, thr: 0 }]).timeline, run([{ cond: 'lower', stat: 'atk_pct', v: 0.5, thr: 0 }]).timeline)) fail('결정적이지 않다');
     return `기본 ${base.dmg} · fresh/opening/late/hurt 켜짐 +50% ${one('fresh', { thr: 1 }).dmg} · 첫 타격 꺼짐 그대로 · lower 는 ${k + 1}번째 타격부터 · 문턱 100% 는 끝까지 꺼짐`;
 });
-check('mastery: 죄종 T4는 장비 조건과 별개로 T3 최고 랭크에 따른 기존 전투 문턱을 쓴다', () => {
+check('mastery: 죄종 T4 는 조건이 없다 — t4_cond · t4CondOf 가 없고 값 = 값 × 랭크(T3 의 5랭크 배수 없음) · 찍으면 advance_fx 에 그 값이 선다 · 투자 = 값 × (골드 획득 + 매직 찬스 · 상한) (2026-12-02 · R634 · PLAN_sin_t4 §8 D1)', () => {
     const h = { ...G.heroes[0], level: B.mastery_t4_unlock_level };
-    const condOf = (sin, id, r) => {
-        const t4 = SYS.hero.masteryNodesFor({ ...h, sin }).find(n => n.treeKind === 'sin' && n.tier === 4);
-        return SYS.hero.computeCombat({ ...h, sin, mastery: { [id]: r, [t4.id]: 1 } }, []).t4_cond;
-    };
-    // 죄종 · 칸 · 조건 · 문턱 필드 · 1랭크 키 · 간격 키 · 방향(+ = 랭크마다 오른다) · 간격이 일정하지 않은 경우 랭크별 문턱
-    const LAD = {
-        wrath: ['sin_wrath_t3_crit', 'hurt', 'thr', 'mastery_wrath_t3_hp_pct', 'mastery_wrath_t3_hp_step_pct', +1],
-        envy: ['sin_envy_t3_crit', 'higher', 'thr', 'mastery_envy_t3_gap_pct', 'mastery_envy_t3_gap_step_pct', -1],
-        sloth: ['sin_sloth_t3_dr', 'opening', 'sec', 'mastery_sloth_t3_sec', 'mastery_sloth_t3_sec_step', +1, [3, 4, 6, 8, 10]],
-        gluttony: ['sin_gluttony_t3_atk', 'late', 'sec', 'mastery_gluttony_t3_sec', 'mastery_gluttony_t3_sec_step', -1],
-        lust: ['sin_lust_t3_crit', 'fresh', 'thr', 'mastery_lust_t3_hp_pct', 'mastery_lust_t3_hp_step_pct', -1],
-        pride: ['sin_pride_t3_atk', 'lower', 'thr', 'mastery_pride_t3_gap_pct', 'mastery_pride_t3_gap_step_pct', -1],
-    };
-    const lines = [];
-    for (const [sin, [id, cond, field, k1, ks, dir, thresholds]] of Object.entries(LAD)) {
-        const got = [];
-        for (let r = 1; r <= B.mastery_t1_max_rank; r++) {
-            const c = condOf(sin, id, r);
-            const want = thresholds?.[r - 1] ?? Math.max(0, B[k1] + dir * B[ks] * (r - 1));
-            if (c?.cond !== cond || Math.abs(c[field] - want) > 1e-9) fail(`${sin} ${r}랭크 ${JSON.stringify(c)} — ${field} ${want}`);
-            if (got.length && !((c[field] - got[got.length - 1]) * dir > 0 || c[field] === 0)) fail(`${sin} ${r}랭크 문턱이 안 넓어졌다 ${got.join('→')}→${c[field]}`);
-            got.push(c[field]);
+    if ('t4CondOf' in SYS.hero) fail('hero 에 t4CondOf 가 남았다');
+    let n4 = 0;
+    for (const sin of Object.keys(M.SINS)) {
+        const t4 = SYS.hero.masteryNodesFor({ ...h, sin }).filter(x => x.treeKind === 'sin' && x.tier === 4);
+        if (t4.length !== 3) fail(`${sin} 죄종 T4 ${t4.length}칸`);
+        for (const n of t4) {
+            n4++;
+            for (let r = 1; r <= n.maxRank; r++) if (Math.abs(SYS.hero.masteryRankValue(n, r) - n.value * r) > 1e-12) fail(`${n.id} ${r}랭크 ${SYS.hero.masteryRankValue(n, r)} ≠ 값 × 랭크 ${n.value * r}`);
+            const c = SYS.hero.computeCombat({ ...h, sin, mastery: { [n.id]: n.maxRank } }, []);
+            if ('t4_cond' in c) fail(`${n.id} — computeCombat 에 t4_cond 가 남았다`);
+            if (n.stat === 'greed_invest') continue;   // 맨몸은 탐욕 입력이 0 이라 0 — 아래에서 장비로 잰다
+            const got = c.advance_fx?.[n.stat];
+            if (!(Math.abs(got - n.value * n.maxRank) < 1e-12)) fail(`${n.id} advance_fx.${n.stat} ${got} ≠ ${n.value * n.maxRank}`);
         }
-        lines.push(`${sin} ${got.map(x => field === 'sec' ? `${x}s` : `${M.pctNum(x)}%`).join('→')}`);
     }
-    if (condOf('greed', 'sin_greed_t3_dmg', 5) !== null) fail('탐욕 T4에 전투 문턱이 붙었다');
-    const w = SYS.hero.masteryWiden('late', 2);
-    if (w.sec !== B.mastery_gluttony_t3_sec - B.mastery_gluttony_t3_sec_step || w.step !== B.mastery_gluttony_t3_sec_step) fail(`masteryWiden late 2랭크 ${JSON.stringify(w)}`);
+    // 투자 — (제 몫 골드 획득 + 매직 찬스)(운 계수 뒤) × 랭크 값 · 입력은 탐욕 T3 합 상한에서 자른다 · 드랍률은 안 넣는다
+    const inv = SYS.hero.masteryById.sin_greed_t4_invest, r = inv.maxRank;
+    const gear = [mkItem('armor', [{ stat: 'gold_find', v: 0.3 }, { stat: 'magic_find', v: 0.2 }, { stat: 'item_find', v: 0.9 }])];
+    const c = SYS.hero.computeCombat({ ...h, sin: 'greed', mastery: { [inv.id]: r } }, gear);
+    const input = Math.min(c.find_own.gold + c.find_own.magic, B.mastery_greed_t3_input_cap);
+    if (!(Math.abs((c.advance_fx?.greed_invest ?? 0) - inv.value * r * input) < 1e-12)) fail(`투자 ${c.advance_fx?.greed_invest} ≠ ${inv.value * r * input}`);
+    const big = SYS.hero.computeCombat({ ...h, sin: 'greed', mastery: { [inv.id]: r } }, [mkItem('armor', [{ stat: 'gold_find', v: 5 }])]);
+    if (!(Math.abs(big.advance_fx.greed_invest - inv.value * r * B.mastery_greed_t3_input_cap) < 1e-12)) fail(`투자 입력 상한 ${big.advance_fx.greed_invest}`);
     if (SYS.hero.masteryWiden('nope', 1) !== null) fail('모르는 조건에 null 을 안 낸다');
-    return lines.join(' · ');
+    return `죄종 T4 ${n4}칸 · 5랭크 = 값 × 5 · 투자 입력 ${M.pctNum(input)}% → +${M.pctNum(c.advance_fx.greed_invest)}% · 상한에서 +${M.pctNum(big.advance_fx.greed_invest)}%`;
 });
 check('battle: 조건부 최대 데미지 — 켜진 동안 범위 위끝이 오른다 · 꺼지면 범위가 되돌아온다 (분노 T3 · R468)', () => {
     // 공격력을 낮추고 몬스터 HP 를 키운 판 — 앞 구간에 대상이 안 쓰러져 두 판의 같은 순번 타격이 같은 대상 · 같은 굴림이다(최대 데미지는 rng 를 더 안 쓴다)
@@ -10282,46 +10607,98 @@ check('battle: 종족의 몸 — 일반몹 · 정예만 그 종족 줄을 곱한
     }
     return seen.join(' · ');
 });
-check('battle: 적 작전 카드 — 나이트메어·헬의 장소별 일반·정예 라운드에만 적용', () => {
+check('battle: 적 작전 카드 — 장소 카드는 나이트메어·헬의 일반 라운드에만 · 정예 · 보스 라운드는 노말부터 진형 카드 (R629)', () => {
     const places = new Set(D.stageList.filter(s => s.chapter <= 5 && s.stage_num <= 4).map(s => `${s.chapter}-${s.stage_num}`));
     const assigned = D.stageTacticRows.map(r => `${r.chapter}-${r.stage_num}`);
     if (!eq([...places].sort(), assigned.sort())) fail('장소마다 카드가 한 장씩 있어야 한다');
-    // 1-1 = 쐐기진(켜진 진형 카드) · 1-2 = 기사 돌격(꺼진 카드 — 적 카드 없이 싸운다 · 2026-11-30)
+    // 1-1 = 쐐기진(켜진 진형 카드) · 1-2 = 기사 돌격(꺼진 카드 — 일반 라운드는 적 카드 없이 싸운다 · 2026-11-30)
     const run = (stageId, diff, tactics) => {
         const r = SYS.battle.createRun(godUnits(), stageId, makeRng(1), 30, null, B.potion_slot_max, null, diff, null, null, null, null, null, tactics);
         while (r.next()?.ended === false);
         return r.result.timeline;
     };
-    const normal = run(1013, 'normal');
-    if (!eq(normal, run(1013, 'normal', { enemy: [] }))) fail('노말 전투가 바뀌었다');
+    const isFormation = id => SYS.tactic.cardById(id)?.tag === 'formation';
     const party = SYS.tactic.rulesOf(['turtle']);
-    for (const diff of ['nightmare', 'hell']) {
+    const wedge = new Set();   // 적 쐐기진(표식은 적 리더의 직격이 맞아야 선다) — 나이트메어 · 헬을 합쳐 본다
+    for (const diff of ['normal', 'nightmare', 'hell']) {
         const timeline = run(1013, diff, { party });
         if (!eq(timeline, run(1013, diff, { party }))) fail(`${diff} 같은 시드에서 전투가 달라졌다`);
         let round = null;
-        const wedge = new Set(), turtle = new Set();
+        const turtle = new Set(), formed = new Set();
         for (const ev of timeline) {
             if (ev.e === 'round') {
                 round = ev;
-                const want = ev.kind === 'boss' ? undefined : 'wedge';
-                if (ev.enemyCard !== want) fail(`${diff} ${ev.kind} 카드 = ${ev.enemyCard}, 기대 = ${want}`);
+                if (ev.kind === 'normal') {
+                    const want = diff === 'normal' ? undefined : 'wedge';
+                    if (ev.enemyCard !== want) fail(`${diff} 일반 라운드 카드 = ${ev.enemyCard}, 기대 = ${want}`);
+                } else if (!isFormation(ev.enemyCard) || ev.enemyCard === 'wedge') fail(`${diff} ${ev.kind} 라운드 카드 = ${ev.enemyCard} — 자리 진형 카드여야 한다`);
+                else formed.add(ev.kind);
                 if (ev.enemies.some(e => Object.hasOwn(e, 'family'))) fail('부류 버프 표시가 남았다');
             }
             if (ev.e !== 'tactic') continue;
             if (ev.side === 'enemy' && ev.card === 'wedge') {
-                if (round?.kind === 'boss') fail('보스 라운드에서 적 쐐기진이 발동했다');
+                if (round?.kind !== 'normal') fail(`${round?.kind} 라운드에서 적 쐐기진(장소 카드)이 발동했다`);
                 wedge.add(round.kind);
             }
             if (ev.side === 'party' && ev.card === 'turtle') turtle.add(round.kind);
         }
-        if (!wedge.has('normal') || !turtle.has('boss')) fail(`${diff} 카드 발동 표본이 부족하다 — 적 쐐기진 ${[...wedge]} · 거북 ${[...turtle]}`);
-        // 꺼진 카드의 장소 — 적 카드가 안 붙고 적 쪽 카드 이벤트도 없다
-        const off = run(1023, diff, { party });
-        if (off.some(ev => (ev.e === 'round' && ev.enemyCard) || (ev.e === 'tactic' && ev.side === 'enemy'))) fail(`${diff} 1-2(기사 돌격 — 꺼진 카드)에 적 카드가 붙었다`);
+        if (!turtle.has('boss')) fail(`${diff} 카드 발동 표본이 부족하다 — 거북 ${[...turtle]}`);
+        if (!formed.has('elite') || !formed.has('boss')) fail(`${diff} 정예 · 보스 라운드의 진형 카드 표본 — ${[...formed]}`);
+        // 꺼진 카드의 장소 — 일반 라운드엔 적 카드가 안 붙고 적 쪽 카드 이벤트도 없다
+        let kind = null;
+        for (const ev of run(1023, diff, { party })) {
+            if (ev.e === 'round') kind = ev.kind;
+            if (kind === 'normal' && ((ev.e === 'round' && ev.enemyCard) || (ev.e === 'tactic' && ev.side === 'enemy'))) fail(`${diff} 1-2(기사 돌격 — 꺼진 카드)의 일반 라운드에 적 카드가 붙었다`);
+        }
     }
+    if (!wedge.has('normal')) fail('나이트메어 · 헬 일반 라운드에서 적 쐐기진(장소 카드)이 한 번도 발동하지 않았다');
     const empty = run(1013, 'nightmare', { enemy: [] });
     if (empty.some(ev => ev.enemyCard || ev.e === 'tactic')) fail('명시한 빈 적 편성에 카드가 붙었다');
-    return '1~5장 20곳 · 일반·정예 발동 · 보스에서 적 카드 해제 · 파티 카드와 동시 적용';
+    return '1~5장 20곳 · 장소 카드 = 일반 라운드 · 정예 · 보스 = 진형 카드(노말부터) · 파티 카드와 동시 적용';
+});
+check('battle: 적 진형 카드 — 정예 · 보스 라운드는 선 적의 자리(전열 · 후열 수)에 맞는 진형 카드 하나 · 그 자리의 후보가 고루 나온다 · 편성 줄을 안 민다 (R629 · INTERFACE §2-6 · §5-3)', () => {
+    // 자리의 후보 규칙 — tactic_card_design §4 표 (battle.js `ENEMY_FORMATION_RULES`)
+    const RULES = {
+        front: ['desperate_charge', 'last_stand', 'pursuit'], '2-1': ['mutual_cover', 'crane_wing', 'field_medics'],
+        '1-2': ['guardian', 'vanguard_barrier', 'aimed_fire'], back: ['open_order', 'focused_fire', 'rapid_deployment'],
+    };
+    const layoutOf = enemies => {
+        const f = enemies.filter(e => (SYS.battle.makeEnemy('e0', e.monsterId, e.grade, 1).rank ?? 0) === 0).length, b = enemies.length - f;
+        return !b ? 'front' : !f ? 'back' : f === 2 && b === 1 ? '2-1' : f === 1 && b === 2 ? '1-2' : null;
+    };
+    const open = (stageId, type, seed, tactics = null) => {
+        const r = SYS.battle.createRun([], stageId, makeRng(0), 1, null, undefined, null, 'normal', null, null, { round: { type } }, [seed], null, tactics);
+        r.advance(0);
+        return r.result.timeline.find(e => e.e === 'round');
+    };
+    const stages = D.stageList.filter(s => s.chapter <= 5);
+    const cases = [
+        ...stages.filter(s => s.stage_num <= 4 && s.cell === 1).map(s => [s.stage_id, 'elite']),
+        ...stages.filter(s => s.boss_grade === 'stage_boss' && s.cell === 3).map(s => [s.stage_id, 'boss']),
+        ...stages.filter(s => s.boss_grade === 'chapter_boss').map(s => [s.stage_id, 'boss']),
+    ];
+    const seen = {}, count = { elite: 0, boss: 0 };
+    // 라운드 씨앗은 판마다 다르게 — 같은 씨앗을 돌려 쓰면 카드 굴림이 여섯 가지뿐이다
+    for (const [stageId, type] of cases) for (let k = 1; k <= 6; k++) {
+        const seed = deriveSeed(stageId * 8 + (type === 'boss' ? 1 : 0), k);
+        const ev = open(stageId, type, seed);
+        if (ev.enemies.length !== 3) fail(`${stageId} ${type} 씨앗 ${seed} — 적 ${ev.enemies.length} 마리 (늘 셋이어야 한다)`);
+        const at = layoutOf(ev.enemies), card = ev.enemyCard && SYS.tactic.cardById(ev.enemyCard);
+        if (!card || !RULES[at]?.includes(card.rule)) fail(`${stageId} ${type} 씨앗 ${seed} — 자리 ${at} 에 카드 ${ev.enemyCard}`);
+        if (!eq(open(stageId, type, seed), ev)) fail(`${stageId} ${type} 씨앗 ${seed} — 같은 씨앗에서 카드가 달라졌다`);
+        // 카드 줄은 따로다 — 카드 없는 적 편성과 무리 · 특성 · 차림이 같다(게이지 시작은 신속 전개가 당기므로 안 견준다)
+        const bare = open(stageId, type, seed, { enemy: [] });
+        const lineup = l => l.map(e => ({ id: e.monsterId, grade: e.grade, sin: e.sin, traits: e.traits, gear: e.gear }));
+        if (bare.enemyCard || !eq(lineup(bare.enemies), lineup(ev.enemies))) fail(`${stageId} ${type} 씨앗 ${seed} — 카드가 편성 줄을 밀었다`);
+        (seen[at] ??= {})[card.id] = (seen[at][card.id] ?? 0) + 1;
+        count[type] += 1;
+    }
+    // 표본이 넉넉한 자리는 후보 셋이 다 나온다 — 첫 장 고정이 아니다
+    for (const [at, cards] of Object.entries(seen)) {
+        const n = Object.values(cards).reduce((a, v) => a + v, 0);
+        if (n >= 20 && Object.keys(cards).length < RULES[at].length) fail(`자리 ${at} ${n} 판에 후보 ${Object.keys(cards).join('/')} 만 나왔다`);
+    }
+    return `정예 ${count.elite} · 보스 ${count.boss} 판 — ${Object.entries(seen).map(([at, c]) => `${at} ${Object.entries(c).map(([id, v]) => `${id}×${v}`).join(' ')}`).join(' / ')}`;
 });
 check('battle: 나이트메어 원정 출발 시 파티와 적의 작전 카드를 함께 읽는다', () => {
     const g = freshG();
@@ -12948,6 +13325,25 @@ check('runtime: 상태이상 · 디버프 시간 증가 · 회복량 증가 — 
     if (c.option_fx?.statusDur !== 0.2 || c.option_fx?.debuffDur !== 0.3 || c.option_fx?.healOut !== 0.1) fail(`option_fx ${JSON.stringify(c.option_fx)}`);
     return `결빙 ${f0}→${fS}초 · 참회 ${pd}→${pd * 1.5}초 · 회복 ${h0}→${h1}`;
 });
+check('runtime: 도취(색욕 T4 ③) — 걸린 적에게 새로 걸리는 상태이상 · 상대 편 창 · 무기 타격 창의 시간 × (1 + 값) · 매력 감소와 같은 자리 · 아군 창 · 안 걸린 적은 그대로 (R634)', () => {
+    const IX = { stat: 'intoxicate', v: 0.5, until: 999, element: null, by: 'p0', quiet: true, foe: true, s: 'sin_lust_t4_intoxicate' };
+    const oi = skillLine('mag_iceblast').onHit;
+    const frz = (buffs, extra = {}) => { const u = rtUnit('p0', 'party'), foe = rtUnit('e0', 'enemy', { period: 2, basePeriod: 2, buffs: { ...buffs }, ...extra }); fakeRt([u], [foe]).rt.applyStatus(u, foe, oi, 1); return Object.values(foe.buffs).find(b => b.ail === 'freeze').until - 1; };
+    const f0 = frz({}), f1 = frz({ x: IX }), fC = frz({ x: IX }, { ddr: 0.2 }), fC0 = frz({}, { ddr: 0.2 });
+    if (Math.abs(f1 - f0 * 1.5) > 1e-9) fail(`결빙 ${f0} → ${f1} — 1.5 배여야 한다`);
+    if (Math.abs(fC - fC0 * 1.5) > 1e-9) fail(`매력 0.2 와 같이 ${fC} ≠ ${fC0} × 1.5 — 같은 곱 자리가 아니다`);
+    // 상대 편 창(참회) — 1.5 배 · 아군 창(그레이스)은 도취가 걸려 있어도 그대로
+    const cast = (id, buffs) => { const u = rtUnit('p0', 'party'), mate = rtUnit('p1', 'party', { buffs: { ...buffs } }), foe = rtUnit('e0', 'enemy', { buffs: { ...buffs } }); fakeRt([u, mate], [foe]).rt.castBuff(u, skillLine(id), 2); return { mate, foe }; };
+    const pd = skillLine('pri_penitence').dur, gd = skillLine('pri_grace').dur;
+    const pen = Object.values(cast('pri_penitence', { x: IX }).foe.buffs).find(b => b.s === 'pri_penitence');
+    if (Math.abs(pen.until - 2 - pd * 1.5) > 1e-9) fail(`참회 ${pen.until - 2} ≠ ${pd} × 1.5`);
+    const gr = Object.values(cast('pri_grace', { x: IX }).mate.buffs).find(b => b.s === 'pri_grace');
+    if (gr && Math.abs(gr.until - 2 - gd) > 1e-9) fail(`그레이스(아군 창)가 늘었다 ${gr.until - 2} ≠ ${gd}`);
+    // 무기 타격 창(방어력 감소) — 같은 자리
+    const wd = buffs => { const a = rtUnit('p0', 'party'), d = rtUnit('e0', 'enemy', { buffs: { ...buffs } }); weaponOnHit(a, { defDown: 0.1 }, d, 'physical', 0, { def: 4, res: 4, atk: 4 }); return d.buffs['wx:def_down'].until; };
+    if (Math.abs(wd({ x: IX }) - wd({}) * 1.5) > 1e-9) fail(`무기 방어력 감소 ${wd({})} → ${wd({ x: IX })}`);
+    return `결빙 ${f0}초 → ${f1}초 · 매력 0.2 와 ${fC0} → ${fC} · 참회 ${pd} → ${pen.until - 2} · 무기 감소 4 → ${wd({ x: IX })}`;
+});
 /**
  * 결빙 [2026-09-28 · R177 · battle_design §2-4] — 상태이상 첫 번째. 스킬 타격이 맞은 대상에게 공속 감소 창 `freeze` 하나를 건다.
  * 상태이상 하나 = 걸린 효과 한 행이라 어느 스킬이 걸어도 창은 하나다 · 받는 쪽 「빙결 시간 감소」가 시간을 줄인다
@@ -14243,6 +14639,60 @@ check('runtime: 배리어는 출처마다 조각 — 짧은 조각이 끝나도 
     if (u.barrier !== null) fail('다 먹었는데 조각이 남았다');
     return '라운드 50 + 넘친 회복 40 + 스킬 20 → 45 흡수(넘친 회복 → 스킬) → 12초 만료 뒤 라운드 50 · bar 50';
 });
+check('runtime: 받는 쪽 넘친 회복 → 보호막(색욕 T3 ③) — 넘친 몫 × 값 · 조각 sin_lust_t3_overheal · 시간 advance_overheal_shield_sec · 상한 최대 HP × 키 · 주는 쪽(사제 넘치는 잔) 조각과 따로 · 회복 스킬 · 자기 회복 모두 · bar 는 회복 이벤트 앞 · 값이 없으면 아무 일도 없다 · rng 그대로 (PLAN_sin_t3 §3-2 · R627)', () => {
+    const v = 0.6, S = 'sin_lust_t3_overheal';
+    const lust = rtUnit('p0', 'party', { hpMax: 400, hp: 395, adv: { overheal_shield_pct: v } });
+    const plain = rtUnit('p1', 'party', { hpMax: 400, hp: 395 });
+    const { rt, log, count } = fakeRt([lust, plain], [rtUnit('e0', 'enemy')]);
+    const heal = { id: 'test_heal', effect: 'heal', target: 'self', mult: 3, statMult: 1, hits: 0 };   // 마법 공격력 10 × 3 = 30 → 모자란 5 · 넘친 25
+    rt.castHeal(lust, heal, 1);
+    const piece = () => lust.barrier?.find(p => p.s === S);
+    if (piece()?.amt !== Math.round(25 * v) || piece().until !== 1 + B.advance_overheal_shield_sec) fail(`조각 ${JSON.stringify(lust.barrier)} ≠ ${Math.round(25 * v)}`);
+    const iBar = log.findIndex(e => e.e === 'bar' && e.u === 'p0'), iHeal = log.findIndex(e => e.e === 'heal' && e.d === 'p0');
+    if (iBar < 0 || log[iBar].amt !== Math.round(25 * v) || !(iBar < iHeal)) fail('bar 이벤트가 없거나 회복 이벤트 뒤다');
+    const rng0 = count.rng;
+    rt.castHeal(plain, heal, 1);
+    if (plain.barrier || log.some(e => e.e === 'bar' && e.u === 'p1') || count.rng !== rng0 + 1) fail('값이 없는데 보호막이 섰다 · 또는 rng 가 달라졌다');
+    // 자기 회복(mend) · 정화도 받은 회복이다 — 같은 조각에 더하고 시간을 새로
+    lust.hp = lust.hpMax;
+    const mend = { id: 'test_mend', effect: 'mend', target: 'self', mult: 0.05, statMult: 1, hits: 0 };   // 최대 HP × 5% = 20 — 가득 찬 채라 전부 넘친다
+    const before = piece().amt;
+    rt.castMend(lust, mend, 2);
+    if (piece().amt !== before + Math.round(20 * v) || piece().until !== 2 + B.advance_overheal_shield_sec) fail(`자기 회복 뒤 조각 ${piece().amt} ≠ ${before + Math.round(20 * v)}`);
+    // 상한 — 가득 찬 채 큰 회복 여럿 → 조각은 최대 HP × 키에서 멈춘다
+    for (let i = 0; i < 4; i++) rt.castHeal(lust, { ...heal, mult: 100 }, 3 + i);
+    const cap = Math.round(lust.hpMax * B.mastery_lust_t3_overheal_cap_pct);
+    if (piece().amt !== cap) fail(`상한 ${piece().amt} ≠ 최대 HP × ${B.mastery_lust_t3_overheal_cap_pct} = ${cap}`);
+    // 주는 쪽과 받는 쪽 — 사제 넘치는 잔을 든 영웅이 색욕(받는 쪽)을 고치면 두 조각이 따로 선다(출처마다 조각 · R517)
+    const both = rtUnit('p2', 'party', { hpMax: 200, hp: 200, adv: { overheal_shield: 0.5, overheal_shield_pct: v } });
+    const f2 = fakeRt([both], [rtUnit('e0', 'enemy')]);
+    f2.rt.castHeal(both, heal, 1);   // 가득 찬 채 30 — 주는 쪽 15 · 받는 쪽 18
+    const pieces = Object.fromEntries(both.barrier.map(p => [p.s, p.amt]));
+    if (pieces['adv:overheal'] !== Math.round(30 * 0.5) || pieces[S] !== Math.round(30 * v) || both.barrier.length !== 2) fail(`두 조각 ${JSON.stringify(pieces)}`);
+    return `넘친 25 × ${v} = ${Math.round(25 * v)} · 자기 회복 +${Math.round(20 * v)} · 상한 ${cap} · 주는 쪽 ${pieces['adv:overheal']} + 받는 쪽 ${pieces[S]}`;
+});
+check('battle: 색욕 T3 ③ — 값을 든 영웅은 HP 가 가득 차도 재생이 돌아 넘친 몫이 보호막이 된다 · 조각 합은 최대 HP × 상한 키를 안 넘는다 · regen 은 HP 가 오른 틱만 · 값이 없거나 0 이면 종전 판 그대로 (PLAN_sin_t3 §3-2 · R627)', () => {
+    const one = units()[0];
+    const mk = fx => [{ ...one, actives: [], combat: { ...one.combat, hp_regen: 40, advance_fx: fx } }];
+    const run = fx => SYS.battle.simulate(mk(fx), 1013, makeRng(5));
+    const base = run(null), zero = run({ overheal_shield_pct: 0 }), on = run({ overheal_shield_pct: 0.6 });
+    if (!eq(zero.timeline, base.timeline)) fail('값 0 인데 판이 달라졌다');
+    if (base.timeline.some(e => e.e === 'bar' && e.u === 'p0')) fail('값이 없는데 p0 보호막이 섰다');
+    const cap = Math.round(one.combat.hp_max * B.mastery_lust_t3_overheal_cap_pct);
+    const bars = on.timeline.filter(e => (e.e === 'bar' && e.u === 'p0') || (e.e === 'hit' && e.d === 'p0' && e.bar !== undefined)).map(e => e.amt ?? e.bar);
+    if (!bars.length) fail('넘친 재생이 보호막이 안 됐다');
+    if (bars.some(x => x > cap)) fail(`조각 합 ${Math.max(...bars)} > 상한 ${cap}`);
+    if (on.timeline.some(e => e.e === 'regen' && e.u === 'p0' && !(e.amt > 0))) fail('HP 가 안 오른 regen 이벤트가 나왔다');
+    // 상한에 닿은 채 도는 재생은 이벤트를 안 쌓는다 — 사이에 p0 보호막을 바꾼 일이 없는데 같은 합의 bar 가 또 나오면 안 된다
+    let prev = null, dup = 0;
+    for (const e of on.timeline) {
+        if (e.e === 'bar' && e.u === 'p0') { if (e.amt === prev) dup++; prev = e.amt; }
+        else if ((e.e === 'hit' && (e.d === 'p0' || e.a === 'p0')) || e.e === 'round' || e.e === 'down' || e.e === 'dot') prev = null;
+    }
+    if (dup) fail(`같은 합의 bar 이벤트가 ${dup}번 겹쳤다`);
+    const absorbed = on.timeline.filter(e => e.e === 'hit' && e.d === 'p0' && e.bar !== undefined).length;
+    return `보호막 이벤트 ${bars.length} · 최대 ${Math.max(...bars)} / 상한 ${cap} · 흡수한 타격 ${absorbed}`;
+});
 // 자기 방어 둘 [2026-09-30 · skill_design §12-3 · §12-4 · R196] — 전사 아이언 스킨(방어 — ~~· 저항~~ 2026-10-16 레지스탕스 실드로) · 기사 홀리 실드(보호막).
 //   새 장치 없이 있는 효과(`def_pct` — ~~`guard_pct`~~ · `barrier_pct`)를 **시전자에게만** 건다 — 워 크라이(양 옆 · 자기 제외)와 대상이 반대다
 check('runtime: 자기 방어 둘 — 아이언 스킨은 시전자의 방어를 올리고(저항은 그대로 · 2026-10-16) 홀리 실드는 시전자에게 보호막을 세운다 · 이웃은 그대로 · rng 0회 (skill_design §12-3 · §12-4 · R196)', () => {
@@ -14971,7 +15421,7 @@ check('runtime: atk_pct 창은 회복 밑수(matkMin·matkMax)도 같은 괄호�
 });
 
 check('save: SAVE_VERSION 23 — 쿨·창·배리어는 전투 안에서만 살고 세이브가 든 것은 마스터리 랭크·포인트 · 선술집 쿨다운 · **리롤한 전술 칸(가족+등급)** · 강화 단계 · 고유 스킬 · **무기가 담은 스킬(`items[*].skill` — v18)** · **초상 id(`face`)** · **등급(`tier`)**뿐. 회복 대기(`injuredUntil`)는 v11 · **개체별 히든 상한(`caps`)은 v15** · **출정 아웃(`run.downed`)은 v17** 에서 사라졌다 · v22 는 필드를 안 늘린다(클리어 기록 소급 — R75) · **v23 은 접사에 출처 `src` 를 붙인다(무기 옵션 세 층 — R78)** · **v24 는 보관을 둘로 가른다(`stash` 신설 — 인벤토리 + 창고)** · **v25 는 리포트의 경험치를 영웅별 `xp` 로 가르고 `run.active` 를 더한다(원정은 라운드 단위 — 런 핸들은 세이브에 안 든다 · R89)** · **v26 은 무기의 `watk` 를 지운다(무기 피해는 범위이고 파생 — R90)** · **v27 은 필드를 안 늘린다(장비 옵션 값을 정수로 반올림 — 2026-09-16)** · **v28 은 필드를 안 늘린다(방어구 고유값 재계산 — R107)** · **v29 는 필드를 안 늘린다(퍼센트 접사 값을 비율로 — R111)** · **v30 은 필드를 안 늘린다(옛 방어구에 베이스 옵션 · 죄종 칸 · 고유값 재계산 — 2026-09-18)** · **v31 은 아이템에 이름의 죄종 단어 `words` 를 더한다(「A와 B의 베이스」 — 2026-09-19 · R118)** · **v32 는 파티 · 진형을 편성 배열(`presets` · `preset`)로 접고 물약을 개수 표로 바꾼다(편성 — 2026-09-21 · R122 · R124)** · **v33 은 목걸이에 발동 스킬 `proc` 을 더하고 옛 반지 · 목걸이에 죄종 칸을 채운다(장신구 옵션 세 층 — 2026-09-21 · R127)** · **v34 는 전술 칸을 편성 안으로 옮긴다(`presets[*].tactics` — 편성마다 · 2026-09-21 · R129)** · **v35 는 전술 칸에 잠금 `locked` 를 더한다(전체 리롤 + 잠금 — 2026-09-22 · R28)** · **v36 은 같이 나간 런 수 `bonds` 를 더한다(전술 관계 조건 — 2026-09-22 · R134)** · **v37 은 건물 랭크 · 연구 · 합산 레벨 최고치를 더한다(건설 — 2026-09-22 · R137)** · **v38 은 `run`(단수)을 `runs`(부대마다)로 바꾸고 리포트에 편성 번호를 싣는다(다부대 — 2026-09-23)** · **v39 는 스테이지 번호를 칸 번호(장소 × 10 + 칸)로 바꾸고 부대에 `auto`(이어 가는 중)를 더한다(스테이지 칸 구조 — 2026-09-29)** · **v42 는 연구소 재료를 한 종류씩으로 · 채광 · 채집 · 벌목 세 줄을 자원 한 줄로 옮긴다(R356)** (R59 · INTERFACE §4)', () =>
-    SAVE_VERSION === 58 || fail(`v${SAVE_VERSION}`));   // v58 — 연구 걷기(labResearch 걷음 · 진행 중 연구 환불 · labNodes 보관만 — 2026-11-30 · R618 · PLAN_lab_seats D16) · v57 — 연구소 칸(labReg = {uid: 칸 id} · 2026-11-30 · R615 · PLAN_lab_seats D10) · v56 — 공통 탐험권 ·v55 — 작전 카드 칸 키 = 칸 번호(갈래 없음 · 2026-11-27 · PLAN_tactic_tags D8) · v54 — 탐험 판(표 재고 · 편성마다 판 · 결과 · 옛 시간제 탐험 환급 — 2026-11-26 · R590) · v53 — 사용한 작전 카드 보관 (2026-11-26 · R589) · v52 — 작전 카드 가방 · 조각 · 첫 카드 · 칸 셋 (2026-11-25 · R586)
+    SAVE_VERSION === 59 || fail(`v${SAVE_VERSION}`));   // v59 — 연구소 칸 레벨(labSeatMs · labSeatAt · 모든 칸 Lv0 에서 시작 — 2026-12-02 · R626 · PLAN_lab_seat_levels D11) · v58 — 연구 걷기(labResearch 걷음 · 진행 중 연구 환불 · labNodes 보관만 — 2026-11-30 · R618 · PLAN_lab_seats D16) · v57 — 연구소 칸(labReg = {uid: 칸 id} · 2026-11-30 · R615 · PLAN_lab_seats D10) · v56 — 공통 탐험권 ·v55 — 작전 카드 칸 키 = 칸 번호(갈래 없음 · 2026-11-27 · PLAN_tactic_tags D8) · v54 — 탐험 판(표 재고 · 편성마다 판 · 결과 · 옛 시간제 탐험 환급 — 2026-11-26 · R590) · v53 — 사용한 작전 카드 보관 (2026-11-26 · R589) · v52 — 작전 카드 가방 · 조각 · 첫 카드 · 칸 셋 (2026-11-25 · R586)
 
 /**
  * 스킬 툴팁 문장 [신설 2026-09-08 · SCREEN_DESIGN §4-2] — 수치표를 버리고 데이터로 조립한 한 문장을 낸다.
@@ -15381,7 +15831,7 @@ check('tip: 피해를 내는 문장은 값 · 식 모두 종류를 말한다 —
             for (const def of SYS.skill.list) {
                 const e = def.effects[0];
                 const st = e.status ? SYS.skill.statuses[e.status] : null;
-                const type = (e.effect === 'hit' || e.effect === 'fixed') ? (e.element ?? 'physical')
+                const type = e.effect === 'fixed' ? 'fixed' : e.effect === 'hit' ? (e.element ?? 'physical')
                     : st?.stat === 'onhit_element' ? st.element : null;
                 if (!type) continue;
                 const word = i18nT(`st.atkType.${type}`).toLowerCase();
@@ -15402,7 +15852,7 @@ check('tip: 피해를 내는 문장은 값 · 식 모두 종류를 말한다 —
                 if (skillTipCard({ id }, ctx).querySelector('.tip-chip.dmg')) fail(`${lang} ${id} 피해가 없는데 종류 칩이 섰다`);
         }
     } finally { setLang('ko'); }
-    return `${n / 2} 스킬 × 값 · 식 × ko/en — 문장 · 종류 칩`;
+    return `${n / 3} 스킬 × 값 · 식 × ko/en/zh — 문장 · 종류 칩`;
 });
 check('tip: 스킬 설명창 이름 줄 — 이름 바로 뒤 능력치 칩 · 맨 끝 필요 무기(무기가 필요한 스킬만 · 그 직업 무기군 이름) · 출처 · 태그 · 종류는 아래 칩 줄 · 꺼진 칸이면 위험색 (SCREEN_DESIGN §2 · ADR-0496 · R204)', () => {
     let need = 0;
@@ -15423,6 +15873,54 @@ check('tip: 스킬 설명창 이름 줄 — 이름 바로 뒤 능력치 칩 · �
         need++;
     }
     return `필요 무기 칩 ${need} 스킬 · 나머지는 칩 없음`;
+});
+check('도서관: 레지스탕스 실드의 저항과 지속 시간, 워 오더스 둘째 효과가 전투 수치와 같은 능력치 칩을 표시한다', () => {
+    const rowsOf = (id, ctx) => skillCalcLines({ id }, ctx).map(html => {
+        const row = document.createElement('div');
+        row.innerHTML = html;
+        return { value: row.querySelector('.calc-v').textContent, attr: row.querySelector('.tip-chip.attr')?.textContent };
+    });
+    for (const vit of [10, 20]) {
+        const ctx = { stats: { vit }, skillTags: { boost: { value: 0.2 } } };
+        const def = SYS.skill.defs.kni_resistshield;
+        const [eff] = SYS.skill.scaleDef(def, ctx.stats, ctx.skillTags).effects;
+        const rows = rowsOf(def.id, ctx).filter(r => r.attr === 'VIT');
+        if (rows.length !== 2 || rows[0].value !== `${Number((eff.value * 100).toFixed(1))}%`
+            || rows[1].value !== i18nT('time.s', { s: Number(eff.dur.toFixed(1)) })) fail(JSON.stringify(rows));
+    }
+    const ctx = { stats: { ldr: 20, vit: 10 } };
+    const orders = rowsOf('war_shout', ctx);
+    const res = SYS.skill.scaleDef(SYS.skill.defs.war_shout, ctx.stats).effects[1].value;
+    if (!orders.some(r => r.attr === 'LDR' && r.value === `${Number((res * 100).toFixed(1))}%`)
+        || orders.filter(r => r.attr === 'VIT').length !== 1) fail(JSON.stringify(orders));
+    return true;
+});
+check('도서관: 전체 스킬의 계산표에 각 전투 능력치가 표시되며 보호막 흡수량과 복합 효과의 지속 시간이 일치한다', () => {
+    const skill = SYS.skill, stats = Object.fromEntries(D.heroAttributes.map(a => [a.id, 20]));
+    const ctx = { stats, atkMin: 100, atkMax: 100, matkMin: 80, matkMax: 120, hpMax: 500 };
+    const box = document.createElement('div');
+    for (const def of skill.list) {
+        box.innerHTML = skillCalcLines({ id: def.id }, ctx).join('');
+        const got = [...new Set([...box.querySelectorAll('.tip-chip.attr')].map(el => el.textContent))].sort();
+        const want = skill.liveAttrs(def).map(id => D.heroAttributes.find(a => a.id === id).abbr).sort();
+        if (got.join() !== want.join() || (!want.length && !box.textContent.includes(i18nT('bk.calc.noAttr')))) fail(def.id + ' ' + got.join());
+    }
+    const armor = skill.defs.mag_frostarmor, power = skill.previewOf(armor, ctx).parts.triggerPower;
+    const absorb = Math.round(100 * skill.scaleDef(armor, stats).effects[0].value * F.statCoef(stats.int));
+    if (power.absorb !== absorb) fail('프로스트 아머 흡수량 ' + power.absorb);
+    for (const id of ['war_divinedescent', 'mag_ignite']) {
+        const [first, second] = skill.scaleDef(skill.defs[id], stats).effects;
+        if (first.dur !== second.dur || first.dur <= 10) fail(id + ' 지속 시간 ' + [first.dur, second.dur]);
+    }
+    return skill.list.length + '종';
+});
+check('전투: 정화가 약화 효과를 지운 뒤 이어지는 기본 공격이 대상을 정상적으로 고른다', () => {
+    const caster = rtUnit('p0', 'party');
+    caster.buffs.weaken = { stat: 'def_pct', value: -0.2, foe: true };
+    const { rt } = fakeRt([caster], [rtUnit('e0', 'enemy')]);
+    const lead = rt.cast(caster, SYS.skill.defs.pri_purify, 1);
+    if ('weaken' in caster.buffs || lead != null) fail('정화 후 기본 공격 대상 ' + lead);
+    return true;
 });
 check('tip: 스킬 설명창 능력치 칩 = 그 스킬의 수치를 실제로 미는 능력치만(skill.liveAttrs) — 데미지 · 회복 슬롯 · 그 밖 슬롯(스킬 효과 계수) · 걸린 효과 장치의 시전자 능력치(EFFECTS.attr · 전투와 같은 칸) (SCREEN_DESIGN §2 · ADR-1468 · R622)', () => {
     const live = def => SYS.skill.liveAttrs(def);
@@ -16272,6 +16770,54 @@ check('codex: 사다리 — 구간 셋 · 레벨 하나 = 그 구간 줄의 1/�
     if (f1.find_own.gold !== f0.find_own.gold || Math.abs((f1.find_party?.gold ?? 0) - (f0.find_party?.gold ?? 0) - goldMon.value) > 1e-12)
         fail(`도감 골드 획득 — 제 몫 ${f0.find_own.gold} → ${f1.find_own.gold} · 파티 몫 ${f0.find_party?.gold ?? 0} → ${f1.find_party?.gold ?? 0}`);
     return withCodex > without ? `구간 ${SYS.game.codexSegments().map(g => `${g.reward} ${g.from}~${g.to}`).join(' / ')} · hp ${without} → ${withCodex}(${hpMon.monsterId}) · 골드 파티 몫 +${goldMon.value}(${goldMon.monsterId})` : fail(`도감 옵션이 안 들었다 (${without} → ${withCodex})`);
+});
+check('codex: 본 몬스터 — 전장에 선 몬스터를 codexSeen 에 걸음마다 적는다(라운드를 연 걸음에 곧바로 · 이긴 라운드만이 아니다) · 결과 seen = 처음 선 차례 · 겹침 없음 · 적 영웅 없음 · codexKnown = 본 몬스터 또는 도감 경험치 · 관리자 모드면 전부(끄면 돌아온다) · 새 게임 [] · 세이브 왕복 · 옛 세이브(칸 없음)는 [] · 로드가 틀린 id 를 지운다 (R633 · ADR-1504)', () => {
+    const g = newGameP(633, cands, NOW);
+    if (!eq(g.codexSeen, [])) fail(`새 게임 ${JSON.stringify(g.codexSeen)}`);
+    const d = SYS.game.departRun(g, D.stageOrder[0], NOW);
+    if (!d.ok) fail(`출발 ${d.err}`);
+    const fielded = () => d.run.result.timeline.filter(ev => ev.e === 'round').flatMap(ev => ev.enemies.filter(e => !e.hero).map(e => Number(e.monsterId)));
+    SYS.game.stepRun(g, d.run, 0.3);
+    const first = fielded();
+    if (!first.length || d.run.result.roundsCleared !== 0) fail(`시험 조건 — 첫 걸음에 연 라운드 ${first.length} · 깬 라운드 ${d.run.result.roundsCleared}`);
+    for (const id of first) if (!g.codexSeen.includes(id) || !SYS.game.codexKnown(g, id)) fail(`라운드를 연 걸음인데 ${id} 가 본 몬스터가 아니다 ${JSON.stringify(g.codexSeen)}`);
+    for (let T = 1; !d.run.done && T < 7200; T += 5) SYS.game.stepRun(g, d.run, T);
+    if (!d.run.done) fail('런이 안 끝났다');
+    const res = d.run.result, seen = res.seen.map(Number);
+    if (new Set(seen).size !== seen.length) fail(`seen 겹침 ${JSON.stringify(res.seen)}`);
+    if (!eq(g.codexSeen, seen)) fail(`codexSeen ${JSON.stringify(g.codexSeen)} ≠ 결과 seen ${JSON.stringify(res.seen)}`);
+    for (const id of [...fielded(), ...Object.keys(res.kills).map(Number)]) if (!seen.includes(id)) fail(`전장에 선 · 잡은 ${id} 가 seen 에 없다`);
+    if (seen.some(id => !D.monsters[id])) fail(`표에 없는 id ${JSON.stringify(res.seen)}`);
+    // 안 본 몬스터 — 다른 장의 첫 몬스터 · 도감 경험치가 생기면 본 적이 없어도 연다
+    const far = Object.values(D.monsters).map(m => Number(m.monster_idx)).find(id => D.monsters[id].chapter !== D.stages[D.stageOrder[0]].chapter && !seen.includes(id));
+    if (far == null) fail('시험 조건 — 안 본 몬스터가 없다');
+    if (SYS.game.codexKnown(g, far)) fail(`안 본 ${far} 가 열렸다`);
+    g.codexExp[far] = 1;
+    if (!SYS.game.codexKnown(g, far)) fail(`도감 경험치가 있는 ${far} 가 안 열렸다`);
+    delete g.codexExp[far];
+    // 세이브 — 왕복 그대로 · 칸 없는 옛 세이브 = [] · 틀린 id(문자열 · 표에 없음 · 소수 · 겹침)는 지운다
+    if (!eq(SYS.game.deserialize(SYS.game.serialize(g, NOW)).codexSeen, g.codexSeen)) fail('세이브 왕복에서 codexSeen 이 바뀌었다');
+    const old = SYS.game.serialize(g, NOW);
+    delete old.codexSeen;
+    const back = SYS.game.deserialize(old);
+    if (!eq(back.codexSeen, [])) fail(`칸 없는 옛 세이브 ${JSON.stringify(back.codexSeen)}`);
+    const killed = Object.keys(back.codexExp).map(Number).find(id => back.codexExp[id] > 0);
+    if (killed != null && !SYS.game.codexKnown(back, killed)) fail(`옛 세이브의 잡은 몬스터 ${killed} 가 안 열렸다`);
+    const junk = SYS.game.serialize(g, NOW);
+    junk.codexSeen = [first[0], first[0], String(first[0]), 99999, 1.5];
+    if (!eq(SYS.game.deserialize(junk).codexSeen, [first[0]])) fail(`로드 정리 ${JSON.stringify(SYS.game.deserialize(junk).codexSeen)}`);
+    // 관리자 모드(openAll · Unlock On) — 켜면 전부 열린다 · 본 몬스터는 안 쓴다 · 끄면 돌아온다 (사용자 「Admin On하면 전부 보이게」)
+    let on = false;
+    const SA = buildSystems(D, { openAll: () => on });
+    const ga = SA.game.newGame(633, cands, NOW);
+    if (SA.game.codexKnown(ga, far)) fail(`Admin Off 새 게임에서 ${far} 가 열렸다`);
+    on = true;
+    const shut = Object.keys(D.monsters).filter(id => !SA.game.codexKnown(ga, id));
+    if (shut.length) fail(`Admin On 인데 닫힌 몬스터 ${shut.slice(0, 5).join(',')}`);
+    if (ga.codexSeen.length) fail('Admin On 이 본 몬스터를 적었다');
+    on = false;
+    if (SA.game.codexKnown(ga, far)) fail(`Admin Off 로 돌아왔는데 ${far} 가 열려 있다`);
+    return `${D.stageOrder[0]} — 첫 걸음 ${first.length} · 런 끝 seen ${seen.length}(${seen.join(',')}) · 처치 ${Object.keys(res.kills).length}종 · 안 본 ${far} 닫힘 · 옛 세이브 잡은 ${killed ?? '-'} 열림`;
 });
 check('tip: 도감 몬스터 툴팁 — 줄 하나 = 구간 하나(Lv.1 ~ 20 · 오른쪽 = 지금 받는 값) · 한 레벨이라도 채운 구간이 켜진다(먹는 레벨 lv 기준) · 도서관이 안 연 구간 줄은 잠금 줄(lockHtml — 구간 순번) · 안 주면 경험치 레벨 그대로 (§9 · ADR-0762 · ADR-1261 · ADR-1271 · R339 · R539)', () => {
     const top = D.codexLevels[D.codexLevels.length - 1];
@@ -18079,7 +18625,7 @@ const LAB_TIER_FX_KEYS = ['lab_res_vit_offline_hours', 'lab_res_luck_more_pct', 
  *   단계와 무관한 규칙(공백 상한 · 연구 경계 · 생산 · 훈련 · 도박장 시간)을 정확히 세는 단정이 이것을 쓴다(`const SYS = SYS_Q` — 그 단정 안에서만) ·
  *   단계 효과 자체는 `lab: 단계` 단정이 실제 시스템으로 본다 (옛 `SYS_F` — 힘 덤 0 과 같은 이유)
  */
-const SYS_Q = buildSystems({ ...D, balance: { ...B, ...Object.fromEntries(LAB_TIER_FX_KEYS.map(k => [k, 0])) } });
+const SYS_Q =buildSystems({ ...D, ...LAB_LV_FROZEN, balance: { ...B, ...Object.fromEntries(LAB_TIER_FX_KEYS.map(k => [k, 0])) } });
 /** 실제 시스템 — `const SYS = SYS_Q` 로 가린 단정 안에서 실제 단계 효과를 볼 때 */
 const SYS_L = SYS;
 
@@ -18324,8 +18870,7 @@ const libFixture = (seed = 42) => {
     if (!SYS.game.labRegister(g, g.heroes.at(-1).uid, 'lib_copy', NOW).ok) fail('도서관 필사 fixture');
     return g;
 };
-/** 도서관 책 확률 1 인 시스템 — 「대박」 지점 base 를 1 로(R615 D9 — ~~지능 몫 1~~ 단계 효과가 꺼졌다) */
-const libSureSys = () => buildSystems({ ...D, labNodes: D.labNodes.map(n => (n.line === 'lib' && n.node === 'burst' ? { ...n, base: 1 } : n)) });
+// ~~libSureSys 도서관 책 확률 1 인 시스템~~ — 2026-12-02 · R626 D9 걷음(lib,burst 행이 없다 · 책 = 서재 시계)
 check('lab library: 도서관 r2(lab_library)가 여는 줄 · **필사 칸이 비면 안 돈다**(서재만 앉아도 0) · 앉으면 속도 = 「간격」 ÷ lab_shard_hours · 책 확률 = 「대박」 지점(단계 몫 꺼 둠) · state.skillShards 에 더하고 정산 shards 에 실린다 · 책은 조각 하나에 한 번만 굴린다 (R399 · R504 · R546 · R574 D16 · R615 D7 · D9)', () => {
     const g = newGameS(42), hour = 3600_000;
     const gate = SYS.game.needOf('lab_library');
@@ -18344,8 +18889,8 @@ check('lab library: 도서관 r2(lab_library)가 여는 줄 · **필사 칸이 �
     if (labLine(g, 'lib').production.perHour !== 0 || SYS.game.labSettle(g, T).shards) fail('필사 칸이 비었는데 조각이 돈다');
     crewLab(g, 'lib', T);   // 필사 칸 — 능력치와 무관 (R615 D9)
     const p = labLine(g, 'lib', T).production;
-    const wantPh = labRow('lib', 'interval').base / B.lab_shard_hours, wantCh = labRow('lib', 'burst')?.base ?? 0;
-    if (Math.abs(p.perHour - wantPh) > 1e-12 || Math.abs(p.chance - wantCh) > 1e-12) fail(`필사 한 명의 생산 ${JSON.stringify(p)} — 시간당 ${wantPh} · 책 ${wantCh}(지점 값만 · 인원 몫 없이)`);
+    const wantPh = labRow('lib', 'interval').base / B.lab_shard_hours;   // ~~책 확률 chance~~ — R626 D9 서재 시계
+    if (Math.abs(p.perHour - wantPh) > 1e-12 || 'chance' in p) fail(`필사 한 명의 생산 ${JSON.stringify(p)} — 시간당 ${wantPh}(지점 값만 · 인원 몫 없이 · 책 확률 칸 없음)`);
     const b0 = JSON.stringify(g.books);
     SYS.game.labSettle(g, T + B.lab_shard_hours * hour / 2);
     if ((g.skillShards ?? 0) !== s0) fail('하나 전에 생산 — 영웅이 없던 시간을 소급했다');
@@ -18356,37 +18901,48 @@ check('lab library: 도서관 r2(lab_library)가 여는 줄 · **필사 칸이 �
     if ('blueprints' in r || 'blueprints' in g) fail('정산 · 세이브에 도안 칸이 섰다 (R504)');
     return `서재만 → 0 · 필사 한 명 ${B.lab_shard_hours}시간에 조각 1`;
 });
-check('lab library: 「대박」 = 조각 하나마다 서재 칸 영웅 스킬 책 확률 · 후보 = 서재 영웅의 고유 · 배운 칸(필사 칸 영웅은 안 든다) · 확률 1 이면 조각마다 한 권 · 수열은 조각 회차 — 여러 번 정산 = 한 번 정산 · 저장 왕복 · 공백 상한 (R399 · R546 · R615 D7)', () => {
-    const g = libFixture(), h = g.heroes[0], h2 = g.heroes[1], hour = 3600_000;
+check('lab library: 서재 = 칸마다 시계 — 앉은 영웅 본인 책(고유 · 배운 칸의 직업 스킬)만 · 간격 = lab_study_hours ÷ 그 칸 「서재」 배수 · 필사 칸이 비어도 돈다 · 후보가 없으면 회차 · rng 를 안 쓴다 · 여러 번 정산 = 한 번 정산 · 저장 왕복 · 공백 상한 (2026-12-02 · R626 D9 — ~~조각 하나마다 「대박」 확률~~ R546 · R615 D7)', () => {
+    // 서재 칸 레벨 0 판 — 간격 = lab_study_hours 그대로(칸 레벨이 간격을 줄이는 것은 `lab seat level:` 단정) · 판의 칸 시간은 시스템마다 곡선이 달라 화면 상태도 같은 시스템으로 본다
+    const SYS = SYS_LV0, labLine = (g, line, t = NOW) => SYS.game.labState(g, t).lines.find(l => l.line === line);
+    const g = libFixture(), h = g.heroes[0], h2 = g.heroes[1], hour = 3600_000, I = B.lab_study_hours * hour;
     h2.innate = 'war_bash'; h2.bookSkill = null;
     SYS.game.labRegister(g, h2.uid, 'lib', NOW);   // 줄 id — 첫 빈 칸 = 서재 둘째 칸
     if (SYS.game.labSeatOf(g, h2.uid) !== 'lib_study_2') fail(`줄 id 로 앉힌 칸 ${SYS.game.labSeatOf(g, h2.uid)} — 첫 빈 칸(서재 둘째)`);
     g.heroes.at(-1).innate = 'pri_heal';   // 필사 칸 영웅 — 책 후보가 아니다
-    g.labNodes['lib:burst'] = labRow('lib', 'burst').max;   // 세이브에 지점 레벨이 있어도 확률은 레벨 0 의 값 (R618 D14 — 서재는 아직 하는 일 없음)
+    if (D.labNodes.some(n => n.line === 'lib' && n.node === 'burst')) fail('lib,burst 행이 남았다 — 책은 서재 시계 (R626 D9)');
     const p = labLine(g, 'lib').production;
-    if (!eq([...p.skills].sort(), ['mag_fireball', 'war_bash'])) fail(`후보 ${JSON.stringify(p.skills)} — 서재 둘만(필사 칸 빼고)`);
-    const top = labLine(g, 'lib').nodes.find(n => n.node === 'burst').value;
-    if (Math.abs(p.chance - top) > 1e-12 || Math.abs(top - labRow('lib', 'burst').base) > 1e-12) fail(`책 확률 ${p.chance} ≠ 레벨 0 지점 값 ${labRow('lib', 'burst').base}(단계 몫 꺼 둠 — R615 D9 · 지점 레벨 0 — R618 D14)`);
-    // 확률 1(「대박」 지점 base 1 인 시스템 — R615 · ~~지능 몫 1~~) — 조각마다 후보 책 한 권
-    const S1 = libSureSys();
-    const sure = JSON.parse(JSON.stringify(g));
-    if (S1.game.labState(sure, NOW).lines.find(l => l.line === 'lib').production.chance !== 1) fail('「대박」 지점이 책 확률을 1 로 못 올렸다');
-    const rs = S1.game.labSettle(sure, NOW + 2 * B.lab_shard_hours * hour);
-    const nb = Object.values(rs.books).reduce((a, b) => a + b, 0);
-    if (rs.shards !== 2 || nb !== 2 || Object.keys(rs.books).some(id => !p.skills.includes(id))) fail(`확률 1 — 조각 ${rs.shards} · 책 ${JSON.stringify(rs.books)}`);
-    // 분할 정산 = 한 번 정산 · 회차 = 조각 수 — 기준 시각 = 위 정산 뒤 시계(T0)
-    const T0 = sure.labClock.lib.at, cap = B.dispatch_offline_cap_hours * hour;
-    const once = JSON.parse(JSON.stringify(sure)), split = JSON.parse(JSON.stringify(sure));
-    const r1 = SYS.game.labSettle(once, T0 + cap);
-    for (let t = hour / 4; t <= cap; t += hour / 4) SYS.game.labSettle(split, T0 + t);
-    if (!eq(once.books, split.books) || once.skillShards !== split.skillShards || once.labClock.lib.rolls !== split.labClock.lib.rolls) fail('정산 분할이 수열을 바꿈');
-    if (!(r1.shards > 0) || once.labClock.lib.rolls !== sure.labClock.lib.rolls + r1.shards) fail(`회차 ${once.labClock.lib.rolls} ≠ 앞 회차 + 조각 ${r1.shards}`);
-    const back = SYS.game.deserialize(SYS.game.serialize(split, T0 + cap));
-    if (!eq(back.labClock.lib, split.labClock.lib) || SYS.game.labRegOf(back, h2.uid) !== 'lib' || back.skillShards !== split.skillShards) fail('세이브 왕복');
-    const offline = JSON.parse(JSON.stringify(sure));
-    SYS.game.labSettle(offline, T0 + 48 * hour);
-    if (!eq(offline.books, once.books) || offline.skillShards !== once.skillShards || offline.labClock.lib.at !== T0 + 48 * hour) fail('오프라인 상한');
-    return `확률 1 — 조각 2 · 책 ${nb} · 대박 끝 ${p.chance}`;
+    if (!eq([...p.skills].sort(), ['mag_fireball', 'war_bash']) || 'chance' in p) fail(`후보 ${JSON.stringify(p)} — 서재 둘만(필사 칸 빼고) · 책 확률 칸 없음`);
+    SYS.game.labSettle(g, NOW);   // 칸 시계를 세운다(등록 시각 = NOW)
+    const c0 = g.counters.labStudy ?? 0;
+    // 한 시간씩 정산 — 정산 한 번은 기본 생산 상한에서 잘린다(간격이 상한보다 길어도 접속 중엔 쌓인다) · 돌려주는 책을 모은다
+    const walk = (s, from, to) => { const books = {}; let shards = 0; for (let t = from + hour; t <= to; t += hour) { const r = SYS.game.labSettle(s, t); shards += r.shards; for (const [id, n] of Object.entries(r.books)) books[id] = (books[id] ?? 0) + n; } return { books, shards }; };
+    // 간격 둘 — 서재 칸마다 두 권 · 둘째 칸 영웅은 강타 하나뿐
+    const r = walk(g, NOW, NOW + 2 * I);
+    const nb = Object.values(r.books).reduce((a, b) => a + b, 0);
+    if (nb !== 4 || (r.books.war_bash ?? 0) < 2 || Object.keys(r.books).some(id => !['mag_fireball', 'war_bash'].includes(id))) fail(`간격 둘 — 책 ${JSON.stringify(r.books)} (칸마다 두 권 · 본인 후보만)`);
+    if (g.counters.labStudy - c0 !== 4) fail(`회차 ${g.counters.labStudy - c0} ≠ 책 4`);
+    // 필사 칸이 비어도 돈다 · 후보 없는 영웅은 회차를 안 쓴다
+    if (!SYS.game.labUnregister(g, g.heroes.at(-1).uid, NOW + 2 * I).ok) fail('필사 칸 빼기');
+    h2.innate = null;   // 후보 없음
+    const c1 = g.counters.labStudy;
+    const r2 = walk(g, NOW + 2 * I, NOW + 3 * I);
+    if (Object.values(r2.books).reduce((a, b) => a + b, 0) !== 1 || g.counters.labStudy - c1 !== 1 || r2.shards) fail(`필사 빈 판 — 책 ${JSON.stringify(r2.books)} · 회차 ${g.counters.labStudy - c1} · 조각 ${r2.shards} (첫 칸만 한 권 · 조각 0)`);
+    h2.innate = 'war_bash';
+    // 분할 정산 = 한 번 정산 — 기준 시각 T0
+    const T0 = NOW + 3 * I, cap = B.dispatch_offline_cap_hours * hour;
+    const once = JSON.parse(JSON.stringify(g)), split = JSON.parse(JSON.stringify(g));
+    walk(once, T0, T0 + 2 * I);   // 한 시간씩
+    for (let t = hour / 4; t <= 2 * I; t += hour / 4) SYS.game.labSettle(split, T0 + t);   // 15분씩
+    if (!eq(once.books, split.books) || once.counters.labStudy !== split.counters.labStudy || !eq(once.labClock.study.lib_study_1.at, split.labClock.study.lib_study_1.at)
+        || Math.abs(once.labClock.study.lib_study_1.carry - split.labClock.study.lib_study_1.carry) > 1e-9) fail('정산 분할이 수열을 바꿈');
+    const back = SYS.game.deserialize(SYS.game.serialize(split, T0 + 2 * I));
+    if (!eq(back.labClock.study, split.labClock.study) || SYS.game.labSeatOf(back, h2.uid) !== 'lib_study_2') fail(`세이브 왕복 ${JSON.stringify(back.labClock.study)}`);
+    // 공백 상한 — 이틀을 꺼 둬도 기본 생산 상한만큼(서재 시계는 증축을 안 받는다)
+    const a4 = JSON.parse(JSON.stringify(g)), a48 = JSON.parse(JSON.stringify(g));
+    SYS.game.labSettle(a4, T0 + cap);
+    SYS.game.labSettle(a48, T0 + 48 * hour);
+    if (!eq(a4.books, a48.books) || a4.counters.labStudy !== a48.counters.labStudy || a48.labClock.study.lib_study_1.at !== T0 + 48 * hour) fail('오프라인 상한');
+    return `간격 둘 — 책 ${nb} · 필사 빈 판 1 · 분할 = 한 번`;
 });
 check('lab library: 책 후보는 기본 스킬만 · 중복 제거 · 상한 스킬 허용 · 조각은 공백 상한(dispatch_offline_cap_hours)에서 자른다 · 세이브의 「간격」 지점 레벨은 속도를 안 바꾼다 (R399 · R504 · R546 · R618 D14 — ~~연구 완료 전후 공백 상한~~)', () => {
     const SYS = SYS_Q;   // 단계 몫 0 — 조각 속도를 지점 값 그대로 센다 (R612)
@@ -18404,11 +18960,12 @@ check('lab library: 책 후보는 기본 스킬만 · 중복 제거 · 상한 �
     return `조각 ${expected}`;
 });
 check('lab library: 배운 스킬을 바꾸기 전에 지난 조각 · 책을 정산 · 변경 후 후보 반영 · 옛 영웅별 시계는 0 으로 접는다 · 잘못된 시계 · 옛 세이브 기본값 (R399 · R504 · R546)', () => {
-    const SYS = libSureSys();   // 책 확률 1(「대박」 지점 base 1 — R615 · ~~지능 1단계 몫 1~~ R612 · ~~운 1e6~~) — 조각 하나 = 지난 후보의 책 한 권
+    const SYS = SYS_LV0;   // 서재 칸 레벨 0 — 간격 하나 = 지난 후보의 책 한 권 (R626 D9 — ~~libSureSys 「대박」 확률 1~~)
     const g = libFixture(), h = g.heroes[0];
     h.level = B.skillbook_learn_level;
     g.books = { pri_heal: 1 };
-    const at = NOW + B.lab_shard_hours * 3600_000;
+    const at = NOW + B.lab_study_hours * 3600_000;
+    for (let t = NOW + 3600_000; t < at; t += 3600_000) SYS.game.labSettle(g, t);   // 접속 중 — 한 시간씩(정산 한 번은 기본 생산 상한에서 잘린다)
     if (!SYS.game.learnBook(g, h.uid, 'pri_heal', at).ok) fail('배운 칸 교체');
     if (Object.values(g.books).reduce((a, b) => a + b, 0) !== 1 || g.books.pri_heal) fail(`과거 생산을 새 스킬로 소급 ${JSON.stringify(g.books)}`);
     if (!eq(labLine(g, 'lib', at).production.skills, ['mag_fireball', 'pri_heal'])) fail('교체 후 후보');
@@ -18418,8 +18975,207 @@ check('lab library: 배운 스킬을 바꾸기 전에 지난 조각 · 책을 �
     raw.labClock.lib = { at: 'bad', carry: NaN, rolls: -1 };
     if (SYS.game.deserialize(JSON.parse(JSON.stringify(raw))).labClock.lib !== null) fail('잘못된 시계 정리');
     delete raw.labClock.lib;
-    if (SYS.game.deserialize(raw).labClock.lib !== null) fail('옛 세이브 기본값');
+    if (SYS.game.deserialize(JSON.parse(JSON.stringify(raw))).labClock.lib !== null) fail('옛 세이브 기본값');
+    // 서재 시계 정리 (R626) — 표에 없는 칸 · 서재가 아닌 칸 · 모양이 틀린 시계는 지운다 · 없으면 {}
+    raw.labClock.study = { lib_study_1: { uid: h.uid, at, carry: 0.25 }, lib_study_2: { uid: 'x', at: 'bad' }, res_mine: { uid: h.uid, at, carry: 0 }, nope: { uid: h.uid, at, carry: 0 } };
+    if (!eq(SYS.game.deserialize(JSON.parse(JSON.stringify(raw))).labClock.study, { lib_study_1: { uid: h.uid, at, carry: 0.25 } })) fail('서재 시계 정리');
+    delete raw.labClock.study;
+    if (!eq(SYS.game.deserialize(raw).labClock.study, {})) fail('서재 시계 옛 세이브 기본값');
     return true;
+});
+/* ── 연구소 칸 레벨 [2026-12-02 · R626 · PLAN_lab_seat_levels D1 ~ D11 · INTERFACE §4 v59 · §5-3 NODE_SEAT] — 실제 시스템으로 본다 ── */
+/** 레벨 n 에 닿는 누적 ms — 레벨 k 한 칸 = lab_seat_level.csv 그 행의 초 · 끝 레벨 = 마지막 행 */
+const SEAT_TOP = D.labSeatLevels.length;
+const seatCumMs = n => { let s = 0; for (let k = 1; k <= n; k++) s += D.labSeatLevels[k - 1].sec * 1000; return s; };
+const seatOf = (g, id, t = NOW) => SYS.game.labState(g, t).seats.find(x => x.seat === id);
+const fxOf = (g, id, node, t = NOW) => seatOf(g, id, t).fx.find(f => f.node === node)?.value;
+check('lab seat level: 곡선 — 레벨 n 한 칸 = lab_seat_level.csv 그 행의 초 · Lv40 한 달 · Lv50 1년 · 한 칸은 뒤로 갈수록 길다 · 끝에서 멈춘다(누적 · frac 1 · remainMs null) · 앉아 있을 때만 쌓인다 · 빼도 레벨은 칸에 남는다 · 꺼진 동안도 상한 없이 센다 · 정산 사이 시간도 앉아 있으면 보인다 (사용자 12-01 「50레벨」 · 12-02 「40레벨기준 한달로하고 50레벨은 1년으로」 · 질문 창 「전부 센다」 · 「레벨 표」 · 「뒤로 갈수록 길게」 · R626 D1 ~ D3)', () => {
+    const g = newGameS(42), h = g.heroes[0];
+    if (SEAT_TOP !== 50) fail(`칸 레벨 끝 ${SEAT_TOP} ≠ 50(사용자 12-01)`);
+    const monthDays = seatCumMs(40) / 86400_000, yearDays = seatCumMs(SEAT_TOP) / 86400_000;
+    if (Math.abs(monthDays - 30) > 0.5) fail(`Lv40 누적 ${monthDays.toFixed(2)}일 ≠ 30일(사용자 12-02)`);
+    if (Math.abs(yearDays - 365) > 0.5) fail(`Lv${SEAT_TOP} 누적 ${yearDays.toFixed(2)}일 ≠ 365일(사용자 12-02)`);
+    D.labSeatLevels.forEach((r, i) => { if (i && !(r.sec > D.labSeatLevels[i - 1].sec)) fail(`Lv${r.level} 한 칸 ${r.sec}초 — 앞 레벨보다 길어야 한다`); });
+    if (!SYS.game.labRegister(g, h.uid, 'res_mine', NOW).ok) fail('채광 칸 앉히기');
+    SYS.game.labSettle(g, NOW);   // 칸 시계를 세운다
+    const L1 = seatCumMs(1);
+    SYS.game.labSettle(g, NOW + L1 - 1);
+    if (seatOf(g, 'res_mine', NOW + L1 - 1).lv !== 0) fail('Lv1 누적 전에 올랐다');
+    // 정산 사이 — 앉아 있으면 흐른 시간이 더해 보인다(상태는 안 바뀐다)
+    const peek = seatOf(g, 'res_mine', NOW + L1);
+    if (peek.lv !== 1 || g.labSeatMs.res_mine !== L1 - 1) fail(`정산 전 보기 Lv${peek.lv} · 저장 ${g.labSeatMs.res_mine}`);
+    const r1 = SYS.game.labSettle(g, NOW + L1);
+    if (!eq(r1.seatUps, [{ seat: 'res_mine', from: 0, to: 1 }])) fail(`레벨 오름 ${JSON.stringify(r1.seatUps)}`);
+    // 꺼진 동안 — 한 번에 30일도 그대로 센다(생산 상한과 무관)
+    const T30 = NOW + L1 + 30 * 86400_000;
+    SYS.game.labSettle(g, T30);
+    if (g.labSeatMs.res_mine !== L1 + 30 * 86400_000) fail(`30일 공백 ${g.labSeatMs.res_mine} — 상한 없이 센다`);
+    const lv30 = seatOf(g, 'res_mine', T30).lv;
+    if (!(seatCumMs(lv30) <= g.labSeatMs.res_mine && g.labSeatMs.res_mine < seatCumMs(lv30 + 1))) fail(`30일 레벨 ${lv30}`);
+    // 안 앉은 칸은 안 쌓인다 · 빼도 레벨이 남는다 · 뺀 뒤엔 안 쌓인다
+    if (g.labSeatMs.res_gather || seatOf(g, 'res_gather', T30).lv !== 0) fail('빈 칸이 쌓였다');
+    if (!SYS.game.labUnregister(g, h.uid, T30).ok) fail('빼기');
+    SYS.game.labSettle(g, T30 + 86400_000);
+    const s = seatOf(g, 'res_mine', T30 + 86400_000);
+    if (s.lv !== lv30 || g.labSeatMs.res_mine !== L1 + 30 * 86400_000 || s.remainMs !== null) fail(`뺀 칸 Lv${s.lv} · ${g.labSeatMs.res_mine} · remain ${s.remainMs}`);
+    // 다른 영웅이 앉아도 칸 레벨을 잇는다
+    if (!SYS.game.labRegister(g, g.heroes[1].uid, 'res_mine', T30 + 86400_000).ok || seatOf(g, 'res_mine', T30 + 86400_000).lv !== lv30) fail('바꿔 앉힌 칸이 레벨을 안 이었다');
+    // 끝 — 400일이면 끝 레벨에서 멈춘다
+    const TE = T30 + 401 * 86400_000;
+    SYS.game.labSettle(g, TE);
+    const e = seatOf(g, 'res_mine', TE);
+    if (e.lv !== SEAT_TOP || g.labSeatMs.res_mine !== seatCumMs(SEAT_TOP) || e.frac !== 1 || e.remainMs !== null) fail(`끝 ${JSON.stringify(e)}`);
+    return `Lv1 ${L1 / 1000}초 · Lv10 ${(seatCumMs(10) / 3600_000).toFixed(1)}시간 · Lv40 ${monthDays.toFixed(1)}일 · Lv50 ${yearDays.toFixed(1)}일 · 30일 = Lv${lv30}`;
+});
+check('lab seat level: 레벨별 표(labSeatLevels) — 레벨 0 ~ 끝 한 행씩 · 누적 시간 = 표의 합 · 효과 = 그 레벨에 앉은 칸의 labState fx 와 같다 · 의뢰 칸만 칸 레벨이 여는 의뢰 레벨 상한(수령 수 안 봄) · 모르는 칸 = null · 상태 불변 (R632 · SCREEN_DESIGN §8 「고른 칸」)', () => {
+    const g = newGameS(42), CR = D.commissionFameRows;
+    // 의뢰 칸 — seat_lv 고비만 본 상한(아래부터 · 막히면 멈춘다) · 수령 0 인 새 게임에서 실제 의뢰 레벨은 0 이어도 표는 고비마다 오른다
+    const capAt = lv => { let c = 0; for (let i = 1; i < CR.length && lv >= CR[i].seat_lv; i++) c = i; return c; };
+    const want = (h, s, lv) => (s.kind === 'commission' ? seatOf(h, s.seat).fx.map(f => (f.node === 'commission' ? { node: f.node, value: capAt(lv) } : f)) : seatOf(h, s.seat).fx);
+    if (SYS.game.labSeatLevels(g, 'no_such_seat') !== null) fail('모르는 칸이 null 이 아니다');
+    const before = JSON.stringify(g);
+    let n = 0;
+    for (const s of SYS.game.labState(g, NOW).seats) {
+        const T = SYS.game.labSeatLevels(g, s.seat);
+        if (T.seat !== s.seat || T.kind !== s.kind || T.max !== SEAT_TOP || T.rows.length !== SEAT_TOP + 1) fail(`${s.seat} 표 머리 ${JSON.stringify({ ...T, rows: T.rows.length })}`);
+        for (const lv of [0, 1, 10, 25, 40, SEAT_TOP]) {
+            const r = T.rows[lv];
+            if (r.lv !== lv || r.ms !== seatCumMs(lv)) fail(`${s.seat} Lv${lv} 행 ${r.lv} · ${r.ms} ≠ ${seatCumMs(lv)}`);
+            const h = JSON.parse(before);
+            h.labSeatMs = { [s.seat]: seatCumMs(lv) };
+            if (!eq(r.fx, want(h, s, lv))) fail(`${s.seat} Lv${lv} 효과 ${JSON.stringify(r.fx)} ≠ ${JSON.stringify(want(h, s, lv))}`);
+            n++;
+        }
+    }
+    const cm = SYS.game.labSeatLevels(g, 'visit_commission');
+    if (cm && cm.rows[SEAT_TOP].fx.find(f => f.node === 'commission')?.value !== CR.length - 1) fail('의뢰 칸 끝 레벨의 상한이 의뢰 레벨 끝이 아니다');
+    if (JSON.stringify(g) !== before) fail('상태가 바뀌었다');
+    return `칸 ${SYS.game.labState(g, NOW).seats.length} × 레벨 6 = ${n} 행 대조 · 의뢰 칸 Lv${SEAT_TOP} 상한 = 의뢰 Lv${CR.length - 1}`;
+});
+check('lab seat level: 효과 —지점 값 = 그 칸 레벨 · 생산은 정산 앞 레벨로(소급 안 함) · 수색 · 훈련 · 서재는 칸마다 제 레벨 · 훈련 범위는 고비마다 · 증축 · 의뢰는 비어도 남고 교관은 앉아 있을 때만 · 강화 · 대기소 · 인챈트 · 분해는 칸이 없어 레벨 0 (R626 D4 ~ D10 · D12)', () => {
+    const g = newGameS(42), hour = 3600_000;
+    for (const h of g.heroes) setStats(h, {});
+    const row = (line, node) => labRow(line, node);
+    // 생산 — 채광 칸 Lv10 이면 시간당 재료 = 표 × (1 + 10 × per_lv) × 칸 몫 · 정산 앞 레벨로 센다
+    padHeroes(g, 8);
+    const [m, v1, v2, t1, st, ex, me] = g.heroes;
+    if (!SYS.game.labRegister(g, m.uid, 'res_mine', NOW).ok) fail('채광');
+    g.labSeatMs = { res_mine: seatCumMs(10) };
+    SYS.game.labSettle(g, NOW);
+    const ore = matOfPost('mine'), mul10 = row('res', 'mine').base + 10 * row('res', 'mine').perLv;
+    const want = ore.yieldPerHour * mul10 * CREW();
+    if (Math.abs(SYS.game.dispatchProgress(g, 'mine', NOW).perHour - want) > 1e-9) fail(`채광 Lv10 시간당 ${SYS.game.dispatchProgress(g, 'mine', NOW).perHour} ≠ ${want}`);
+    const o0 = g.materials[ore.id] ?? 0;
+    SYS.game.labSettle(g, NOW + 3 * hour);   // 이 정산 안에서 레벨이 올라도 생산은 Lv10 값
+    if ((g.materials[ore.id] ?? 0) - o0 !== Math.floor(3 * want + 1e-9)) fail(`3시간 철광 ${(g.materials[ore.id] ?? 0) - o0} ≠ ${Math.floor(3 * want)}(정산 앞 레벨)`);
+    // 수색 — 칸마다 제 레벨: 첫 칸 Lv20 · 둘째 칸 Lv0
+    if (!SYS.game.labRegister(g, v1.uid, 'visit_1', NOW + 3 * hour).ok || !SYS.game.labRegister(g, v2.uid, 'visit_2', NOW + 3 * hour).ok) fail('수색 칸');
+    g.labSeatMs.visit_1 = seatCumMs(20);
+    const vs = SYS.game.visitState(g, NOW + 3 * hour), c1 = vs.clocks.find(c => c.uid === v1.uid), c2 = vs.clocks.find(c => c.uid === v2.uid);
+    const iv20 = row('visit', 'interval').base + 20 * row('visit', 'interval').perLv;
+    if (Math.abs(c1.hours - B.visit_hours / iv20) > 1e-9 || Math.abs(c2.hours - B.visit_hours) > 1e-9) fail(`수색 간격 ${c1.hours} · ${c2.hours} — Lv20 ${B.visit_hours / iv20} · Lv0 ${B.visit_hours}`);
+    if (Math.abs(fxOf(g, 'visit_1', 'quality', NOW + 3 * hour) - 20 * row('visit', 'quality').perLv) > 1e-12 || fxOf(g, 'visit_2', 'quality', NOW + 3 * hour) !== 0) fail('수색 품질이 칸마다 아니다');
+    // 훈련 범위 — Lv9 거리 4 · Lv10 거리 3 · Lv40 거리 0 · 칸마다
+    for (const [lv, gap] of [[9, 4], [10, 3], [39, 1], [40, 0], [50, 0]]) {
+        g.labSeatMs.train_2 = seatCumMs(lv);
+        if (fxOf(g, 'train_2', 'range') !== gap) fail(`훈련 범위 Lv${lv} 거리 ${fxOf(g, 'train_2', 'range')} ≠ ${gap}`);
+    }
+    if (fxOf(g, 'train_1', 'range') !== row('train', 'range').base) fail('훈련 범위가 다른 칸 레벨을 읽었다');
+    // 서재 · 담금질 — 간격 배수 · 칸마다
+    g.labSeatMs.lib_study_3 = seatCumMs(50); g.labSeatMs.forge_temper = seatCumMs(25);
+    if (Math.abs(fxOf(g, 'lib_study_3', 'study') - (1 + 50 * row('lib', 'study').perLv)) > 1e-12 || fxOf(g, 'lib_study_1', 'study') !== 1) fail('서재 배수');
+    if (!SYS.game.labRegister(g, st.uid, 'forge_temper', NOW + 3 * hour).ok) fail('담금질 칸');
+    const fh = SYS.game.forgeLabState(g, NOW + 3 * hour).rows[0].hours;
+    if (Math.abs(fh - B.lab_forge_temper_hours / (1 + 25 * row('forge', 'temper').perLv)) > 1e-9) fail(`담금질 Lv25 간격 ${fh}`);
+    // 증축 — 비어 있어도 레벨 값이 남는다
+    g.labSeatMs.res_expand = seatCumMs(10);
+    const off = SYS.game.labState(g, NOW + 3 * hour).resourceOfflineHours;
+    if (Math.abs(off - (B.dispatch_offline_cap_hours + 10 * row('res', 'offline').perLv)) > 1e-9) fail(`증축 Lv10 빈 칸 오프라인 ${off}`);
+    // 교관 — 앉아 있을 때만 훈련 경험치에 곱한다
+    if (!SYS.game.labRegister(g, t1.uid, 'train_1', NOW + 3 * hour).ok) fail('훈련 칸');
+    g.labSeatMs.train_mentor = seatCumMs(25);
+    const xpRun = mentor => {
+        const s = JSON.parse(JSON.stringify(g));
+        const tt = s.heroes.find(x => x.uid === t1.uid); tt.level = 1; tt.xp = 0;
+        s.heroes.find(x => x.uid === m.uid).level = 30;
+        if (mentor && !SYS.game.labRegister(s, me.uid, 'train_mentor', NOW + 3 * hour).ok) fail('교관 칸');
+        SYS.game.labSettle(s, NOW + 3 * hour);
+        SYS.game.labSettle(s, NOW + 3 * hour + 2 * hour);   // 2시간 — 교관 몫이 내림에 안 묻힐 만큼
+        return tt.xp;
+    };
+    const x0 = xpRun(false), x1 = xpRun(true), k = 1 + 25 * row('train', 'mentor').perLv;
+    const base = SYS.hero.xpNeeded(1) * B.train_level_per_hour * 2;
+    if (x0 !== Math.floor(base + 1e-9) || x1 !== Math.floor(base * k + 1e-9)) fail(`교관 — 빈 칸 ${x0}(${base}) · Lv25 앉음 ${x1}(${base * k})`);
+    if (!(x1 > x0)) fail(`교관 Lv25 가 경험치를 안 올렸다 ${x0} · ${x1}`);
+    // 칸 없는 지점 — 레벨 0
+    for (const [line, node] of [['visit', 'waiting'], ['forge', 'upgrade'], ['forge', 'enchant'], ['forge', 'salvage']])
+        if (labNode(g, line, node).value !== (node === 'upgrade' ? B.equip_upgrade_max : row(line, node).base)) fail(`${line}:${node} 가 레벨을 읽었다 ${labNode(g, line, node).value}`);
+    return `채광 Lv10 ×${mul10.toFixed(2)} · 수색 Lv20 ${(B.visit_hours / iv20).toFixed(2)}시간 · 교관 Lv25 ×${k.toFixed(2)}`;
+});
+check('lab seat level: 의뢰 레벨 = 의뢰 칸 레벨 고비 + 누적 수령 수 둘 다 · 비어도 남는다 · 오르면 안 받은 카드만 다시 굴린다(정산 · 수령 둘 다) (R626 D7 · R592)', () => {
+    const g = newGameS(42), F = SYS.game.commissionState;
+    const lvOf = () => F(g).fame.level, row = D.commissionFameRows;
+    if (!row.every((r, i) => Number.isInteger(r.seat_lv) && (i === 0 ? r.seat_lv === 0 : r.seat_lv >= row[i - 1].seat_lv))) fail('commission_level.csv seat_lv — Lv0 = 0 · 줄지 않는다');
+    g.commissions = g.commissions ?? { cards: [], fame: 0, sins: {} };
+    g.commissions.fame = 1000;
+    g.labSeatMs = { visit_commission: seatCumMs(row[1].seat_lv) - 1 };
+    if (lvOf() !== 0) fail('칸 고비 전에 올랐다');
+    g.labSeatMs.visit_commission = seatCumMs(row[1].seat_lv);
+    if (lvOf() !== 1) fail(`칸 Lv${row[1].seat_lv} · 수령 1000 → ${lvOf()}`);
+    g.commissions.fame = row[1].claims_total - 1;
+    if (lvOf() !== 0) fail('수령 문턱 전에 올랐다');
+    g.commissions.fame = 1000; g.labSeatMs.visit_commission = seatCumMs(SEAT_TOP);
+    if (lvOf() !== row.length - 1) fail(`끝 ${lvOf()} ≠ ${row.length - 1}`);
+    if (fxOf(g, 'visit_commission', 'commission') !== row.length - 1) fail('칸 fx 의 의뢰 레벨');
+    // 정산 — 의뢰 칸에 앉아 고비를 넘는 순간 안 받은 카드만 다시 굴린다
+    g.labSeatMs = { visit_commission: seatCumMs(row[1].seat_lv) - 1000 };
+    g.commissions.fame = row[1].claims_total;
+    g.buildings.tavern = Math.max(g.buildings.tavern ?? 0, TAV_VISIT());
+    SYS.game.commissionFill(g);
+    const cards0 = F(g).cards, keep = cards0[0];
+    if (!keep || !SYS.game.commissionTake(g, keep.no).ok) fail('의뢰 받기');
+    if (!SYS.game.labRegister(g, g.heroes[0].uid, 'visit_commission', NOW).ok) fail('의뢰 칸');
+    SYS.game.labSettle(g, NOW);
+    const before = F(g).cards.map(c => c.no);
+    const r = SYS.game.labSettle(g, NOW + 2000);
+    const after = F(g).cards;
+    if (lvOf() !== 1 || !(r.rerolled > 0)) fail(`정산 다시 굴림 — Lv${lvOf()} · ${r.rerolled}`);
+    if (!after.some(c => c.no === keep.no && c.taken) || after.filter(c => !c.taken).some(c => before.includes(c.no))) fail('받은 카드를 굴렸거나 안 받은 카드가 남았다');
+    // 빼도 의뢰 레벨은 남는다
+    SYS.game.labUnregister(g, g.heroes[0].uid, NOW + 2000);
+    if (lvOf() !== 1) fail('의뢰 칸을 비웠더니 의뢰 레벨이 내려갔다');
+    // 수령 — 칸 고비는 닿아 있고 수령 수가 문턱을 넘는 순간 안 받은 카드를 다시 굴린다
+    g.labSeatMs.visit_commission = seatCumMs(row[2].seat_lv);
+    g.commissions.fame = row[2].claims_total - 1;
+    const kc = g.commissions.cards.find(c => c.no === keep.no);
+    kc.have = kc.need;
+    const before2 = F(g).cards.filter(c => !c.taken).map(c => c.no);
+    const rc = SYS.game.commissionClaim(g, keep.no);
+    if (!rc.ok || lvOf() !== 2 || !(rc.rerolled > 0) || F(g).cards.some(c => before2.includes(c.no))) fail(`수령 다시 굴림 — Lv${lvOf()} · ${rc.rerolled}`);
+    return `Lv1 = 칸 Lv${row[1].seat_lv} + 수령 ${row[1].claims_total} · 끝 Lv${row.length - 1} · 정산 다시 굴림 ${r.rerolled} · 수령 다시 굴림 ${rc.rerolled}`;
+});
+check('lab seat level: 세이브 v59 — v58 은 모든 칸 Lv0 · labSeatAt = savedAt(저장 뒤 꺼진 시간도 센다) · 옛 지점 레벨은 안 옮긴다 · 로드는 표에 없는 칸 · 0 이하 · NaN 을 지우고 끝에서 자른다 · 왕복 (R626 D11 · INTERFACE §4)', () => {
+    const g = newGameS(42);
+    if (!eq(g.labSeatMs, {}) || g.labSeatAt !== null) fail(`새 게임 ${JSON.stringify([g.labSeatMs, g.labSeatAt])}`);
+    if (!SYS.game.labRegister(g, g.heroes[0].uid, 'res_mine', NOW).ok) fail('채광');
+    SYS.game.labSettle(g, NOW + 3600_000);
+    const raw = SYS.game.serialize(g, NOW + 3600_000);
+    if (raw.version !== 59) fail(`버전 ${raw.version}`);
+    const back = SYS.game.deserialize(JSON.parse(JSON.stringify(raw)));
+    if (!eq(back.labSeatMs, g.labSeatMs) || back.labSeatAt !== g.labSeatAt) fail('왕복');
+    // v58 — 칸 시간 필드가 없다 · 옛 지점 레벨이 있어도 칸은 Lv0
+    const old = JSON.parse(JSON.stringify(raw));
+    old.version = 58; delete old.labSeatMs; delete old.labSeatAt; old.labNodes = { 'res:mine': 7, 'visit:interval': 5 };
+    const up = SYS.game.deserialize(old);
+    if (!eq(up.labSeatMs, {}) || up.labSeatAt !== old.savedAt || !eq(up.labNodes, old.labNodes)) fail(`v58 이관 ${JSON.stringify([up.labSeatMs, up.labSeatAt, up.labNodes])}`);
+    SYS.game.labSettle(up, old.savedAt + 7200_000);
+    if (up.labSeatMs.res_mine !== 7200_000) fail(`저장 뒤 꺼진 2시간 ${up.labSeatMs.res_mine}`);
+    // 로드 정리
+    const bad = JSON.parse(JSON.stringify(raw));
+    bad.labSeatMs = { res_mine: -5, res_log: NaN, nope: 1000, visit_1: 1e30, res_gather: 5000 }; bad.labSeatAt = 'x';
+    const fix = SYS.game.deserialize(bad);
+    if (!eq(fix.labSeatMs, { visit_1: seatCumMs(SEAT_TOP), res_gather: 5000 }) || fix.labSeatAt !== null) fail(`로드 정리 ${JSON.stringify([fix.labSeatMs, fix.labSeatAt])}`);
+    return 'v58 → v59 · 왕복 · 정리';
 });
 check('lab: 지점 — 줄 · 지점이 표 그대로 · 연구소 랭크가 지점을 연다 · 훈련은 지점이 처음 열리는 랭크 · 도박장은 선술집 도박장(r3 — R363) 뒤 · 자원 줄의 지점 셋 = 재료 표 (R298 · R356)', () => {
     const lines = SYS.game.labState(newGameS(42), NOW).lines;
@@ -18507,7 +19263,7 @@ check('lab: 연구 걷음 — 연구 함수(labResearchStart · labResearchCance
     const before = look();
     g.labNodes = Object.fromEntries(D.labNodes.map(n => [`${n.line}:${n.node}`, n.max]));   // 옛 세이브 — 모든 지점 최대
     if (look() !== before) fail('세이브의 지점 레벨이 효과를 바꿨다');
-    if (SYS.game.limitsOf(g).upgrade !== B.equip_upgrade_max || SYS.game.visitState(g, NOW).filterOpen || SYS.game.visitFilterSet(g, 'rare').err !== 'locked') fail('강화 상한 = 기본 · 거르기 잠김이어야');
+    if (SYS.game.limitsOf(g).upgrade !== upCap || SYS.game.visitState(g, NOW).filterOpen || SYS.game.visitFilterSet(g, 'rare').err !== 'locked') fail(`강화 상한 = 건물 끝(+${upCap} — 대장간 r7 · R628 · 지점은 안 올린다) · 거르기 잠김이어야 · 상한 +${SYS.game.limitsOf(g).upgrade}`);
     if (SYS.game.joinState(g, NOW).slots !== B.tavern_join_slots || SYS.game.commissionState(g).fame.level !== 0) fail(`대기 칸 ${SYS.game.joinState(g, NOW).slots} · 의뢰 레벨 ${SYS.game.commissionState(g).fame.level}`);
     if ('done' in SYS.game.labSettle(g, NOW + 3600_000) || 'done' in SYS.game.labResume(g, NOW + 7200_000)) fail('정산 · 재접속 결과에 done 이 남았다');
     // 로드 — labNodes 는 보관만 · labResearch 는 지운다(v58 세이브면 돌려주지 않는다 — 이관은 v57 에서 한 번)
@@ -18858,6 +19614,8 @@ check('lab: v41 세이브를 연다 — 단계 재료를 하나로 더한다 · 
     return `구리 5 + 철 7 → ${id('mine')} 12 · 획득량 → 재료 지점 · 대박 = 셋 중 최댓값(등록 칸은 버린다 — R454) · 연구 환불 123G + 목재 9`;
 });
 check('lab: 훈련 — 그 줄에 등록한 영웅이 시간마다 경험치를 받는다 · 상한 = 로스터 최고 레벨 − 「범위」 · 최고 레벨 영웅은 안 오른다 · 공백 상한 (사용자 「투입된 영웅들이 받는거임」 · R298)', () => {
+    // 칸 레벨 0 판 — 레벨이 거리 · 속도를 안 바꾼다(칸 레벨이 미는 것은 `lab seat level:` 단정 · R626) · 판의 칸 시간은 시스템마다 곡선이 달라 화면 상태도 같은 시스템으로 본다
+    const SYS = SYS_LV0, labLine = (g, line, t = NOW) => SYS.game.labState(g, t).lines.find(l => l.line === line);
     const g = newGameS(42);
     g.buildings.tavern = TAV_VISIT();
     const [a, b, c] = g.heroes;
@@ -18872,7 +19630,7 @@ check('lab: 훈련 — 그 줄에 등록한 영웅이 시간마다 경험치를 
     SYS.game.labSettle(g, NOW);
     const S = labRow('train', 'speed');
     const T1 = 1;   // 통솔 단계 꺼 둠 (R615 D9 — ~~1 + lab_train_ldr_speed_pct~~ R612)
-    const rate = SYS.hero.xpNeeded(1) * B.train_level_per_hour * T1 + S.base;   // 한 시간
+    const rate = SYS.hero.xpNeeded(1) * B.train_level_per_hour * T1 * S.base;   // 한 시간 — 「속도」 = 배수(레벨 0 = base · R626 D8 — ~~+ 고정 XP~~)
     SYS.game.labSettle(g, NOW + 1800_000);
     if (b.level !== 1 || b.xp !== Math.floor(rate * 0.5 + 1e-9)) fail(`반 시간 경험치 ${b.xp} ≠ ${Math.floor(rate * 0.5)}`);
     if (c.xp !== 0) fail('등록 안 한 영웅이 받았다');
@@ -18897,7 +19655,7 @@ check('lab: 훈련 — 그 줄에 등록한 영웅이 시간마다 경험치를 
     SYS.game.labSettle(c2, NOW + 24 * 3600_000);
     let xp = 0, lv = 1, left = B.dispatch_offline_cap_hours;
     while (left > 0) {
-        const need = SYS.hero.xpNeeded(lv), r = need * B.train_level_per_hour * T1 + S.base, t = (need - xp) / r;
+        const need = SYS.hero.xpNeeded(lv), r = need * B.train_level_per_hour * T1 * S.base, t = (need - xp) / r;
         if (t <= left) { left -= t; lv++; xp = 0; } else { xp += r * left; left = 0; }
     }
     if (y.level !== lv || y.xp !== Math.floor(xp + 1e-9)) fail(`하루 공백 Lv${y.level} · ${y.xp} ≠ ${B.dispatch_offline_cap_hours}시간치 Lv${lv} · ${Math.floor(xp)}`);
@@ -19206,7 +19964,7 @@ const visitGame = (seed = 42, at = NOW) => {
 const visitRoomy = (seed = 42, at = NOW) => visitGame(seed, at);
 /** 칸이 넉넉한 시스템 — 처음 칸 `tavern_join_slots` + 2(옛 「대기 칸」 지점 2 레벨과 같은 칸 수 · 단계 몫 0 — `SYS_Q` 와 같다) ·
  *  연구 걷기(2026-11-30 · R618 D14) 뒤로 지점 레벨이 칸을 못 늘린다 — 줄마다 칸 둘 이상을 가정하는 시계 단정은 `visitRoomy` 판을 이 시스템으로 돌린다 */
-const SYS_RM = buildSystems({ ...D, balance: { ...B, ...Object.fromEntries(LAB_TIER_FX_KEYS.map(k => [k, 0])), tavern_join_slots: B.tavern_join_slots + 2 } });
+const SYS_RM = buildSystems({ ...D, ...LAB_LV_FROZEN, balance: { ...B, ...Object.fromEntries(LAB_TIER_FX_KEYS.map(k => [k, 0])), tavern_join_slots: B.tavern_join_slots + 2 } });
 check('visit: 이야기 — 등록한 순간 「하는 중」 한 줄 · 구간마다 한 줄씩 쌓여 최근 visit_do_lines 줄 · 지난 줄은 done · 첫 줄기는 uid 숫자 · 등록 안 했으면 없다 (ADR-1125)', () => {
     const SYS = SYS_Q;   // 수색 판은 단계 몫 0 (visitGame · R612)
     // 표 — 죄종마다 줄이 있고 줄기의 단계가 1부터 연속 · 문구 넷이 다 있다 (state.js:visitChains 로드 검증과 같은 규칙)
@@ -19374,7 +20132,7 @@ check('visit: 시계가 영웅마다 하나 — 수색 줄에 등록한 영웅�
     if (g.visitHeroes[S]?.nextAt !== NOW + 2 * I || g.visitHeroes[h.uid]?.nextAt !== NOW + 2.5 * I) fail(`다음 ${JSON.stringify(g.visitHeroes)}`);
     // ~~통솔 단계는 그 줄 시계 모두를 같이 줄인다(R612 D2)~~ — 2026-11-30 · R615 D9 꺼 둠: 통솔을 올려도 두 시계 다 visit_hours 그대로(실제 시스템 `SYS_L` 로 본다)
     setStats(h, { ldr: 60 });
-    const st1 = SYS_L.game.visitState(g, NOW + 1.6 * I);
+    const st1 = SYS_LV0.game.visitState(g, NOW + 1.6 * I);   // 실제 손잡이 + 칸 레벨 0 — 칸 레벨이 간격을 줄이는 것은 `lab seat level:` 단정 (R626 — ~~SYS_L~~)
     if (st1.clocks.some(c => Math.abs(c.hours - B.visit_hours) > 1e-9)) fail(`통솔이 간격을 바꿨다 — 시계 ${st1.clocks.map(c => c.hours)} ≠ ${B.visit_hours}`);
     setStats(h, {});
     // 풀면 그 시계가 사라진다 — 남은 영웅 시계 하나뿐(영웅 없는 시계는 없다)
@@ -23424,21 +24182,23 @@ check('construction: 잠긴 자리가 말할 건물 — needOf 는 켜기면 처
     if (S.game.needOf('gamble').name.ko !== '가') fail('이름이 없다');
     return Object.entries(got).map(([k, v]) => `${k} ${v ?? '-'}`).join(' · ');
 });
-check('construction: 대장간 — r1 강화 · r2 연구소 대장간 줄(lab_forge — ~~제작 make~~ R612) · r3 합성 · r4 담금질(달구기 · 덧대기 temper + 막기 temper_guard) · r5 인챈트 · r5 에서 끝 · 대장간 랭크는 강화 상한을 안 더한다 (2026-11-24 사용자 「ㅇㅇ제안대로 바꾸고」 · R571 · R612 · INTERFACE §2-14)', () => {
-    const fx = n => SYS.construction.rankInfo('forge', n).effects.map(e => e.target);
-    const want = [['upgrade_item'], ['lab_forge'], ['synth'], ['temper', 'temper_guard'], ['enchant']];
+check('construction: 대장간 — r1 강화 · r2 연구소 대장간 줄(lab_forge — ~~제작 make~~ R612) · r3 합성 · r4 담금질(달구기 · 덧대기 temper + 막기 temper_guard) · r5 인챈트 · r6 · r7 강화 상한 +3 씩(나이트메어 2장 · 헬 2장 — 2026-12-02 · R628) · r7 에서 끝 (2026-11-24 사용자 「ㅇㅇ제안대로 바꾸고」 · R571 · R612 · INTERFACE §2-14)', () => {
+    const fx = n => SYS.construction.rankInfo('forge', n).effects.map(e => (e.kind === 'add' ? `${e.target}+${e.value}` : e.target));
+    const want = [['upgrade_item'], ['lab_forge'], ['synth'], ['temper', 'temper_guard'], ['enchant'], [`upgrade+3`], [`upgrade+3`]];
     const got = want.map((_, i) => fx(i + 1));
     if (!eq(got, want)) fail(`대장간 표 ${JSON.stringify(got)}`);
-    if (SYS.construction.rankInfo('forge', want.length + 1)) fail('대장간 r6 이 있다 — r5 에서 끝 (R571)');
+    if (SYS.construction.rankInfo('forge', want.length + 1)) fail('대장간 r8 이 있다 — r7 에서 끝 (R628)');
+    const req = n => SYS.construction.rankInfo('forge', n).require.map(c => `${c.kind}:${c.stage ?? c.ref}:${c.diff ?? '-'}`);
+    if (!req(6).some(c => c.endsWith(':nightmare')) || !req(7).some(c => c.endsWith(':hell'))) fail(`대장간 r6 · r7 문턱 ${JSON.stringify([req(6), req(7)])} — 나이트메어 · 헬 (R628)`);
     const g = SYS.game.newGame(45, cands, NOW);
     if (g.buildings.forge) fail('fixture: 새 게임인데 대장간이 지어져 있다');
     const L0 = SYS.game.limitsOf(g);
     if ('makeLevels' in L0 || 'potionTier' in L0) fail(`제작 레벨 · 물약 단계는 걷혔다(R574 · R612) ${L0.makeLevels} · ${L0.potionTier}`);
     const at = (target, n) => { const w = SYS.game.needOf(target, n); return w ? `${w.id}${w.rank}` : null; };
     const need = { line: at('lab_forge'), up: at('upgrade', 1), temper: at('temper'), guard: at('temper_guard'), ench: at('enchant') };
-    if (!eq(need, { line: 'forge2', up: null, temper: 'forge4', guard: 'forge4', ench: 'forge5' })) fail(`잠긴 자리가 말할 랭크 ${JSON.stringify(need)}`);
+    if (!eq(need, { line: 'forge2', up: 'forge6', temper: 'forge4', guard: 'forge4', ench: 'forge5' })) fail(`잠긴 자리가 말할 랭크 ${JSON.stringify(need)}`);
     const lim = n => { g.buildings.forge = n; return SYS.game.limitsOf(g).upgrade; };
-    if (lim(1) !== B.equip_upgrade_max || lim(5) !== B.equip_upgrade_max) fail(`r1 · r5 강화 상한 ${lim(1)} · ${lim(5)} — 기본값(연구소 지점 0)`);
+    if (lim(1) !== B.equip_upgrade_max || lim(5) !== B.equip_upgrade_max || lim(6) !== B.equip_upgrade_max + 3 || lim(7) !== B.equip_upgrade_max + 6) fail(`r1 · r5 · r6 · r7 강화 상한 ${lim(1)} · ${lim(5)} · ${lim(6)} · ${lim(7)} — 기본값 · 기본값 · +3 · +6 (연구소 지점 0 · R628)`);
     const feat = id => [3, 4, 5].map(n => { g.buildings.forge = n; return SYS.game.hasFeature(g, id); });
     if (!eq(feat('temper'), [false, true, true]) || !eq(feat('temper_guard'), [false, true, true]) || !eq(feat('enchant'), [false, false, true])) fail(`담금질 ${feat('temper')} · 막기 ${feat('temper_guard')} · 인챈트 ${feat('enchant')} — r4 · r4 · r5 에 연다`);
     // 담금질 카드 셋 — 대장간 r4 전엔 셋 다 잠기고(`locked` · 여는 켜기 `door`) 강화는 r1 부터 · 담금질은 unbuilt (F2)
@@ -23462,7 +24222,8 @@ check('lab forge: 연구소 「대장간」 줄 — 대장간 r2(lab_forge)가 �
     if (!gate || gate.id !== 'forge' || gate.rank !== 2) fail(`대장간 줄을 여는 랭크 ${JSON.stringify(gate)} — 대장간 r2`);
     const rows = { up: labRow('forge', 'upgrade'), ench: labRow('forge', 'enchant'), salv: labRow('forge', 'salvage') };
     if (Object.values(rows).some(r => !r)) fail('lab_node.csv 에 대장간 지점 셋(강화 · 인챈트 · 분해)이 없다');
-    if (D.labNodes.filter(n => n.line === 'forge').length !== 3) fail(`대장간 지점 ${D.labNodes.filter(n => n.line === 'forge').map(n => n.node)} — 셋 (R612 D7)`);
+    // 대장간 지점 = 강화 · 인챈트 · 분해(칸 없음 — 레벨 0) + 담금질(담금질 칸 · 2026-12-02 · R626 D10)
+    if (D.labNodes.filter(n => n.line === 'forge').map(n => n.node).sort().join() !== 'enchant,salvage,temper,upgrade') fail(`대장간 지점 ${D.labNodes.filter(n => n.line === 'forge').map(n => n.node)} — 강화 · 인챈트 · 분해 · 담금질 (R612 D7 · R626)`);
     if (B.equip_upgrade_max + rows.up.max !== D.upgradeChanceRows.length) fail(`「강화」 표의 끝 +${B.equip_upgrade_max + rows.up.max} ≠ 강화 표 끝 +${D.upgradeChanceRows.length}(열은 그대로 둔다 — D18)`);
     const g = newGameS(46);
     g.labNodes = {};
@@ -25312,63 +26073,138 @@ check('mastery: 직업 T4 능력치 열셋이 전투에서 일한다 — 같은 
     if (still.length || zero.length) fail(`판이 그대로 [${still}] · 흔적 없음 [${zero}] — ${JSON.stringify(traces)}`);
     return Object.entries(traces).map(([k, x]) => `${k} ${x}`).join(' · ');
 });
-check('mastery: 죄종 T4 능력치 스물하나가 일한다 — 결투 같은 시드 판이 바뀐다 · 원정 처형 · 다시 뒤지기 (2026-11-14)', () => {
-    // 전투 조건은 찍은 죄종 T4가 있을 때만 계산한다.
+check('mastery: 죄종 T4 21칸이 전투에서 일한다 — 결투 같은 시드 판이 바뀐다 · 칸마다 흔적(창 · 칩 · 이벤트) · 소매치기는 결투 0 · 원정 골드 + (2026-12-02 · R634 · PLAN_sin_t4 §8 D4)', () => {
     const S = buildSystems(D), g = S.game.newGame(93, cands, NOW), h = g.heroes[0];
-    const sinNodes = S.game.masteryState(g, h.uid).nodes.filter(n => n.treeKind === 'sin');
-    const t4 = sinNodes.filter(n => n.tier === 4);
+    const t4 = S.game.masteryState(g, h.uid).nodes.filter(n => n.treeKind === 'sin' && n.tier === 4);
     if (t4.length !== 3) fail(`${h.sin} 죄종 T4 ${t4.length}칸`);
-    h.level = B.mastery_t4_unlock_level;
-    if (S.hero.computeCombat(h, S.game.heroItems(g, h)).t4_cond !== null) fail('T4 를 안 찍었는데 조건이 섰다');
-    // 결투 — 능력치를 꽂은 판 vs 안 꽂은 판(같은 시드) · 조건은 늘 켜지게 넓힌다
+    const N = id => `sin_${id}`;
     const tier = SYS.arena.tiers.at(-1).id;
-    const OPEN = { wrath: { cond: 'hurt', thr: 1 }, envy: { cond: 'higher', thr: 0 }, sloth: { cond: 'opening', sec: 999 }, gluttony: { cond: 'late', sec: 0 }, lust: { cond: 'fresh', thr: 0 }, pride: { cond: 'lower', thr: 0 } };
-    const CASES = [['wrath', 'wrath_blood', 0.3], ['wrath', 'wrath_party_crit', 0.5], ['wrath', 'wrath_steady', 0.9], ['envy', 'envy_strip', 1], ['envy', 'envy_party_pierce', 0.5], ['envy', 'envy_return', 1],
-        ['greed', 'greed_mark', 0.5], ['greed', 'greed_barrier', 0.5], ['sloth', 'sloth_heavy', 0.5], ['sloth', 'sloth_party_cdr', 0.5], ['sloth', 'sloth_defer', 0.5],
-        ['gluttony', 'glut_party_dmg', 0.5], ['gluttony', 'glut_absorb', 0.5], ['lust', 'lust_crit_vuln', 0.5], ['lust', 'lust_share_heal', 0.5], ['lust', 'lust_charm', 1],
-        ['pride', 'pride_nth', 4], ['pride', 'pride_party_haste', 0.5], ['pride', 'pride_cap', 0.9]];
-    const duel = (sin, key, v, seed, on = true) => {
+    /** 관전 칩 줄 — `effects` 이벤트의 put 을 유닛 키와 함께 편다 */
+    const rows = (tl, pred) => tl.filter(e => e.e === 'effects').flatMap(e => (e.put ?? []).map(r => ({ ...r, u: e.u, at: e.t }))).filter(pred);
+    const innate = (list, id) => { for (const x of list) x.actives = [{ id, source: 'innate' }, ...x.actives.filter(a => a.source !== 'innate')]; };
+    const crit = team => { team[0].combat = { ...team[0].combat, crit_rate: 1 }; };
+    const front = team => { team.forEach(p => { p.rank = 0; }); };
+    const isE = k => String(k).startsWith('e'), isP = k => String(k).startsWith('p');
+    const duel = (key, v, seed, on = true, setup = null) => {
         const team = SYS.arena.rollTierOpponent(tier, makeRng(seed)), foe = SYS.arena.rollTierOpponent(tier, makeRng(seed + 3));
         for (const x of [...foe, ...team]) x.combat = { ...x.combat, hp_max: x.combat.hp_max * 4 };
-        // 원소 피해를 맞을 판(무쇠 위장) · 디버프를 맞을 판(나누는 불행) — 상대 전원에게 같은 칸을 준다(양쪽 판 같게)
-        if (key === 'envy_return') for (const f of foe) f.actives = [{ id: 'pri_penitence', source: 'innate' }, ...f.actives.filter(a => a.source !== 'innate')];
-        if (key === 'envy_strip') for (const f of foe) f.actives = [{ id: 'war_shout', source: 'innate' }, ...f.actives.filter(a => a.source !== 'innate')];
-        if (key === 'glut_absorb') for (const f of foe) f.actives = [{ id: 'mag_fireball', source: 'innate' }, ...f.actives.filter(a => a.source !== 'innate')];
-        let loadout = null;
-        if (key === 'lust_share_heal') {
-            team.forEach(p => { p.rank = 0; });
-            team[0].actives = [{ id: 'pri_heal', source: 'innate' }, ...team[0].actives.filter(a => a.source !== 'innate')];
-            loadout = { potions: Array.from({ length: 6 }, () => ({ id: 'super_healing', heal: 200 })), slotMax: 6, potionHp: 0.75 };
-        }
-        if (on) team[0].combat = { ...team[0].combat, advance_fx: { ...(team[0].combat.advance_fx ?? {}), [key]: v }, ...(OPEN[sin] ? { t4_cond: OPEN[sin] } : {}) };
-        return SYS.arena.fight(team, foe, makeRng(seed + 7), loadout).timeline;
+        setup?.(team, foe);
+        if (on) team[0].combat = { ...team[0].combat, advance_fx: { ...(team[0].combat.advance_fx ?? {}), [key]: v } };
+        return SYS.arena.fight(team, foe, makeRng(seed + 7)).timeline;
     };
-    const still = [];
-    for (const [sin, key, v] of CASES) {
-        let moved = false;
-        for (const seed of [700, 810, 920]) {
-            const active = duel(sin, key, v, seed);
-            moved = key === 'lust_share_heal'
-                ? active.some(e => e.e === 'heal' && e.s === 'sin_lust_t4_embrace')
-                : !eq(duel(sin, key, v, seed, false), active);
-            if (moved) break;
+    const spoilsFull = B.mastery_greed_t4_spoils * B.mastery_t1_max_rank;
+    // [능력치 · 값 · 판 준비 · 흔적(타임라인 → 수 · 0 이면 흔적 없음)]
+    const CASES = [
+        ['wrath_followup', 1, crit, tl => tl.filter(e => e.e === 'echo' && e.u === 'p0' && e.src === N('wrath_t4_followup')).length],
+        ['wrath_frenzy', 0.3, crit, tl => rows(tl, r => r.u === 'p0' && r.s === N('wrath_t4_frenzy')).length],
+        ['wrath_firstblood', 0.5, null, null],
+        ['envy_snatch', 1, null, tl => Math.min(rows(tl, r => isE(r.u) && r.s === N('envy_t4_snatch') && r.v < 0 && r.bad).length, rows(tl, r => r.u === 'p0' && r.s === N('envy_t4_snatch') && r.v > 0).length)],
+        ['envy_covet', 1, null, tl => Math.min(...['def_pct', 'res_pct'].map(st => rows(tl, r => isE(r.u) && r.s === N('envy_t4_covet') && r.stat === st && r.v < 0).length))],
+        ['envy_hamstring', 1, null, tl => Math.min(rows(tl, r => isE(r.u) && r.s === N('envy_t4_hamstring')).length, tl.filter(e => e.e === 'cd' && isE(e.u)).length)],
+        ['greed_spoils', spoilsFull, (team, foe) => { innate(foe, 'war_shout'); for (const f of foe) f.combat = { ...f.combat, hp_max: Math.max(1, Math.round(f.combat.hp_max / 8)) }; },
+            tl => rows(tl, r => isP(r.u) && r.s === N('greed_t4_spoils') && r.until === null).length],
+        ['sloth_deferpain', 0.4, front, tl => tl.filter(e => e.e === 'dot' && e.d === 'p0' && e.s === N('sloth_t4_deferpain')).length],
+        ['sloth_slumber', 0.15, null, tl => Math.min(rows(tl, r => r.u === 'p0' && r.id === 'slumber' && r.stat === 'slumber').length, rows(tl, r => r.u === 'p0' && r.id === 'slumber' && r.stat === 'final_dmg_pct' && r.v > 0).length)],
+        ['sloth_deferdeath', 0.6, team => { front(team); team[0].combat = { ...team[0].combat, hp_max: 60 }; },
+            tl => tl.filter(e => e.e === 'pay' && e.u === 'p0' && e.s === N('sloth_t4_deferdeath')).length],
+        ['glut_hunger', 0.015, null, tl => rows(tl, r => r.u === 'p0' && r.id === 'hunger').length],
+        ['glut_chew', 0.03, null, tl => rows(tl, r => isE(r.u) && r.id === 'chew@p0' && r.n >= 2).length],
+        ['glut_digest', 0.03, front, tl => rows(tl, r => r.u === 'p0' && String(r.id).startsWith('digest@') && r.n >= 1).length],
+        ['lust_brand', 0.15, null, tl => rows(tl, r => isE(r.u) && r.s === N('lust_t4_brand') && r.bad).length],
+        ['lust_charm_side', 1, null, tl => { const i = tl.findIndex(e => e.e === 'charm' && isE(e.u)); return i < 0 ? 0 : tl.slice(i).filter(e => e.e === 'hit' && isE(e.a) && isE(e.d)).length; }],
+        ['lust_intoxicate', 0.5, null, tl => rows(tl, r => isE(r.u) && r.s === N('lust_t4_intoxicate') && r.bad).length],
+        ['pride_command', 0.2, null, tl => Math.min(rows(tl, r => r.u === 'p0' && r.id === 'command' && r.v > 0).length, rows(tl, r => r.u === 'p1' && r.id === 'command' && r.v < 0).length)],
+        ['pride_lookdown', 0.15, null, null],
+    ];
+    const still = [], traces = {};
+    for (const [key, v, setup, trace] of CASES) {
+        let moved = false, n = 0;
+        for (const seed of [700, 810, 920, 1030, 1140, 1250]) {
+            const on = duel(key, v, seed, true, setup), off = duel(key, v, seed, false, setup);
+            if (eq(on, off)) continue;
+            moved = true;
+            n = trace ? trace(on) : 1;
+            if (n > 0) break;
         }
         if (!moved) still.push(key);
+        if (trace) traces[key] = n;
     }
-    // 원정 — 처형(일반 몬스터만) · 다시 뒤지기(드롭 판정 한 번 더)
-    const runWith = (fx, seed, weak = false) => {
-        const party = godUnits();
-        if (fx) party[0].combat = { ...party[0].combat, advance_fx: fx, ...(weak ? { atk_physical: { min: 5, max: 5 } } : {}) };
-        return SYS.battle.simulate(party, 1011, makeRng(seed));
+    // 광분 — 창이 끝나야 다시 걸린다: 같은 창의 새 끝 시각은 앞 끝 시각보다 창 길이 이상 뒤다
+    const fz = rows(duel('wrath_frenzy', 0.3, 810, true, crit), r => r.u === 'p0' && r.id === N('wrath_t4_frenzy'));
+    const ends = [...new Set(fz.map(r => r.until))];
+    for (let i = 1; i < ends.length; i++) if (ends[i] - ends[i - 1] < B.mastery_t4_frenzy_sec - 0.05) fail(`광분 창이 끝나기 전에 다시 걸렸다 ${ends.join(' → ')}`);
+    // 홀로 서기 — 1인 파티는 처음부터 켜진다(결투장 단판 · 같은 편이 없다)
+    const solo = on => {
+        const team = SYS.arena.rollTierOpponent(tier, makeRng(700)).slice(0, 1), foe = SYS.arena.rollTierOpponent(tier, makeRng(703));
+        if (on) team[0].combat = { ...team[0].combat, advance_fx: { ...(team[0].combat.advance_fx ?? {}), pride_laststand: 0.5 } };
+        return SYS.battle.simulateTeams(team, foe, makeRng(707)).timeline;
     };
-    // 처형 — 살아남는 타격이 있어야 한다(신 파티는 한 방에 쓰러뜨린다) · 그 영웅만 약하게
-    if (!runWith({ glut_cull: 0.99 }, 5, true).timeline.some(e => e.e === 'hit' && e.cull)) still.push('glut_cull');
-    // 다시 뒤지기 — 처치마다 판정 한 번 더라 시드 여럿의 합으로 본다(드롭 판정은 몬스터 수열이라 전투 수열은 그대로)
-    const drops = fx => [5, 6, 7, 8, 9, 10, 11, 12].reduce((n, sd) => { const r = runWith(fx, sd); return n + r.drops.length + r.books.length; }, 0);
-    const d0 = drops(null), d1 = drops({ greed_reroll: 1 });
-    if (!(d1 > d0)) still.push(`greed_reroll(${d0} → ${d1})`);
-    if (still.length) fail(`판이 그대로 [${still}]`);
-    return `결투 ${CASES.length} · 원정 2 — 전부 판을 바꿨다 · 드롭 8판 합 ${d0} → ${d1}`;
+    const so = solo(true);
+    traces.pride_laststand = rows(so, r => r.u === 'p0' && r.id === 'laststand' && r.at === 0).length;
+    if (eq(so, solo(false))) still.push('pride_laststand');
+    // 소매치기 — 결투(영웅 전투)는 0: 판도 골드도 그대로 · 원정(몬스터 전투)은 그 판 골드가 오른다(전투 rng 0 이라 판은 같다)
+    if (!eq(duel('greed_pickpocket', 0.025, 700), duel('greed_pickpocket', 0.025, 700, false))) fail('소매치기가 결투 판을 바꿨다');
+    const runWith = fx => { const party = godUnits(); if (fx) party[0].combat = { ...party[0].combat, advance_fx: fx }; return SYS.battle.simulate(party, 1011, makeRng(5)); };
+    const g0 = runWith(null), g1 = runWith({ greed_pickpocket: 0.025 });
+    if (!eq(g0.timeline, g1.timeline)) fail('소매치기가 원정 판(타임라인)을 바꿨다');
+    if (!(g1.gold > g0.gold)) fail(`소매치기 원정 골드 ${g0.gold} → ${g1.gold}`);
+    const zero = Object.entries(traces).filter(([, x]) => !(x > 0)).map(([k]) => k);
+    if (still.length || zero.length) fail(`판이 그대로 [${still}] · 흔적 없음 [${zero}] — ${JSON.stringify(traces)}`);
+    return `결투 ${CASES.length + 1}칸 흔적 ${Object.entries(traces).map(([k, x]) => `${k} ${x}`).join(' · ')} · 소매치기 원정 골드 ${g0.gold} → ${g1.gold}`;
+});
+check('advanceRun: 투자(탐욕 T4 ②) — 이긴 라운드의 경험치에 살아 있는 영웅 전원이 칸 든 영웅의 advance_fx.greed_invest 를 같은 괄호로 더 받는다 (2026-12-02 · R634)', () => {
+    const G2 = SOFT.game.newGame(3, cands, NOW);
+    const h0 = SOFT.game.heroById(G2, SOFT.game.partyOf(G2)[0]);
+    const aUid = h0.equipped.armor;
+    if (!aUid) fail('픽스처 — 첫 영웅이 갑옷을 입고 있어야 한다');
+    G2.items[aUid].affixes = [...G2.items[aUid].affixes, { stat: 'gold_find', v: 0.5, src: 'random' }];
+    // 칸만 꽂는다(줄 · 해금 판정은 찍기의 몫 — 여기는 정산이 읽나만 본다)
+    Object.assign(h0, { sin: 'greed', mastery: { sin_greed_t4_invest: B.mastery_t1_max_rank } });
+    const inv = SOFT.game.heroCombat(G2, h0).advance_fx?.greed_invest ?? 0;
+    if (!(inv > 0)) fail(`투자 몫 ${inv}`);
+    const d = SOFT.game.departRun(G2, 1011, NOW);
+    if (!d.ok) fail(`depart ${d.err}`);
+    const R = d.report;
+    const gainOf = uid => SOFT.game.heroCombat(G2, SOFT.game.heroById(G2, uid)).option_fx?.xpGain ?? 0;
+    for (;;) {
+        const before = { ...R.xp };
+        const lv = Object.fromEntries(R.party.map(uid => [uid, SOFT.game.heroById(G2, uid).level]));
+        const a = SOFT.game.advanceRun(G2, d.run, NOW);
+        const s = a.round;
+        if (s.cleared && s.xp > 0 && s.alive.includes(h0.uid)) {
+            for (const uid of s.alive) {
+                const gx = gainOf(uid) + inv, base = xpShareOf(s, lv[uid]);
+                const want = Math.round(gx ? base * (1 + gx) : base);
+                if (R.xp[uid] - before[uid] !== want) fail(`${uid} 경험치 ${R.xp[uid] - before[uid]} ≠ ${want} (투자 ${inv})`);
+            }
+            return `투자 +${M.pctNum(inv)}% · 기본 ${Math.round(s.xp * B.xp_rate)} · 받은 영웅 ${s.alive.length}`;
+        }
+        if (a.done) break;
+    }
+    return fail('투자 영웅이 살아서 이긴 라운드가 없다 — 표본 없음');
+});
+check('save · 결투장: 죄종 T4 옛 칸(11-14 판 21칸) — 불러올 때 랭크가 포인트로 돌아온다 · 표에 없다 · AI 팀은 옛 id 를 안 찍는다 (2026-12-02 · R634 · PLAN_sin_t4 §8 D1)', () => {
+    const OLD = ['sin_wrath_t4_blood', 'sin_wrath_t4_rally', 'sin_wrath_t4_steady', 'sin_envy_t4_strip', 'sin_envy_t4_grudge', 'sin_envy_t4_misery', 'sin_greed_t4_bounty', 'sin_greed_t4_search',
+        'sin_greed_t4_ward', 'sin_sloth_t4_heavy', 'sin_sloth_t4_idle', 'sin_sloth_t4_defer', 'sin_gluttony_t4_consume', 'sin_gluttony_t4_feast', 'sin_gluttony_t4_stomach', 'sin_lust_t4_exposed',
+        'sin_lust_t4_embrace', 'sin_lust_t4_beguile', 'sin_pride_t4_contempt', 'sin_pride_t4_charge', 'sin_pride_t4_unbowed'];
+    if (OLD.some(id => SYS.hero.masteryById[id])) fail(`옛 칸이 표에 남았다 ${OLD.filter(id => SYS.hero.masteryById[id])}`);
+    const lines = [];
+    for (const sin of Object.keys(M.SINS)) {
+        const g = freshG(), h = g.heroes[0];
+        const old = OLD.find(id => id.startsWith(`sin_${sin}_t4_`));
+        Object.assign(h, { sin, level: B.mastery_t4_unlock_level, masteryPoints: 0, mastery: { [old]: 3 } });
+        const back = SYS.game.deserialize(SYS.game.serialize(g, NOW)).heroes.find(x => x.uid === h.uid);
+        if (old in back.mastery || back.masteryPoints !== 3) fail(`${sin} ${old} — 랭크 ${JSON.stringify(back.mastery)} · 포인트 ${back.masteryPoints}`);
+        lines.push(`${old} 3 → +3점`);
+    }
+    let t4 = 0;
+    for (const t of SYS.arena.tiers) for (let s = 0; s < 4; s++) for (const p of SYS.arena.rollTierOpponent(t.id, makeRng(900 + t.order * 10 + s))) {
+        for (const [id, r] of Object.entries(p.hero.mastery ?? {})) {
+            if (OLD.includes(id)) fail(`${t.id} AI 가 옛 칸 ${id} 를 찍었다`);
+            if (r > 0 && SYS.hero.masteryById[id]?.treeKind === 'sin' && SYS.hero.masteryById[id]?.tier === 4) t4++;
+        }
+    }
+    return `${lines.length}죄종 환급 · AI 죄종 T4 찍힌 칸 ${t4}회`;
 });
 check('advance: 전직 꼬리 칸마다 이름이 있다 — 비지 않고 · 같은 이름이 두 칸에 없다(ko · en) · 이름이 빈 행은 로드가 거절 (2026-11-14)', () => {
     const seen = { ko: new Map(), en: new Map() };
@@ -26582,6 +27418,39 @@ function tacticCardBattleChecks(RULES) {
         return run.result;
     };
     const tacOf = (r, card) => r.timeline.filter(ev => ev.e === 'tactic' && ev.card === card);
+    check('전투 효과 아이콘 — 스킬의 두 효과, 마스터리, 진형과 소진된 보호막을 대상별로 재생한다', () => {
+        const pa = team([0, 1, 1]);
+        pa[0].combat.advance_fx = { pride_command: 0.2 };   // 호령(리더 = 첫 칸 · R634) — 리더 + · 같은 편 −
+        pa[2].combat.advance_fx = { sloth_slumber: 0.03 };  // 깊은 잠 — 라운드를 열면 잔다
+        pa[1].actives = [{ id: 'kni_offenseaura' }];
+        const cards = { party: [R('vanguard_barrier', 0.3)], enemy: [R('turtle', 1, 0.3, 0.2)] };
+        const rules = { beforeTick(ctx) { if (ctx.t === 0.1) barrierTake(ctx.party[0], 99999); } };
+        const run = SYS.battle.createRun(pa, null, makeRng(13), 1, null, 0, team(), null, null, null, rules, null, null, cards);
+        const active = new Map();
+        let cursor = 0;
+        function advance(at) {
+            run.advance(at);
+            for (const e of run.result.timeline.slice(cursor)) if (e.e === 'effects') {
+                if (!active.has(e.u)) active.set(e.u, new Map());
+                for (const id of e.remove ?? []) active.get(e.u).delete(id);
+                for (const b of e.put ?? []) active.get(e.u).set(b.id, b);
+            }
+            cursor = run.result.timeline.length;
+        }
+        const from = (u, s) => [...(active.get(u)?.values() ?? [])].filter(b => b.s === s);
+        advance(0);
+        const aura = from('p1', 'kni_offenseaura');
+        if (!['atk_pct', 'period_pct'].every(k => aura.some(b => b.stat === k))) fail('한 스킬의 두 효과가 겹쳤다');
+        if (!(from('p0', 'sin_pride_t4_command')[0]?.v > 0) || !from('p1', 'sin_pride_t4_command')[0]?.bad || !from('p2', 'sin_sloth_t4_slumber').length) fail('호령 또는 깊은 잠 칩 누락');
+        if (!from('p0', 'tactic:vanguard_barrier').length || from('p1', 'tactic:vanguard_barrier').length) fail('전열 보호막 대상');
+        const turtle = from('e2', 'tactic:turtle');
+        if (turtle.length !== 2 || turtle.filter(b => b.bad).length !== 1) fail('거북 진형의 이로운 효과와 해로운 효과');
+        advance(0.1);
+        if (from('p0', 'tactic:vanguard_barrier').length) fail('소진된 보호막');
+        advance(1);
+        if (from('e2', 'tactic:turtle').length || from('p1', 'kni_offenseaura').length !== 2) fail('유한 효과 만료와 오오라 유지');
+        return true;
+    });
     /** 처음 행동한 시각 — 평타만 치므로 차례마다 그 유닛이 때린 직격(`hit` · `dodge` · `evade`)이 선다 */
     const firstAct = (r, k) => r.timeline.find(ev => (ev.e === 'hit' || ev.e === 'dodge' || ev.e === 'evade') && ev.a === k)?.t ?? null;
     /** HP 장부 — 이벤트가 실은 `dhp` 를 따라간다(재생기와 같다) · 쓰러지면 0 */
@@ -26596,40 +27465,42 @@ function tacticCardBattleChecks(RULES) {
         };
         return { hp, max, feed, ratio: k => hp[k] / max[k] };
     };
-    check('tactic: 수호자 — 양쪽 모두 리더만 전열에 살아 있을 때 후열을 보호한다. 이동·사망·부활·소환을 타격마다 판정한다', () => {
-        const damageSequence = (side, cards) => {
+    check('tactic: 수호자 — 양쪽 모두 전열 1 · 후열 2로 출전하면 출전 때 후열이던 두 유닛이 그 전투 내내 덜 받는다(리더 · 쓰러짐 · 자리 이동 무관 · 다른 자리로 출전하면 안 걸린다 · R635)', () => {
+        const damageSequence = (side, cards, ranks = [0, 1, 1]) => {
             const damage = [];
             const rules = { beforeTick(ctx) {
                 if (damage.length) return;
-                const [lead, ally, back] = side === 'party' ? ctx.party : ctx.enemies;
+                const [lead, mid, back] = side === 'party' ? ctx.party : ctx.enemies;
                 const attacker = side === 'party' ? ctx.enemies[0] : ctx.party[0];
                 attacker.sureHit = true;
                 attacker.crit = 0;
-                const strike = (target = back) => {
+                const strike = target => {
                     const start = ctx.timeline.length;
                     ctx.attack(attacker, target, 1, null, 'guardian_probe');
                     const hit = ctx.timeline.slice(start).find(e => e.e === 'hit' && e.s === 'guardian_probe');
                     if (!(hit?.dmg > 0)) fail('수호자 표본 타격이 없다');
                     damage.push(hit.dmg);
                 };
-                strike();                        // 리더와 동료가 함께 전열
-                ally.rank = 1; strike();         // 동료가 후열로 이동
-                strike(lead);                    // 혼자 선 리더 자신은 보호 대상 밖
-                ally.rank = 0; strike();         // 동료가 전열에 복귀
-                ally.hp = 0; strike();           // 전열 동료 전사
-                ally.hp = ally.hpMax; strike();  // 전열 동료 부활
-                ally.summon = true; strike();    // 소환물만 리더와 함께 전열
-                lead.rank = 1; strike();         // 리더가 후열로 이동
-                lead.rank = 0; lead.hp = 0; strike();
+                strike(back);                    // 0 출전 때 후열
+                strike(mid);                     // 1 출전 때 후열(다른 하나)
+                strike(lead);                    // 2 출전 때 전열 — 대상 밖
+                lead.hp = 0; strike(back);       // 3 전열(리더)이 쓰러져도 그대로
+                lead.hp = lead.hpMax;
+                back.rank = 0; strike(back);     // 4 후열이 전열로 옮겨도 그대로 — 출전 때 자리
+                lead.rank = 1; strike(lead);     // 5 전열이 후열로 옮겨도 대상 밖
             } };
-            arena(team(), team(), { [side]: cards }, 3, null, null, rules);
+            const guarded = team(ranks), other = team();
+            arena(side === 'party' ? guarded : other, side === 'party' ? other : guarded, { [side]: cards }, 3, null, null, rules);
             return damage;
         };
         for (const side of ['party', 'enemy']) {
             const bare = damageSequence(side, []);
             const guarded = damageSequence(side, [R('guardian', 0.2)]);
-            const expected = bare.map((n, i) => [1, 4, 6].includes(i) ? Math.round(n * 0.8) : n);
-            if (bare.length !== 9 || !eq(guarded, expected)) fail(`${side} 수호자 피해 ${guarded} / 기대 ${expected}`);
+            const expected = bare.map((n, i) => [0, 1, 3, 4].includes(i) ? Math.round(n * 0.8) : n);
+            if (bare.length !== 6 || !eq(guarded, expected)) fail(`${side} 수호자 피해 ${guarded} / 기대 ${expected}`);
+            for (const ranks of [[0, 0, 1], [1, 1, 1], [0, 0, 0]]) {
+                if (!eq(damageSequence(side, [R('guardian', 0.2)], ranks), damageSequence(side, [], ranks))) fail(`${side} 자리 ${ranks} 로 출전했는데 수호자가 걸렸다`);
+            }
         }
     });
     check('tactic: 일치단결 — 소환물을 제외한 생존 영웅이 셋 이상일 때 직격 피해가 증가한다', () => {
@@ -27045,14 +27916,19 @@ function tacticCardBattleChecks(RULES) {
         if (!eq(a, b) || !eq(a, c)) fail('결투장 — 카드 없는 판이 인자에 따라 갈렸다');
         if (ra.n !== rb.n || ra.n !== rc.n) fail(`결투장 rng 소비 ${ra.n} · ${rb.n} · ${rc.n} — 같아야 한다`);
         if (a.timeline.some(ev => ev.e === 'tactic')) fail('카드가 없는데 tactic 이벤트가 섰다');
-        // 원정 런(여러 라운드 · 정예 · 보스) — 13 번째 자리까지 기본값 그대로 · 14 번째 = 빈 표
-        const pa = counted(5), pb = counted(5);
-        const runA = SYS.battle.createRun(godUnits(), 1013, pa);
-        while (runA.next()?.ended === false);
-        const runB = SYS.battle.createRun(godUnits(), 1013, pb, undefined, null, B.potion_slot_max, null, null, null, null, null, null, null, { party: [], enemy: [] });
-        while (runB.next()?.ended === false);
+        // 원정 런(여러 라운드 · 정예 · 보스) — 13 번째 자리까지 기본값 그대로 · 14 번째 = 표.
+        //   적 편성을 안 준 원정은 정예 · 보스 라운드에 적 진형 카드가 선다(R629) — 카드 없는 판 = 빈 적 편성(`enemy: []`) · 빈 파티 표는 안 준 것과 같다
+        const stageRun = (rng, tactics) => {
+            const r = SYS.battle.createRun(godUnits(), 1013, rng, undefined, null, B.potion_slot_max, null, null, null, null, null, null, null, tactics);
+            while (r.next()?.ended === false);
+            return r;
+        };
+        const pa = counted(5), pb = counted(5), pc = counted(5), pd = counted(5);
+        const runA = stageRun(pa, { enemy: [] }), runB = stageRun(pb, { party: [], enemy: [] });
         if (!eq(runA.result, runB.result)) fail('원정 런 — 빈 카드 표가 결과를 바꿨다');
         if (pa.n !== pb.n) fail(`원정 런 rng 소비 ${pa.n} ≠ ${pb.n}`);
+        const runC = stageRun(pc, null), runD = stageRun(pd, { party: [] });
+        if (!eq(runC.result, runD.result) || pc.n !== pd.n) fail('원정 런 — 빈 파티 표가 안 준 판과 갈렸다');
         return `결투장 ${a.timeline.length}이벤트 · rng ${ra.n} · 원정 ${runA.result.rounds.length}라운드 · rng ${pa.n}`;
     });
 

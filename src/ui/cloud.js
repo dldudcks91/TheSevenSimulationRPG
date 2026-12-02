@@ -1,19 +1,20 @@
 /**
  * 플레이 기록 어댑터 — **Firebase 를 만지는 유일한 파일** (SCREEN_DESIGN §2-1 · ADR-0633 · ARCHITECTURE §8).
  *
- * 하는 일 — 방문 집계(Analytics 켜기 · ADR-1049) · 익명 계정 확보 · 진행 요약과 세이브 사본을 **한 묶음으로 올리기** · 콜로세움 데모(arena_design §9 · ADR-1040 · ADR-1042 · 2026-11-11)의
- *   방어 편성 올리기 · 지우기(따로 쓴다) · 남의 방어 편성과 내 방어 기록 **받기** · 친구와 전투 목록 한 쪽 받기(찾기) · 방어자의 기록함에 한 줄 쓰기 ·
- *   이름 뒤 **태그**(`tagOf` — 계정 id 에서 뽑는 네 자리) ·
+ * 하는 일 — 방문 집계(Analytics 켜기 · ADR-1049) · 익명 계정 확보 · 진행 요약과 세이브 사본을 **한 묶음으로 올리기** · 결투장 · 콜로세움(arena_design §9 · §10 · ADR-1040 · ADR-1042 · ADR-1499)의
+ *   방어 편성 올리기 · 지우기 · 레이팅 결투 · 친선전 기록(**서버 함수**에 맡긴다 — R625) · 남의 방어 편성과 내 방어 기록 · 내 레이팅 **받기** · 친구와 전투 목록 한 쪽 받기(찾기) ·
+ *   이름 뒤 **태그**(`tagOf` — 계정 id 에서 뽑는 네 자리 · 서버 함수도 이 식을 쓴다) ·
  *   **아이디 계정**(2026-11-18 · SCREEN_DESIGN §2-1 「계정」 · ADR-1263) — 익명 계정에 아이디 · 비밀번호 붙이기 · 그 계정으로 로그인 · 사본 받기 · 주인 표식 쓰기 · 로그아웃.
- * **세이브를 받는 것은 아이디 계정뿐이다** — 익명 계정의 세이브 주인은 이 브라우저다. 그 밖에 받는 것은 콜로세움 둘이다.
+ * **세이브를 받는 것은 아이디 계정뿐이다** — 익명 계정의 세이브 주인은 이 브라우저다. 그 밖에 받는 것은 결투장 · 콜로세움 문서다.
  * **세이브 형식은 모른다** — 받은 요약은 `players/<uid>` 에 그대로, 세이브는 JSON 문자열 하나로 `saves/<uid>` 에 넣을 뿐이다
- *   (Firestore 는 배열 안 배열을 못 담는다 — `formation.ranks`). 방어 편성도 팀 코드 JSON 문자열 하나다(`arenaTeams/<uid>`).
- * SDK 는 **처음 부를 때** CDN 에서 불러온다 — 게임은 기다리지 않는다.
+ *   (Firestore 는 배열 안 배열을 못 담는다 — `formation.ranks`). 방어 편성도 팀 코드 JSON 문자열 하나다(서버 함수가 `arenaTeams/<uid>` 에 쓴다).
+ * SDK 는 **처음 부를 때** CDN 에서 불러온다 — 게임은 기다리지 않는다. 개발 주소에서 `?emu=1` 이면 Firebase 에뮬레이터에 붙는다(src/dev/README 「서버 함수」).
  * 결과는 `{ ok: true, … }` / `{ ok: false, err }` — err: 'network' · 'signIn' · 계정 쪽은 아래 `AUTH_ERR` 의 값 · 'read'(사본 받기 거부) ·
- *   'taken'(다른 곳이 이 계정을 열었다) · 'anon'(계정이 없다). 던지지 않는다.
+ *   'taken'(다른 곳이 이 계정을 열었다) · 'anon'(계정이 없다) · 'version'(서버와 게임의 CSV 판이 다르다 — 서버 함수). 던지지 않는다.
  */
 
-import { FIREBASE_CONFIG } from './firebase_config.js';
+import { FIREBASE_CONFIG, FUNCTIONS_REGION } from './firebase_config.js';
+import { DEV_HOST } from './env.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/12.19.0';
 // Firestore 문서 하나의 상한은 1MiB — 봉투 필드 몫을 남기고 자른다. 넘으면 세이브 사본만 건너뛴다.
@@ -22,6 +23,11 @@ const MAX_BYTES = 1000 * 1000;
 // 한 번에 받는 방어 편성 · 방어 기록 줄 수 — 무료 한도(하루 읽기)를 아끼는 저장소 사정이라 CSV 가 아니다 (위와 같은 선례)
 const PULL_TEAMS = 30;
 const PULL_LOG = 10;
+// 서버 함수 한 번을 기다리는 시간 — 처음 부를 때 서버가 게임 데이터를 세우느라 길다. 저장소 사정이라 CSV 가 아니다 (위와 같은 선례 · R625)
+const CALL_MS = 30 * 1000;
+/** 개발 주소에서 `?emu=1` — Firebase 에뮬레이터(auth 9099 · firestore 8085 · functions 5001 — 저장소 루트 `firebase.json`)에 붙는다 · 배포 주소는 안 먹는다 */
+export const EMU = DEV_HOST && new URLSearchParams(location.search).get('emu') === '1';
+const EMU_HOST = '127.0.0.1';
 
 let base = null;
 /** 앱을 한 번만 만든다 — Analytics 와 계정 · 저장소가 같은 앱을 쓴다(같은 앱을 두 번 만들면 SDK 가 거부한다) · 실패하면 다음 호출이 다시 시도한다 */
@@ -39,9 +45,44 @@ function sdk() {
         appOnce(),
         import(`${SDK}/firebase-auth.js`),
         import(`${SDK}/firebase-firestore-lite.js`),
-    ]).then(([fb, A, F]) => ({ A, F, auth: A.getAuth(fb), db: F.getFirestore(fb) }))
-        .catch(e => { ready = null; throw e; });
+    ]).then(([fb, A, F]) => {
+        const s = { A, F, auth: A.getAuth(fb), db: F.getFirestore(fb) };
+        if (EMU) {
+            A.connectAuthEmulator(s.auth, `http://${EMU_HOST}:9099`, { disableWarnings: true });
+            F.connectFirestoreEmulator(s.db, EMU_HOST, 8085);
+        }
+        return s;
+    }).catch(e => { ready = null; throw e; });
     return ready;
+}
+
+let fnReady = null;
+/** 서버 함수 SDK — 처음 부를 때 한 번 · 계정과 같은 앱이라 부를 때 계정 토큰이 실린다 (R625) */
+function functionsSdk() {
+    fnReady ??= Promise.all([appOnce(), import(`${SDK}/firebase-functions.js`)])
+        .then(([fb, Fn]) => {
+            const fns = Fn.getFunctions(fb, FUNCTIONS_REGION);
+            if (EMU) Fn.connectFunctionsEmulator(fns, EMU_HOST, 5001);
+            return { Fn, fns };
+        }).catch(e => { fnReady = null; throw e; });
+    return fnReady;
+}
+/** 서버가 이름 붙여 돌려주는 거절 — 판이 다름 · 차단 · 요청 제한(R630). 나머지 실패는 'network' */
+const FN_ERRORS = new Set(['version', 'banned', 'rate']);
+/** 서버 함수 하나 — 계정을 먼저 확보한다 · 서버의 이름 붙은 거절(`FN_ERRORS`)은 그 이름 · 나머지 실패는 'network' */
+async function callFn(name, data) {
+    const { fail: f } = await open();
+    if (f) return f;
+    let s;
+    try { s = await functionsSdk(); } catch (e) { return fail('network', e); }
+    try {
+        const r = await s.Fn.httpsCallable(s.fns, name, { timeout: CALL_MS })(data);
+        return { ok: true, ...(r.data ?? {}) };
+    } catch (e) {
+        // SDK 가 서버 문장 뒤에 HTTP 상태를 붙인다(`banned [403]` — 12.19 실측) · 떼고 이름을 본다
+        const said = String(e?.message ?? '').replace(/ \[\d+\]$/, '');
+        return fail(FN_ERRORS.has(said) ? said : 'network', e);
+    }
 }
 
 const fail = (err, e) => { if (e) console.warn(`cloud: ${err}`, e); return { ok: false, err }; };
@@ -78,11 +119,16 @@ const authFail = e => fail(AUTH_ERR[e?.code] ?? 'network', e);
 /** 계정 — 이 브라우저에 있으면 되찾고 없으면 익명으로 만든다. `firstSeen` = 계정이 생긴 시각(첫 방문) · `account` = 아이디(익명이면 null).
  *  Google 세션(옛 ADR-0112 · 같은 주소에서 연 퍼널 페이지의 관리자 로그인)이 남아 있으면 내려놓고 익명으로 — 기록은 늘 브라우저 하나 = 유저 하나다.
  *  아이디 계정 세션은 그대로 쓴다 (ADR-1263) */
+let signing = null;
 async function ensureUser({ A, auth }) {
     await auth.authStateReady();
     let u = auth.currentUser;
     if (u && !u.isAnonymous && !isAccount(u)) { await A.signOut(auth); u = null; }
-    u ??= (await A.signInAnonymously(auth)).user;
+    // 익명 계정 만들기는 한 번만 — 동시에 부른 두 요청(받기의 상대 목록 · 내 레이팅)이 계정을 둘 만들면 한쪽이 남의 토큰으로 읽어 거절된다 (R625)
+    if (!u) {
+        signing ??= A.signInAnonymously(auth).finally(() => { signing = null; });
+        u = (await signing).user;
+    }
     return { uid: u.uid, firstSeen: Date.parse(u.metadata.creationTime) || null, account: isAccount(u) ? idOfMail(u.email) : null };
 }
 
@@ -120,6 +166,7 @@ export async function accountOf() {
 }
 
 /** 세이브 사본 문서 — `{savedAt, version, data, nick, device}`. 세이브가 없거나 상한을 넘으면 null(사본을 안 쓴다) */
+// ⚠ 사본 · 요약(`pushTrack` 의 `firstSeen` · `lastSeen`)에 칸을 더하면 `firestore.rules` 의 `saveOk` · `playerOk` 도 같이 고친다 (R631)
 function copyOf(save, nick, device) {
     const data = save ? JSON.stringify(save) : null;
     if (!data || new TextEncoder().encode(data).length > MAX_BYTES) return null;
@@ -238,20 +285,38 @@ export async function signOutAccount() {
 }
 
 /**
- * 콜로세움 방어 편성 (arena_design §9) — `{nick, rating, team}`(team = 팀 코드 JSON 문자열) 이면 `arenaTeams/<uid>` 에 쓰고 · `'drop'` 이면 지운다.
- * 태그(`tag`)는 여기서 붙인다 — 계정 id 를 아는 곳이 여기뿐이다 (ADR-1042).
- * **플레이 기록과 묶지 않는다** — 보안 규칙이 이 문서를 거부해도 진행 요약 · 세이브 사본은 올라가야 한다(한 묶음은 통째로 거부된다)
+ * 방어 편성 (arena_design §9 · §10) — `{nick, team, fp}`(team = 팀 코드 JSON 문자열 · fp = CSV 지문 `D.fingerprint`) 이면 올리고 · `'drop'` 이면 지운다.
+ * **서버 함수 `arenaDefend` 가 검사해 쓴다**(레이팅 · 태그는 서버가 붙인다 · R625) → `{ ok, stats }`(stats = 내 서버 레이팅 · 없으면 null).
+ * 플레이 기록과 묶지 않는다 — 이것이 실패해도 진행 요약 · 세이브 사본은 올라간다
  */
 export async function pushArenaTeam(arena, mode = 'arena') {
+    return callFn('arenaDefend', arena === 'drop' ? { mode, drop: true } : { mode, nick: arena.nick, team: arena.team, fp: arena.fp });
+}
+
+/**
+ * 레이팅 결투 (R625 · ADR-1499) — 서버가 상대 방어 편성을 읽어 판마다 새 시드로 판정하고 내 레이팅 · 상대 기록함을 적는다.
+ * `mine` = 결투장 `game.arenaPayload` · 콜로세움 `game.tagExport(공격 순서)` · `fp` = CSV 지문.
+ * → `{ ok, seed, outcome, rating: {before, after, delta}, stats, theirs }` — 게임은 같은 판정 함수를 `seed` · `theirs` 로 돌려 관전한다 · 실패 'network' · 'version'
+ */
+export async function fightArena(mode, target, mine, fp) {
+    return callFn('arenaFight', { mode, target, mine, fp });
+}
+
+/** 친선전 기록 — 상대 결투장 기록함에 「친선전」 한 줄(`outcome` = 내 쪽 결과 · 레이팅 무관 · 서버 함수 `arenaFriendly` · R625) */
+export async function pushFriendly(target, outcome) {
+    return callFn('arenaFriendly', { target, result: outcome });
+}
+
+/** 내 서버 레이팅 — `ratings/<uid>` → `{ ok, arena, tag }`(없으면 null — 시작값 · R625 · INTERFACE §4 「플레이 기록」 ⑤) */
+export async function pullRatings() {
     const { s, user, fail: f } = await open();
     if (f) return f;
     const { F, db } = s;
     try {
-        const ref = F.doc(db, mode === 'tag' ? 'tagTeams' : 'arenaTeams', user.uid);
-        if (arena === 'drop') await F.deleteDoc(ref);
-        else await F.setDoc(ref, { nick: arena.nick, rating: arena.rating, tag: tagOf(user.uid), team: arena.team, at: F.serverTimestamp() });
-        return { ok: true };
-    } catch (e) { return fail('network', e); }
+        const d = await F.getDoc(F.doc(db, 'ratings', user.uid));
+        const v = d.exists() ? d.data() : {};
+        return { ok: true, arena: v.arena ?? null, tag: v.tag ?? null };
+    } catch (e) { return fail('read', e); }
 }
 
 /**
@@ -303,14 +368,3 @@ export async function listArena({ name = '', tag = null, cursor = null } = {}) {
     } catch (e) { return fail('network', e); }
 }
 
-/** 방어 기록 한 줄 — 방어자 `def` 의 기록함에 `{nick, rating, result}`(result = 방어자 쪽) + 내 uid · 서버 시각.
- *  `friendly` = 친구와 전투 목록에서 고른 친선전 — 그때만 `friendly: true` 칸이 붙는다(레이팅 결투 문서는 옛 모양 그대로 · ADR-1042) */
-export async function pushArenaHit(def, { nick, rating, result, friendly = false }, mode = 'arena') {
-    const { s, user, fail: f } = await open();
-    if (f) return f;
-    const { F, db } = s;
-    try {
-        await F.addDoc(F.collection(db, mode === 'tag' ? 'tagLog' : 'arenaLog', def, 'hits'), { by: user.uid, nick, rating, result, ...(friendly ? { friendly: true } : {}), at: F.serverTimestamp() });
-        return { ok: true };
-    } catch (e) { return fail('network', e); }
-}

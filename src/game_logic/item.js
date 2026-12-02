@@ -1247,6 +1247,19 @@ export function createItemSystem(data) {
         return { d, band: k >= 0 ? wordBand(tag, item.words?.[k]) : randomBand(item.ilvl), main: k >= 0, level };
     }
 
+    /**
+     * 옵션 줄의 스킬이 그 줄을 굴린 풀에 있나 [신설 2026-12-02 · R631 · INTERFACE §2-5] — 발동 줄(`proc_*`) = 그 부위 · 무기군의 발동 풀(`procPool` — 무기 = 무기군 직업 · 나머지 = 직업 없음 · 굴림과 같다) ·
+     * 목걸이 베이스 특정 스킬 +n = 목걸이 스킬 표(`amuletSkills`). 스킬이 없는 발동 줄(풀이 비어 못 고른 줄) · 다른 줄은 true · 순수 · rng 0.
+     * 결투장이 받은 팀에서 이 검사를 못 지난 줄을 뺀다(`arena.validateTeam` · `importTeam`) — 범위 검사(`optionRange`)는 스킬을 안 보기 때문이다
+     */
+    function lineSkillOk(item, i) {
+        const a = item?.affixes?.[i];
+        if (!a) return false;
+        if (isProc(a.stat)) return a.skill == null || procPool(a.stat, item.slot === 'weapon' ? (groupOf(item)?.classes ?? []) : []).includes(a.skill);
+        if (a.stat === SKILL_PLUS && a.src === 'fixed' && item.slot === 'amulet') return amuletSkills.includes(a.skill);
+        return true;
+    }
+
     /** 메인 줄이 그 아이템 레벨에서 나올 수 있던 범위 비율 — 메인 후보 단(`mainTiers`) 맨 아래 단의 아래끝 ~ 맨 위 단의 위끝 (R514 · 단어를 묶어 잰다) */
     const mainBand = ilvl => ({ lo: tierBand(mainTiers(ilvl)[0]).lo, hi: tierBand(mainTiers(ilvl).at(-1)).hi });
 
@@ -1493,6 +1506,6 @@ export function createItemSystem(data) {
         return item;
     }
 
-    return { fillZh, stripRetired, clampOutOfRange, retiredStats: [...RETIRED_STATS], rarities: RARITIES, rollDrop, rollGear, basesAt, weaponBasesAt, startingWeapon, startingArmor, pctStat, reqLevel, canEquip, groupOf, fitsClass, groupsFor, salvageDust, salvageMatUnits, hasBase, hasNormal, baseRoll, baseMax, wordRanks, upgradeMax, upgradeable, upgradeCost, upgradeChance, upgradeRisk, upgrade, downgrade, effective, weaponDamage, weaponDamageFixed, weaponBasePreview, armorBasePreview, sinOptionTable, implicitFixed, optionSources, optionRange, optionTableRange, optionScore, autoEquipScore, skillPlusOf, procSkillLevel,
+    return { fillZh, stripRetired, clampOutOfRange, retiredStats: [...RETIRED_STATS], rarities: RARITIES, rollDrop, rollGear, basesAt, weaponBasesAt, startingWeapon, startingArmor, pctStat, reqLevel, canEquip, groupOf, fitsClass, groupsFor, salvageDust, salvageMatUnits, hasBase, hasNormal, baseRoll, baseMax, wordRanks, upgradeMax, upgradeable, upgradeCost, upgradeChance, upgradeRisk, upgrade, downgrade, effective, weaponDamage, weaponDamageFixed, weaponBasePreview, armorBasePreview, sinOptionTable, implicitFixed, implicitFor, lineSkillOk, sinIds: [...data.sins], optionSources, optionRange, optionTableRange, optionScore, autoEquipScore, skillPlusOf, procSkillLevel,
         enchantable, enchantCost, enchantCount, enchantOption };
 }

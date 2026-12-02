@@ -1,0 +1,119 @@
+{
+ "meta": {
+  "N": 600,
+  "TIERS": [
+   "gold",
+   "platinum",
+   "diamond",
+   "champion"
+  ],
+  "pairs": 2400,
+  "secs": 136.1,
+  "kw": 40.2,
+  "baseWin": 0.500625,
+  "tierMeta": {
+   "gold": {
+    "level": 25,
+    "hp": 456,
+    "weaponMid": 32,
+    "procLines": 0.24,
+    "gearDefIgnore": 0.008,
+    "gearResRed": 0.005,
+    "durP50": 22.7,
+    "slopePerAtk": 52.86
+   },
+   "platinum": {
+    "level": 35,
+    "hp": 854,
+    "weaponMid": 60,
+    "procLines": 0.28,
+    "gearDefIgnore": 0.01,
+    "gearResRed": 0.007,
+    "durP50": 16.8,
+    "slopePerAtk": 38.02
+   },
+   "diamond": {
+    "level": 45,
+    "hp": 1611,
+    "weaponMid": 112,
+    "procLines": 0.33,
+    "gearDefIgnore": 0.016,
+    "gearResRed": 0.012,
+    "durP50": 16.6,
+    "slopePerAtk": 33.89
+   },
+   "champion": {
+    "level": 50,
+    "hp": 2133,
+    "weaponMid": 146,
+    "procLines": 0.36,
+    "gearDefIgnore": 0.022,
+    "gearResRed": 0.016,
+    "durP50": 15.8,
+    "slopePerAtk": 36.03
+   }
+  }
+ },
+ "summary": [
+  {
+   "id": "ref_atk_0.05",
+   "eq": 4.98,
+   "se": 0.68,
+   "dWin": 2,
+   "byTier": {
+    "gold": 5,
+    "platinum": 5.5,
+    "diamond": 4.2,
+    "champion": 5.1
+   }
+  },
+  {
+   "id": "ref_atk_0.10",
+   "eq": 9.38,
+   "se": 0.88,
+   "dWin": 3.77,
+   "byTier": {
+    "gold": 9,
+    "platinum": 9.4,
+    "diamond": 10.1,
+    "champion": 9.3
+   }
+  },
+  {
+   "id": "ref_atk_0.20",
+   "eq": 20.32,
+   "se": 1.12,
+   "dWin": 8.17,
+   "byTier": {
+    "gold": 20.5,
+    "platinum": 20.2,
+    "diamond": 20.2,
+    "champion": 20.4
+   }
+  },
+  {
+   "id": "overheal_0.6",
+   "eq": 4.56,
+   "se": 0.67,
+   "dWin": 1.83,
+   "byTier": {
+    "gold": 3.3,
+    "platinum": 3.5,
+    "diamond": 6.4,
+    "champion": 5.8
+   }
+  },
+  {
+   "id": "overheal_1.0",
+   "eq": 5.65,
+   "se": 0.71,
+   "dWin": 2.27,
+   "byTier": {
+    "gold": 4.6,
+    "platinum": 3.7,
+    "diamond": 6.9,
+    "champion": 8.1
+   }
+  }
+ ]
+}

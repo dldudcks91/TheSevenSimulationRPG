@@ -429,12 +429,12 @@ TheSevenRPG 원작 크롭 아트는 폐기(배경 팔레트와 안 맞아 붕 �
 
 ## 아이콘 — 원본과 설치본 [2026-09-27 사용자 지시 · 못박음]
 
-**게임이 읽는 아이콘은 전부 256px WebP 다. PNG 를 게임에 넣지 않는다.**
+**게임이 읽는 아이콘은 높이 256px인 WebP다.**
 
 | 폴더 | 무엇 | 게임이 읽나 |
 |---|---|---|
 | `icons_source/` | **모든 원본** — 512 PNG 설치 원본 · 발주 시트(`source/`) · 여분(`unused/`) · 옛 판(`v1/` …) · 작업 파일(`mastery/` 의 스크립트 · 계획표) | **안 읽는다** |
-| `icons/` | **설치본만** — `icons_source/` 와 **같은 상대 경로 · 같은 이름**의 `.webp`(256×256 RGBA) | 읽는다 — 이 폴더엔 WebP 외의 파일이 없다 |
+| `icons/` | `icons_source/`와 상대 경로와 이름이 같은 WebP. 작전 카드는 384×256, 나머지 아이콘은 256×256 | 읽는다 |
 
 - **설치본은 손으로 만들지 않는다** — `python scripts/build_icons.py` 가 짓는다. 한 장마다 무손실 · 손실(q90)을 둘 다 인코딩해 **작은 쪽**을 쓴다(단색 실루엣은 무손실이 이긴다 — 오차 0 · 컬러 그림은 q90 이 1/4 크기에 오차가 눈에 안 띈다). 원본이 없어진 설치본은 지운다
 - **새 아이콘 · 교체** — 원본 PNG 를 `icons_source/<폴더>/<id>.png` 에 넣고 스크립트를 돌린다. `icons/` 에 PNG 를 떨어뜨려도 스크립트가 `icons_source/` 로 옮기고(같은 이름의 옛 원본을 대체) 짓는다
@@ -478,9 +478,9 @@ TheSevenRPG 원작 크롭 아트는 폐기(배경 팔레트와 안 맞아 붕 �
 - **레시피** — 원본(2752×1536) 오른쪽 아래 Gemini ✦ 표식 자리(x 2540~ · y 1330~)에 바로 왼쪽 240px 의 같은 띠를 부드러운 가장자리로 덮어 지운 뒤 폭 1600 으로 줄인다
 - 씬 4 · 5 의 바알은 낙인에 봉인된 인간의 몸이다 — 뿔 없는 깡마른 사람으로 그린다(prologue.md)
 
-## skins/ — 겉모양 비교의 질감 [신설 2026-10-26 · 임시]
+## skins/ — 겉모양 `D2 Min` 의 질감 [신설 2026-10-26 · 하나뿐인 겉모양 2026-12-02 · ADR-1507]
 
-`d2min_*.webp` 다섯 장 — 설정 탭 `Skin` 의 `D2 Min`(SCREEN_DESIGN §10-5 · ADR-0791)이 쓰는 부품. **컨셉 17번 그림에서 잘라 낸다** — 원본 `source/concept_17_minimal.png`(캐릭터 탭 캡처를 Codex 가 「어둡고 깔끔한 디아블로 2 · 최소화」로 다시 그린 페인트오버 · 지시문 `source/concept_17_minimal_prompt.txt`) · `python src/assets/art/skins/source/cut_d2min_parts.py`
+`d2min_*.webp` 다섯 장 — 겉모양 `D2 Min`(SCREEN_DESIGN §10-5 · ADR-0791 · ADR-1507)이 쓰는 부품. **컨셉 17번 그림에서 잘라 낸다** — 원본 `source/concept_17_minimal.png`(캐릭터 탭 캡처를 Codex 가 「어둡고 깔끔한 디아블로 2 · 최소화」로 다시 그린 페인트오버 · 지시문 `source/concept_17_minimal_prompt.txt`) · `python src/assets/art/skins/source/cut_d2min_parts.py`
 
 | 파일 | 원본 자리 | 쓰임 |
 |---|---|---|
@@ -490,15 +490,9 @@ TheSevenRPG 원작 크롭 아트는 폐기(배경 팔레트와 안 맞아 붕 �
 | `d2min_chrome` | 브랜드 자리의 빈 돌판 — 뒤집어 2×2 | 상단바 · 제목 띠 · 버튼 · 고른 탭의 결 |
 | `d2min_fill` | 영웅 띠 패널의 빈 자리 — 뒤집어 2×2 | 패널 · 탭 열 · 카드의 결 |
 
-자리는 원본의 픽셀 좌표다(스크립트 머리) — 원본을 바꾸면 다시 잰다. 비교 줄을 걷으면 이 폴더도 걷는다.
+자리는 원본의 픽셀 좌표다(스크립트 머리) — 원본을 바꾸면 다시 잰다.
 
-**`k<번호>_*.webp` — 스킨 키트(`200` Keep Timber 하나 · 다섯 장)** [2026-10-27 · ADR-0901 · 200 만 남김 ADR-0970] — `Skin` 줄의 번호 버튼이 내용물(메인 · 툴팁 · 창 · 플래시)에 갈아 끼우는 부품 · `d2min_*` 와 같은 다섯 장 · 같은 크기다.
-
-- **그리기** — `python src/assets/art/skins/source/run_skin_repaints.py [번호 …]` — Codex(ChatGPT 로그인)에 `concept_17_minimal.png` 를 Image 1 로 주고 배치 · 글자는 그대로 · 재질만 키트의 변주(`KITS` — 깔끔한 중세)로 다시 그리게 한다 · 결과 `source/repaint_<번호>_<id>.png`(1536×1024) · 지시문 `source/repaint_<번호>_<id>_prompt.txt`
-- **자르기** — `python src/assets/art/skins/source/cut_skin_repaints.py [번호 …]` — `cut_d2min_parts.py` 의 좌표 그대로(밀리면 가장자리 맞대기로 옮긴다) · 결은 그 자리 안 가장 민 곳 · 글자 면 밝기 상한 · `--css` 로 style.css 「스킨 키트」 절의 토큰 덩어리를 찍는다
-- ⚠ 다시 그린 원본은 한 장에 약 1.6MB 다 — 키트를 걷을 때 `source/repaint_*` 도 같이 지운다
-
-**`frame_worn_*.webp` — 낡은 네모(닳은 칠) 세 장** [2026-11-30 · ADR-1452 · **임시가 아니다** — 비교 줄을 걷어도 남는다] — 고른 표시 · 메인미션 길 안내 테두리 · 튜토리얼 말풍선 · 팻말의 선(style.css 「낡은 네모」 절 `--wf-sel` · `--wf-ring` · `--wf-thin`). 무손실 · 2배 해상도 9-slice · 변 조각은 이음매 없는 결.
+**`frame_worn_*.webp` — 낡은 네모(닳은 칠) 세 장** [2026-11-30 · ADR-1452] — 고른 표시 · 메인미션 길 안내 테두리 · 튜토리얼 말풍선 · 팻말의 선(style.css 「낡은 네모」 절 `--wf-sel` · `--wf-ring` · `--wf-thin`). 무손실 · 2배 해상도 9-slice · 변 조각은 이음매 없는 결.
 
 | 파일 | 쓰임 |
 |---|---|
@@ -524,11 +518,10 @@ TheSevenRPG 원작 크롭 아트는 폐기(배경 팔레트와 안 맞아 붕 �
 
 ## icons/tactics/ — 작전 카드 그림 [신설 2026-11-26]
 
-작전 카드 원본은 512px PNG이고 게임은 같은 카드 ID의 256px WebP를 읽는다. 그림 목록은 `mock.js:TACTIC_ICON_FILES`에서 관리한다 — 카드 26장 전부 그림이 있다.
+26장의 작전 카드는 편성·출정 칸에 맞춰 가로 3:2로 그린다. `icons_source/tactics/<card_id>.png`에 768×512 원화를 저장하고, 게임은 `icons/tactics/<card_id>.webp`에서 384×256 그림을 읽는다. 카드 목록은 `mock.js:TACTIC_ICON_FILES`에서 관리한다.
 
-**네모 장면 · 사람은 적게 크게** (2026-12-01 Codex · 사용자 「사람너무 많으니까 그림이 오히려 너무 안보여서」) — 원 · 테두리 없이 네모를 꽉 채운 장면이다. 아군은 파티 수대로 3명(빨간 망토 · 상아색 투구) · 적(파란 천)은 그 카드에 필요할 때만 1~2명 · 한 사람이 그림 높이의 절반 안팎. 머리 · 핵심 동작은 세로 20 ~ 80% 띠 안에 있다 — 화면은 칸 비율대로 가운데를 잘라 채운다(출정 창 96×64 는 위아래 1/6씩). 그림체 앵커는 옛 일기토 · 트로이 원형 원화의 안쪽 네모만 잘라 붙였다. [지금 vs 새 비교판](../../../output/2026-12-01_tactic_card_art/compare_1_formation.png) · [발주 문장](../../../output/2026-12-01_tactic_card_art/prompts.py)
+2026-12-02 원화는 11월 29일 일기토와 트로이 목마의 굵은 윤곽선, 제한된 색면, 각진 갑옷을 따른다. 투구를 크게, 팔다리를 짧게 잡은 약 3.5등신 병사가 주요 행동을 보여 준다. 정사각형 가방 칸에서도 그림의 가로세로 비율과 전체 구도를 보존한다. [카드 26장](../../../output/2026-12-02_tactic_card_art/cards.png) · [생성 프롬프트](../../../output/2026-12-02_tactic_card_art/prompts.json)
 
-옛 원형 배지 원본 18장(진형 16 = 병사 8~10명 · 일기토 · 트로이)은 `icons_source/tactics/source/circle_1129/` 에 남겼다 · 그 판의 원형 줄 · 배지 배경 마스크(`ring_masks` · `grade_masks`)와 `build_tactic_ring_masks.py` 는 지웠다(git 이력에만).
 
 ## icons/classes/ — 직업 아이콘 [신설 2026-09-27]
 

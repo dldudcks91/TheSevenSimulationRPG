@@ -242,7 +242,16 @@ export const MASTERY_LABELS = {
     skill_tag_value: { ko: '버프 · 디버프 수치', en: 'Buff and Debuff Strength', zh: '增益与减益强度', fmt: 'pct' },
     atk_pct_per_greed: { ko: '탐욕 비례 데미지', en: 'Damage per Greed', zh: '贪婪比例伤害', fmt: 'pct' },
     hp_pct_per_greed: { ko: '탐욕 비례 최대 HP', en: 'Max HP per Greed', zh: '贪婪比例最大生命', fmt: 'pct' },
-    cdr_per_greed: { ko: '탐욕 비례 쿨타임 감소', en: 'Cooldown Reduction per Greed', zh: '贪婪比例冷却缩减', fmt: 'pct' },
+    // 죄종 T3 새 축 (2026-12-01 · R627 · PLAN_sin_t3 §1 · ADR-1501) — 문장은 `sk.masteryEffect.<stat>` 이 든다 · 여기는 단위.
+    //   레벨로 크는 셋(`*_growth` · `dmg_max_weapon_pct`)은 화면이 그 레벨 값(정수)으로 바꿔 찍어 `n` 이다(`app.js:masteryShownValue`)
+    gear_pen_amp_pct: { ko: '장비 관통', en: 'Gear Penetration', zh: '装备穿透', fmt: 'pct' },
+    gear_greed_amp_pct: { ko: '장비 획득 옵션', en: 'Gear Find Options', zh: '装备获取属性', fmt: 'pct' },
+    gear_proc_amp_pct: { ko: '장비 발동 확률', en: 'Gear Proc Chance', zh: '装备触发几率', fmt: 'pct' },
+    hp_flat_growth: { ko: '최대 HP', en: 'Max HP', zh: '最大生命', fmt: 'n' },
+    dr_flat_growth: { ko: '피해 감소', en: 'Damage Reduction', zh: '伤害减免', fmt: 'n' },
+    dmg_max_weapon_pct: { ko: '최대 데미지', en: 'Maximum Damage', zh: '最大伤害', fmt: 'n' },
+    hp_regen_maxhp_pct: { ko: 'HP 재생', en: 'HP Regen', zh: '生命再生', fmt: 'pct' },
+    overheal_shield_pct: { ko: '넘친 회복 보호막', en: 'Overheal Shield', zh: '溢出治疗护盾', fmt: 'pct' },
     // 직업 T1-2 초 단위 칸 (2026-11-09 · R432 · skill_design §3-4) — 값은 초 · 문장은 `sk.masteryEffect.<stat>` 이 단위를 든다
     cool_minus_sec: { ko: '쿨타임 감소', en: 'Cooldown Reduction', zh: '冷却缩减', fmt: 'n' },
     period_minus_sec: { ko: '공격 속도', en: 'Attack Speed', zh: '攻击速度', fmt: 'n' },
@@ -262,28 +271,69 @@ export const MASTERY_LABELS = {
     extra_shot_chance: { ko: '한 발 더', en: 'Extra Shot', zh: '追加射击', fmt: 'pct' },
     basic_cd_tick: { ko: '평타 쿨 감소', en: 'Cooldown per Attack', zh: '普攻缩减冷却', fmt: 'n' },
     dodge_chance: { ko: '회피', en: 'Dodge', zh: '闪避', fmt: 'pct' },
-    // 죄종 마스터리 T4 (2026-11-14)
-    wrath_blood: { ko: '피의 대가', en: 'Blood Price', zh: '血之代价', fmt: 'pct' },
-    wrath_party_crit: { ko: '파티 치명', en: 'Party Crit', zh: '队伍暴击', fmt: 'pct' },
-    wrath_steady: { ko: '받는 스턴 · 경직 감소', en: 'Stun Resist', zh: '所受眩晕与僵直缩短', fmt: 'pct' },
-    envy_strip: { ko: '버프 지우기', en: 'Buff Removal', zh: '清除增益', fmt: 'pct' },
-    envy_party_pierce: { ko: '파티 방어력 관통', en: 'Party Defense Penetration', zh: '队伍防御穿透', fmt: 'pct' },
-    envy_return: { ko: '디버프 되돌리기', en: 'Debuff Return', zh: '减益反弹', fmt: 'pct' },
-    greed_mark: { ko: '표식 대상 데미지', en: 'Mark Damage', zh: '对印记目标伤害', fmt: 'pct' },
-    greed_reroll: { ko: '드롭 다시 굴리기', en: 'Drop Reroll', zh: '掉落重掷', fmt: 'pct' },
-    greed_barrier: { ko: '황금 보호막', en: 'Golden Ward', zh: '黄金护盾', fmt: 'pct' },
-    sloth_heavy: { ko: '무거운 한 방', en: 'Heavy Hit', zh: '沉重一击', fmt: 'pct' },
-    sloth_party_cdr: { ko: '파티 쿨타임 감소', en: 'Party Cooldown', zh: '队伍冷却缩减', fmt: 'pct' },
-    sloth_defer: { ko: '나눠 받기', en: 'Deferred Damage', zh: '分次承受', fmt: 'pct' },
-    glut_cull: { ko: '처형 문턱', en: 'Execute Threshold', zh: '处决阈值', fmt: 'pct' },
-    glut_party_dmg: { ko: '파티 데미지', en: 'Party Damage', zh: '队伍伤害', fmt: 'pct' },
-    glut_absorb: { ko: '원소 흡수', en: 'Elemental Absorb', zh: '元素吸收', fmt: 'pct' },
-    lust_crit_vuln: { ko: '받는 피해 증가', en: 'Damage Taken Up', zh: '所受伤害提高', fmt: 'pct' },
-    lust_share_heal: { ko: '회복 나누기', en: 'Heal Share', zh: '分享治疗', fmt: 'pct' },
-    lust_charm: { ko: '홀리기', en: 'Beguile', zh: '魅惑', fmt: 'pct' },
-    pride_nth: { ko: '확정 치명 간격', en: 'Sure Crit Interval', zh: '必定暴击间隔', fmt: 'n' },
-    pride_party_haste: { ko: '파티 속도', en: 'Party Speed', zh: '队伍速度', fmt: 'pct' },
-    pride_cap: { ko: '큰 한 방 감소', en: 'Big Hit Reduction', zh: '重创减免', fmt: 'pct' },
+    // 죄종 마스터리 T4 — 셋 중 하나 · 조건 없음 (2026-12-02 · R634 · PLAN_sin_t4 §8 D2) — 칸마다 제 축이라 이름 = 노드 이름(`mastery_node.csv:name_*`) · 문장은 `sk.masteryEffect.<stat>` 이 든다 · 여기는 단위
+    wrath_followup: { ko: '연타', en: 'Follow-Through', zh: '连击', fmt: 'pct' },
+    wrath_frenzy: { ko: '광분', en: 'Frenzy', zh: '狂乱', fmt: 'pct' },
+    wrath_firstblood: { ko: '첫 피', en: 'First Blood', zh: '第一滴血', fmt: 'pct' },
+    envy_snatch: { ko: '빼앗기', en: 'Snatch', zh: '夺取', fmt: 'pct' },
+    envy_covet: { ko: '훔친 갑옷', en: 'Covet', zh: '窃甲', fmt: 'pct' },
+    envy_hamstring: { ko: '발목 잡기', en: 'Hamstring', zh: '绊足', fmt: 'pct' },
+    greed_pickpocket: { ko: '소매치기', en: 'Pickpocket', zh: '扒窃', fmt: 'pct' },
+    greed_invest: { ko: '투자', en: 'Investment', zh: '投资', fmt: 'pct' },
+    greed_spoils: { ko: '전리품', en: 'Spoils', zh: '战利品', fmt: 'pct' },
+    sloth_deferpain: { ko: '미뤄 둔 고통', en: 'Deferred Pain', zh: '延后之痛', fmt: 'pct' },
+    sloth_slumber: { ko: '깊은 잠', en: 'Slumber', zh: '沉睡', fmt: 'pct' },
+    sloth_deferdeath: { ko: '미뤄 둔 죽음', en: 'Deferred Death', zh: '延后之死', fmt: 'pct' },
+    glut_hunger: { ko: '허기', en: 'Hunger', zh: '饥饿', fmt: 'pct' },
+    glut_chew: { ko: '씹을수록', en: 'Chew', zh: '咀嚼', fmt: 'pct' },
+    glut_digest: { ko: '소화', en: 'Digest', zh: '消化', fmt: 'pct' },
+    lust_brand: { ko: '낙인', en: 'Brand', zh: '烙印', fmt: 'pct' },
+    lust_charm_side: { ko: '매혹', en: 'Charm', zh: '魅惑', fmt: 'pct' },
+    lust_intoxicate: { ko: '도취', en: 'Intoxicate', zh: '陶醉', fmt: 'pct' },
+    pride_laststand: { ko: '홀로 서기', en: 'Last One Standing', zh: '独自屹立', fmt: 'pct' },
+    pride_command: { ko: '호령', en: 'Command', zh: '号令', fmt: 'pct' },
+    pride_lookdown: { ko: '내려다보기', en: 'Look Down', zh: '俯视', fmt: 'pct' },
+};
+
+/**
+ * 제 그림이 아직 없는 마스터리 칸 → 그림을 빌리는 칸의 노드 ID [2026-12-02 · 죄종 T3 개편 R627 · SCREEN_DESIGN §7 · ADR-1501].
+ *   새 칸은 **같은 죄종의 걷은 칸 그림**(`icons/mastery/sin/<옛 노드 ID>`)을 쓴다 — 죄종마다 걷은 수 = 새 수 · 새 그림은 그리지 않았다.
+ *   그림이 서면(`icons_source/mastery/sin/<새 노드 ID>.png` → `build_icons.py`) 그 줄을 지운다
+ */
+export const MASTERY_ICON_STAND_IN = {
+    sin_wrath_t3_cdr: 'sin_wrath_t3_dmgmax',
+    sin_envy_t3_penamp: 'sin_envy_t3_crit',
+    sin_envy_t3_evade: 'sin_envy_t3_cdr',
+    sin_greed_t3_gearamp: 'sin_greed_t3_cdr',
+    sin_sloth_t3_hpgrow: 'sin_sloth_t3_regen',
+    sin_sloth_t3_procamp: 'sin_sloth_t3_dr',
+    sin_gluttony_t3_resmax: 'sin_gluttony_t3_atk',
+    sin_lust_t3_dmgmax: 'sin_lust_t3_crit',
+    sin_lust_t3_overheal: 'sin_lust_t3_resall',
+    sin_pride_t3_hp: 'sin_pride_t3_fhr',
+    sin_pride_t3_resall: 'sin_pride_t3_dr',
+    // 죄종 T4 21칸 (2026-12-02 · R634 · ADR-1510) — 같은 죄종의 걷은 T4 칸 그림 · 결이 가까운 것끼리
+    sin_wrath_t4_followup: 'sin_wrath_t4_steady',
+    sin_wrath_t4_frenzy: 'sin_wrath_t4_rally',
+    sin_wrath_t4_firstblood: 'sin_wrath_t4_blood',
+    sin_envy_t4_snatch: 'sin_envy_t4_strip',
+    sin_envy_t4_covet: 'sin_envy_t4_misery',
+    sin_envy_t4_hamstring: 'sin_envy_t4_grudge',
+    sin_greed_t4_pickpocket: 'sin_greed_t4_search',
+    sin_greed_t4_invest: 'sin_greed_t4_ward',
+    sin_greed_t4_spoils: 'sin_greed_t4_bounty',
+    sin_sloth_t4_deferpain: 'sin_sloth_t4_defer',
+    sin_sloth_t4_slumber: 'sin_sloth_t4_idle',
+    sin_sloth_t4_deferdeath: 'sin_sloth_t4_heavy',
+    sin_gluttony_t4_hunger: 'sin_gluttony_t4_feast',
+    sin_gluttony_t4_chew: 'sin_gluttony_t4_consume',
+    sin_gluttony_t4_digest: 'sin_gluttony_t4_stomach',
+    sin_lust_t4_brand: 'sin_lust_t4_exposed',
+    sin_lust_t4_charm: 'sin_lust_t4_beguile',
+    sin_lust_t4_intoxicate: 'sin_lust_t4_embrace',
+    sin_pride_t4_laststand: 'sin_pride_t4_unbowed',
+    sin_pride_t4_command: 'sin_pride_t4_charge',
+    sin_pride_t4_lookdown: 'sin_pride_t4_contempt',
 };
 
 /** 전투가 아직 안 읽는 옵션인가 — 툴팁의 「(미적용)」 표지 (SCREEN_DESIGN §6 · ADR-0213). 판정은 사전의 고정 표지다 — 렌더러가 계산하지 않는다 */
@@ -565,7 +615,7 @@ export const SKILL_ICON_FILES = [
     'kni_lastbastion', 'kni_unbreakablewill', 'kni_divinejudgment', 'kni_unyieldingoath', 'kni_holywar', 'kni_vow',
     'kni_retribution', 'kni_condemnation', 'kni_showdown',
     'kni_cleansing', 'kni_offenseaura', 'kni_elemconvert', 'kni_fallingstrike',
-    'arc_trueaim', 'arc_singlestrike', 'arc_reload', 'arc_quickdraw', 'arc_fulldraw', 'arc_chaindraw',
+    'arc_trueaim', 'arc_singlestrike', 'arc_reload', 'arc_quickdraw', 'arc_overdraw', 'arc_fulldraw', 'arc_chaindraw',
     'arc_huntersmark', 'arc_supportingfire', 'arc_trap',
     'mag_meteor', 'mag_firewall', 'mag_hydra', 'mag_frozenorb', 'mag_blizzard', 'mag_frostburst',
     'mag_thunderstrike', 'mag_nova', 'mag_staticfield',
@@ -583,7 +633,7 @@ export const SKILL_ICON_FILES = [
 /** 죄종 아이콘 — 스킬 아이콘 규격의 회색 실루엣 7장. 화면은 마스크로 쓰고 판 색으로 칠한다 (SCREEN_DESIGN §7 · ADR-0368) */
 export const SIN_ICON_DIR = './assets/art/icons/sins/';
 export const sinIcon = sin => SINS[sin] ? SIN_ICON_DIR + sin + ICON_EXT : null;
-/** 작전 카드 그림 — 네모 장면(원 · 테두리 없음 · 2026-12-01 Codex) · 파일 이름 = `tactic_card.csv:card_id` (SCREEN_DESIGN §15 · ADR-1395). */
+/** 가로 3:2 작전 카드 원화. 파일 이름은 `tactic_card.csv:card_id`와 같다 (SCREEN_DESIGN §15). */
 export const TACTIC_ICON_DIR = './assets/art/icons/tactics/';
 export const TACTIC_ICON_FILES = [
     'duel', 'trojan',

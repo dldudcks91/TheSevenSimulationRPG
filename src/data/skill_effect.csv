@@ -35,7 +35,7 @@ mag_frostnova,1,hit,-,1,0.7,0,0,0,cold,freeze,mult_pct,int,0,duration_sec,cha,0,
 mag_lightning,1,hit,-,1,2.5,0,0.1,2,lightning,-,mult_pct,int,0,proc_mult_pct,luck,0,-,-,0,mult_pct,0.25,-,-,-
 mag_chain,1,hit,-,1,1.3,0.3,0.1,2,lightning,-,mult_pct,int,0,-,-,0,proc_mult_pct,luck,0,decay_pct,-0.03,-,-,-
 mag_ignite,1,apply,-,0,0,0,0,0,-,mag_ignite,duration_sec,vit,0,-,-,0,-,-,0,-,-,창 동안 화염 스킬 타격 → 화상(받는 회복 감소) · 레벨은 둘째 줄(화상 걸린 적 데미지) · 2026-11-13 R471 · advance_tree_draft §2,-,-
-mag_ignite,2,apply,-,0,0,0,0,0,-,mag_ignite_amp,-,-,0,-,-,0,-,-,0,effect_value,0.01,화상 걸린 적에게 주는 데미지 — 사용자 「10%에서부터 +1%씩」 · 2026-11-13 R471 · advance_tree_draft §2,-,-
+mag_ignite,2,apply,-,0,0,0,0,0,-,mag_ignite_amp,duration_sec,vit,0,-,-,0,-,-,0,effect_value,0.01,화상 걸린 적에게 주는 데미지 — 사용자 「10%에서부터 +1%씩」 · 2026-11-13 R471 · advance_tree_draft §2,-,-
 mag_deepfreeze,1,apply,-,0,0,0,0,0,-,mag_deepfreeze,duration_sec,vit,0,-,-,0,-,-,0,-,-,① 긴 결빙(imbue),-,-
 mag_deepfreeze,2,apply,-,0,0,0,0,0,-,mag_deepfreeze_shatter,duration_sec,vit,0,-,-,0,-,-,0,hit_duration_sec,0.1,② 얼어 있던 적에게 스턴(shatter) · 레벨 = 스턴 시간(2026-10-29 R385),-,-
 mag_surge,1,apply,-,0,0,0,0,0,-,mag_surge,effect_value,luck,0,duration_sec,vit,0,-,-,0,effect_value,0.02,-,-,-
@@ -67,7 +67,7 @@ war_thorswrath,1,hit,-,1,4.2,0.7,0,0,-,war_thorswrath,mult_pct,str,0,-,-,0,-,-,0
 war_shockwave,1,hit,-,1,1.5,0,0,0,-,-,mult_pct,str,0,-,-,0,-,-,0,mult_pct,0.15,-,-,-
 war_shockwave,2,apply,enemy_all,0,0,0,0,0,-,war_shockwave_break,-,-,0,-,-,0,-,-,0,-,-,진형 붕괴 — 맞은 편 전열 ↔ 후열(2026-11-02 R424 · 노드 넷은 다시 맞춘 뒤),-,-
 war_divinedescent,1,apply,-,0,0,0,0,0,-,war_divinedescent,effect_value,vit,0,duration_sec,vit,0,-,-,0,effect_value,0.05,⚠값 임시 2026-11-12 R425,-,-
-war_divinedescent,2,apply,-,0,0,0,0,0,-,war_divinedescent_regen,-,-,0,-,-,0,-,-,0,-,-,둘째 창 — 재생(첫 줄과 같은 시간 · 레벨은 첫 줄 최대 HP 만 · 2026-11-12 R425),-,-
+war_divinedescent,2,apply,-,0,0,0,0,0,-,war_divinedescent_regen,duration_sec,vit,0,-,-,0,-,-,0,-,-,둘째 창 — 재생(첫 줄과 같은 시간 · 레벨은 첫 줄 최대 HP 만 · 2026-11-12 R425),-,-
 war_command,1,apply,-,0,0,0,0,0,-,war_command,effect_value,ldr,0,duration_sec,vit,0,-,-,0,effect_value,0.02,아군 데미지 · 크기 = 증가량(지속은 안 오른다 — advance_tree_draft §1) · ⚠값 제안 2026-11-13 R471 · advance_tree_draft,-,-
 war_intimidate,1,apply,-,0,0,0,0,0,-,war_intimidate,effect_value,cha,0,duration_sec,vit,0,-,-,0,effect_value,0.02,적 데미지 감소 · 크기 = 감소량 · ⚠값 제안 2026-11-13 R471 · advance_tree_draft,-,-
 kni_lastbastion,1,apply,-,0,0,0,0,0,-,kni_lastbastion,effect_value,vit,0,duration_sec,vit,0,-,-,0,-,-,가져오는 몫(사용자 「50%」) · ⚠값 제안 2026-11-13 R471 · advance_tree_draft,-,-

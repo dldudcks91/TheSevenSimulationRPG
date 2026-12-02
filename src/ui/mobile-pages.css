@@ -153,13 +153,15 @@
 :root[data-mobile] .lib-panel > .lib-sec { flex: 1 1 0; min-height: 0; }
 :root[data-mobile] .lib-sec > .box-body { flex: 1 1 0; min-height: 0; overflow: auto; }
 /* Library bottom row (ADR-1326): folder tabs + one panel replace the deck — tabs sit on the panel like the forge's ·
-   phones keep the old cell density (owned 15 a row · craft name cell + 6) · the salvage tab's box row wraps under its cells. */
+   phones keep the old cell density for the owned and crafting tabs. */
 :root[data-mobile] .lib-books > .lib-tabs { margin: 0; }
 :root[data-mobile] .bk-grid.bk-own-grid { grid-template-columns: repeat(15, minmax(0, 1fr)); }
 :root[data-mobile] .bk-tier { grid-template-columns: minmax(0, 1fr) minmax(0, 6fr); }
 :root[data-mobile] .bk-tier > .bk-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-:root[data-mobile] .lib-sec > .bk-cube { flex-wrap: wrap; }
-:root[data-mobile] .bk-cube-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+:root[data-mobile] .bk-buy.bk-cube { flex-wrap: wrap; gap: 6px; }
+:root[data-mobile] .bk-cube-list { flex-basis: 100%; }
+:root[data-mobile] .bk-cube-foot { width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+:root[data-mobile] .bk-grid.bk-own-grid.picking { grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); }
 :root[data-mobile] .fg-up { min-height: 0; }
 :root[data-mobile] .fg-up-work { padding: 8px; }
 :root[data-mobile] .td-sale-total { position: sticky; bottom: 0; background: var(--bg-secondary); padding: 8px 0; }
@@ -429,12 +431,10 @@
 :root[data-mobile-landscape] .arena > .b-belt:not(.e-belt) { left: auto; right: 3px; top: 3px; bottom: auto; flex-direction: column; gap: 2px; }
 :root[data-mobile-landscape] .arena > .b-belt.e-belt { left: 3px; right: auto; top: auto; bottom: 3px; flex-direction: column; gap: 2px; }
 :root[data-mobile-landscape] .arena > .bt-max-btn { width: 36px; height: 36px; right: 2px; bottom: 2px; }
-:root[data-mobile-landscape] .arena .buff-row {
-    top: 22px; left: 3px; right: auto; width: 24px; height: auto; max-height: calc(100% - 26px);
-    flex-direction: column; margin: 0; gap: 2px; overflow-y: auto; scrollbar-width: none; z-index: 4;
+:root[data-mobile] .arena .buff-row {
+    position: relative; inset: auto; margin: 2px 0 0; min-height: 18px; max-height: 38px; gap: 2px;
 }
-:root[data-mobile-landscape] .arena .buff-chip { width: 18px; height: 18px; }
-:root[data-mobile] .arena .buff-row:empty { display: none; }
+:root[data-mobile] .arena .buff-chip { width: 18px; height: 18px; }
 :root[data-mobile-landscape] .battle-body.split { display: flex; }
 :root[data-mobile-landscape] .battle-side:not([hidden]) {
     position: absolute; inset: 0 0 0 auto; width: min(70%, 460px); height: 100%; max-height: 100%; z-index: 5;

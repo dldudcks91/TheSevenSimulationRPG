@@ -1,0 +1,1281 @@
+seed,i,j,side,ranks,oppcomp,firstDown,backDownWhileFront,backDmgFrontAlive,backDmgTotal,backDmgLeaderAlone,sideDmgFrontAlive,downs
+131,0,0,A,011,knight+archer+priest,,0,0,0,0,3741,
+131,0,0,O,011,knight+archer+priest,back,1,4792,4792,4792,16045,B3.9 B20.8 F41.2
+131,0,1,A,011,knight+mage+priest,back,1,16089,96806,16089,28461,B48.4 F60.8
+131,0,1,O,011,knight+archer+priest,,0,8521,8521,8521,24767,
+131,0,2,A,011,warrior+archer+priest,,0,2718,2718,2718,13620,
+131,0,2,O,011,knight+archer+priest,back,1,8088,8088,8088,19524,B21.2 B51.7 F54
+131,0,3,A,011,knight+archer+archer,,0,2693,2693,2693,7395,
+131,0,3,O,011,knight+archer+priest,back,1,2031,5964,2031,9668,B2.8 F32 B36.7
+131,0,4,A,011,knight+mage+mage,,0,3638,3638,3638,8087,
+131,0,4,O,011,knight+archer+priest,back,1,2019,4987,2019,11556,B2.8 F32.1 B32.7
+131,0,5,A,011,knight+warrior+warrior,,0,2269,2269,2269,7911,
+131,0,5,O,000,knight+archer+priest,front,0,0,0,0,13204,F29 F34 F43.9
+131,0,6,A,011,warrior+mage+archer,,0,3772,3772,3772,6562,
+131,0,6,O,011,knight+archer+priest,back,1,3431,7858,3431,8301,B2.8 F11 B15.8
+131,0,7,A,011,knight+priest+priest,,0,0,0,0,1826,
+131,0,7,O,011,knight+archer+priest,back,1,4814,4814,4814,13430,B2.8 B16 F29.5
+131,1,0,A,011,knight+archer+priest,,0,0,0,0,662,
+131,1,0,O,011,knight+mage+priest,back,1,4885,5093,4885,9345,B7.5 F7.7 B7.7
+131,1,1,A,011,knight+mage+priest,back,1,9354,9516,9354,21435,B7.7 F59 B59
+131,1,1,O,011,knight+mage+priest,,0,6583,6583,6583,24918,
+131,1,2,A,011,warrior+archer+priest,,0,1862,1862,1862,8813,
+131,1,2,O,011,knight+mage+priest,front,0,8875,15132,8875,20071,F16.9 B21.7 B21.7
+131,1,3,A,011,knight+archer+archer,,0,222,222,222,3566,
+131,1,3,O,011,knight+mage+priest,front,0,1534,5797,1534,4460,F5.7 B7.5 B7.7
+131,1,4,A,011,knight+mage+mage,,0,1278,1278,1278,4625,
+131,1,4,O,011,knight+mage+priest,back,1,6109,6109,6109,9590,B5.1 B6.7 F7.8
+131,1,5,A,011,knight+warrior+warrior,,0,0,0,0,1342,
+131,1,5,O,000,knight+mage+priest,front,0,0,0,0,12997,F5.1 F7.7 F13.4
+131,1,6,A,011,warrior+mage+archer,,0,1186,1186,1186,2770,
+131,1,6,O,011,knight+mage+priest,front,0,2031,6833,2031,7257,F5.1 B7.5 B7.5
+131,1,7,A,011,knight+priest+priest,,0,561,561,561,1617,
+131,1,7,O,011,knight+mage+priest,both,0,8332,13066,8332,18264,F21.3 B21.3 B33
+131,2,0,A,011,knight+archer+priest,front,0,0,16582,0,4636,F12.7 B48.9 B61.1
+131,2,0,O,011,warrior+archer+priest,,0,0,0,0,9646,
+131,2,1,A,011,knight+mage+priest,back,1,11296,80757,11296,25205,B40 F62.8
+131,2,1,O,011,warrior+archer+priest,,0,0,0,0,74189,
+131,2,2,A,011,warrior+archer+priest,front,0,570,16107,570,5624,F8 B36.6 B40.8
+131,2,2,O,011,warrior+archer+priest,,0,0,0,0,5591,
+131,2,3,A,011,knight+archer+archer,front,0,2053,6489,2053,6670,F10.3 B12.4 B13.5
+131,2,3,O,011,warrior+archer+priest,,0,0,0,0,3136,
+131,2,4,A,011,knight+mage+mage,both,0,7630,8715,7630,11763,F13.5 B13.5 B16.5
+131,2,4,O,011,warrior+archer+priest,,0,0,0,0,4018,
+131,2,5,A,011,knight+warrior+warrior,,0,1973,1973,1973,11094,
+131,2,5,O,000,warrior+archer+priest,front,0,0,0,0,12485,F7.6 F44.2 F46.8
+131,2,6,A,011,warrior+mage+archer,front,0,3298,8595,3298,7625,F10.9 B11 B11
+131,2,6,O,011,warrior+archer+priest,,0,0,0,0,4550,
+131,2,7,A,011,knight+priest+priest,,0,415,415,415,8037,
+131,2,7,O,011,warrior+archer+priest,front,0,0,14636,0,16981,F76.2 B112.4 B142
+131,3,0,A,011,knight+archer+priest,front,0,0,7216,0,5005,F16 F16 B32.2 B33.2
+131,3,0,O,011,knight+archer+archer,,0,1917,1917,1917,11958,
+131,3,1,A,011,knight+mage+priest,back,1,6453,6453,6453,11386,B5.7 B29.8 F35.6
+131,3,1,O,011,knight+archer+archer,,0,11619,11619,11619,20929,
+131,3,2,A,011,warrior+archer+priest,front,0,0,7915,0,5185,F5.4 B18.4 B21
+131,3,2,O,011,knight+archer+archer,,0,328,328,328,7301,
+131,3,3,A,011,knight+archer+archer,,0,338,338,338,3295,
+131,3,3,O,011,knight+archer+archer,front,0,304,6947,304,3676,F5.7 B8.5 B13
+131,3,4,A,011,knight+mage+mage,,0,5782,5782,5782,8906,
+131,3,4,O,011,knight+archer+archer,back,1,3486,7995,3486,8947,B7 F13.3 B19.3
+131,3,5,A,011,knight+warrior+warrior,front,0,1307,7407,1307,5193,F10.2 B13.6 B26.8
+131,3,5,O,000,knight+archer+archer,front,0,0,0,0,7920,F5.7
+131,3,6,A,011,warrior+mage+archer,back,1,3721,5933,3721,6705,B5 F6 B10
+131,3,6,O,011,knight+archer+archer,front,0,304,1204,304,6673,F5.7
+131,3,7,A,011,knight+priest+priest,,0,684,684,684,1188,
+131,3,7,O,011,knight+archer+archer,front,0,318,12517,318,3366,F5.7 B22.6 B40.2
+131,4,0,A,011,knight+archer+priest,front,0,0,0,0,4499,F9.8
+131,4,0,O,011,knight+mage+mage,back,1,4906,4906,4906,11097,B7.8 B7.8 F11.4
+131,4,1,A,011,knight+mage+priest,back,1,6007,6007,6007,11567,B7.8 B10.8 F19.8
+131,4,1,O,011,knight+mage+mage,,0,1614,1614,1614,12121,
+131,4,2,A,011,warrior+archer+priest,front,0,1799,7290,1799,8253,F8.6 B11.2 B19
+131,4,2,O,011,knight+mage+mage,,0,4527,4527,4527,18061,
+131,4,3,A,011,knight+archer+archer,,0,747,747,747,2151,
+131,4,3,O,011,knight+mage+mage,front,0,1079,7390,1079,5084,F3.9 B5.7 B7.8
+131,4,4,A,011,knight+mage+mage,front,0,4033,7176,4033,9256,F6.8
+131,4,4,O,011,knight+mage+mage,front,0,1995,9347,1995,8150,F9.7 B10.4 B14.4
+131,4,5,A,011,knight+warrior+warrior,,0,0,0,0,3515,
+131,4,5,O,000,knight+mage+mage,front,0,0,0,0,10374,F5.7 F11.1 F11.1
+131,4,6,A,011,warrior+mage+archer,,0,3475,3475,3475,7268,
+131,4,6,O,011,knight+mage+mage,front,0,1019,6029,1019,4668,F5.7 B8.2 B8.3
+131,4,7,A,011,knight+priest+priest,front,0,1242,1595,1242,8704,F34.6
+131,4,7,O,011,knight+mage+mage,front,0,7139,11357,7139,19486,F34.6 B34.9 B36.7
+131,5,0,A,000,knight+archer+priest,front,0,0,0,0,13572,F29.7 F34.4 F39.3
+131,5,0,O,011,knight+warrior+warrior,back,1,7529,7529,7529,18021,B32.8
+131,5,1,A,000,knight+mage+priest,front,0,0,0,0,13081,F25.8 F28 F29.9
+131,5,1,O,011,knight+warrior+warrior,,0,7920,7920,7920,20310,
+131,5,2,A,000,warrior+archer+priest,,0,0,0,0,10242,
+131,5,2,O,011,knight+warrior+warrior,front,0,4114,17009,4114,13322,F26.1 B35.4 B39.4
+131,5,3,A,000,knight+archer+archer,front,0,0,0,0,13749,F6.2 F16.7 F23.1
+131,5,3,O,011,knight+warrior+warrior,back,1,4330,4330,4330,8476,B8.9
+131,5,4,A,000,knight+mage+mage,front,0,0,0,0,11547,F5.4 F14 F14
+131,5,4,O,011,knight+warrior+warrior,,0,1289,1289,1289,3847,
+131,5,5,A,000,knight+warrior+warrior,,0,0,0,0,8438,
+131,5,5,O,000,knight+warrior+warrior,front,0,0,0,0,14161,F27.9 F34.9 F35.7
+131,5,6,A,000,warrior+mage+archer,front,0,0,0,0,16014,F3.4 F5 F5
+131,5,6,O,011,knight+warrior+warrior,,0,0,0,0,1293,
+131,5,7,A,000,knight+priest+priest,,0,0,0,0,10214,
+131,5,7,O,011,knight+warrior+warrior,back,1,7580,7580,7580,19248,B35 B55.2 F69.2
+131,6,0,A,011,knight+archer+priest,,0,0,0,0,3466,
+131,6,0,O,011,warrior+mage+archer,back,1,4822,5424,4822,10014,B8.7 F10 B10.7
+131,6,1,A,011,knight+mage+priest,,0,4066,4066,4066,6111,
+131,6,1,O,011,warrior+mage+archer,front,0,14995,18947,14995,35859,F13.7 B14.7 B14.7
+131,6,2,A,011,warrior+archer+priest,,0,1329,1329,1329,4333,
+131,6,2,O,011,warrior+mage+archer,back,1,10333,16889,10333,22434,B10.4 F12 B12
+131,6,3,A,011,knight+archer+archer,front,0,183,2380,183,5143,F6.1
+131,6,3,O,011,warrior+mage+archer,back,1,6052,6052,6052,9827,B6.4 B7.4 F10.4
+131,6,4,A,011,knight+mage+mage,,0,2180,2180,2180,4007,
+131,6,4,O,011,warrior+mage+archer,back,1,4926,4926,4926,9281,B6.4 B7.4 F8
+131,6,5,A,011,knight+warrior+warrior,,0,1948,1948,1948,4659,
+131,6,5,O,000,warrior+mage+archer,front,0,0,0,0,12455,F8 F9.4 F11.2
+131,6,6,A,011,warrior+mage+archer,back,1,4655,8344,4655,7795,B1 F6 B9
+131,6,6,O,011,warrior+mage+archer,,0,0,0,0,1213,
+131,6,7,A,011,knight+priest+priest,,0,760,760,760,2727,
+131,6,7,O,011,warrior+mage+archer,front,0,7885,13689,7885,15463,F16.8 B18.7 B21.3
+131,7,0,A,011,knight+archer+priest,front,0,0,11178,0,13156,F29.6 F29.6 B50.3 B50.3 B60.4
+131,7,0,O,011,knight+priest+priest,,0,2086,2086,2086,6215,
+131,7,1,A,011,knight+mage+priest,back,1,57081,57081,57081,164864,B46.5
+131,7,1,O,011,knight+priest+priest,front,0,38354,65766,38354,147062,F509.3
+131,7,2,A,011,warrior+archer+priest,front,0,2430,11494,2430,14559,F28.6 B35.6 B45.4
+131,7,2,O,011,knight+priest+priest,,0,2170,2170,2170,7452,
+131,7,3,A,011,knight+archer+archer,front,0,450,6816,450,5012,F6.1 B8.1 B13.8
+131,7,3,O,011,knight+priest+priest,,0,429,429,429,2280,
+131,7,4,A,011,knight+mage+mage,back,1,8293,8293,8293,23275,B5.3 B5.3 B29.7 F38.5
+131,7,4,O,011,knight+priest+priest,front,0,1664,7003,1664,6173,F15 B32.9
+131,7,5,A,011,knight+warrior+warrior,back,1,6073,6073,6073,17582,B55.3
+131,7,5,O,000,knight+priest+priest,front,0,0,0,0,13120,F54.7 F56.6 F60.1
+131,7,6,A,011,warrior+mage+archer,back,1,7738,10330,7738,16136,B3 F7 B9
+131,7,6,O,011,knight+priest+priest,,0,429,429,429,2926,
+131,7,7,A,011,knight+priest+priest,front,0,0,12518,0,53768,F385.1 B402 B435.8
+131,7,7,O,011,knight+priest+priest,,0,28992,28992,28992,76274,
+132,0,0,A,011,knight+archer+priest,,0,0,0,0,3155,
+132,0,0,O,011,knight+archer+priest,front,0,974,12312,974,6104,F8.7 B21.3 B26.5
+132,0,1,A,011,knight+mage+priest,back,1,9672,9672,9672,15184,B15.6
+132,0,1,O,011,knight+archer+priest,front,0,1551,7489,1551,8322,F13.5 B20.4 B23.9
+132,0,2,A,011,warrior+archer+priest,front,0,607,9880,607,5781,F8.1 B18.1 B22.2
+132,0,2,O,011,knight+archer+priest,,0,2112,2112,2112,9254,
+132,0,3,A,011,knight+archer+archer,,0,470,470,470,3678,
+132,0,3,O,011,knight+archer+priest,front,0,0,4295,0,4976,F11 B13.5 B15.2
+132,0,4,A,011,knight+mage+mage,front,0,2667,15122,2667,7283,F7 B10.8 B16
+132,0,4,O,011,knight+archer+priest,,0,1602,1602,1602,6545,
+132,0,5,A,011,knight+warrior+warrior,front,0,0,7320,0,6561,F10.9 B22.4
+132,0,5,O,000,knight+archer+priest,front,0,0,0,0,11130,F23.7 F23.7 F37.3
+132,0,6,A,011,warrior+mage+archer,front,0,0,4702,0,11369,F17.3 B23.1
+132,0,6,O,011,knight+archer+priest,front,0,1741,5097,1741,8295,F18.7 B28 B28
+132,0,7,A,011,knight+priest+priest,,0,0,0,0,5669,
+132,0,7,O,011,knight+archer+priest,front,0,11926,18882,11926,33732,F67.1 B73.3 B81.5
+132,1,0,A,011,knight+archer+priest,,0,0,0,0,1409,
+132,1,0,O,011,knight+mage+priest,front,0,216,7328,216,2743,F3.6 B7.2 B7.5
+132,1,1,A,011,knight+mage+priest,,0,2060,2060,2060,3634,
+132,1,1,O,011,knight+mage+priest,front,0,240,6699,240,3898,F3.6 B6.1 B8.3
+132,1,2,A,011,warrior+archer+priest,front,0,0,11198,0,3823,F7.2 B19.1 B36.4
+132,1,2,O,011,knight+mage+priest,front,0,627,8119,627,4469,F6.4
+132,1,3,A,011,knight+archer+archer,front,0,120,3025,120,3705,F7.8
+132,1,3,O,011,knight+mage+priest,front,0,642,7785,642,6065,F9.4 B19.8 B28.8
+132,1,4,A,011,knight+mage+mage,front,0,2954,13769,2954,7112,F8.9 B24.9 B26.5
+132,1,4,O,011,knight+mage+priest,front,0,396,25025,396,8110,F7.7
+132,1,5,A,011,knight+warrior+warrior,front,0,0,6756,0,2820,F2.4 B4.3 B10.2
+132,1,5,O,000,knight+mage+priest,,0,0,0,0,322,
+132,1,6,A,011,warrior+mage+archer,front,0,0,9939,0,5434,F3.5 B9.3 B15.1
+132,1,6,O,011,knight+mage+priest,,0,209,209,209,4063,
+132,1,7,A,011,knight+priest+priest,back,1,1984,1984,1984,3233,B6.1
+132,1,7,O,011,knight+mage+priest,front,0,536,16067,536,6047,F5.8 B29.6 B39.6
+132,2,0,A,011,knight+archer+priest,,0,0,0,0,2321,
+132,2,0,O,011,warrior+archer+priest,front,0,205,8901,205,5668,F8.2 B16.2 B18.2
+132,2,1,A,011,knight+mage+priest,,0,4037,4037,4037,6169,
+132,2,1,O,011,warrior+archer+priest,front,0,754,8611,754,4957,F8.2 B13.9 B18.8
+132,2,2,A,011,warrior+archer+priest,,0,0,0,0,898,
+132,2,2,O,011,warrior+archer+priest,front,0,0,7012,0,3518,F7.9 B8.4 B11.9
+132,2,3,A,011,knight+archer+archer,,0,1860,1860,1860,4079,
+132,2,3,O,011,warrior+archer+priest,back,1,2458,5390,2458,9331,B11.9 F17.2 B20.8
+132,2,4,A,011,knight+mage+mage,,0,1378,1378,1378,2217,
+132,2,4,O,011,warrior+archer+priest,front,0,222,8831,222,5141,F7.9 B8.5 B18.2
+132,2,5,A,011,knight+warrior+warrior,front,0,0,402,0,4877,F15.6
+132,2,5,O,000,warrior+archer+priest,front,0,0,0,0,12088,F11.1 F11.9 F20.8
+132,2,6,A,011,warrior+mage+archer,front,0,0,6494,0,4801,F11.9 B18.7
+132,2,6,O,011,warrior+archer+priest,front,0,2821,4667,2821,9535,F20.8 B23.1 B36.1
+132,2,7,A,011,knight+priest+priest,,0,0,0,0,4261,
+132,2,7,O,011,warrior+archer+priest,both,0,7435,10738,7435,21647,F36.6 B36.6 B41
+132,3,0,A,011,knight+archer+priest,front,0,0,1028,0,2932,F10.6
+132,3,0,O,011,knight+archer+archer,front,0,860,11305,860,5445,F4.4 B15.6 B17.7
+132,3,1,A,011,knight+mage+priest,back,1,5796,5796,5796,8027,B6.2
+132,3,1,O,011,knight+archer+archer,front,0,606,5599,606,5201,F6.6 B9.6 B15.6
+132,3,2,A,011,warrior+archer+priest,,0,1942,1942,1942,6348,
+132,3,2,O,011,knight+archer+archer,front,0,1374,8249,1374,10405,F7.4 B10.8 B13.8
+132,3,3,A,011,knight+archer+archer,,0,758,758,758,4753,
+132,3,3,O,011,knight+archer+archer,front,0,256,7287,256,4566,F6.6 B15.6 B19.6
+132,3,4,A,011,knight+mage+mage,front,0,4801,6235,4801,8610,F9.3
+132,3,4,O,011,knight+archer+archer,front,0,2014,8741,2014,9445,F7.5 B9.6 B16.4
+132,3,5,A,011,knight+warrior+warrior,front,0,0,7294,0,2827,F2.7 B5.2 B7.6
+132,3,5,O,000,knight+archer+archer,,0,0,0,0,1249,
+132,3,6,A,011,warrior+mage+archer,front,0,0,6938,0,5325,F6.2 B9.1 B14.9
+132,3,6,O,011,knight+archer+archer,front,0,926,3606,926,5670,F7.4 B9.6
+132,3,7,A,011,knight+priest+priest,,0,0,0,0,1215,
+132,3,7,O,011,knight+archer+archer,front,0,474,7554,474,5858,F7.4 B12.4 B16.3
+132,4,0,A,011,knight+archer+priest,,0,0,0,0,977,
+132,4,0,O,011,knight+mage+mage,front,0,0,8390,0,4702,F2.8 B5.1 B6.6
+132,4,1,A,011,knight+mage+priest,,0,1586,1586,1586,2646,
+132,4,1,O,011,knight+mage+mage,front,0,3590,7315,3590,7935,F6.6 B7.5 B7.5
+132,4,2,A,011,warrior+archer+priest,,0,0,0,0,1947,
+132,4,2,O,011,knight+mage+mage,back,1,4594,5084,4594,8114,B5.1 F5.6 B6.6
+132,4,3,A,011,knight+archer+archer,,0,2476,2476,2476,3467,
+132,4,3,O,011,knight+mage+mage,back,1,5743,5743,5743,13876,B5.1 B5.1 F7.5
+132,4,4,A,011,knight+mage+mage,,0,6223,6223,6223,15884,
+132,4,4,O,011,knight+mage+mage,front,0,8522,22844,8522,19927,F7.5 B15 B15.7
+132,4,5,A,011,knight+warrior+warrior,,0,0,0,0,4262,
+132,4,5,O,000,knight+mage+mage,front,0,0,0,0,13266,F2.8 F5.1 F5.1
+132,4,6,A,011,warrior+mage+archer,,0,0,0,0,4420,
+132,4,6,O,011,knight+mage+mage,front,0,1708,5983,1708,5568,F4.6 B5.1 B6.6
+132,4,7,A,011,knight+priest+priest,,0,0,0,0,254,
+132,4,7,O,011,knight+mage+mage,front,0,2342,7637,2342,7720,F4.6 B7.6 B7.6
+132,5,0,A,000,knight+archer+priest,,0,0,0,0,5011,
+132,5,0,O,011,knight+warrior+warrior,front,0,0,9953,0,3918,F6.9 B15.4 B26.4
+132,5,1,A,000,knight+mage+priest,front,0,0,0,0,15217,F11.4 F12.7 F12.7
+132,5,1,O,011,knight+warrior+warrior,,0,0,0,0,5392,
+132,5,2,A,000,warrior+archer+priest,front,0,0,0,0,13985,F7.2 F8.2 F12
+132,5,2,O,011,knight+warrior+warrior,,0,0,0,0,916,
+132,5,3,A,000,knight+archer+archer,front,0,0,0,0,14597,F9.3
+132,5,3,O,011,knight+warrior+warrior,front,0,0,4347,0,7220,F27.1 B37.8 B43.9
+132,5,4,A,000,knight+mage+mage,front,0,0,0,0,24165,F8.8 F9.2 F18.2
+132,5,4,O,011,knight+warrior+warrior,front,0,0,2311,0,5120,F10.1
+132,5,5,A,000,knight+warrior+warrior,front,0,0,0,0,14894,F10.7 F12.6 F14
+132,5,5,O,000,knight+warrior+warrior,,0,0,0,0,4822,
+132,5,6,A,000,warrior+mage+archer,front,0,0,0,0,21538,F8.9 F19.3 F20.5
+132,5,6,O,011,knight+warrior+warrior,,0,0,0,0,7322,
+132,5,7,A,000,knight+priest+priest,front,0,0,0,0,15182,F5.6 F17 F38.8
+132,5,7,O,011,knight+warrior+warrior,,0,0,0,0,5676,
+132,6,0,A,011,knight+archer+priest,,0,0,0,0,4637,
+132,6,0,O,011,warrior+mage+archer,front,0,3098,14359,3098,7799,F8.3 B24.1 B27.8
+132,6,1,A,011,knight+mage+priest,front,0,1290,10682,1290,5572,F6.2 B9.6 B12.6
+132,6,1,O,011,warrior+mage+archer,front,0,2192,3080,2192,6842,F8.1
+132,6,2,A,011,warrior+archer+priest,front,0,0,5685,0,4911,F7.2 B11.4 B12
+132,6,2,O,011,warrior+mage+archer,,0,1391,1391,1391,2914,
+132,6,3,A,011,knight+archer+archer,,0,616,616,616,3153,
+132,6,3,O,011,warrior+mage+archer,front,0,2040,6190,2040,6751,F8.3 B11 B12.1
+132,6,4,A,011,knight+mage+mage,front,0,1574,14205,1574,5570,F8.1 B9.2 B17.3
+132,6,4,O,011,warrior+mage+archer,front,0,1648,2521,1648,9247,F8.3
+132,6,5,A,011,knight+warrior+warrior,front,0,0,4798,0,6481,F7.7 B9.3 B10.2
+132,6,5,O,000,warrior+mage+archer,,0,0,0,0,3466,
+132,6,6,A,011,warrior+mage+archer,front,0,0,6236,0,5527,F6.5 B9.4 B14.3
+132,6,6,O,011,warrior+mage+archer,front,0,1444,2189,1444,4599,F8.3
+132,6,7,A,011,knight+priest+priest,front,0,0,0,0,3164,F6.8
+132,6,7,O,011,warrior+mage+archer,front,0,2309,12763,2309,6217,F8.1 B10 B24.7
+132,7,0,A,011,knight+archer+priest,,0,0,0,0,3884,
+132,7,0,O,011,knight+priest+priest,front,0,0,11072,0,4308,F7.6 B18.2 B26.8
+132,7,1,A,011,knight+mage+priest,front,0,2200,16689,2200,5674,F6 B13.8 B26.6
+132,7,1,O,011,knight+priest+priest,front,0,0,3913,0,2858,F5.2 B24.9
+132,7,2,A,011,warrior+archer+priest,front,0,0,10800,0,4297,F5.7 B10.3 B20.5
+132,7,2,O,011,knight+priest+priest,,0,0,0,0,316,
+132,7,3,A,011,knight+archer+archer,,0,680,680,680,3599,
+132,7,3,O,011,knight+priest+priest,front,0,0,4722,0,5280,F13.8 B20.7 B24.1
+132,7,4,A,011,knight+mage+mage,front,0,2302,12491,2302,10260,F11.3 B21.7 B27.9
+132,7,4,O,011,knight+priest+priest,,0,0,0,0,8088,
+132,7,5,A,011,knight+warrior+warrior,front,0,0,10940,0,6737,F9.8 B20.2 B33.8
+132,7,5,O,000,knight+priest+priest,front,0,0,0,0,6243,F7.5
+132,7,6,A,011,warrior+mage+archer,front,0,0,7907,0,5061,F6.1 B16.5 B16.9
+132,7,6,O,011,knight+priest+priest,,0,0,0,0,1943,
+132,7,7,A,011,knight+priest+priest,front,0,0,15498,0,4069,F18 B50.6 B62.5
+132,7,7,O,011,knight+priest+priest,,0,0,0,0,9482,
+133,0,0,A,011,knight+archer+priest,front,0,0,9775,0,2921,F10.2 B23 B31.2
+133,0,0,O,011,knight+archer+priest,,0,0,0,0,5704,
+133,0,1,A,011,knight+mage+priest,front,0,1344,6930,1344,4719,F12.2 B23.5 B25
+133,0,1,O,011,knight+archer+priest,front,0,0,5625,0,4760,F8.5
+133,0,2,A,011,warrior+archer+priest,front,0,0,9729,0,4034,F11.6 B21.8 B27.4
+133,0,2,O,011,knight+archer+priest,,0,0,0,0,9727,
+133,0,3,A,011,knight+archer+archer,front,0,566,11411,566,2467,F3.9 B29.9 B35.2
+133,0,3,O,011,knight+archer+priest,front,0,0,2051,0,7429,F17.3
+133,0,4,A,011,knight+mage+mage,front,0,0,8419,0,5449,F3.9 B4.2 B14.3
+133,0,4,O,011,knight+archer+priest,,0,0,0,0,935,
+133,0,5,A,011,knight+warrior+warrior,front,0,0,7657,0,3771,F12.5 B34 B35.6
+133,0,5,O,000,knight+archer+priest,,0,0,0,0,10235,
+133,0,6,A,011,warrior+mage+archer,front,0,0,7925,0,4509,F4.3 B15.3 B15.4
+133,0,6,O,011,knight+archer+priest,,0,0,0,0,4218,
+133,0,7,A,011,knight+priest+priest,,0,3099,3099,3099,7459,
+133,0,7,O,011,knight+archer+priest,front,0,0,8792,0,25551,F41.4 B49.8 B52.2
+133,1,0,A,011,knight+archer+priest,front,0,0,4957,0,8379,F6.8
+133,1,0,O,011,knight+mage+priest,front,0,0,9167,0,3573,F6.4 B9.1 B20.1
+133,1,1,A,011,knight+mage+priest,,0,710,710,710,1283,
+133,1,1,O,011,knight+mage+priest,front,0,0,8968,0,4237,F4.5 B6.4 B15.2
+133,1,2,A,011,warrior+archer+priest,,0,0,0,0,2224,
+133,1,2,O,011,knight+mage+priest,front,0,0,6437,0,5499,F8.5 B10.6 B20.9
+133,1,3,A,011,knight+archer+archer,,0,1501,1501,1501,3620,
+133,1,3,O,011,knight+mage+priest,front,0,0,11092,0,4752,F4.5 B9.3 B13.2
+133,1,4,A,011,knight+mage+mage,,0,0,0,0,4130,
+133,1,4,O,011,knight+mage+priest,front,0,0,8280,0,5689,F4.5 B6.6 B8.6
+133,1,5,A,011,knight+warrior+warrior,,0,0,0,0,3098,
+133,1,5,O,000,knight+mage+priest,front,0,0,0,0,17058,F6.4 F10.8 F13.2
+133,1,6,A,011,warrior+mage+archer,front,0,1644,10604,1644,5361,F3.9
+133,1,6,O,011,knight+mage+priest,front,0,0,15214,0,10483,F7.4 B13.2 B22.9
+133,1,7,A,011,knight+priest+priest,,0,671,671,671,1707,
+133,1,7,O,011,knight+mage+priest,front,0,0,11053,0,7082,F9.3 B21.1 B24.8
+133,2,0,A,011,knight+archer+priest,front,0,0,12527,0,4467,F6.2 B14.6 B22.6
+133,2,0,O,011,warrior+archer+priest,,0,0,0,0,2927,
+133,2,1,A,011,knight+mage+priest,,0,2480,2480,2480,6930,
+133,2,1,O,011,warrior+archer+priest,front,0,363,8940,363,6202,F16.4 B24.2 B37.8
+133,2,2,A,011,warrior+archer+priest,front,0,605,12857,605,9447,F13.9 B35.2 B46.6
+133,2,2,O,011,warrior+archer+priest,,0,0,0,0,4961,
+133,2,3,A,011,knight+archer+archer,front,0,1176,17559,1176,6262,F8 B49 B54.9
+133,2,3,O,011,warrior+archer+priest,front,0,151,5824,151,5384,F12.8
+133,2,4,A,011,knight+mage+mage,front,0,0,17856,0,3705,F4.1 B8.9 B22.5
+133,2,4,O,011,warrior+archer+priest,,0,0,0,0,2930,
+133,2,5,A,011,knight+warrior+warrior,,0,0,0,0,12373,
+133,2,5,O,000,warrior+archer+priest,front,0,0,0,0,21098,F35.6 F36.5 F36.5
+133,2,6,A,011,warrior+mage+archer,front,0,2258,10307,2258,8749,F9.9 B12.8 B16.5
+133,2,6,O,011,warrior+archer+priest,,0,417,417,417,3564,
+133,2,7,A,011,knight+priest+priest,,0,571,571,571,1625,
+133,2,7,O,011,warrior+archer+priest,front,0,381,10355,381,6716,F11.7 B25.6 B33.4
+133,3,0,A,011,knight+archer+priest,front,0,0,9292,0,2103,F7.1 B7.6 B12
+133,3,0,O,011,knight+archer+archer,,0,995,995,995,1934,
+133,3,1,A,011,knight+mage+priest,front,0,1263,8182,1263,5422,F9.7 B10.7 B21.9
+133,3,1,O,011,knight+archer+archer,front,0,835,1051,835,8105,F18.6
+133,3,2,A,011,warrior+archer+priest,front,0,426,9360,426,6417,F20.2 B29.7 B35.2
+133,3,2,O,011,knight+archer+archer,,0,1954,1954,1954,9518,
+133,3,3,A,011,knight+archer+archer,front,0,1563,8828,1563,6097,F7.7 B22.6 B28.3
+133,3,3,O,011,knight+archer+archer,front,0,676,2802,676,7403,F13.6
+133,3,4,A,011,knight+mage+mage,both,0,0,5214,0,2804,F4.1 B4.1 B5.9
+133,3,4,O,011,knight+archer+archer,,0,238,238,238,940,
+133,3,5,A,011,knight+warrior+warrior,front,0,0,8189,0,3863,F7.5 B17.3 B30.2
+133,3,5,O,000,knight+archer+archer,,0,0,0,0,5844,
+133,3,6,A,011,warrior+mage+archer,back,1,4372,6975,4372,7886,B7.3 F7.4 B12.4
+133,3,6,O,011,knight+archer+archer,,0,696,696,696,2635,
+133,3,7,A,011,knight+priest+priest,front,0,1756,9901,1756,11274,F17 B40.9 B54.8
+133,3,7,O,011,knight+archer+archer,,0,3371,3371,3371,17555,
+133,4,0,A,011,knight+archer+priest,front,0,95,2188,95,5210,F6.2
+133,4,0,O,011,knight+mage+mage,back,1,6429,6429,6429,14119,B5.9 B8.9 F15.2
+133,4,1,A,011,knight+mage+priest,,0,632,632,632,2683,
+133,4,1,O,011,knight+mage+mage,back,1,5763,10232,5763,12917,B6.7 F10.9 B13.6
+133,4,2,A,011,warrior+archer+priest,,0,0,0,0,3329,
+133,4,2,O,011,knight+mage+mage,front,0,1101,9822,1101,5846,F7.9 B11.9 B24.1
+133,4,3,A,011,knight+archer+archer,,0,357,357,357,3446,
+133,4,3,O,011,knight+mage+mage,front,0,1912,9230,1912,12233,F7.9 B10.8 B13.2
+133,4,4,A,011,knight+mage+mage,front,0,1208,3414,1208,5465,F4.4
+133,4,4,O,011,knight+mage+mage,back,1,4956,4956,4956,9188,B7 B8.7 F10.7
+133,4,5,A,011,knight+warrior+warrior,,0,0,0,0,3915,
+133,4,5,O,000,knight+mage+mage,front,0,0,0,0,21595,F8.9 F10.8 F20.5
+133,4,6,A,011,warrior+mage+archer,front,0,1707,7972,1707,5227,F7.1 B10.6 B15.1
+133,4,6,O,011,knight+mage+mage,,0,6567,6567,6567,9090,
+133,4,7,A,011,knight+priest+priest,,0,3326,3326,3326,6236,
+133,4,7,O,011,knight+mage+mage,back,1,17991,18469,17991,32149,B22 F24.3 B24.6
+133,5,0,A,000,knight+archer+priest,front,0,0,0,0,22208,F23.5 F30.7 F34.7
+133,5,0,O,011,knight+warrior+warrior,,0,0,0,0,6919,
+133,5,1,A,000,knight+mage+priest,,0,0,0,0,8701,
+133,5,1,O,011,knight+warrior+warrior,front,0,0,7614,0,2915,F6.1 F6.1 B10.4 B25.2 B25.2
+133,5,2,A,000,warrior+archer+priest,front,0,0,0,0,17058,F13.8 F19.3 F35.1
+133,5,2,O,011,knight+warrior+warrior,,0,0,0,0,3075,
+133,5,3,A,000,knight+archer+archer,,0,0,0,0,7472,
+133,5,3,O,011,knight+warrior+warrior,front,0,0,9245,0,5639,F8.2 B25.1 B31.1
+133,5,4,A,000,knight+mage+mage,front,0,0,0,0,14519,F9.5 F9.5 F9.8
+133,5,4,O,011,knight+warrior+warrior,front,0,0,109,0,4266,F8.2
+133,5,5,A,000,knight+warrior+warrior,front,0,0,0,0,20740,F34.1 F45.7 F48.8
+133,5,5,O,000,knight+warrior+warrior,,0,0,0,0,11703,
+133,5,6,A,000,warrior+mage+archer,front,0,0,0,0,16660,F18.8 F21.1 F21.1
+133,5,6,O,011,knight+warrior+warrior,,0,0,0,0,6842,
+133,5,7,A,000,knight+priest+priest,front,0,0,0,0,31797,F86 F104 F176.8
+133,5,7,O,011,knight+warrior+warrior,,0,0,0,0,37241,
+133,6,0,A,011,knight+archer+priest,front,0,82,6111,82,3960,F6.8 B15 B15.7
+133,6,0,O,011,warrior+mage+archer,back,1,4061,4061,4061,8991,B7.7
+133,6,1,A,011,knight+mage+priest,,0,1209,1209,1209,3383,
+133,6,1,O,011,warrior+mage+archer,front,0,0,12421,0,2571,F2.5 B11.4 B18.7
+133,6,2,A,011,warrior+archer+priest,front,0,0,2650,0,5089,F16.2
+133,6,2,O,011,warrior+mage+archer,front,0,0,14327,0,3206,F2.5 B17.6 B25.4
+133,6,3,A,011,knight+archer+archer,back,1,2271,5310,2271,5558,B4.9 F6 B11.9
+133,6,3,O,011,warrior+mage+archer,front,0,741,774,741,6688,F6
+133,6,4,A,011,knight+mage+mage,front,0,0,1875,0,3776,F5.9
+133,6,4,O,011,warrior+mage+archer,front,0,1327,5897,1327,5194,F4.9 B9.4 B9.7
+133,6,5,A,011,knight+warrior+warrior,,0,0,0,0,3828,
+133,6,5,O,000,warrior+mage+archer,front,0,0,0,0,13719,F2.5 F8.7 F12.1
+133,6,6,A,011,warrior+mage+archer,front,0,2390,6162,2390,6721,F13.6 B16.1 B16.2
+133,6,6,O,011,warrior+mage+archer,,0,3445,3445,3445,14302,
+133,6,7,A,011,knight+priest+priest,front,0,2344,8214,2344,6559,F20.6 B24.9 B46.1
+133,6,7,O,011,warrior+mage+archer,,0,6572,6572,6572,21987,
+133,7,0,A,011,knight+archer+priest,front,0,0,22692,0,6649,F6.2 B39.4 B54.6
+133,7,0,O,011,knight+priest+priest,,0,0,0,0,4268,
+133,7,1,A,011,knight+mage+priest,front,0,2016,10804,2016,7457,F12.7 B14.4 B26.2
+133,7,1,O,011,knight+priest+priest,,0,644,644,644,4650,
+133,7,2,A,011,warrior+archer+priest,front,0,324,17130,324,7942,F17.9 B35.1 B49.3
+133,7,2,O,011,knight+priest+priest,,0,0,0,0,6169,
+133,7,3,A,011,knight+archer+archer,front,0,760,7094,760,7983,F9.8 B18.8 B21.2
+133,7,3,O,011,knight+priest+priest,,0,0,0,0,2140,
+133,7,4,A,011,knight+mage+mage,front,0,0,6357,0,3302,F2.4 B5.6 B6
+133,7,4,O,011,knight+priest+priest,,0,0,0,0,735,
+133,7,5,A,011,knight+warrior+warrior,front,0,0,21794,0,8224,F19.8 B68.2 B75.5
+133,7,5,O,000,knight+priest+priest,,0,0,0,0,11065,
+133,7,6,A,011,warrior+mage+archer,front,0,2535,15239,2535,10024,F10.3 B21.5 B26
+133,7,6,O,011,knight+priest+priest,,0,139,139,139,4144,
+133,7,7,A,011,knight+priest+priest,,0,13066,13066,13066,28839,
+133,7,7,O,011,knight+priest+priest,front,0,0,10199,0,38844,F118.5 B133.3 B140.8
+134,0,0,A,011,knight+archer+priest,front,0,789,789,789,6438,F11.2
+134,0,0,O,011,knight+archer+priest,front,0,247,35477,247,4262,F3.5 B14.3 B29.1
+134,0,1,A,011,knight+mage+priest,,0,0,0,0,1742,
+134,0,1,O,011,knight+archer+priest,front,0,2590,8061,2590,17429,F12.3 B16 B22.5
+134,0,2,A,011,warrior+archer+priest,front,0,1839,5913,1839,9295,F9.2 F11.3 B13.8 B16.5
+134,0,2,O,011,knight+archer+priest,,0,1739,1739,1739,6038,
+134,0,3,A,011,knight+archer+archer,front,0,224,224,224,7885,F13.6
+134,0,3,O,011,knight+archer+priest,front,0,1415,25455,1415,6301,F6.9 B12.3 B22.5
+134,0,4,A,011,knight+mage+mage,back,1,6504,9815,6504,10864,B11 B13.9 F14.2 B20.6
+134,0,4,O,011,knight+archer+priest,front,0,2199,5176,2199,9220,F12
+134,0,5,A,011,knight+warrior+warrior,both,0,1685,6996,1685,14095,F7.6 B7.6 F17.3 B23
+134,0,5,O,000,knight+archer+priest,,0,0,0,0,6718,
+134,0,6,A,011,warrior+mage+archer,,0,1722,1722,1722,7726,
+134,0,6,O,011,knight+archer+priest,front,0,720,23890,720,6839,F6.9 B12.3 B22.5
+134,0,7,A,011,knight+priest+priest,,0,0,0,0,0,
+134,0,7,O,011,knight+archer+priest,front,0,179,10428,179,3889,F3.5 B6.9 B12.3
+134,1,0,A,011,knight+archer+priest,,0,1475,1475,1475,5452,
+134,1,0,O,011,knight+mage+priest,front,0,0,7283,0,4198,F6.8 B9.5 B15.2
+134,1,1,A,011,knight+mage+priest,,0,0,0,0,5590,
+134,1,1,O,011,knight+mage+priest,front,0,0,11014,0,8427,F15.4 B23.5 B34
+134,1,2,A,011,warrior+archer+priest,,0,1833,1833,1833,6612,
+134,1,2,O,011,knight+mage+priest,front,0,0,11522,0,13279,F6.1 F8.8 B14.5 B18.1
+134,1,3,A,011,knight+archer+archer,,0,0,0,0,4850,
+134,1,3,O,011,knight+mage+priest,front,0,0,13904,0,7061,F6.1 B6.6 B8.8
+134,1,4,A,011,knight+mage+mage,front,0,13309,15033,13309,26639,F18.9
+134,1,4,O,011,knight+mage+priest,front,0,0,11167,0,13360,F8.8 B17.2 B24.7
+134,1,5,A,011,knight+warrior+warrior,,0,0,0,0,5183,
+134,1,5,O,000,knight+mage+priest,front,0,0,0,0,12786,F4.4 F6.1 F8.8
+134,1,6,A,011,warrior+mage+archer,,0,5101,5101,5101,12334,
+134,1,6,O,011,knight+mage+priest,front,0,0,20511,0,9280,F8.8 B18.1 B27.4
+134,1,7,A,011,knight+priest+priest,front,0,0,14855,0,6370,F6.6 B22.8 B39
+134,1,7,O,011,knight+mage+priest,,0,0,0,0,8706,
+134,2,0,A,011,knight+archer+priest,,0,3942,3942,3942,9139,
+134,2,0,O,011,warrior+archer+priest,front,0,1772,7816,1772,7103,F8.4 B18.7 B20.2
+134,2,1,A,011,knight+mage+priest,,0,0,0,0,5108,
+134,2,1,O,011,warrior+archer+priest,front,0,1513,7155,1513,8457,F17.7 B19.6 B26
+134,2,2,A,011,warrior+archer+priest,,0,3279,3279,3279,9987,
+134,2,2,O,011,warrior+archer+priest,front,0,3284,11315,3284,16773,F11.5 F22.1 B32.3 B32.9
+134,2,3,A,011,knight+archer+archer,,0,1681,1681,1681,6314,
+134,2,3,O,011,warrior+archer+priest,front,0,2031,8960,2031,7060,F10.2 B10.8 B23.9
+134,2,4,A,011,knight+mage+mage,front,0,2056,13413,2056,5732,F7 B15.1 B17.2
+134,2,4,O,011,warrior+archer+priest,,0,1772,1772,1772,5380,
+134,2,5,A,011,knight+warrior+warrior,front,0,726,8212,726,5728,F9.4 B20.3 B31.5
+134,2,5,O,000,warrior+archer+priest,front,0,0,0,0,13895,F10.8 F26.9
+134,2,6,A,011,warrior+mage+archer,front,0,2426,6650,2426,10086,F13.7 B18.5 B19.4
+134,2,6,O,011,warrior+archer+priest,,0,1016,1016,1016,8489,
+134,2,7,A,011,knight+priest+priest,front,0,239,239,239,8434,F8.2
+134,2,7,O,011,warrior+archer+priest,front,0,0,7931,0,3185,F3.3 B8.4 B14.4
+134,3,0,A,011,knight+archer+priest,front,0,2293,9386,2293,5510,F9.2 B24.9 B26.7
+134,3,0,O,011,knight+archer+archer,,0,0,0,0,7561,
+134,3,1,A,011,knight+mage+priest,front,0,0,4717,0,5796,F14.5
+134,3,1,O,011,knight+archer+archer,front,0,0,6552,0,9056,F24.5 B39.1 B54.4
+134,3,2,A,011,warrior+archer+priest,front,0,1660,6417,1660,7987,F17 B22.9 B33.2
+134,3,2,O,011,knight+archer+archer,front,0,0,142,0,13566,F9.9
+134,3,3,A,011,knight+archer+archer,front,0,956,7507,956,7261,F12.1 B26.6 B27.5
+134,3,3,O,011,knight+archer+archer,,0,0,0,0,6653,
+134,3,4,A,011,knight+mage+mage,front,0,1385,10744,1385,5480,F4.7 B10.9 B11.1
+134,3,4,O,011,knight+archer+archer,,0,0,0,0,5256,
+134,3,5,A,011,knight+warrior+warrior,front,0,987,5264,987,9043,F22.3 B28.7 B29.8
+134,3,5,O,000,knight+archer+archer,,0,0,0,0,9752,
+134,3,6,A,011,warrior+mage+archer,front,0,927,7512,927,6316,F11.7 B21.7 B27.4
+134,3,6,O,011,knight+archer+archer,,0,0,0,0,8992,
+134,3,7,A,011,knight+priest+priest,front,0,435,11066,435,6864,F24.1 B40.3 B56.5
+134,3,7,O,011,knight+archer+archer,front,0,0,8622,0,5209,F9.3
+134,4,0,A,011,knight+archer+priest,front,0,2205,3747,2205,6511,F9.2
+134,4,0,O,011,knight+mage+mage,front,0,3883,6681,3883,7567,F10.7 B11.7 B14.4
+134,4,1,A,011,knight+mage+priest,,0,0,0,0,9720,
+134,4,1,O,011,knight+mage+mage,front,0,14037,16967,14037,25335,F29.4 B30.7 B36.7
+134,4,2,A,011,warrior+archer+priest,,0,1128,1128,1128,6659,
+134,4,2,O,011,knight+mage+mage,front,1,6390,6390,6390,13412,F11.7 B13.7 B13.7 F14.4
+134,4,3,A,011,knight+archer+archer,front,0,1091,1091,1091,6763,F11.8
+134,4,3,O,011,knight+mage+mage,both,0,3968,5934,3968,7248,F11.7 B11.7 B12.7
+134,4,4,A,011,knight+mage+mage,front,0,4000,6987,4000,12220,F15
+134,4,4,O,011,knight+mage+mage,front,0,10488,14330,10488,19584,F16.5 B19.1 B19.8
+134,4,5,A,011,knight+warrior+warrior,,0,360,360,360,5672,
+134,4,5,O,000,knight+mage+mage,front,0,0,0,0,10535,F14.4 F14.4 F14.4
+134,4,6,A,011,warrior+mage+archer,front,0,3513,4889,3513,13436,F27.9 B28.1 B34.6
+134,4,6,O,011,knight+mage+mage,front,0,5088,15872,5088,12400,F16.5
+134,4,7,A,011,knight+priest+priest,front,0,124,18540,124,6799,F6.9 B23.1 B24.9
+134,4,7,O,011,knight+mage+mage,,0,7576,7576,7576,12870,
+134,5,0,A,000,knight+archer+priest,front,0,0,0,0,15101,F44.6 F67.2
+134,5,0,O,011,knight+warrior+warrior,front,0,163,6181,163,8336,F24 B34 B78.5
+134,5,1,A,000,knight+mage+priest,front,0,0,0,0,20801,F28.5
+134,5,1,O,011,knight+warrior+warrior,front,0,1069,5751,1069,7999,F52.9 B71.6 B86.6
+134,5,2,A,000,warrior+archer+priest,front,0,0,0,0,19087,F19.8 F34.6 F50.6
+134,5,2,O,011,knight+warrior+warrior,,0,986,986,986,11036,
+134,5,3,A,000,knight+archer+archer,front,0,0,0,0,20636,F34.7 F51.7 F58
+134,5,3,O,011,knight+warrior+warrior,front,0,1738,4976,1738,9589,F34.2
+134,5,4,A,000,knight+mage+mage,front,0,0,0,0,18580,F15.4 F20 F21.1
+134,5,4,O,011,knight+warrior+warrior,,0,471,471,471,5937,
+134,5,5,A,000,knight+warrior+warrior,front,0,0,0,0,22268,F31 F43.5 F61.9
+134,5,5,O,000,knight+warrior+warrior,,0,0,0,0,11610,
+134,5,6,A,000,warrior+mage+archer,front,0,0,0,0,18887,F28.4 F28.4 F44.9
+134,5,6,O,011,knight+warrior+warrior,,0,968,968,968,7234,
+134,5,7,A,000,knight+priest+priest,front,0,0,0,0,18665,F8.5 F8.5 F25.8
+134,5,7,O,011,knight+warrior+warrior,,0,102,102,102,2517,
+134,6,0,A,011,knight+archer+priest,,0,1910,1910,1910,3564,
+134,6,0,O,011,warrior+mage+archer,front,0,256,11798,256,5731,F5.5 B9 B12.8
+134,6,1,A,011,knight+mage+priest,,0,0,0,0,0,
+134,6,1,O,011,warrior+mage+archer,back,1,7687,7687,7687,11345,B1 B1 F3
+134,6,2,A,011,warrior+archer+priest,,0,1013,1013,1013,3571,
+134,6,2,O,011,warrior+mage+archer,both,0,2184,9006,2184,8786,F5.5 B5.5 B10.8
+134,6,3,A,011,knight+archer+archer,,0,0,0,0,2330,
+134,6,3,O,011,warrior+mage+archer,back,1,13121,16404,13121,16847,B1 F5.5 B5.5
+134,6,4,A,011,knight+mage+mage,,0,378,378,378,2589,
+134,6,4,O,011,warrior+mage+archer,back,1,4348,8232,4348,9810,B4 F5.5 B7
+134,6,5,A,011,knight+warrior+warrior,,0,1131,1131,1131,4046,
+134,6,5,O,000,warrior+mage+archer,front,0,0,0,0,16620,F5.5 F12 F12.8
+134,6,6,A,011,warrior+mage+archer,,0,0,0,0,1837,
+134,6,6,O,011,warrior+mage+archer,both,0,174,7667,174,3198,F5.5 B5.5 B9.9
+134,6,7,A,011,knight+priest+priest,,0,0,0,0,0,
+134,6,7,O,011,warrior+mage+archer,both,0,3083,15169,3083,7020,F3 B3 B3
+134,7,0,A,011,knight+archer+priest,front,0,4946,11446,4946,13061,F43.6 B70.2 B73.4
+134,7,0,O,011,knight+priest+priest,front,0,107,2414,107,8130,F49.4
+134,7,1,A,011,knight+mage+priest,,0,0,0,0,6491,
+134,7,1,O,011,knight+priest+priest,front,0,0,5517,0,7341,F40.3 B66.9 B76.8
+134,7,2,A,011,warrior+archer+priest,front,0,3040,13250,3040,9010,F26.3 B44.9 B51.4
+134,7,2,O,011,knight+priest+priest,,0,0,0,0,5432,
+134,7,3,A,011,knight+archer+archer,front,0,496,9332,496,7856,F25.9 B48.5 B49
+134,7,3,O,011,knight+priest+priest,,0,1245,1245,1245,6897,
+134,7,4,A,011,knight+mage+mage,back,1,10353,12450,10353,15670,B26.5 F27.1 B34.5
+134,7,4,O,011,knight+priest+priest,,0,0,0,0,5744,
+134,7,5,A,011,knight+warrior+warrior,front,0,919,8975,919,8063,F25.9 B46.6 B51.9
+134,7,5,O,000,knight+priest+priest,,0,0,0,0,6711,
+134,7,6,A,011,warrior+mage+archer,back,1,8977,8977,8977,17553,B47.8 B49.8 F52.3
+134,7,6,O,011,knight+priest+priest,front,0,0,132,0,7138,F48.5
+134,7,7,A,011,knight+priest+priest,front,0,2423,19037,2423,13798,F26 B42.2 B58.4
+134,7,7,O,011,knight+priest+priest,,0,0,0,0,9294,
+135,0,0,A,011,knight+archer+priest,front,0,0,9407,0,12053,F14 B25.6 B26.2
+135,0,0,O,011,knight+archer+priest,,0,0,0,0,3154,
+135,0,1,A,011,knight+mage+priest,front,0,1132,13725,1132,12164,F10 B20 B28.6
+135,0,1,O,011,knight+archer+priest,,0,0,0,0,3112,
+135,0,2,A,011,warrior+archer+priest,front,0,12424,17999,12424,38420,F62.8 B66.3 B79.6
+135,0,2,O,011,knight+archer+priest,,0,0,0,0,15841,
+135,0,3,A,011,knight+archer+archer,front,0,0,560,0,22355,F40.6
+135,0,3,O,011,knight+archer+priest,front,0,0,4930,0,7268,F23.4 B39.9 B48.4
+135,0,4,A,011,knight+mage+mage,front,0,1565,19954,1565,10260,F6 B11.2 B15
+135,0,4,O,011,knight+archer+priest,,0,0,0,0,1947,
+135,0,5,A,011,knight+warrior+warrior,back,1,6646,11426,6646,20182,B10.4 F14.7 B24.4
+135,0,5,O,000,knight+archer+priest,,0,0,0,0,8074,
+135,0,6,A,011,warrior+mage+archer,front,0,0,11505,0,22703,F9.5 B21.9 B21.9
+135,0,6,O,011,knight+archer+priest,,0,0,0,0,6293,
+135,0,7,A,011,knight+priest+priest,front,0,0,39288,0,23836,F77 B271.7 B289.4
+135,0,7,O,011,knight+archer+priest,,0,0,0,0,46816,
+135,1,0,A,011,knight+archer+priest,front,0,0,10484,0,3964,F9.6 B27 B31
+135,1,0,O,011,knight+mage+priest,,0,1362,1362,1362,3091,
+135,1,1,A,011,knight+mage+priest,front,0,1767,12237,1767,12059,F8.6 B19.8 B23.2
+135,1,1,O,011,knight+mage+priest,,0,3088,3088,3088,5646,
+135,1,2,A,011,warrior+archer+priest,front,0,1913,12069,1913,8413,F13.1 B32.6 B36.1
+135,1,2,O,011,knight+mage+priest,,0,6760,6760,6760,10811,
+135,1,3,A,011,knight+archer+archer,,0,0,0,0,8163,
+135,1,3,O,011,knight+mage+priest,front,0,4638,7498,4638,9049,F21.9 B28 B28.7
+135,1,4,A,011,knight+mage+mage,front,0,2598,11509,2598,8114,F6.1 B6.4 B15
+135,1,4,O,011,knight+mage+priest,,0,0,0,0,393,
+135,1,5,A,011,knight+warrior+warrior,front,0,6701,16703,6701,15371,F18 B23 B30.9
+135,1,5,O,000,knight+mage+priest,,0,0,0,0,6412,
+135,1,6,A,011,warrior+mage+archer,front,0,0,5387,0,5042,F7.1 B8 B9.5
+135,1,6,O,011,knight+mage+priest,,0,1473,1473,1473,2657,
+135,1,7,A,011,knight+priest+priest,front,0,0,7339,0,2976,F8.6 B26.3 B44
+135,1,7,O,011,knight+mage+priest,,0,7600,7600,7600,9896,
+135,2,0,A,011,knight+archer+priest,front,0,0,4082,0,3972,F9.4 B10.8 B13.2
+135,2,0,O,011,warrior+archer+priest,,0,424,424,424,2842,
+135,2,1,A,011,knight+mage+priest,front,0,1575,8671,1575,5504,F8.7 B10.1 B31.1
+135,2,1,O,011,warrior+archer+priest,front,0,114,1738,114,5034,F12.6
+135,2,2,A,011,warrior+archer+priest,front,0,2869,9777,2869,15247,F32.4 B35.9 B48.4
+135,2,2,O,011,warrior+archer+priest,front,0,355,2317,355,3990,F11
+135,2,3,A,011,knight+archer+archer,front,0,0,8555,0,8459,F18.4 B37.9 B40.6
+135,2,3,O,011,warrior+archer+priest,front,0,489,1928,489,4496,F11
+135,2,4,A,011,knight+mage+mage,front,0,1336,10453,1336,8226,F7.5 B11 B13.6
+135,2,4,O,011,warrior+archer+priest,,0,659,659,659,1313,
+135,2,5,A,011,knight+warrior+warrior,front,0,0,13285,0,5600,F9.5 B13.8 B18.1
+135,2,5,O,000,warrior+archer+priest,,0,0,0,0,3706,
+135,2,6,A,011,warrior+mage+archer,front,0,0,4992,0,4911,F8.7 B9.2 B15.6
+135,2,6,O,011,warrior+archer+priest,front,0,525,2937,525,4693,F7.6
+135,2,7,A,011,knight+priest+priest,front,0,0,8740,0,2361,F5.7 B23.4 B41.1
+135,2,7,O,011,warrior+archer+priest,,0,119,119,119,1255,
+135,3,0,A,011,knight+archer+priest,front,0,0,8060,0,4211,F9.9 B20.7 B23.5
+135,3,0,O,011,knight+archer+archer,front,0,962,2354,962,6170,F5.4
+135,3,1,A,011,knight+mage+priest,front,0,1869,11007,1869,5162,F8.6 B9.8 B19.8
+135,3,1,O,011,knight+archer+archer,front,0,1664,3269,1664,6333,F4.6
+135,3,2,A,011,warrior+archer+priest,front,0,896,14389,896,6145,F10.7 B15.1 B32.9
+135,3,2,O,011,knight+archer+archer,front,0,2097,3732,2097,6285,F7.4
+135,3,3,A,011,knight+archer+archer,,0,0,0,0,1539,
+135,3,3,O,011,knight+archer+archer,front,0,2261,5239,2261,11721,F7.4 B9.1 B11.2
+135,3,4,A,011,knight+mage+mage,front,0,497,5226,497,6500,F5.8 B11.6
+135,3,4,O,011,knight+archer+archer,front,0,2871,14195,2871,6951,F4.6 B7.4 B13.3
+135,3,5,A,011,knight+warrior+warrior,front,0,0,4665,0,4321,F6.9 B8.2 B9.8
+135,3,5,O,000,knight+archer+archer,,0,0,0,0,6716,
+135,3,6,A,011,warrior+mage+archer,,0,0,0,0,3653,
+135,3,6,O,011,knight+archer+archer,front,0,1970,7174,1970,5595,F4.6 B7.4 B7.8
+135,3,7,A,011,knight+priest+priest,front,0,0,8691,0,3424,F5.9 B41.3 B56.6
+135,3,7,O,011,knight+archer+archer,,0,5340,5340,5340,25011,
+135,4,0,A,011,knight+archer+priest,,0,0,0,0,1192,
+135,4,0,O,011,knight+mage+mage,back,1,4268,7165,4268,9437,B3 F3.8 B9.8
+135,4,1,A,011,knight+mage+priest,,0,544,544,544,3786,
+135,4,1,O,011,knight+mage+mage,back,1,5845,5845,5845,10799,B5 B8 F9
+135,4,2,A,011,warrior+archer+priest,front,0,572,8074,572,3574,F7.9 B16.9 B20.3
+135,4,2,O,011,knight+mage+mage,,0,3157,3157,3157,8222,
+135,4,3,A,011,knight+archer+archer,,0,0,0,0,2585,
+135,4,3,O,011,knight+mage+mage,front,0,3019,6313,3019,8536,F6.6 B9.8 B12
+135,4,4,A,011,knight+mage+mage,back,1,4652,9737,4652,7265,B4 F5.7 B8.7
+135,4,4,O,011,knight+mage+mage,back,1,4372,4372,4372,13773,B3
+135,4,5,A,011,knight+warrior+warrior,,0,0,0,0,1039,
+135,4,5,O,000,knight+mage+mage,front,0,0,0,0,17481,F3.8 F6.6 F9
+135,4,6,A,011,warrior+mage+archer,,0,0,0,0,441,
+135,4,6,O,011,knight+mage+mage,back,1,3254,5843,3254,9061,B4 F6.6 B7
+135,4,7,A,011,knight+priest+priest,,0,0,0,0,1877,
+135,4,7,O,011,knight+mage+mage,back,1,6584,6584,6584,11717,B2 B4 F8.4
+135,5,0,A,000,knight+archer+priest,front,0,0,0,0,18037,F17.8 F27.9 F28
+135,5,0,O,011,knight+warrior+warrior,front,0,0,5014,0,4857,F5.5
+135,5,1,A,000,knight+mage+priest,front,0,0,0,0,20123,F6.2 F11.1 F17.4
+135,5,1,O,011,knight+warrior+warrior,front,0,0,294,0,3689,F5.7
+135,5,2,A,000,warrior+archer+priest,front,0,0,0,0,24173,F47.3 F47.3 F55.7
+135,5,2,O,011,knight+warrior+warrior,,0,0,0,0,12652,
+135,5,3,A,000,knight+archer+archer,,0,0,0,0,8863,
+135,5,3,O,011,knight+warrior+warrior,front,0,0,8441,0,3153,F4.8 B17.3 B22.6
+135,5,4,A,000,knight+mage+mage,front,0,0,0,0,13594,F3.7 F7.8 F9.5
+135,5,4,O,011,knight+warrior+warrior,both,0,0,3629,0,4603,F8 B8
+135,5,5,A,000,knight+warrior+warrior,front,0,0,0,0,12736,F11.4 F16.9 F21.2
+135,5,5,O,000,knight+warrior+warrior,front,0,0,0,0,13724,F7.8
+135,5,6,A,000,warrior+mage+archer,front,0,0,0,0,15498,F4 F5 F6.9
+135,5,6,O,011,knight+warrior+warrior,,0,0,0,0,658,
+135,5,7,A,000,knight+priest+priest,front,0,0,0,0,15597,F5.7 F23.4 F41.1
+135,5,7,O,011,knight+warrior+warrior,,0,0,0,0,5838,
+135,6,0,A,011,knight+archer+priest,,0,0,0,0,1696,
+135,6,0,O,011,warrior+mage+archer,front,0,0,8588,0,3318,F3 B5.7 B13.2
+135,6,1,A,011,knight+mage+priest,,0,0,0,0,0,
+135,6,1,O,011,warrior+mage+archer,front,0,0,12289,0,5630,F3 B3.1 B5.7
+135,6,2,A,011,warrior+archer+priest,,0,0,0,0,0,
+135,6,2,O,011,warrior+mage+archer,front,0,0,5390,0,9430,F3 B3.1 B3.2
+135,6,3,A,011,knight+archer+archer,,0,0,0,0,324,
+135,6,3,O,011,warrior+mage+archer,front,0,0,9836,0,3136,F3 B5.7 B5.8
+135,6,4,A,011,knight+mage+mage,,0,892,892,892,2539,
+135,6,4,O,011,warrior+mage+archer,both,0,0,19073,0,9287,F3 B3 B13.2
+135,6,5,A,011,knight+warrior+warrior,,0,0,0,0,3997,
+135,6,5,O,000,warrior+mage+archer,front,0,0,0,0,21502,F5.7 F8.4 F12.5
+135,6,6,A,011,warrior+mage+archer,,0,0,0,0,1263,
+135,6,6,O,011,warrior+mage+archer,front,0,0,5298,0,4457,F3 B5.7 B8.4
+135,6,7,A,011,knight+priest+priest,,0,0,0,0,2235,
+135,6,7,O,011,warrior+mage+archer,front,0,2499,13953,2499,14594,F5.7 B19.2 B19.2
+135,7,0,A,011,knight+archer+priest,front,0,0,5939,0,23614,F30.2 F36.3 F41 B44.3 B45.7
+135,7,0,O,011,knight+priest+priest,front,0,0,0,0,6653,F5.1
+135,7,1,A,011,knight+mage+priest,front,1,4564,16400,4564,18490,F8.9 B10.2 F12.8 F20.1 B31.3
+135,7,1,O,011,knight+priest+priest,,0,0,0,0,4241,
+135,7,2,A,011,warrior+archer+priest,front,0,214,214,214,9533,F13.9
+135,7,2,O,011,knight+priest+priest,front,0,0,14094,0,3412,F5 B22.8 B58.6
+135,7,3,A,011,knight+archer+archer,front,0,0,594,0,26084,F13.1 F17.9
+135,7,3,O,011,knight+priest+priest,front,0,0,5259,0,7013,F31.8 B45.2 B51.9
+135,7,4,A,011,knight+mage+mage,front,0,5802,15516,5802,20110,F6.2 F8.7 F14.4 B16.4 B17.6
+135,7,4,O,011,knight+priest+priest,,0,0,0,0,4231,
+135,7,5,A,011,knight+warrior+warrior,back,1,8474,15688,8474,15589,B9.4 F13.7 B18.2 B21.2
+135,7,5,O,000,knight+priest+priest,,0,0,0,0,5148,
+135,7,6,A,011,warrior+mage+archer,front,1,1362,7238,1362,25877,F7.3 F9.2 B11.1 F31.8 B34.2
+135,7,6,O,011,knight+priest+priest,front,0,0,1125,0,5118,F18.1
+135,7,7,A,011,knight+priest+priest,,0,0,0,0,4292,
+135,7,7,O,011,knight+priest+priest,front,0,0,10439,0,2854,F3.9 B21.6 B21.6 B39.3 B39.3
+136,0,0,A,011,knight+archer+priest,,0,0,0,0,2103,
+136,0,0,O,011,knight+archer+priest,front,0,0,9610,0,3902,F3.7 B10.8 B15.9
+136,0,1,A,011,knight+mage+priest,front,0,2436,10511,2436,9782,F15.2 B29.8 B29.8
+136,0,1,O,011,knight+archer+priest,,0,2750,2750,2750,15505,
+136,0,2,A,011,warrior+archer+priest,,0,2751,2751,2751,7231,
+136,0,2,O,011,knight+archer+priest,front,0,0,9406,0,3960,F3.7 B14.8 B15
+136,0,3,A,011,knight+archer+archer,front,0,566,4516,566,5578,F7.5
+136,0,3,O,011,knight+archer+priest,front,0,0,10995,0,4343,F2 B12.4 B24
+136,0,4,A,011,knight+mage+mage,front,0,0,20869,0,8535,F3.5 B15.5 B17.3
+136,0,4,O,011,knight+archer+priest,front,0,0,3435,0,3379,F2
+136,0,5,A,011,knight+warrior+warrior,,0,0,0,0,6297,
+136,0,5,O,000,knight+archer+priest,front,0,0,0,0,16132,F15.9 F23 F24.7
+136,0,6,A,011,warrior+mage+archer,,0,0,0,0,4382,
+136,0,6,O,011,knight+archer+priest,front,0,0,9328,0,3237,F4 B11.2 B17
+136,0,7,A,011,knight+priest+priest,,0,274,274,274,5342,
+136,0,7,O,011,knight+archer+priest,front,0,0,13132,0,2986,F4 B13.8 B13.8 B21.3
+136,1,0,A,011,knight+archer+priest,,0,0,0,0,3123,
+136,1,0,O,011,knight+mage+priest,back,1,5741,9942,5741,13374,B9.9 F13.2 B20.5
+136,1,1,A,011,knight+mage+priest,front,0,1887,10248,1887,7073,F13.8 B14.8 B26
+136,1,1,O,011,knight+mage+priest,,0,8607,8607,8607,12905,
+136,1,2,A,011,warrior+archer+priest,front,0,0,6788,0,5722,F7.8 B10.2 B11.8
+136,1,2,O,011,knight+mage+priest,,0,2097,2097,2097,3844,
+136,1,3,A,011,knight+archer+archer,front,0,0,6499,0,3622,F3.8 B6.6 B9.4
+136,1,3,O,011,knight+mage+priest,,0,0,0,0,914,
+136,1,4,A,011,knight+mage+mage,front,0,0,8747,0,4278,F6.8 B10.3 B12.2
+136,1,4,O,011,knight+mage+priest,,0,2674,2674,2674,5918,
+136,1,5,A,011,knight+warrior+warrior,front,0,0,9594,0,4517,F6.6 B13.9 B21.7
+136,1,5,O,000,knight+mage+priest,,0,0,0,0,10855,
+136,1,6,A,011,warrior+mage+archer,front,0,0,17248,0,4315,F7.6 B17.7 B23.4
+136,1,6,O,011,knight+mage+priest,,0,4770,4770,4770,9674,
+136,1,7,A,011,knight+priest+priest,front,0,708,9324,708,7478,F9 B27.9
+136,1,7,O,011,knight+mage+priest,back,1,4404,7132,4404,9332,B14.3 F15.6 B30.1
+136,2,0,A,011,knight+archer+priest,front,0,0,11148,0,4694,F6.4 B11.2 B25.2
+136,2,0,O,011,warrior+archer+priest,,0,0,0,0,2413,
+136,2,1,A,011,knight+mage+priest,front,0,2656,11995,2656,10050,F15.4 B27.3 B28.3
+136,2,1,O,011,warrior+archer+priest,,0,531,531,531,9208,
+136,2,2,A,011,warrior+archer+priest,front,0,0,7378,0,8439,F6.5 B8.7 B15.5
+136,2,2,O,011,warrior+archer+priest,,0,0,0,0,2124,
+136,2,3,A,011,knight+archer+archer,front,0,168,10213,168,4559,F6 B11.6 B20
+136,2,3,O,011,warrior+archer+priest,,0,0,0,0,3319,
+136,2,4,A,011,knight+mage+mage,back,1,4604,8239,4604,13420,B3.6 F6.6 B6.8
+136,2,4,O,011,warrior+archer+priest,,0,0,0,0,1968,
+136,2,5,A,011,knight+warrior+warrior,front,0,0,9787,0,4246,F7.1 B33.3 B42
+136,2,5,O,000,warrior+archer+priest,front,0,0,0,0,9288,F8.3
+136,2,6,A,011,warrior+mage+archer,front,0,2721,8818,2721,13696,F20.4 B29.5 B33.8
+136,2,6,O,011,warrior+archer+priest,,0,0,0,0,10964,
+136,2,7,A,011,knight+priest+priest,,0,3219,3219,3219,11066,
+136,2,7,O,011,warrior+archer+priest,front,0,668,4988,668,7431,F19.5 B22.4 B25.3
+136,3,0,A,011,knight+archer+priest,front,0,0,18307,0,16871,F11.9 B24.1 B28.9
+136,3,0,O,011,knight+archer+archer,,0,3110,3110,3110,11508,
+136,3,1,A,011,knight+mage+priest,front,0,1905,5627,1905,6261,F9.8 B10.8 B11.3
+136,3,1,O,011,knight+archer+archer,,0,1620,1620,1620,4642,
+136,3,2,A,011,warrior+archer+priest,front,0,0,7141,0,5652,F7.5 B11.1 B16.5
+136,3,2,O,011,knight+archer+archer,front,0,1262,1262,1262,5873,F9.7
+136,3,3,A,011,knight+archer+archer,front,0,0,7259,0,2918,F3.6 B6.4 B10.4
+136,3,3,O,011,knight+archer+archer,,0,183,183,183,1939,
+136,3,4,A,011,knight+mage+mage,front,0,1787,9465,1787,7648,F6.8 B10 B13.2
+136,3,4,O,011,knight+archer+archer,,0,1097,1097,1097,4374,
+136,3,5,A,011,knight+warrior+warrior,front,0,0,12925,0,3807,F6.1 B17.7 B20.8
+136,3,5,O,000,knight+archer+archer,,0,0,0,0,6100,
+136,3,6,A,011,warrior+mage+archer,front,0,1774,11752,1774,5685,F8.6 B11.2 B19
+136,3,6,O,011,knight+archer+archer,,0,1234,1234,1234,6583,
+136,3,7,A,011,knight+priest+priest,front,0,288,2357,288,4738,F10.7
+136,3,7,O,011,knight+archer+archer,front,0,388,7731,388,4064,F5.4 B12 B22.3
+136,4,0,A,011,knight+archer+priest,,0,0,0,0,1030,
+136,4,0,O,011,knight+mage+mage,both,0,0,7551,0,7258,F5.5 B5.5 B5.7
+136,4,1,A,011,knight+mage+priest,,0,639,639,639,1135,
+136,4,1,O,011,knight+mage+mage,both,0,0,7915,0,4426,F5.5 B5.5 B5.7
+136,4,2,A,011,warrior+archer+priest,front,0,0,566,0,4318,F7.8
+136,4,2,O,011,knight+mage+mage,front,0,0,14172,0,6293,F3.2 B5.7 B11.5
+136,4,3,A,011,knight+archer+archer,,0,0,0,0,2462,
+136,4,3,O,011,knight+mage+mage,both,0,0,9601,0,5118,F5.5 B5.5 B5.7
+136,4,4,A,011,knight+mage+mage,front,0,0,0,0,4613,F3.9
+136,4,4,O,011,knight+mage+mage,both,0,0,7969,0,3011,F5.5 B5.5 B5.7
+136,4,5,A,011,knight+warrior+warrior,,0,0,0,0,1197,
+136,4,5,O,000,knight+mage+mage,front,0,0,0,0,14769,F3.3 F5.5 F9
+136,4,6,A,011,warrior+mage+archer,front,0,0,8298,0,3676,F7.8 B13.8 B16.9
+136,4,6,O,011,knight+mage+mage,front,0,0,4924,0,9029,F5.7
+136,4,7,A,011,knight+priest+priest,,0,288,288,288,1514,
+136,4,7,O,011,knight+mage+mage,both,0,0,13059,0,2643,F5.5 B5.5 B5.7
+136,5,0,A,000,knight+archer+priest,,0,0,0,0,537,
+136,5,0,O,011,knight+warrior+warrior,back,1,3033,8508,3033,8629,B2 F9.4 B13.8
+136,5,1,A,000,knight+mage+priest,,0,0,0,0,143,
+136,5,1,O,011,knight+warrior+warrior,back,1,4456,4456,4456,10728,B2 B6.1 F15.4
+136,5,2,A,000,warrior+archer+priest,,0,0,0,0,2555,
+136,5,2,O,011,knight+warrior+warrior,front,0,0,5971,0,3071,F4.9 B8.5 B12
+136,5,3,A,000,knight+archer+archer,,0,0,0,0,3836,
+136,5,3,O,011,knight+warrior+warrior,front,0,0,5761,0,3298,F6.8 B7.8 B10.8
+136,5,4,A,000,knight+mage+mage,,0,0,0,0,591,
+136,5,4,O,011,knight+warrior+warrior,back,1,3715,3715,3715,7293,B2 B5.8 F6.9
+136,5,5,A,000,knight+warrior+warrior,,0,0,0,0,291,
+136,5,5,O,000,knight+warrior+warrior,front,0,0,0,0,15323,F5.8 F9.4 F23.4
+136,5,6,A,000,warrior+mage+archer,,0,0,0,0,4085,
+136,5,6,O,011,knight+warrior+warrior,back,1,7068,8640,7068,14416,B9.4 F20.3 B24.3
+136,5,7,A,000,knight+priest+priest,,0,0,0,0,270,
+136,5,7,O,011,knight+warrior+warrior,front,0,0,6262,0,3640,F4.2 B5.8 B6.4
+136,6,0,A,011,knight+archer+priest,,0,0,0,0,4025,
+136,6,0,O,011,warrior+mage+archer,back,1,6001,6001,6001,10621,B6.1 B8.1 F8.1
+136,6,1,A,011,knight+mage+priest,,0,2676,2676,2676,5575,
+136,6,1,O,011,warrior+mage+archer,back,1,10739,10739,10739,21869,B9.1 B12.1 F18.9
+136,6,2,A,011,warrior+archer+priest,front,0,0,1080,0,3974,F7.2
+136,6,2,O,011,warrior+mage+archer,back,1,6205,6205,6205,13326,B9.1 B10.1 F11.1
+136,6,3,A,011,knight+archer+archer,front,0,438,705,438,4742,F6.1
+136,6,3,O,011,warrior+mage+archer,front,0,460,6371,460,3750,F6.1 B9 B9.1
+136,6,4,A,011,knight+mage+mage,front,0,0,4064,0,5397,F6.8 B7
+136,6,4,O,011,warrior+mage+archer,back,1,5014,5014,5014,8484,B9.1 B9.1 F10.1
+136,6,5,A,011,knight+warrior+warrior,,0,0,0,0,1284,
+136,6,5,O,000,warrior+mage+archer,front,0,0,0,0,29079,F8.1 F9.1 F11
+136,6,6,A,011,warrior+mage+archer,front,0,0,2915,0,6452,F7.3 B11.9
+136,6,6,O,011,warrior+mage+archer,front,0,6779,16648,6779,16760,F10.4 B13.1 B14.1
+136,6,7,A,011,knight+priest+priest,front,0,453,453,453,6356,F7.9
+136,6,7,O,011,warrior+mage+archer,front,0,0,5240,0,3747,F7.6 B9.9 B10.9
+136,7,0,A,011,knight+archer+priest,front,0,0,11632,0,11722,F10.7 B29.7 B35.1
+136,7,0,O,011,knight+priest+priest,,0,0,0,0,2894,
+136,7,1,A,011,knight+mage+priest,front,0,9202,17169,9202,23561,F54.5 B67.7 B67.7
+136,7,1,O,011,knight+priest+priest,front,0,0,0,0,11453,F61.4
+136,7,2,A,011,warrior+archer+priest,front,0,0,10150,0,4381,F7.3 B11.3 B16.5
+136,7,2,O,011,knight+priest+priest,,0,0,0,0,1868,
+136,7,3,A,011,knight+archer+archer,front,0,0,11248,0,3165,F3.5 B9.1 B9.3
+136,7,3,O,011,knight+priest+priest,,0,0,0,0,0,
+136,7,4,A,011,knight+mage+mage,front,0,1803,13260,1803,7041,F9.9 B11.8 B15.4
+136,7,4,O,011,knight+priest+priest,,0,0,0,0,1452,
+136,7,5,A,011,knight+warrior+warrior,front,0,0,9853,0,5632,F6 B21.8 B24.5
+136,7,5,O,000,knight+priest+priest,,0,0,0,0,1808,
+136,7,6,A,011,warrior+mage+archer,front,0,1334,14029,1334,8925,F13.6 B16.9 B26
+136,7,6,O,011,knight+priest+priest,,0,0,0,0,829,
+136,7,7,A,011,knight+priest+priest,front,0,682,7840,682,5724,F8.3 B14.1 B15.5
+136,7,7,O,011,knight+priest+priest,,0,0,0,0,1956,
+137,0,0,A,011,knight+archer+priest,,0,2314,2314,2314,6157,
+137,0,0,O,011,knight+archer+priest,front,0,0,17996,0,6320,F11.7 B44.1 B55.5
+137,0,1,A,011,knight+mage+priest,front,0,4089,6473,4089,7982,F8.9 B9 B10.4
+137,0,1,O,011,knight+archer+priest,,0,0,0,0,3220,
+137,0,2,A,011,warrior+archer+priest,front,0,0,2095,0,19069,F63.8
+137,0,2,O,011,knight+archer+priest,front,0,0,12048,0,15755,F40.5 B68 B74.3
+137,0,3,A,011,knight+archer+archer,front,0,1043,12553,1043,12591,F31.7 B47.3 B63
+137,0,3,O,011,knight+archer+priest,front,0,0,4640,0,6472,F25.8
+137,0,4,A,011,knight+mage+mage,front,0,0,11346,0,2872,F4.8 B10 B16.6
+137,0,4,O,011,knight+archer+priest,,0,0,0,0,2816,
+137,0,5,A,011,knight+warrior+warrior,,0,3724,3724,3724,11345,
+137,0,5,O,000,knight+archer+priest,front,0,0,0,0,18369,F35.6 F39.2 F41
+137,0,6,A,011,warrior+mage+archer,front,0,5305,7830,5305,15014,F20.9
+137,0,6,O,011,knight+archer+priest,front,0,0,5950,0,4240,F10.4 B25.6 B26.9
+137,0,7,A,011,knight+priest+priest,,0,3588,3588,3588,9781,
+137,0,7,O,011,knight+archer+priest,front,0,0,30328,0,31977,F78 B142.6 B153.2
+137,1,0,A,011,knight+archer+priest,,0,1362,1362,1362,2859,
+137,1,0,O,011,knight+mage+priest,back,1,5718,5718,5718,9542,B7.8 B7.8 F8.2
+137,1,1,A,011,knight+mage+priest,back,1,7919,9908,7919,14719,B9.9 F11.9 B15.7
+137,1,1,O,011,knight+mage+priest,front,0,3990,6139,3990,9850,F7.8
+137,1,2,A,011,warrior+archer+priest,,0,459,459,459,7082,
+137,1,2,O,011,knight+mage+priest,front,0,2076,9832,2076,5112,F6.9 B17.8 B17.8
+137,1,3,A,011,knight+archer+archer,,0,1420,1420,1420,9186,
+137,1,3,O,011,knight+mage+priest,back,1,5358,7093,5358,10142,B11.2 F19.9 B20.3
+137,1,4,A,011,knight+mage+mage,front,0,0,16220,0,6091,F4.6 B8 B10.3
+137,1,4,O,011,knight+mage+priest,,0,804,804,804,2093,
+137,1,5,A,011,knight+warrior+warrior,,0,1464,1464,1464,4238,
+137,1,5,O,000,knight+mage+priest,front,0,0,0,0,13803,F10.3 F12 F16.5
+137,1,6,A,011,warrior+mage+archer,,0,2356,2356,2356,5881,
+137,1,6,O,011,knight+mage+priest,front,0,2882,4091,2882,6186,F6.9 B7.8 B7.8
+137,1,7,A,011,knight+priest+priest,,0,1955,1955,1955,4431,
+137,1,7,O,011,knight+mage+priest,back,1,10192,12942,10192,23094,B22.5 F34.1 B40.1
+137,2,0,A,011,knight+archer+priest,front,0,0,7199,0,4264,F10.9 B31.6 B35.5
+137,2,0,O,011,warrior+archer+priest,front,0,0,11089,0,4902,F6.5
+137,2,1,A,011,knight+mage+priest,back,1,2542,6357,2542,5772,B9.4 F10.4 B15.4
+137,2,1,O,011,warrior+archer+priest,front,0,0,2815,0,3787,F5.4
+137,2,2,A,011,warrior+archer+priest,front,0,0,1079,0,4979,F12.5
+137,2,2,O,011,warrior+archer+priest,front,0,0,10034,0,4112,F5.4 B16 B22.2
+137,2,3,A,011,knight+archer+archer,front,0,73,8687,73,3117,F7.6 B22.8 B29
+137,2,3,O,011,warrior+archer+priest,,0,0,0,0,5359,
+137,2,4,A,011,knight+mage+mage,front,0,606,4644,606,3944,F4.4
+137,2,4,O,011,warrior+archer+priest,front,0,0,5766,0,4126,F5.4 B8 B17.7
+137,2,5,A,011,knight+warrior+warrior,,0,3416,3416,3416,9614,
+137,2,5,O,000,warrior+archer+priest,front,0,0,0,0,17654,F22.4 F28 F33.3
+137,2,6,A,011,warrior+mage+archer,,0,2136,2136,2136,4303,
+137,2,6,O,011,warrior+archer+priest,front,0,0,4996,0,3679,F6.6 B7 B11.8
+137,2,7,A,011,knight+priest+priest,,0,460,460,460,2273,
+137,2,7,O,011,warrior+archer+priest,front,0,0,31931,0,6548,F8.6 B49.1 B64.8
+137,3,0,A,011,knight+archer+priest,,0,0,0,0,192,
+137,3,0,O,011,knight+archer+archer,front,0,695,7736,695,4185,F5.4 B5.6 B10.9
+137,3,1,A,011,knight+mage+priest,both,0,1417,4945,1417,5874,F6.8 B6.8 B10.8
+137,3,1,O,011,knight+archer+archer,front,0,442,1665,442,4080,F6.4
+137,3,2,A,011,warrior+archer+priest,,0,431,431,431,5271,
+137,3,2,O,011,knight+archer+archer,front,0,1074,8767,1074,5229,F8.9 B18.4 B20
+137,3,3,A,011,knight+archer+archer,,0,326,326,326,3089,
+137,3,3,O,011,knight+archer+archer,front,0,109,7743,109,3119,F4 B10.4 B12
+137,3,4,A,011,knight+mage+mage,front,0,587,7100,587,3587,F4 B4.6 B13.3
+137,3,4,O,011,knight+archer+archer,,0,701,701,701,5621,
+137,3,5,A,011,knight+warrior+warrior,,0,1141,1141,1141,4414,
+137,3,5,O,000,knight+archer+archer,front,0,0,0,0,16910,F15.7 F20 F24.4
+137,3,6,A,011,warrior+mage+archer,,0,1337,1337,1337,3642,
+137,3,6,O,011,knight+archer+archer,front,0,1070,4299,1070,4440,F5.6 B10.4 B12.4
+137,3,7,A,011,knight+priest+priest,,0,836,836,836,3123,
+137,3,7,O,011,knight+archer+archer,front,0,2515,17712,2515,13417,F22.7 B41.4 B47.6
+137,4,0,A,011,knight+archer+priest,,0,0,0,0,813,
+137,4,0,O,011,knight+mage+mage,front,0,2399,5471,2399,5927,F5.9 B7.7 B7.7
+137,4,1,A,011,knight+mage+priest,,0,2965,2965,2965,3884,
+137,4,1,O,011,knight+mage+mage,front,0,1933,8571,1933,6724,F6.6 B8.6 B12.7
+137,4,2,A,011,warrior+archer+priest,,0,365,365,365,3095,
+137,4,2,O,011,knight+mage+mage,both,1,4658,5209,4658,8689,B6.6 F6.6 B6.7
+137,4,3,A,011,knight+archer+archer,,0,441,441,441,1304,
+137,4,3,O,011,knight+mage+mage,both,0,2528,6388,2528,6252,F7.3 B7.3 B10.1
+137,4,4,A,011,knight+mage+mage,front,0,0,4400,0,4089,F4.9 B5.8 B6.3
+137,4,4,O,011,knight+mage+mage,,0,2092,2092,2092,4417,
+137,4,5,A,011,knight+warrior+warrior,,0,636,636,636,3479,
+137,4,5,O,000,knight+mage+mage,front,0,0,0,0,14580,F8.6 F9.7 F11.8
+137,4,6,A,011,warrior+mage+archer,,0,1921,1921,1921,4886,
+137,4,6,O,011,knight+mage+mage,front,0,1184,4384,1184,3421,F4.1 B6.6 B7.1
+137,4,7,A,011,knight+priest+priest,,0,518,518,518,2482,
+137,4,7,O,011,knight+mage+mage,front,0,8627,23442,8627,17888,F14.5 F14.5 B21.2 B31.6
+137,5,0,A,000,knight+archer+priest,front,0,0,0,0,25059,F42.4 F54.1 F56.9
+137,5,0,O,011,knight+warrior+warrior,,0,3510,3510,3510,19435,
+137,5,1,A,000,knight+mage+priest,front,0,0,0,0,14000,F14.5 F15.4 F15.5
+137,5,1,O,011,knight+warrior+warrior,,0,306,306,306,3579,
+137,5,2,A,000,warrior+archer+priest,front,0,0,0,0,23716,F60.3 F69.3 F81.3
+137,5,2,O,011,knight+warrior+warrior,,0,5539,5539,5539,19777,
+137,5,3,A,000,knight+archer+archer,,0,0,0,0,10891,
+137,5,3,O,011,knight+warrior+warrior,front,0,1241,6446,1241,6763,F16.6 B29.7 B32.3
+137,5,4,A,000,knight+mage+mage,front,0,0,0,0,11557,F1 F4.7 F4.7
+137,5,4,O,011,knight+warrior+warrior,,0,0,0,0,918,
+137,5,5,A,000,knight+warrior+warrior,,0,0,0,0,14025,
+137,5,5,O,000,knight+warrior+warrior,front,0,0,0,0,16430,F38.8 F42.5 F47.6
+137,5,6,A,000,warrior+mage+archer,front,0,0,0,0,14120,F17.6
+137,5,6,O,011,knight+warrior+warrior,front,0,596,6011,596,4934,F13.5 B18 B30
+137,5,7,A,000,knight+priest+priest,front,0,0,0,0,81851,F96.1
+137,5,7,O,011,knight+warrior+warrior,,0,30616,30616,30616,136730,
+137,6,0,A,011,knight+archer+priest,,0,0,0,0,233,
+137,6,0,O,011,warrior+mage+archer,back,1,5695,5695,5695,9446,B5.3 B6.3 F6.5
+137,6,1,A,011,knight+mage+priest,,0,1720,1720,1720,2421,
+137,6,1,O,011,warrior+mage+archer,front,0,3881,7141,3881,8496,F6.5 B7.3 B8.3
+137,6,2,A,011,warrior+archer+priest,front,0,461,835,461,3962,F9.1
+137,6,2,O,011,warrior+mage+archer,front,0,1434,7713,1434,6645,F6.8 B9.3 B12.3
+137,6,3,A,011,knight+archer+archer,,0,278,278,278,2558,
+137,6,3,O,011,warrior+mage+archer,back,1,6022,6022,6022,10159,B8.3 B9.3 F9.7
+137,6,4,A,011,knight+mage+mage,front,0,3942,7290,3942,8893,F4.4 B5 B6
+137,6,4,O,011,warrior+mage+archer,,0,238,238,238,1820,
+137,6,5,A,011,knight+warrior+warrior,,0,916,916,916,2038,
+137,6,5,O,000,warrior+mage+archer,front,0,0,0,0,15262,F6.5 F9.3 F9.7
+137,6,6,A,011,warrior+mage+archer,front,0,404,3728,404,3257,F3.2
+137,6,6,O,011,warrior+mage+archer,back,1,2205,3758,2205,6277,B6.3 F6.5 B7.3
+137,6,7,A,011,knight+priest+priest,,0,107,107,107,147,
+137,6,7,O,011,warrior+mage+archer,front,0,0,7190,0,4304,F3.4 B6.5 B6.6
+137,7,0,A,011,knight+archer+priest,front,0,65,9413,65,12220,F9.3 F14.8 B22.5 B31.1
+137,7,0,O,011,knight+priest+priest,,0,1929,1929,1929,4397,
+137,7,1,A,011,knight+mage+priest,both,0,3059,5240,3059,7178,F6.9 B6.9 B7.9
+137,7,1,O,011,knight+priest+priest,,0,470,470,470,867,
+137,7,2,A,011,warrior+archer+priest,front,0,0,8361,0,6231,F6.5 F11.2 B28.4 B31.8
+137,7,2,O,011,knight+priest+priest,,0,1233,1233,1233,3147,
+137,7,3,A,011,knight+archer+archer,front,0,110,8272,110,6643,F7.7 F11.7 B21.8 B27.7
+137,7,3,O,011,knight+priest+priest,,0,1157,1157,1157,2883,
+137,7,4,A,011,knight+mage+mage,both,0,1444,5433,1444,4761,F4.9 B4.9 B5.3
+137,7,4,O,011,knight+priest+priest,,0,304,304,304,442,
+137,7,5,A,011,knight+warrior+warrior,front,0,2769,8158,2769,12526,F17.1 F26 B41.1 B48
+137,7,5,O,000,knight+priest+priest,front,0,0,0,0,12181,F30.9
+137,7,6,A,011,warrior+mage+archer,front,0,402,6941,402,4229,F3.3 B5.7 F8.1 B10.5
+137,7,6,O,011,knight+priest+priest,,0,528,528,528,824,
+137,7,7,A,011,knight+priest+priest,,0,3100,3100,3100,30247,
+137,7,7,O,011,knight+priest+priest,front,0,8271,135370,8271,19507,F62.1
+138,0,0,A,011,knight+archer+priest,,0,0,0,0,1211,
+138,0,0,O,011,knight+archer+priest,front,0,2157,11874,2157,6528,F7.5 B13.1 B13.1
+138,0,1,A,011,knight+mage+priest,back,1,4651,9483,4651,8278,B6 F6.8 B14
+138,0,1,O,011,knight+archer+priest,front,0,764,764,764,7250,F12.4
+138,0,2,A,011,warrior+archer+priest,front,0,0,3391,0,5325,F11.9
+138,0,2,O,011,knight+archer+priest,front,0,2915,11361,2915,11451,F13.1 B16.7 B37.7
+138,0,3,A,011,knight+archer+archer,,0,997,997,997,5043,
+138,0,3,O,011,knight+archer+priest,front,0,2491,9740,2491,12082,F10.7 B22.5 B24.5
+138,0,4,A,011,knight+mage+mage,back,1,5185,6368,5185,8231,B9 B9 F9.4 B12
+138,0,4,O,011,knight+archer+priest,,0,2258,2258,2258,6101,
+138,0,5,A,011,knight+warrior+warrior,,0,1762,1762,1762,4457,
+138,0,5,O,000,knight+archer+priest,front,0,0,0,0,20188,F22.2 F22.5 F26.1
+138,0,6,A,011,warrior+mage+archer,,0,3149,3149,3149,5897,
+138,0,6,O,011,knight+archer+priest,front,0,1570,11835,1570,5399,F7.5 B13.1 B13.1
+138,0,7,A,011,knight+priest+priest,,0,1182,1182,1182,2210,
+138,0,7,O,011,knight+archer+priest,front,0,2542,11464,2542,15649,F13.1 B23.9 B23.9
+138,1,0,A,011,knight+archer+priest,,0,0,0,0,1539,
+138,1,0,O,011,knight+mage+priest,front,0,2667,9871,2667,6743,F5.4 B6.8 B7.4
+138,1,1,A,011,knight+mage+priest,front,0,4519,11446,4519,8189,F4 B4.4 B6
+138,1,1,O,011,knight+mage+priest,front,0,1839,3589,1839,7147,F4.6
+138,1,2,A,011,warrior+archer+priest,,0,0,0,0,460,
+138,1,2,O,011,knight+mage+priest,both,0,2952,9239,2952,5822,F6.4 B6.4 B6.8
+138,1,3,A,011,knight+archer+archer,,0,641,641,641,3579,
+138,1,3,O,011,knight+mage+priest,front,0,1137,9936,1137,5691,F4.6 B6.8 B9.4
+138,1,4,A,011,knight+mage+mage,,0,1930,1930,1930,3914,
+138,1,4,O,011,knight+mage+priest,front,0,633,8523,633,3232,F4.4 B4.6 B5.5
+138,1,5,A,011,knight+warrior+warrior,front,0,1289,2491,1289,3988,F6.3
+138,1,5,O,000,knight+mage+priest,front,0,0,0,0,25728,F4.6 F6.4 F12.4
+138,1,6,A,011,warrior+mage+archer,,0,0,0,0,1594,
+138,1,6,O,011,knight+mage+priest,back,1,3255,4991,3255,14231,B3.4 F4.6 B6.4
+138,1,7,A,011,knight+priest+priest,,0,707,707,707,1052,
+138,1,7,O,011,knight+mage+priest,front,0,2663,12843,2663,12903,F4.6 B6.4 B7
+138,2,0,A,011,knight+archer+priest,front,0,0,11960,0,2989,F7.5 B38.4 B39.1
+138,2,0,O,011,warrior+archer+priest,,0,0,0,0,10217,
+138,2,1,A,011,knight+mage+priest,front,0,1176,11346,1176,5991,F7 B20 B20.4
+138,2,1,O,011,warrior+archer+priest,front,0,0,940,0,7315,F11.7
+138,2,2,A,011,warrior+archer+priest,front,0,0,8141,0,2487,F6.3 B9.8 B14.2
+138,2,2,O,011,warrior+archer+priest,,0,0,0,0,5376,
+138,2,3,A,011,knight+archer+archer,front,0,1201,6396,1201,4793,F6.5 B10.9 B13.3
+138,2,3,O,011,warrior+archer+priest,,0,0,0,0,1077,
+138,2,4,A,011,knight+mage+mage,front,0,3155,6049,3155,5799,F5 B5.9 B5.9
+138,2,4,O,011,warrior+archer+priest,,0,0,0,0,3067,
+138,2,5,A,011,knight+warrior+warrior,front,0,723,7900,723,4610,F9.2 B24.3 B30.1
+138,2,5,O,000,warrior+archer+priest,,0,0,0,0,7760,
+138,2,6,A,011,warrior+mage+archer,both,1,5058,5389,5058,8931,B7 F7 B7.2
+138,2,6,O,011,warrior+archer+priest,,0,0,0,0,1385,
+138,2,7,A,011,knight+priest+priest,,0,1125,1125,1125,1834,
+138,2,7,O,011,warrior+archer+priest,front,0,0,13328,0,7197,F11.1 B34.1 B34.5
+138,3,0,A,011,knight+archer+priest,,0,0,0,0,1132,
+138,3,0,O,011,knight+archer+archer,front,0,0,9325,0,5291,F4.1 B7 B12.3
+138,3,1,A,011,knight+mage+priest,front,0,555,6504,555,3545,F6.3 B9 B10.7
+138,3,1,O,011,knight+archer+archer,,0,0,0,0,3157,
+138,3,2,A,011,warrior+archer+priest,front,0,0,0,0,11252,F13.4
+138,3,2,O,011,knight+archer+archer,front,0,0,10152,0,2755,F4.1 B10.7 B13.8
+138,3,3,A,011,knight+archer+archer,front,0,1461,2568,1461,5315,F12.2
+138,3,3,O,011,knight+archer+archer,front,0,0,10698,0,3679,F7 B12.2 B14.9
+138,3,4,A,011,knight+mage+mage,front,0,1366,4280,1366,4188,F5.1 B5.6 B6.6
+138,3,4,O,011,knight+archer+archer,,0,0,0,0,2401,
+138,3,5,A,011,knight+warrior+warrior,front,0,1675,3769,1675,5561,F8.2 B9.7 B10.4
+138,3,5,O,000,knight+archer+archer,,0,0,0,0,2882,
+138,3,6,A,011,warrior+mage+archer,front,0,706,5209,706,3888,F6.5 B7.7 B9.6
+138,3,6,O,011,knight+archer+archer,,0,0,0,0,2320,
+138,3,7,A,011,knight+priest+priest,,0,1046,1046,1046,2410,
+138,3,7,O,011,knight+archer+archer,front,0,0,9673,0,13229,F10.7 B13.8 B18.2
+138,4,0,A,011,knight+archer+priest,,0,0,0,0,3216,
+138,4,0,O,011,knight+mage+mage,front,0,461,6833,461,4136,F6 B8.1 B9.1
+138,4,1,A,011,knight+mage+priest,front,0,2074,7945,2074,4950,F4 B7.9 B8.2
+138,4,1,O,011,knight+mage+mage,front,0,1293,4955,1293,6894,F6
+138,4,2,A,011,warrior+archer+priest,,0,0,0,0,1277,
+138,4,2,O,011,knight+mage+mage,front,0,1166,4769,1166,5730,F6 B7.1 B7.1
+138,4,3,A,011,knight+archer+archer,,0,804,804,804,3952,
+138,4,3,O,011,knight+mage+mage,front,0,891,6402,891,6282,F7 B10.1 B10.1
+138,4,4,A,011,knight+mage+mage,front,0,4161,5314,4161,7133,F5.8
+138,4,4,O,011,knight+mage+mage,front,0,807,8154,807,5973,F6 B6.1 B14.1
+138,4,5,A,011,knight+warrior+warrior,,0,2244,2244,2244,3617,
+138,4,5,O,000,knight+mage+mage,front,0,0,0,0,21942,F6 F6 F11.1
+138,4,6,A,011,warrior+mage+archer,,0,1251,1251,1251,4465,
+138,4,6,O,011,knight+mage+mage,front,0,0,8851,0,2836,F3.2 B6 B6
+138,4,7,A,011,knight+priest+priest,,0,1516,1516,1516,1855,
+138,4,7,O,011,knight+mage+mage,front,0,617,7829,617,8924,F6 B9.1 B10.8
+138,5,0,A,000,knight+archer+priest,front,0,0,0,0,15737,F8 F47.7 F54.4
+138,5,0,O,011,knight+warrior+warrior,front,0,332,12165,332,5409,F9.5
+138,5,1,A,000,knight+mage+priest,front,0,0,0,0,17526,F20.7 F25 F25.8
+138,5,1,O,011,knight+warrior+warrior,,0,684,684,684,5851,
+138,5,2,A,000,warrior+archer+priest,front,0,0,0,0,18241,F9.3 F25.7 F26.9
+138,5,2,O,011,knight+warrior+warrior,,0,1417,1417,1417,7301,
+138,5,3,A,000,knight+archer+archer,front,0,0,0,0,15497,F13.1 F15.5 F26.8
+138,5,3,O,011,knight+warrior+warrior,front,0,455,2185,455,4288,F10.7
+138,5,4,A,000,knight+mage+mage,front,0,0,0,0,11691,F6.5 F6.5 F6.7 F8.5
+138,5,4,O,011,knight+warrior+warrior,front,0,264,437,264,4019,F6.3
+138,5,5,A,000,knight+warrior+warrior,front,0,0,0,0,15161,F8.8 F24.3 F33.1
+138,5,5,O,000,knight+warrior+warrior,front,0,0,0,0,9401,F24
+138,5,6,A,000,warrior+mage+archer,front,0,0,0,0,11635,F7.8 F8.7 F9.9
+138,5,6,O,011,knight+warrior+warrior,,0,404,404,404,2958,
+138,5,7,A,000,knight+priest+priest,,0,0,0,0,4952,
+138,5,7,O,011,knight+warrior+warrior,front,0,1170,15541,1170,15478,F26 B55.6 B55.7
+138,6,0,A,011,knight+archer+priest,,0,0,0,0,6051,
+138,6,0,O,011,warrior+mage+archer,front,0,940,9369,940,6458,F6.2 B8 B17.4
+138,6,1,A,011,knight+mage+priest,back,1,6069,8416,6069,12762,B3 F11 B18.5
+138,6,1,O,011,warrior+mage+archer,front,0,0,3050,0,3729,F6.2
+138,6,2,A,011,warrior+archer+priest,front,0,632,5179,632,11521,F21 B25 B30.6
+138,6,2,O,011,warrior+mage+archer,,0,1648,1648,1648,10802,
+138,6,3,A,011,knight+archer+archer,,0,1893,1893,1893,10457,
+138,6,3,O,011,warrior+mage+archer,back,1,4122,11334,4122,9775,B9.6 F10 B27.8
+138,6,4,A,011,knight+mage+mage,back,1,5445,5445,5445,14536,B5.1 B7 F12 F12
+138,6,4,O,011,warrior+mage+archer,,0,2775,2775,2775,5032,
+138,6,5,A,011,knight+warrior+warrior,,0,2492,2492,2492,9677,
+138,6,5,O,000,warrior+mage+archer,front,0,0,0,0,22283,F6.2 F26.9 F32.4
+138,6,6,A,011,warrior+mage+archer,back,1,4540,5567,4540,13136,B4.9 F9.3 B11.6
+138,6,6,O,011,warrior+mage+archer,front,0,741,741,741,7568,F9.7
+138,6,7,A,011,knight+priest+priest,,0,818,818,818,2170,
+138,6,7,O,011,warrior+mage+archer,front,0,2871,12121,2871,11355,F9 B11.8 B20.2
+138,7,0,A,011,knight+archer+priest,front,0,5062,13414,5062,40139,F117.8 B133.6 B138.8
+138,7,0,O,011,knight+priest+priest,,0,171,171,171,30484,
+138,7,1,A,011,knight+mage+priest,back,1,4177,7453,4177,10414,B2 F12.5 B15.9
+138,7,1,O,011,knight+priest+priest,front,0,0,942,0,3004,F6.4
+138,7,2,A,011,warrior+archer+priest,,0,648,648,648,7874,
+138,7,2,O,011,knight+priest+priest,front,0,0,11089,0,3433,F6.8 B22.5 B53.9
+138,7,3,A,011,knight+archer+archer,front,0,956,10351,956,7356,F14.4 B27.9 B29.2
+138,7,3,O,011,knight+priest+priest,,0,0,0,0,5794,
+138,7,4,A,011,knight+mage+mage,both,0,3157,5456,3157,5883,F5.2 B5.2 B6.6
+138,7,4,O,011,knight+priest+priest,,0,442,442,442,1166,
+138,7,5,A,011,knight+warrior+warrior,front,0,5500,13124,5500,22754,F57.7 B73.6 B87.7
+138,7,5,O,000,knight+priest+priest,front,0,0,0,0,13231,F25
+138,7,6,A,011,warrior+mage+archer,front,0,3610,5817,3610,9689,F8.3 B8.7 B10.9
+138,7,6,O,011,knight+priest+priest,,0,1292,1292,1292,2165,
+138,7,7,A,011,knight+priest+priest,,0,12558,12558,12558,27539,
+138,7,7,O,011,knight+priest+priest,front,0,0,12603,0,41652,F139.5 B165.3 B179.5
+139,0,0,A,011,knight+archer+priest,,0,2135,2135,2135,12041,
+139,0,0,O,011,knight+archer+priest,front,0,1153,7722,1153,6830,F13.7 B22.8 B29.3
+139,0,1,A,011,knight+mage+priest,,0,2797,2797,2797,7273,
+139,0,1,O,011,knight+archer+priest,back,1,2786,5426,2786,11642,B7.2 F15 B15.9
+139,0,2,A,011,warrior+archer+priest,front,0,0,9224,0,19687,F14.8 F35.2 B48.5 B54.5
+139,0,2,O,011,knight+archer+priest,,0,4716,4716,4716,17935,
+139,0,3,A,011,knight+archer+archer,front,0,0,8830,0,9889,F5.8 F7.5 B16.6 B18.3
+139,0,3,O,011,knight+archer+priest,,0,0,0,0,4312,
+139,0,4,A,011,knight+mage+mage,back,1,8315,12993,8315,13555,B8.1 F14.2 B19.3 B24.1
+139,0,4,O,011,knight+archer+priest,back,1,2443,6057,2443,7126,B6 F9.7
+139,0,5,A,011,knight+warrior+warrior,front,0,0,7018,0,12742,F8 F15.5 B22.1 B25.5
+139,0,5,O,000,knight+archer+priest,,0,0,0,0,6717,
+139,0,6,A,011,warrior+mage+archer,back,1,5439,5439,5439,15344,B20.1 B20.1 F48.4
+139,0,6,O,011,knight+archer+priest,back,1,3996,3996,3996,9756,B27.2
+139,0,7,A,011,knight+priest+priest,,0,0,0,0,6772,
+139,0,7,O,011,knight+archer+priest,back,1,6554,9560,6554,16292,B21.8 F25.9 B33.6
+139,1,0,A,011,knight+archer+priest,,0,244,244,244,3420,
+139,1,0,O,011,knight+mage+priest,front,0,371,8724,371,4114,F5.9 B10.8 B20.5
+139,1,1,A,011,knight+mage+priest,,0,3477,3477,3477,8374,
+139,1,1,O,011,knight+mage+priest,both,0,1578,9546,1578,6084,F8.8 B8.8 B18
+139,1,2,A,011,warrior+archer+priest,,0,0,0,0,4176,
+139,1,2,O,011,knight+mage+priest,front,0,252,11319,252,2810,F6.5 B19.5 B24.2
+139,1,3,A,011,knight+archer+archer,,0,0,0,0,6226,
+139,1,3,O,011,knight+mage+priest,front,0,1807,7789,1807,13286,F7.9 B10.8 B15.5
+139,1,4,A,011,knight+mage+mage,,0,3640,3640,3640,6930,
+139,1,4,O,011,knight+mage+priest,front,0,1216,13288,1216,5765,F7.1 B7.9 B18.2
+139,1,5,A,011,knight+warrior+warrior,,0,2456,2456,2456,9332,
+139,1,5,O,000,knight+mage+priest,front,0,0,0,0,12478,F7.9 F10.5 F15.5
+139,1,6,A,011,warrior+mage+archer,,0,0,0,0,1192,
+139,1,6,O,011,knight+mage+priest,back,1,6605,9844,6605,9409,B7.9 F8 B15.5
+139,1,7,A,011,knight+priest+priest,,0,0,0,0,7356,
+139,1,7,O,011,knight+mage+priest,front,0,8866,21350,8866,18556,F21.3 B26.9 B38.1
+139,2,0,A,011,knight+archer+priest,,0,2414,2414,2414,6543,
+139,2,0,O,011,warrior+archer+priest,front,0,0,7740,0,4888,F9.7 B23.2 B27
+139,2,1,A,011,knight+mage+priest,,0,2704,2704,2704,4153,
+139,2,1,O,011,warrior+archer+priest,front,0,0,8479,0,4213,F5.4 B11.4 B12.6
+139,2,2,A,011,warrior+archer+priest,,0,0,0,0,999,
+139,2,2,O,011,warrior+archer+priest,front,0,0,7764,0,2482,F3.7 B6.6 B9.7
+139,2,3,A,011,knight+archer+archer,front,0,0,0,0,4033,F8.2
+139,2,3,O,011,warrior+archer+priest,front,0,0,4076,0,5432,F6.6 B9.7 B13.9
+139,2,4,A,011,knight+mage+mage,front,0,2876,3348,2876,7320,F8.6
+139,2,4,O,011,warrior+archer+priest,front,0,0,6046,0,6512,F5.4 B9.7 B9.8
+139,2,5,A,011,knight+warrior+warrior,,0,39,39,39,2237,
+139,2,5,O,000,warrior+archer+priest,front,0,0,0,0,18243,F9.7 F14.8 F17.3
+139,2,6,A,011,warrior+mage+archer,,0,1588,1588,1588,4812,
+139,2,6,O,011,warrior+archer+priest,front,0,0,6656,0,5287,F10.5 B23.2 B24.1
+139,2,7,A,011,knight+priest+priest,,0,0,0,0,1518,
+139,2,7,O,011,warrior+archer+priest,both,0,0,10226,0,6457,F6.6 B6.6 B18.5
+139,3,0,A,011,knight+archer+priest,front,0,2093,9912,2093,6480,F9.9 B14.4 B29.8
+139,3,0,O,011,knight+archer+archer,front,0,1581,1777,1581,9496,F24.6
+139,3,1,A,011,knight+mage+priest,,0,3070,3070,3070,7695,
+139,3,1,O,011,knight+archer+archer,front,0,248,10046,248,4513,F6 B18.6 B20.2
+139,3,2,A,011,warrior+archer+priest,,0,0,0,0,7317,
+139,3,2,O,011,knight+archer+archer,front,0,2158,10007,2158,16324,F21.6 B29.7 B32.7
+139,3,3,A,011,knight+archer+archer,front,0,0,7900,0,4593,F6.3 B12.3 B15.9
+139,3,3,O,011,knight+archer+archer,,0,1967,1967,1967,7341,
+139,3,4,A,011,knight+mage+mage,front,0,2682,5799,2682,7555,F9.3 B12.3 B12.3
+139,3,4,O,011,knight+archer+archer,front,0,1384,1493,1384,6761,F10.5
+139,3,5,A,011,knight+warrior+warrior,,0,0,0,0,6042,
+139,3,5,O,000,knight+archer+archer,front,0,0,0,0,18984,F10.5 F19.3 F21.6
+139,3,6,A,011,warrior+mage+archer,,0,1703,1703,1703,4553,
+139,3,6,O,011,knight+archer+archer,front,0,1772,6335,1772,8331,F15.7 B18.9 B21.6
+139,3,7,A,011,knight+priest+priest,,0,0,0,0,7692,
+139,3,7,O,011,knight+archer+archer,front,0,3365,17903,3365,18495,F25.1 B41 B42.9
+139,4,0,A,011,knight+archer+priest,,0,1836,1836,1836,5525,
+139,4,0,O,011,knight+mage+mage,front,0,3219,6859,3219,10275,F6.9 B9.6 B10.2
+139,4,1,A,011,knight+mage+priest,,0,698,698,698,2601,
+139,4,1,O,011,knight+mage+mage,back,1,5783,5783,5783,11708,B4.5 B6.6 F7.5
+139,4,2,A,011,warrior+archer+priest,,0,0,0,0,2026,
+139,4,2,O,011,knight+mage+mage,back,1,7984,15282,7984,13662,B5 F7.6 B10.2
+139,4,3,A,011,knight+archer+archer,,0,0,0,0,2354,
+139,4,3,O,011,knight+mage+mage,back,1,3822,3822,3822,8204,B4.6 B5.4 F5.6
+139,4,4,A,011,knight+mage+mage,,0,147,147,147,1861,
+139,4,4,O,011,knight+mage+mage,front,0,274,5944,274,2875,F3.8 B5.7 B6.6
+139,4,5,A,011,knight+warrior+warrior,,0,0,0,0,2823,
+139,4,5,O,000,knight+mage+mage,front,0,0,0,0,12984,F5.4 F5.6 F5.6
+139,4,6,A,011,warrior+mage+archer,,0,0,0,0,513,
+139,4,6,O,011,knight+mage+mage,front,0,1282,5398,1282,4160,F4.8 B5.1 B5.6
+139,4,7,A,011,knight+priest+priest,,0,0,0,0,392,
+139,4,7,O,011,knight+mage+mage,back,1,8046,8651,8046,14350,B4.5 F6.9 B7
+139,5,0,A,000,knight+archer+priest,front,0,0,0,0,13795,F3.4 F31 F40.7
+139,5,0,O,011,knight+warrior+warrior,front,0,0,3761,0,4125,F11.3
+139,5,1,A,000,knight+mage+priest,front,0,0,0,0,10743,F5.8 F9.9 F9.9
+139,5,1,O,011,knight+warrior+warrior,,0,0,0,0,4646,
+139,5,2,A,000,warrior+archer+priest,front,0,0,0,0,14944,F26.7 F38.3 F39.3
+139,5,2,O,011,knight+warrior+warrior,,0,0,0,0,9701,
+139,5,3,A,000,knight+archer+archer,front,0,0,0,0,11586,F3.8 F5.5 F7.5
+139,5,3,O,011,knight+warrior+warrior,,0,0,0,0,1024,
+139,5,4,A,000,knight+mage+mage,front,0,0,0,0,14003,F11.9 F11.9 F19.8
+139,5,4,O,011,knight+warrior+warrior,front,0,0,4605,0,4540,F6.8 B9.4
+139,5,5,A,000,knight+warrior+warrior,,0,0,0,0,7512,
+139,5,5,O,000,knight+warrior+warrior,front,0,0,0,0,16133,F9.6 F12.9 F21.2
+139,5,6,A,000,warrior+mage+archer,front,0,0,0,0,12535,F21.9
+139,5,6,O,011,knight+warrior+warrior,front,0,0,6686,0,8581,F13.8 B31.6 B31.8
+139,5,7,A,000,knight+priest+priest,front,0,0,0,0,16742,F31.5 F37.9 F46.3
+139,5,7,O,011,knight+warrior+warrior,,0,0,0,0,15925,
+139,6,0,A,011,knight+archer+priest,,0,2518,2518,2518,5180,
+139,6,0,O,011,warrior+mage+archer,back,1,4158,6329,4158,8753,B5.4 F6.2 B6.6
+139,6,1,A,011,knight+mage+priest,,0,704,704,704,1110,
+139,6,1,O,011,warrior+mage+archer,both,0,3907,6380,3907,8012,F4.5 B4.5 B4.5
+139,6,2,A,011,warrior+archer+priest,,0,0,0,0,1416,
+139,6,2,O,011,warrior+mage+archer,front,0,1245,6199,1245,5806,F4.5 B6.4 B6.6
+139,6,3,A,011,knight+archer+archer,,0,0,0,0,2158,
+139,6,3,O,011,warrior+mage+archer,back,1,4254,4742,4254,7616,B4.5 F5.4 B5.4
+139,6,4,A,011,knight+mage+mage,,0,1641,1641,1641,2453,
+139,6,4,O,011,warrior+mage+archer,both,0,2787,5387,2787,7156,F4.5 B4.5 B4.5
+139,6,5,A,011,knight+warrior+warrior,,0,0,0,0,1856,
+139,6,5,O,000,warrior+mage+archer,front,0,0,0,0,15602,F4.5 F6.4 F6.4
+139,6,6,A,011,warrior+mage+archer,,0,0,0,0,0,
+139,6,6,O,011,warrior+mage+archer,front,0,3688,6060,3688,9622,F4.5 B5.4 B6.4
+139,6,7,A,011,knight+priest+priest,,0,0,0,0,1450,
+139,6,7,O,011,warrior+mage+archer,both,0,7555,11596,7555,15489,F6.6 B6.6 B7.4
+139,7,0,A,011,knight+archer+priest,,0,2078,2078,2078,11111,
+139,7,0,O,011,knight+priest+priest,front,0,2609,6497,2609,9848,F21.2 B21.8 B25.1
+139,7,1,A,011,knight+mage+priest,,0,12272,12272,12272,22488,
+139,7,1,O,011,knight+priest+priest,front,0,4279,14040,4279,17215,F23.7 B38.5 B42.9
+139,7,2,A,011,warrior+archer+priest,front,0,0,11929,0,17094,F42.4 B61.2 B62.7
+139,7,2,O,011,knight+priest+priest,,0,2779,2779,2779,9404,
+139,7,3,A,011,knight+archer+archer,,0,0,0,0,17554,
+139,7,3,O,011,knight+priest+priest,front,0,1830,7457,1830,4916,F8.2 B26.9 B29
+139,7,4,A,011,knight+mage+mage,,0,7764,7764,7764,14118,
+139,7,4,O,011,knight+priest+priest,front,0,0,9532,0,2355,F5.8 B13.2 B21.5
+139,7,5,A,011,knight+warrior+warrior,,0,0,0,0,16953,
+139,7,5,O,000,knight+priest+priest,front,0,0,0,0,19377,F37.5 F40.9 F43
+139,7,6,A,011,warrior+mage+archer,,0,5209,5209,5209,11709,
+139,7,6,O,011,knight+priest+priest,front,0,1446,4813,1446,9226,F28.1 B29.2 B33.1
+139,7,7,A,011,knight+priest+priest,front,0,0,33907,0,43944,F148.7 B256.3 B270.1
+139,7,7,O,011,knight+priest+priest,,0,28219,28219,28219,71713,
+140,0,0,A,011,knight+archer+priest,front,0,0,25752,0,10719,F28 B85.3 B97
+140,0,0,O,011,knight+archer+priest,,0,4789,4789,4789,19940,
+140,0,1,A,011,knight+mage+priest,back,1,8701,10694,8701,17882,B5.9 F12 B12.5
+140,0,1,O,011,knight+archer+priest,,0,2700,2700,2700,4618,
+140,0,2,A,011,warrior+archer+priest,front,0,0,14574,0,22240,F41.8 B46.3 B62.2
+140,0,2,O,011,knight+archer+priest,,0,8941,8941,8941,25859,
+140,0,3,A,011,knight+archer+archer,,0,350,350,350,6908,
+140,0,3,O,011,knight+archer+priest,front,0,1941,8786,1941,5242,F8.2 B13.2 B26.7
+140,0,4,A,011,knight+mage+mage,front,0,0,12049,0,11564,F7.3 B17.3 B23.8
+140,0,4,O,011,knight+archer+priest,back,1,4728,4728,4728,10041,B3.9
+140,0,5,A,011,knight+warrior+warrior,,0,0,0,0,8313,
+140,0,5,O,000,knight+archer+priest,front,0,0,0,0,12675,F7.8 F10.2 F16.2
+140,0,6,A,011,warrior+mage+archer,,0,0,0,0,9875,
+140,0,6,O,011,knight+archer+priest,back,1,5215,5215,5215,11162,B21.4 B22 F24.4
+140,0,7,A,011,knight+priest+priest,,0,0,0,0,7692,
+140,0,7,O,011,knight+archer+priest,front,0,3400,8798,3400,12873,F16.2 F21.9 B26.4 B35.1
+140,1,0,A,011,knight+archer+priest,front,0,0,10043,0,6675,F9.8 B33.6 B41.8
+140,1,0,O,011,knight+mage+priest,,0,0,0,0,11032,
+140,1,1,A,011,knight+mage+priest,back,1,7012,9941,7012,12087,B9.3 F9.5 B9.9
+140,1,1,O,011,knight+mage+priest,,0,0,0,0,2510,
+140,1,2,A,011,warrior+archer+priest,front,0,0,148,0,8680,F26
+140,1,2,O,011,knight+mage+priest,front,0,0,9440,0,3811,F6 B12.6 B29.1
+140,1,3,A,011,knight+archer+archer,front,0,931,1695,931,7764,F9.2
+140,1,3,O,011,knight+mage+priest,front,0,0,7704,0,3419,F8.3 B12.6 B21.4
+140,1,4,A,011,knight+mage+mage,front,0,0,19916,0,6709,F4 B4.3 B10.9
+140,1,4,O,011,knight+mage+priest,,0,0,0,0,1057,
+140,1,5,A,011,knight+warrior+warrior,both,0,0,9648,0,11413,F7.3 B7.3 B13.6
+140,1,5,O,000,knight+mage+priest,,0,0,0,0,3015,
+140,1,6,A,011,warrior+mage+archer,front,0,0,14214,0,5531,F4.8 B17.1 B26.7
+140,1,6,O,011,knight+mage+priest,front,0,0,4608,0,4825,F11.8 B15
+140,1,7,A,011,knight+priest+priest,front,0,0,9809,0,4338,F7.8 B20.9 B34
+140,1,7,O,011,knight+mage+priest,,0,0,0,0,7475,
+140,2,0,A,011,knight+archer+priest,front,0,0,8464,0,6718,F34.9 B52.9 B64.3
+140,2,0,O,011,warrior+archer+priest,,0,0,0,0,8766,
+140,2,1,A,011,knight+mage+priest,front,0,3665,7207,3665,9145,F9.5 B10.2 B11.4
+140,2,1,O,011,warrior+archer+priest,,0,177,177,177,3312,
+140,2,2,A,011,warrior+archer+priest,front,0,0,7397,0,3780,F9.8 B16.3 B27.3
+140,2,2,O,011,warrior+archer+priest,,0,0,0,0,3417,
+140,2,3,A,011,knight+archer+archer,front,0,201,4245,201,13043,F40.2 B40.8 B55.8
+140,2,3,O,011,warrior+archer+priest,front,0,0,9968,0,2643,F7.6 B43.9
+140,2,4,A,011,knight+mage+mage,front,0,0,8882,0,10859,F4 B7.3 B7.7
+140,2,4,O,011,warrior+archer+priest,,0,0,0,0,2061,
+140,2,5,A,011,knight+warrior+warrior,front,0,0,7461,0,3624,F6.6 B20.3 B21.8
+140,2,5,O,000,warrior+archer+priest,,0,0,0,0,2594,
+140,2,6,A,011,warrior+mage+archer,front,0,0,7986,0,4563,F9.1 B18 B21.7
+140,2,6,O,011,warrior+archer+priest,,0,191,191,191,3056,
+140,2,7,A,011,knight+priest+priest,,0,0,0,0,1528,
+140,2,7,O,011,warrior+archer+priest,front,0,0,11305,0,10485,F19.9 F32.6 B74.1 B81.6
+140,3,0,A,011,knight+archer+priest,front,0,0,393,0,6438,F14.8
+140,3,0,O,011,knight+archer+archer,front,0,868,10719,868,6143,F10.4 B24.6 B30.6
+140,3,1,A,011,knight+mage+priest,back,1,5088,5088,5088,8774,B6.8 B7.1 F7.2
+140,3,1,O,011,knight+archer+archer,front,0,373,373,373,4016,F6.6
+140,3,2,A,011,warrior+archer+priest,front,0,0,7809,0,4639,F11.3 B24.8 B32.3
+140,3,2,O,011,knight+archer+archer,,0,1870,1870,1870,20655,
+140,3,3,A,011,knight+archer+archer,front,0,792,1192,792,4469,F7.3
+140,3,3,O,011,knight+archer+archer,front,0,261,7573,261,5530,F8.3 B9.6 B22.1
+140,3,4,A,011,knight+mage+mage,front,0,0,12563,0,3072,F3.8 B4.2 B7.1
+140,3,4,O,011,knight+archer+archer,,0,75,75,75,1229,
+140,3,5,A,011,knight+warrior+warrior,front,0,0,5186,0,4663,F8.4 B8.6 B9.6
+140,3,5,O,000,knight+archer+archer,,0,0,0,0,6903,
+140,3,6,A,011,warrior+mage+archer,front,0,0,13617,0,5760,F5.1 B14.7 B18.8
+140,3,6,O,011,knight+archer+archer,,0,1252,1252,1252,6421,
+140,3,7,A,011,knight+priest+priest,front,0,0,0,0,2373,F10.8
+140,3,7,O,011,knight+archer+archer,front,0,1874,6959,1874,11787,F13.6 F19.6 B32.6 B32.6
+140,4,0,A,011,knight+archer+priest,front,0,0,762,0,7568,F11.6
+140,4,0,O,011,knight+mage+mage,back,1,6974,6974,6974,16039,B10.8 B15.8 F15.8
+140,4,1,A,011,knight+mage+priest,front,0,2482,5342,2482,8531,F7.5
+140,4,1,O,011,knight+mage+mage,back,1,6295,6295,6295,11789,B8.2 B10.1 F10.2
+140,4,2,A,011,warrior+archer+priest,front,0,0,4374,0,4274,F7.7
+140,4,2,O,011,knight+mage+mage,front,0,7036,18416,7036,16038,F15.8 B25.4 B25.4
+140,4,3,A,011,knight+archer+archer,,0,600,600,600,5831,
+140,4,3,O,011,knight+mage+mage,front,0,1345,5090,1345,4769,F7.9 B9.8 B9.8 B9.8
+140,4,4,A,011,knight+mage+mage,both,0,0,14247,0,11940,F4 B4 B11
+140,4,4,O,011,knight+mage+mage,,0,0,0,0,783,
+140,4,5,A,011,knight+warrior+warrior,front,0,0,1620,0,5826,F7
+140,4,5,O,000,knight+mage+mage,front,0,0,0,0,12506,F6.2 F8.2 F10.2
+140,4,6,A,011,warrior+mage+archer,front,0,0,0,0,6175,F9.2
+140,4,6,O,011,knight+mage+mage,front,0,1766,4819,1766,5469,F7.8 F7.8 B8.4 B8.4 B9.8
+140,4,7,A,011,knight+priest+priest,,0,0,0,0,2458,
+140,4,7,O,011,knight+mage+mage,front,0,395,6587,395,5452,F5.4 F9.6 B12.6 B13.6
+140,5,0,A,000,knight+archer+priest,front,0,0,0,0,20504,F10.8 F30.2 F41.7
+140,5,0,O,011,knight+warrior+warrior,,0,170,170,170,10161,
+140,5,1,A,000,knight+mage+priest,front,0,0,0,0,11725,F6.1 F7.1 F8.1
+140,5,1,O,011,knight+warrior+warrior,,0,1692,1692,1692,4711,
+140,5,2,A,000,warrior+archer+priest,front,0,0,0,0,14432,F15.4 F29.5 F31.8
+140,5,2,O,011,knight+warrior+warrior,,0,1259,1259,1259,20449,
+140,5,3,A,000,knight+archer+archer,,0,0,0,0,3836,
+140,5,3,O,011,knight+warrior+warrior,front,0,651,7080,651,5143,F7 B10.5 B16.1
+140,5,4,A,000,knight+mage+mage,front,0,0,0,0,18640,F3.9 F4.2 F7.2
+140,5,4,O,011,knight+warrior+warrior,,0,0,0,0,2212,
+140,5,5,A,000,knight+warrior+warrior,front,0,0,0,0,28468,F6.7 F6.7 F6.7
+140,5,5,O,000,knight+warrior+warrior,,0,0,0,0,2893,
+140,5,6,A,000,warrior+mage+archer,front,0,0,0,0,17149,F4.5 F16.8 F20.9
+140,5,6,O,011,knight+warrior+warrior,,0,611,611,611,4923,
+140,5,7,A,000,knight+priest+priest,,0,0,0,0,479,
+140,5,7,O,011,knight+warrior+warrior,front,0,0,7225,0,8756,F6.3 F13.2 B22.9 B23
+140,6,0,A,011,knight+archer+priest,front,0,0,0,0,3145,F10.3
+140,6,0,O,011,warrior+mage+archer,front,0,0,21446,0,6399,F7.5 B12.3 B26.1
+140,6,1,A,011,knight+mage+priest,,0,771,771,771,1060,
+140,6,1,O,011,warrior+mage+archer,both,0,2356,6933,2356,5316,F5.5 B5.5 B5.5
+140,6,2,A,011,warrior+archer+priest,front,0,0,2063,0,4320,F8.8
+140,6,2,O,011,warrior+mage+archer,front,0,885,19340,885,8893,F10.1 B15 B26.1
+140,6,3,A,011,knight+archer+archer,,0,580,580,580,1372,
+140,6,3,O,011,warrior+mage+archer,both,0,1307,5135,1307,4203,F5.5 B5.5 B7
+140,6,4,A,011,knight+mage+mage,front,0,0,6807,0,4396,F3.8 B7.1
+140,6,4,O,011,warrior+mage+archer,back,1,9150,9150,9150,14206,B7.5 B10.1 F27
+140,6,5,A,011,knight+warrior+warrior,front,0,0,13148,0,3538,F6.1 B8.2 B8.2
+140,6,5,O,000,warrior+mage+archer,front,0,0,0,0,11475,F7.5
+140,6,6,A,011,warrior+mage+archer,front,0,0,3093,0,4226,F5
+140,6,6,O,011,warrior+mage+archer,back,1,6936,8624,6936,9798,B9.7 F12.3 B12.3
+140,6,7,A,011,knight+priest+priest,,0,0,0,0,813,
+140,6,7,O,011,warrior+mage+archer,both,0,0,10597,0,4395,F7.2 B7.2 B9.2
+140,7,0,A,011,knight+archer+priest,front,0,0,16262,0,4302,F11.2 B29.4 B52.8
+140,7,0,O,011,knight+priest+priest,,0,0,0,0,621,
+140,7,1,A,011,knight+mage+priest,front,0,651,7511,651,4117,F5.1 B6.1 B7.2
+140,7,1,O,011,knight+priest+priest,,0,0,0,0,405,
+140,7,2,A,011,warrior+archer+priest,front,0,0,12988,0,13479,F22.9 B37.7 B49.7
+140,7,2,O,011,knight+priest+priest,,0,0,0,0,1791,
+140,7,3,A,011,knight+archer+archer,front,0,0,11335,0,15899,F25.7 B35.7 B40.1
+140,7,3,O,011,knight+priest+priest,,0,0,0,0,721,
+140,7,4,A,011,knight+mage+mage,front,0,0,12454,0,4088,F4.1 B7.1 B7.6
+140,7,4,O,011,knight+priest+priest,,0,0,0,0,0,
+140,7,5,A,011,knight+warrior+warrior,both,0,0,10079,0,10424,F7.1 B7.1 B7.1
+140,7,5,O,000,knight+priest+priest,,0,0,0,0,0,
+140,7,6,A,011,warrior+mage+archer,front,0,0,20158,0,6213,F4.9 B29.5 B33.6
+140,7,6,O,011,knight+priest+priest,,0,0,0,0,0,
+140,7,7,A,011,knight+priest+priest,front,0,0,13159,0,3193,F4 B25.7 B31.9 B31.9
+140,7,7,O,011,knight+priest+priest,,0,0,0,0,0,

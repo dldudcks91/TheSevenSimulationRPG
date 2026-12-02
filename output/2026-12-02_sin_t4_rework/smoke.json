@@ -1,0 +1,138 @@
+{
+ "meta": {
+  "N": 8,
+  "TIERS": [
+   "gold",
+   "platinum",
+   "diamond",
+   "champion"
+  ],
+  "RANK": 5,
+  "pairs": 32,
+  "secs": 3.7,
+  "baseWin": 0.609375,
+  "baseDur": 18.8703125,
+  "bal": {}
+ },
+ "refs": {
+  "wrath": {
+   "pairs": 8,
+   "carriers": 1.5,
+   "kw": 0,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0,
+     "se": 0
+    },
+    {
+     "x": 0.1,
+     "dW": 0,
+     "se": 0
+    },
+    {
+     "x": 0.2,
+     "dW": 0,
+     "se": 0
+    }
+   ]
+  },
+  "sloth": {
+   "pairs": 16,
+   "carriers": 1,
+   "kw": -0.0595,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0,
+     "se": 0
+    },
+    {
+     "x": 0.1,
+     "dW": -3.13,
+     "se": 3.13
+    },
+    {
+     "x": 0.2,
+     "dW": 0,
+     "se": 0
+    }
+   ]
+  },
+  "lust": {
+   "pairs": 8,
+   "carriers": 1,
+   "kw": 0,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0,
+     "se": 0
+    },
+    {
+     "x": 0.1,
+     "dW": 0,
+     "se": 0
+    },
+    {
+     "x": 0.2,
+     "dW": 0,
+     "se": 0
+    }
+   ]
+  }
+ },
+ "summary": [
+  {
+   "id": "sin_wrath_t4_followup",
+   "cell": "sin_wrath_t4_followup",
+   "stat": "wrath_followup",
+   "sin": "wrath",
+   "over": null,
+   "eq": null,
+   "se": null,
+   "dWin": 0,
+   "dur": 22.2,
+   "byTier": {
+    "gold": null,
+    "platinum": null,
+    "diamond": null,
+    "champion": null
+   }
+  },
+  {
+   "id": "sin_sloth_t4_deferdeath",
+   "cell": "sin_sloth_t4_deferdeath",
+   "stat": "sloth_deferdeath",
+   "sin": "sloth",
+   "over": null,
+   "eq": -157.5,
+   "se": -114.22,
+   "dWin": 9.38,
+   "dur": 19.2,
+   "byTier": {
+    "gold": -420,
+    "platinum": 0,
+    "diamond": 0,
+    "champion": -210
+   }
+  },
+  {
+   "id": "sin_lust_t4_intoxicate",
+   "cell": "sin_lust_t4_intoxicate",
+   "stat": "lust_intoxicate",
+   "sin": "lust",
+   "over": null,
+   "eq": null,
+   "se": null,
+   "dWin": 0,
+   "dur": 23,
+   "byTier": {
+    "gold": null,
+    "platinum": null,
+    "diamond": null,
+    "champion": null
+   }
+  }
+ ]
+}

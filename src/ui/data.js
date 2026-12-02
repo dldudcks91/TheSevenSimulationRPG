@@ -74,6 +74,7 @@ export const D = {
     labMaterials: [],         // lab_material.csv — 연구소 「자원」 줄의 재료 셋 [{post, id, ko, en, yieldPerHour}] · 행 순서(채광 · 채집 · 벌목) ⚠임시 (2026-10-25 · R356 — ~~단계 표 셋 mine_node · gather_node · log_node~~)
     materialSynth: [],        // material_synth.csv — 위 단계 재료와 그 합성 [{id, from, need, gold, ko, en}] · 행 순서 ⚠임시 (2026-10-27 · R359 · 2026-10-29 R373 — 연구소 재료 셋이 최하급 · `from` 이 `-` 인 행 = 연구소가 안 캐는 줄의 뿌리 — 가루)
     labSeats: [],             // lab_seat.csv — 연구소 **칸** [{seat, group, line, ord, kind}] · 표 순 ⚠임시 (2026-11-30 · R615 · PLAN_lab_seats — ~~balance.csv:lab_seats~~)
+    labSeatLevels: [],        // lab_seat_level.csv — 연구소 칸 레벨 n 한 칸에 드는 초 [{level, sec}] · 레벨순 ⚠임시 (2026-12-02 · R626 — ~~balance.csv:lab_seat_lv_max · sec · pow~~)
     labNodes: [],             // lab_node.csv — 연구소 **지점** [{line, node, ord, unlockRank, max, base, perLv, costGold, costMatHours, costGrowth, researchMin, researchGrowth}] · 표 순 ⚠임시 (2026-10-21 · R298)
     makeRecipes: {},          // make_recipe.csv — {part: {mat, salvageMat}} · 연구소 대장간 줄 제작 · 강화 · 분해의 부위 재료 ⚠임시 (item_design §7-1 · R96 · R373 · 골드 · 개수 열 걷음 R574)
     potions: [],              // potion.csv — [{id, kind, tier, ko, en, heal, craftGold, startOwned(시작 개수)}] · CSV 행 순서 · 물약 단계 ⚠임시값 (battle_design §7-1 · item_design §7-4 · R103) · 만들 수 있는 단계는 대장간 랭크(R137)
@@ -146,9 +147,18 @@ const TABLE_ORDER = ['balance', 'monster', 'stage', 'stage_round', 'round_budget
     'hero_unique_candidates', 'weapon_base', 'weapon_sin_option', 'make_recipe', 'potion', 'armor_group',
     'armor_sin_option', 'sin_word', 'accessory_sin_option',   // ~~armor_common_option~~ 2026-10-21 R303 퇴역(방어구 넷이 계열표) · ~~accessory_common_option~~ 2026-11-12 삭제(목걸이도 계열표 R453)
     'building', 'building_rank', 'building_effect',   // ~~tactic_score~~ 2026-11-11 R441 · ~~tactic_slot · tactic_condition~~ 2026-11-25 R586 삭제
-    'slot_symbol', 'slot_coin', 'slot_line', 'slot_stake', 'commission_grade', 'monster_type', 'advance', 'level_xp', 'shrine', 'advance_node', 'advance_common', 'explore_spot', 'explore_grade', 'difficulty_tier', 'upgrade_chance', 'arena_tier', 'lab_node', 'sin_attr', 'gear_rarity', 'material_synth', 'chapter_debuff', 'commission_level', 'ring_base_option', 'raid_boss', 'raid_pattern', 'temper_action', 'visit_story', 'stage_tactic', 'main_mission', 'trial_floor', 'endless_floor', 'explore_ruins_event', 'explore_ruins_trap', 'lab_seat'];
+    'slot_symbol', 'slot_coin', 'slot_line', 'slot_stake', 'commission_grade', 'monster_type', 'advance', 'level_xp', 'shrine', 'advance_node', 'advance_common', 'explore_spot', 'explore_grade', 'difficulty_tier', 'upgrade_chance', 'arena_tier', 'lab_node', 'sin_attr', 'gear_rarity', 'material_synth', 'chapter_debuff', 'commission_level', 'ring_base_option', 'raid_boss', 'raid_pattern', 'temper_action', 'visit_story', 'stage_tactic', 'main_mission', 'trial_floor', 'endless_floor', 'explore_ruins_event', 'explore_ruins_trap', 'lab_seat', 'lab_seat_level'];
 
 export const FILES = TABLE_ORDER.filter(Boolean);
+/** `[[파일 이름, 글]]` → 8자리 16진 FNV-1a. 파일 순서 · 이름 · `\r` 뺀 글이 다 걸린다 (R625) */
+export function csvFingerprint(entries) {
+    let h = 0x811c9dc5;
+    for (const [f, text] of entries) {
+        const s = `${f}\n${String(text).replace(/\r/g, '')}\n`;
+        for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    }
+    return h.toString(16).padStart(8, '0');
+}
 export async function loadData(base = './data/') {
     const texts = await Promise.all(FILES.map(f => fetch(`${base}${f}.csv`).then(r => {
         if (!r.ok) throw new Error(`data: ${f}.csv ${r.status}`);
@@ -156,6 +166,8 @@ export async function loadData(base = './data/') {
     })));
     // 원문 보관 — 골든 스냅샷이 파일별 해시를 뜬다 (dev/golden.js). 파싱 전이라 컬럼 추가·행 순서도 걸린다
     FILES.forEach((f, i) => { D.csvText[f] = texts[i]; });
+    // CSV 지문 — 결투 서버가 같은 판의 데이터로 판정하는지 대조한다(INTERFACE §4 「플레이 기록」 · R625). 줄바꿈 `\r` 은 뺀다(작업 폴더 CRLF · 배포 사본 LF 가 같은 값)
+    D.fingerprint = csvFingerprint(FILES.map((f, i) => [f, texts[i]]));
     const [balance, monster, stage, roundRows, budget, grade, codexLevel, codexOptionRow,
         weaponGroup, skillRow, skillEffectRow, skillStatusRow, skillTagRow, heroAttr, combatStat, chapter, masteryNode,
         tacticCard, tacticOption, commissionKind, commissionRow,
@@ -164,7 +176,7 @@ export async function loadData(base = './data/') {
         heroUniqueCandidateRow, weaponBaseRow, weaponSinOptionRow, makeRecipeRow, potionRow, armorGroupRow,
         armorSinOptionRow, sinWordRow, accSinOptionRow,
         buildingRow, buildingRankRow, buildingEffectRow,
-        slotSymbolRow, slotCoinRow, slotLineRow, slotStakeRow, commissionGradeRow, monsterTypeRow, advanceRow, levelXpRow, shrineRow, advanceNodeRow, advanceCommonRow, exploreSpotRow, exploreGradeRow, difficultyTierRow, upgradeChanceRow, arenaTierRow, labNodeRow, sinAttrRow, gearRarityRow, materialSynthRow, /* @include hell */ chapterDebuffRow /* @end */, commissionLevelRow, ringBaseRow, raidBossRow, raidPatternRow, temperActionRow, visitStoryRow, stageTacticRow, mainMissionRow, trialFloorRow, endlessFloorRow, exploreRuinsEventRow, trapRows, labSeatRow] = TABLE_ORDER.map(f => f ? parseCsv(D.csvText[f]) : []);
+        slotSymbolRow, slotCoinRow, slotLineRow, slotStakeRow, commissionGradeRow, monsterTypeRow, advanceRow, levelXpRow, shrineRow, advanceNodeRow, advanceCommonRow, exploreSpotRow, exploreGradeRow, difficultyTierRow, upgradeChanceRow, arenaTierRow, labNodeRow, sinAttrRow, gearRarityRow, materialSynthRow, /* @include hell */ chapterDebuffRow /* @end */, commissionLevelRow, ringBaseRow, raidBossRow, raidPatternRow, temperActionRow, visitStoryRow, stageTacticRow, mainMissionRow, trialFloorRow, endlessFloorRow, exploreRuinsEventRow, trapRows, labSeatRow, labSeatLevelRow] = TABLE_ORDER.map(f => f ? parseCsv(D.csvText[f]) : []);
 
     D.ringBaseOptions = ringBaseRow;
     D.raidBosses = raidBossRow;
@@ -365,6 +377,8 @@ export async function loadData(base = './data/') {
     }));
     // 연구소 칸 — 행 순서 그대로(= 화면 순서 · 행 안은 `ord`). 무엇을 하는가는 `kind` 가 정한다 — 검증은 state.js (2026-11-30 · R615 · PLAN_lab_seats §2 · INTERFACE §5-3)
     D.labSeats = labSeatRow.map(r => ({ seat: r.seat, group: r.group, line: r.line, ord: r.ord, kind: r.kind }));
+    // 연구소 칸 레벨 표 — 레벨 n 한 칸에 드는 초 · 행 순서 = 레벨순 · 검증은 state.js (2026-12-02 · R626 · PLAN_lab_seat_levels D2)
+    D.labSeatLevels = labSeatLevelRow.map(r => ({ level: r.level, sec: r.sec }));
     // 제작 레시피 — 부위마다 골드 · 부위 재료(줄의 뿌리 id) · 가루 · 분해가 내는 재료(item_design §5-1 · §5-3 · 2026-10-29 · R373 — ~~철광 · 목재 둘 다~~). 먹고 내는 단계는 지금 최하급
     //   골드 · 개수 열은 걷었다(2026-11-24 · R574 — 제작 비용은 연구소 대장간 줄이 분해량 · 상단 기준가로 센다 · state.js)
     D.makeRecipes = Object.fromEntries(makeRecipeRow.map(r => [r.part, { mat: r.mat, salvageMat: r.salvage_mat }]));
@@ -714,8 +728,10 @@ export function buildSystems(d, dev = {}) {
         const [rule] = tactic.rulesOf([card_id]);
         if (rule) stageTactics.set(place, rule);
     }
+    // 정예 · 보스 라운드의 적 진형 카드 후보 — 켜진 진형 태그 카드의 규칙 · 행 순 (R629 · INTERFACE §2-6)
+    const formationCards = tactic.rulesOf(tactic.cards.filter(c => c.tag === 'formation').map(c => c.id));
     const battle = createBattleSystem({
-        balance: d.balance, monsters: d.monsters, stages: d.stages, roundSets: d.roundSets, stageTactics,
+        balance: d.balance, monsters: d.monsters, stages: d.stages, roundSets: d.roundSets, stageTactics, formationCards,
         budgets: d.budgets, grades: d.grades, sins,
         levelXp: d.levelXp,                        // 처치 XP 표 (level_xp.csv:monster_xp)
         // 정예 특성 칸의 풀 (monster_design §6 · R344) — 죄종 칸 = 그 죄종 마스터리 T2 노드(CSV 행 순서 · 2026-11-13 R459 — 죄종 T1 은 일곱 공통이라
@@ -783,6 +799,8 @@ export function buildSystems(d, dev = {}) {
         labNodes: d.labNodes ?? [],
         // 연구소 칸 — 영웅 한 명이 앉는 자리 · 칸마다 하는 일 (PLAN_lab_seats · 2026-11-30 · R615)
         labSeats: d.labSeats ?? [],
+        // 연구소 칸 레벨 표 — 레벨 n 한 칸에 드는 초 (2026-12-02 · R626)
+        labSeatLevels: d.labSeatLevels ?? [],
         // 물약 — 단계 표. 칸 수 · 마시는 HP 비율 · 쿨은 balance 가 든다 (battle_design §7-1 · R103)
         potions: d.potions ?? [],
         // 신단 — 이긴 칸 뒤 칸 I → II · II → III 에 하나가 선다 (base_expedition_design §1-2 · 2026-09-29)
@@ -804,12 +822,14 @@ export function buildSystems(d, dev = {}) {
     //   강화 상한은 연구소 「대장간」 줄 「강화」 지점이 올리니 연구소 지점도 끝까지 올린 판이다 (2026-11-24 · R566)
     const maxLimits = game.limitsOf({ buildings: Object.fromEntries(construction.list.map(b => [b.id, b.maxRank])),
         labNodes: Object.fromEntries((d.labNodes ?? []).map(n => [`${n.line}:${n.node}`, n.max])) });
-    //   **R618 연구를 걷은 뒤에도 검사기의 강화 끝은 옛 「강화」 지점 최대까지 둔다** — 걷기 전에 올린 장비(기본 상한 위)가 세이브 · 올린 팀에 남아 있다 (2026-11-30)
+    //   **R618 연구를 걷은 뒤에도 검사기의 강화 끝은 옛 「강화」 지점 최대(기본값 + 그 최대)보다 낮아지지 않는다** — 걷기 전에 올린 장비(기본 상한 위)가 세이브 · 올린 팀에 남아 있다 (2026-11-30)
+    //   대장간 r6 · r7 이 상한을 올리니(2026-12-02 · R628) 건물 끝과 옛 끝 중 큰 쪽 — 둘을 더하지 않는다
     const oldUpgradeLv = (d.labNodes ?? []).find(n => n.line === 'forge' && n.node === 'upgrade')?.max ?? 0;
+    const oldUpgradeEnd = (d.balance?.equip_upgrade_max ?? 0) + oldUpgradeLv;
     const arena = createArenaSystem({
         hero, item, skill, battle, tactic, balance: d.balance, equipSlots: d.equipSlots, advances: d.advanceRows ?? [], classSkills,
         tiers: d.arenaTiers ?? [], floors: d.trialFloors ?? [], potions: d.potions ?? [],
-        upgradeCeiling: maxLimits.upgrade + oldUpgradeLv,
+        upgradeCeiling: Math.max(maxLimits.upgrade, oldUpgradeEnd),
         skillCapMax: game.skillCapMax(),
         potionSlotCeiling: maxLimits.potionSlots, tacticSlotCeiling: maxLimits.tacticSlots,
     });

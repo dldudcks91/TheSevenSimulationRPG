@@ -675,6 +675,8 @@ export function barrierSum(u) {
  *   `cap` 이 있으면 그 조각의 양을 거기서 자른다(흡혈 보호막) · 돌려주는 값 = 세운 뒤의 조각 합
  */
 export function barrierPut(u, s, amt, until, add = false, cap = Infinity) {
+    // 보호막을 못 받는 유닛(나태 T4 ③ 미룬 죽음 · `noHeal` — battle.js · 2026-12-02 R634) — 세우지 않고 지금 합만 돌려준다
+    if (u.noHeal) return barrierSum(u);
     const list = u.barrier ?? [];
     const old = list.find(p => p.s === s);
     const v = Math.min(cap, (add && old ? old.amt : 0) + amt);
@@ -803,8 +805,20 @@ const ATTRS = [
         const up = sumOf(u, 'recv_pct');
         const base = up ? u.recvBase + up : u.recvBase;
         u.recv = burn || cut ? (1 + base) * (1 - (burn?.cut ?? 0)) * (1 - cut) - 1 : base;
+        // 회복을 못 받는 유닛(나태 T4 ③ 미룬 죽음 · `noHeal` · 2026-12-02 R634) — 받는 회복 −100%(회복 스킬 · 재생 · 흡혈 · 처치 회복이 0)
+        if (u.noHeal) u.recv = -1;
     },
 ];
+
+/**
+ * 도취 [2026-12-02 · R634 · 색욕 T4 ③ · PLAN_sin_t4 §8 D2] — 그 유닛에 걸린 도취 창(`intoxicate`) 중 가장 센 값 · 없으면 0.
+ *   걸린 동안 **새로** 걸리는 상태이상 · 상대 편이 건 창의 시간에 `1 + 값` 을 곱한다(매력의 시간 감소와 같은 자리 · 반대 방향) — `skill_runtime.applyStatus` · 아래 `weaponOnHit`
+ */
+export function intoxOf(u) {
+    let m = 0;
+    for (const b of Object.values(u.buffs ?? {})) if (b.stat === 'intoxicate' && b.v > m) m = b.v;
+    return m;
+}
 
 /**
  * 발동 조건 — 거짓이면 **준비된 것으로 치지 않는다** (skill_design §9-3). `turn` · `aura` 스킬의 `cast_condition` 어휘다
@@ -852,7 +866,9 @@ export function refreshDerived(u) {
 export function weaponOnHit(u, fx, d, type, t, sec) {
     let changed = false;
     // 매력 — 대상이 받는 디버프 시간 [2026-10-24 · R346 · battle_design §2-4] · `rt.applyStatus` 와 같은 값(`ddr`) · 0 이면 곱하지 않는다 · 시간으로 안 푸는 겹(∞)은 안 탄다
-    const len = dur => (d.ddr ? dur * (1 - d.ddr) : dur);
+    //   도취(색욕 T4 ③ · R634)는 같은 자리에 반대 방향으로 곱한다 — 걸려 있지 않으면 곱하지 않는다
+    const ix = intoxOf(d);
+    const len = dur => { const x = d.ddr ? dur * (1 - d.ddr) : dur; return ix ? x * (1 + ix) : x; };
     const strongest = (key, stat, pct, dur) => {
         const cur = d.buffs[key];
         d.buffs[key] = { stat, v: cur ? Math.min(cur.v, -pct) : -pct, until: t + len(dur), element: null, by: u.key, quiet: true };

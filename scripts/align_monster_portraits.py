@@ -29,7 +29,10 @@ EYE_Y = 225       # 4101's eye line
 HEAD_X = 310      # 4101's head centre
 TOUCH = 3         # opaque pixels on an edge row that mean the figure is cut by that edge
 
-#   id: (head centre x, eye y, scale[, head centre x on the canvas])
+#   id: (head centre x, eye y, scale[, head centre x on the canvas[, eye y on the canvas]])
+#   The canvas eye y sits below EYE_Y only when a crown or horn would leave the top edge.
+#   2026-12-02: chapter 4-5 heads read small next to chapters 1-3 (eye gap 70-85 against 90-100) - scales
+#   were picked side by side with 4101; 4402 / 4403 / 5103 went up from their 11-01 values.
 SPEC = {
     "2203": (299, 230, 1.20),
     "2203_elite": (286, 222, 1.20),
@@ -42,10 +45,36 @@ SPEC = {
     "2450": (307, 201, 1.10),
     "3101": (303, 188, 1.00),
     "3101_elite": (310, 205, 1.00),
+    "4102": (288, 210, 1.30),
+    "4102_elite": (288, 230, 1.32, None, 240),
     "4103": (288, 166, 1.32, 280),
-    "4402": (340, 179, 1.15, 300),
-    "4403": (311, 230, 1.15, 300),
-    "5103": (280, 183, 1.00),
+    "4103_elite": (305, 238, 1.40),
+    "4350": (301, 205, 1.32, 311),
+    "4401": (344, 278, 1.25, None, 300),
+    "4401_elite": (335, 265, 1.27, None, 295),
+    "4402": (340, 200, 1.45, 300),
+    "4402_elite": (340, 240, 1.30, 300),
+    "4403": (340, 205, 1.45, 300),
+    "4403_elite": (354, 225, 1.35, 300),
+    "4450": (336, 195, 1.25),
+    "5101": (288, 221, 1.12),
+    "5101_elite": (305, 218, 1.25, None, 235),
+    "5102": (297, 223, 1.27),
+    "5102_elite": (296, 200, 1.30, None, 235),
+    "5103": (280, 183, 1.15),
+    "5103_elite": (299, 216, 1.22),
+    "5201": (305, 190, 1.15),
+    "5201_elite": (300, 210, 1.32),
+    "5202": (299, 194, 1.32),
+    "5202_elite": (328, 203, 1.38),
+    "5203": (320, 197, 1.43),
+    "5203_elite": (309, 201, 1.43),
+    "5301": (265, 272, 1.50, 290, 290),
+    "5301_elite": (268, 290, 1.50, 290, 290),
+    "5302": (270, 235, 1.50, 290),
+    "5302_elite": (268, 232, 1.50, 290),
+    "5303": (275, 167, 1.60, 290, 210),
+    "5303_elite": (277, 186, 1.55, 290, 215),
 }
 
 
@@ -57,11 +86,12 @@ def touches(alpha: np.ndarray) -> dict[str, bool]:
 
 def seat(image: Image.Image, spec: tuple) -> tuple[Image.Image, tuple[float, float, list[str]]]:
     """Scale premultiplied, then place. A side the source already cuts must stay outside the canvas."""
-    hx, ey, k, *canvas_x = spec
-    target_x = canvas_x[0] if canvas_x else HEAD_X
+    hx, ey, k, *canvas = spec
+    target_x = canvas[0] if canvas and canvas[0] is not None else HEAD_X
+    target_y = canvas[1] if len(canvas) > 1 else EYE_Y
     size = round(S * k)
     x = target_x - hx * k
-    y = EYE_Y - ey * k
+    y = target_y - ey * k
     cut = touches(np.array(image)[:, :, 3])
     clamped = []
     if cut["left"] and x > 0:

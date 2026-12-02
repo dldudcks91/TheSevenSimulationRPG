@@ -1,0 +1,71 @@
+rules_version = '2';
+// Firestore 보안 규칙 원본 — 올리는 것은 `scripts/build_server.py` 가 지은 사본(`_firebase/firestore.rules`)이다.
+//   관리자 uid 는 저장소에 안 넣는다 — 스크립트가 git 이 무시하는 `firebase_admin.local.txt`(줄마다 uid)로 __ADMIN_UIDS__ 를 채운다 (src/dev/README 「서버 함수」).
+// 결투장 · 콜로세움 문서는 서버 함수만 쓴다(관리 SDK 는 이 규칙을 안 탄다 · 2026-12-01 · R625 · INTERFACE §4 「플레이 기록」).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() { return request.auth != null && request.auth.uid in [__ADMIN_UIDS__]; }
+    function isOwner(uid) { return request.auth != null && request.auth.uid == uid; }
+    // 플레이 기록 — 진행 요약 · 세이브 사본은 본인만 쓴다 · 요약은 관리자만 읽는다 · 사본은 본인(아이디 계정의 불러오기)과 관리자가 읽는다 (ADR-0633 · ADR-1263)
+    //   쓰는 칸은 정해 둔다(R631 — 익명 계정을 대량으로 만들어 퍼널을 더럽히거나 관리자 페이지를 무겁게 하지 못하게) ·
+    //   ⚠ 요약에 칸을 더하면(`app.js:trackSummary` · `cloud.js:pushTrack` · `copyOf`) 이 목록도 같이 고친다 — 안 고치면 그 사람의 기록이 조용히 안 올라간다
+    function playerOk(d) {
+      return d.keys().hasOnly(['nick', 'lang', 'sessions', 'reach', 'started', 'version', 'createdAt', 'savedAt', 'expMs', 'difficulty',
+          'cleared', 'clearedIn', 'peakTotal', 'heroes', 'maxLevel', 'counters', 'firstSeen', 'lastSeen'])
+        && (!('nick' in d) || (d.nick is string && d.nick.size() <= 32))
+        && (!('lang' in d) || (d.lang is string && d.lang.size() <= 16))
+        && (!('reach' in d) || (d.reach is map && d.reach.size() <= 500))
+        && (!('cleared' in d) || (d.cleared is list && d.cleared.size() <= 500))
+        && (!('clearedIn' in d) || (d.clearedIn is map && d.clearedIn.size() <= 500))
+        && (!('counters' in d) || (d.counters is map && d.counters.size() <= 200));
+    }
+    function saveOk(d) {
+      // 사본 없이 표식만 쓰는 길(`cloud.js:claimSave` — 세이브가 없을 때 `{nick, device}` 병합)이 있어 `data` 는 없어도 된다
+      return d.keys().hasOnly(['savedAt', 'version', 'data', 'nick', 'device'])
+        && (!('data' in d) || d.data is string)
+        && (!('nick' in d) || (d.nick is string && d.nick.size() <= 32))
+        && (!('device' in d) || d.device == null || (d.device is string && d.device.size() <= 128));
+    }
+    match /players/{uid} {
+      allow create, update: if isOwner(uid) && playerOk(request.resource.data);
+      allow delete: if isOwner(uid);
+      allow read: if isAdmin();
+    }
+    match /saves/{uid} {
+      allow create, update: if isOwner(uid) && saveOk(request.resource.data);
+      allow delete: if isOwner(uid);
+      allow read: if isAdmin() || isOwner(uid);
+    }
+    // 결투장 · 콜로세움 — 방어 편성은 로그인한 누구나 읽는다(목록은 한 번에 30장까지 — 게임의 받기 `cloud.js:PULL_TEAMS` · R631) ·
+    //   방어 기록은 방어자만 읽고 지운다 · 레이팅은 본인만 읽는다 · 쓰기는 전부 서버 함수
+    match /arenaTeams/{uid} {
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && request.query.limit <= 30;
+      allow write: if false;
+    }
+    match /tagTeams/{uid} {
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && request.query.limit <= 30;
+      allow write: if false;
+    }
+    match /arenaLog/{def}/hits/{hit} {
+      allow read, delete: if isOwner(def);
+      allow create, update: if false;
+    }
+    match /tagLog/{def}/hits/{hit} {
+      allow read, delete: if isOwner(def);
+      allow create, update: if false;
+    }
+    match /ratings/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+    // 서버 함수의 문지기(R630) — 차단 목록은 관리자가 콘솔에서 만든다 · 요청 횟수는 서버만 센다 · 게임은 둘 다 못 읽고 못 쓴다
+    match /bans/{uid} {
+      allow read, write: if false;
+    }
+    match /gates/{uid} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -45,7 +45,7 @@
  *   ~~`kind` 한 칸~~ 에 섞여 있던 뜻 둘(「어떻게 나가나」 · 「무엇을 하나」)을 `cast` · `effect` 로 갈랐다.
  *   **한 스킬은 줄을 여럿 가질 수 있다** [2026-09-24 · R151 · PLAN_skill_structure 2단계 — ~~1단계 「정확히 1개」~~] — 줄마다 제 대상(`target` · `-` = 스킬 대상)을 갖는다.
  *   검사 규칙(나가는 방식의 쿨 · 사건 이름 · 하는 일↔대상 · 감쇠를 읽는 대상)은 전부 `skill_effects.js` 의 표에서 온다.
- *   ⚠ 설명창 재료(`previewOf`)는 아직 **첫 줄**(`effects[0]`)만 읽는다 — 줄마다 문장은 SCREEN_DESIGN §2 먼저(`/ui`)
+ *   도서관과 설명창은 `previewOf`에 효과 줄 번호를 넘겨 각 줄의 실효값을 읽는다.
  *
  * **스킬 계수 — 능력치가 스킬을 민다** (skill_design §13 확정 2026-09-10 · DEV_PLAN R72):
  *   `skill_effect.csv` 의 스케일링 슬롯 셋(`scaleN_field`·`scaleN_attr`·`scaleN_coef` — **하는 일 줄마다** · 2026-09-22)이 「어느 항을 · 어느 능력치가」를 든다 — `coef` 칸은 안 읽는다(2026-11-30 R622).
@@ -959,18 +959,21 @@ export function createSkillSystem(data) {
      *   · `amount` 의 밑수 — attack `atkMin`~`atkMax` · heal `matkMin`~`matkMax` · summon `hpMax` — **양끝마다 계산해 `{min, max}` 로 낸다**(R90)
      *   · `stats` — 기본 능력치 7종. **`mult_pct` 슬롯이 있는데 없으면** `amount` 는 `null` 이다(고정 항을 모르는 피해는 틀린 숫자다)
      * @returns {{baseSec, coolSec, coolCut, everySec, lossPct, amount, parts}} — `parts.amount`(mult > 0 인 hit·fixed·heal·summon) ·
-     *   `parts.{hits, value, dur, decay, procChance, procMult}`(그 항에 슬롯이 1개 이상일 때만) (INTERFACE §2-8)
-     * ⚠ **첫 줄(`effects[0]`)에서 낸다** — 모양이 표 셋 분리 전과 같다. 여러 줄 스킬(결투 · 2026-09-24 R151)도 첫 줄로 문장을 만든다 —
-     *   줄마다(`rows`)로 넓히는 것은 SCREEN_DESIGN §2 「스킬 설명창 규격」 먼저(`/ui` · PLAN_skill_structure 2단계 「하지 않는 것」)
+     *   `parts.{hits, value, dur, decay, procChance, procMult}`(해당 슬롯이 있을 때) · `parts.triggerPower`(발동 피해·보호막의 시전자 계수)
+     * @param lineIndex 미리 볼 효과 줄. 기본은 첫 줄이며 도서관과 설명의 둘째 효과는 해당 줄을 지정한다.
      */
-    const previewOf = (def, ctx = {}) => {
-        if (!def) return null;
+    const previewOf = (def, ctx = {}, lineIndex = 0) => {
+        const line = def?.effects[lineIndex];
+        if (!line) return null;
         const period = ctx.period > 0 ? ctx.period : null;
         const stats = ctx.stats ?? null;
-        const line = def.effects[0];
         const raw = scaleLine(def, line, null);   // 원값 그대로의 시전 단위 — `apply` 줄은 걸린 효과의 값 · 시간
         const eff = enhanceSkillLine(scaleLine(def, line, stats), def, ctx.skillTags);
         if (eff.tagDuration && eff.dur) eff.dur *= 1 + eff.tagDuration;
+        const tags = {
+            duration: eff.tagDuration ?? 0,
+            value: line.effect === 'apply' && Number.isFinite(eff.value) ? skillTagBonus(ctx.skillTags, def, 'value') : 0,
+        };
         const termsOf = field => (line.scales ?? []).filter(s => s.field === field).map(s => ({ attr: s.attr, coef: s.coef }));
         const parts = {};
         // 한 타 피해 · 회복량 · 벽 HP = 밑수 × 배율 × 능력치 계수 — 계수를 모르면(슬롯이 있는데 stats 가 없다) 숫자를 내지 않는다
@@ -988,12 +991,13 @@ export function createSkillSystem(data) {
             // 반지 · 전직 태그의 피해 · 회복 몫 — 데미지 % · 치유량 괄호에 더해지는 몫을 밑수에 곱으로 얹는다 (식의 `tagMult` · INTERFACE §2-8)
             let tagMult = 1;
             if (eff.tagDamage && Number.isFinite(ctx.atkPct) && 1 + ctx.atkPct > 0) tagMult *= (1 + ctx.atkPct + eff.tagDamage) / (1 + ctx.atkPct);
-            if (eff.tagHeal) tagMult *= (1 + (ctx.healOut ?? 0) + eff.tagHeal) / (1 + (ctx.healOut ?? 0));
+            const healMult = ['heal', 'mend', 'cleanse'].includes(line.effect) ? 1 + (ctx.healOut ?? 0) : 1;
+            if (eff.tagHeal && healMult > 0) tagMult *= (healMult + eff.tagHeal) / healMult;
             amount = !known || (terms.length > 0 && stats === null) ? null
-                : { min: Math.round(ends[0] * tagMult * line.mult * eff.statMult), max: Math.round(ends[1] * tagMult * line.mult * eff.statMult) };
+                : { min: Math.round(ends[0] * line.mult * eff.statMult * healMult * tagMult), max: Math.round(ends[1] * line.mult * eff.statMult * healMult * tagMult) };
             // 식의 중간 값 — 도서관 스킬정보 계산 줄이 그대로 찍는다(화면은 곱하지 않는다 · SCREEN_DESIGN §17) [2026-11-24]
             const attrs = terms.map(x => ({ attr: x.attr, v: stats?.[x.attr] ?? null, mult: stats ? F.statCoef(stats[x.attr]) : null }));
-            parts.amount = { value: amount, basis, pct: line.mult, terms, base: known ? { min: ends[0], max: ends[1] } : null, tagMult,
+            parts.amount = { value: amount, basis, pct: line.mult, terms, base: known ? { min: ends[0], max: ends[1] } : null, tagMult, healMult,
                 statMult: terms.length > 0 && stats === null ? null : eff.statMult, attrs };
         }
         // 슬롯이 미는 나머지 항 — 그 항에 슬롯이 하나라도 있을 때만 키가 선다(`terms` = 그 항을 곱하는 능력치 · `coef` 는 CSV 칸 그대로라 계산에 안 쓴다 · R622)
@@ -1004,17 +1008,31 @@ export function createSkillSystem(data) {
             // 걸린 효과의 값 · 시간 — `hit` 줄이면 맞은 대상에게 거는 효과(`onHit`)의 것이다 (2026-09-28 · R177 · 결빙)
             const of = x => ((key === 'value' || key === 'dur') && x.onHit ? x.onHit[key] : x[key]);
             // 확률은 1(= 100%) 에서 자른다 — `strike` 가 그 상한으로 굴리므로 설명창의 120% 는 틀린 숫자다. `raw`·`scaleDef` 는 안 자른다
-            const value = stats === null ? null : (key === 'procChance' ? Math.min(of(eff), 1) : of(eff));
-            parts[key] = { value, raw: of(raw), terms };
+            const probability = key === 'procChance' || (key === 'value' && eff.stat === 'imbue');
+            const value = stats === null ? null : probability ? Math.min(of(eff), 1) : of(eff);
+            const attrs = terms.map(({ attr }) => ({ attr, v: stats?.[attr] ?? null, mult: stats ? F.skillAttrCoef(stats[attr]) : null }));
+            const tag = key === 'dur' ? tags.duration : key === 'value' ? tags.value : 0;
+            parts[key] = { value, raw: of(raw), terms, attrs, tagMult: 1 + tag };
+        }
+        // A triggered hit or shield uses the scaled status value and another caster attribute at impact.
+        const triggerAttr = EFFECTS[eff.stat]?.attr;
+        if (triggerAttr) {
+            const v = stats?.[triggerAttr] ?? null;
+            const mult = v == null ? null : F.statCoef(v);
+            const power = mult == null ? null : eff.value * mult;
+            const shield = eff.stat === 'elem_shield';
+            const mid = shield && Number.isFinite(ctx.matkMin) && Number.isFinite(ctx.matkMax) ? (ctx.matkMin + ctx.matkMax) / 2 : null;
+            parts.triggerPower = {
+                raw: raw.value, value: power, tagMult: 1 + tags.value,
+                terms: [...(parts.value?.terms ?? []), { attr: triggerAttr }],
+                attrs: [...(parts.value?.attrs ?? []), { attr: triggerAttr, v, mult }],
+                shield, magicMid: mid, absorb: mid == null || power == null ? null : Math.round(mid * power),
+            };
         }
         const everySec = period === null ? null : F.effectiveCd(def.cool, period);
         const coolSec = cooldownSec(B, { cdr: ctx.cdr ?? 0, coolMinus: ctx.coolMinus ?? 0, fx: { skillTags: ctx.skillTags } }, def);   // 쿨 −n초(R432)
-        // 걸린 효과의 시간 · 값에 곱한 태그 몫 — `apply` 줄만(`enhanceSkillLine` 과 같은 조건) · 문장의 값은 이미 탔다 [2026-11-24 · INTERFACE §2-8]
-        const tags = {
-            duration: eff.tagDuration ?? 0,
-            value: line.effect === 'apply' && ctx.skillTags && Number.isFinite(eff.value) ? skillTagBonus(ctx.skillTags, def, 'value') : 0,
-        };
         return {
+            status: eff.onHit ?? (eff.stat ? eff : null),
             baseSec: def.cool,
             // 실제 쿨 — 전투가 시전 순간 잡는 것과 같은 함수다(쿨감 곱 · 바닥). 전투 중에 쌓이는 쿨감(나태 T2 겹)은 안 든다 (2026-10-21 · ADR-0703)
             coolSec,

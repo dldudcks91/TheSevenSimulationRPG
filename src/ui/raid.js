@@ -3,6 +3,7 @@ import { makeRng, deriveSeed } from '../game_logic/rng.js';
 import { t, L } from './i18n.js';
 import * as M from './mock.js';
 import { D, monsterName, monsterFace, skillInfo } from './data.js';
+import { refreshBuffs } from './battle.js';
 import { skillFxOn, basicFxOn, hitFxOn, lungeFxOn, shakeLevel, fxTransparency, SPEED_K } from './fx.js';
 
 const node = (tag, cls, text) => {
@@ -132,7 +133,8 @@ export function mountRaid(main, { session: s, system, game, onHelp, canPlay = ()
         const mark = node('i'); mark.style.left = `${threshold * 100}%`; mark.dataset.phase = M.roman(i + 2); markers.append(mark);
     }
     bossHp.wrap.append(markers);
-    bossHud.append(bossMeta, bossHp.wrap);
+    const bossEffects = { key: 'e0', buffRow: node('div', 'buff-row raid-effects') };
+    bossHud.append(bossMeta, bossHp.wrap, bossEffects.buffRow);
     const boss = node('div', 'raid-boss');
     const bossBody = node('div', 'raid-boss-body');
     const bossSprite = node('div', 'sprite raid-boss-sprite');
@@ -244,9 +246,10 @@ export function mountRaid(main, { session: s, system, game, onHelp, canPlay = ()
                 const numbers = floats(), cardMarks = marks(card);
                 card.append(shot, info, action.wrap, numbers);
                 card.title = `${L(p.hero.name)} · ${L(D.classes.find(c => c.id === p.hero.cls))} · Lv.${p.hero.level}`;
-                seat.append(card); v.heroes.append(seat);
+                const buffRow = node('div', 'buff-row raid-effects');
+                seat.append(card, buffRow); v.heroes.append(seat);
                 const current = currentUnits.get(p.uid);
-                const view = { uid: p.uid, card, hp, hpText, action, stateLabel, floats: numbers, portrait,
+                const view = { uid: p.uid, card, hp, hpText, action, stateLabel, floats: numbers, portrait, buffRow,
                     lastHp: current?.hp ?? p.combat?.hp_max ?? 0, lastSkill: '', castUntil: 0,
                     fxUnit: { key: current?.key ?? `p${(v.no - 1) * 3 + team.indexOf(p)}`, side: 'party', node: card, ...cardMarks } };
                 v.cards.push(view); keyToCard.set(view.fxUnit.key, view);
@@ -392,7 +395,19 @@ export function mountRaid(main, { session: s, system, game, onHelp, canPlay = ()
         panel.append(actions); report.append(panel);
     }
 
+    function paintEffects(view, u, now) {
+        view.hp = u?.hp ?? 0;
+        if (view.effectSnapshot !== u?.effects) {
+            view.effectSnapshot = u?.effects;
+            view.effects = new Map((u?.effects ?? []).map(b => [b.id, b]));
+        }
+        view.stalls = u?.staggerUntil > now ? [{ to: u.staggerUntil }] : [];
+        refreshBuffs(view, now);
+    }
+
     function paint(v = s.run?.view()) {
+        const now = v?.t ?? 0;
+        paintEffects(bossEffects, v?.boss, now);
         if (v?.ended && !finished) ready = system.readiness(game, d.raid_id);
         const active = !!v && !v.ended;
         practice.classList.toggle('on', s.source === 'practice'); own.classList.toggle('on', s.source === 'own');
@@ -437,6 +452,8 @@ export function mountRaid(main, { session: s, system, game, onHelp, canPlay = ()
             setText(lane.contribution, p ? `${t('raid.damageValue', { n: fmt(p.dealt) })} · ${t('raid.healValue', { n: fmt(p.healed) })}` : t('raid.partySize'));
             for (const card of lane.cards) {
                 const u = p?.members.find(u => u.uid === card.uid);
+                card.effectView ??= { key: card.fxUnit.key, buffRow: card.buffRow };
+                paintEffects(card.effectView, u, now);
                 setMeter(card.hp, u ? percent(u.hp, u.hpMax) / 100 : 1);
                 setText(card.hpText, u ? `${fmt(u.hp)} / ${fmt(u.hpMax)}` : '');
                 let progress = u ? 1 - u.next / u.period : 0;

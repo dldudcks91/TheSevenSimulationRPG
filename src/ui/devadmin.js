@@ -8,9 +8,10 @@
  * **Unlock** — 켜 두면 건물 때문에 막힌 것(탭 · 기능 · 상한)과 **스테이지가 열린 척한다**(이번 버전의 장까지 — 6 · 7장은 켜도 잠긴다 · ADR-0552).
  *   판정은 `game_logic` 이 한다. `data.js` 가 조립 때 `adminOn` 을 `createGameSystem({openAll})` 로 넘기고,
  *   「무엇이 열렸나」를 세는 셋(`limitsOf` · `hasFeature` · `constructionState.tabs`)이 이 값이 참이면 모든 건물을 최대 랭크로 친다 ·
- *   `stageUnlocked` 는 `balance.csv:chapter_open_max` 장까지의 모든 스테이지에 참이다(INTERFACE §2-7 · R227).
+ *   `stageUnlocked` 는 `balance.csv:chapter_open_max` 장까지의 모든 스테이지에 참이다(INTERFACE §2-7 · R227) · 도감 몬스터 카드도 전부 열린다(`codexKnown` · R633).
  *   **건물은 안 짓고 클리어 기록도 안 쓴다** — 세이브는 그대로라 끄면 원래 진행으로 돌아간다. 누르면 앱이 전체를 다시 그린다
  *   (새로고침이 아니다 — 새로고침은 도는 원정을 끊는다). 켠 상태는 이 브라우저에만 남는다(localStorage).
+ *   **설정 `연출` 하위 탭도 Unlock 일 때만 선다** — 꺼지면 연출은 모두 기본값으로 돈다(`onAdminChange` 로 알린다 · ADR-1509).
  *
  * **[Add] 줄** — 무엇을 넣는지는 앱이 `acts` 로 넘긴다(`app.js` 가 세이브를 만진다 · 값 `balance.csv:admin_gold` · `admin_materials` · `admin_books` · `admin_tactic_cards` · `admin_hero_level`).
  *   넣은 것은 세이브에 남는다. Hero 는 누를 때마다 1명(메인 직업 랜덤 · `state.adminHero` · Unlock 과 무관 — 로스터 자리만 본다).
@@ -27,8 +28,11 @@ const read = () => { try { return localStorage.getItem(KEY) === '1'; } catch { r
 const write = v => { try { if (v) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch { /* 사생활 모드 */ } };
 
 let on = DEV_HOST && read();
-/** Unlock 이 켜져 있나 — `data.js` 가 `openAll` 로 주입한다 */
+/** Unlock 이 켜져 있나 — `data.js` 가 `openAll` 로 주입한다 · 설정 `연출` 하위 탭도 이 값이 세운다(SCREEN_DESIGN §2-2 · ADR-1509) */
 export const adminOn = () => on;
+/** Unlock 이 바뀌면 부른다 — 설정 `연출` 값(`fx.js` · `devcompare.js` 의 Focus)이 저장값 ↔ 기본값을 갈아 낀다 (ADR-1509) */
+const changeFns = [];
+export const onAdminChange = fn => { changeFns.push(fn); };
 
 /** 판이 열려 있나 — 페이지를 연 동안만(저장 안 함) */
 let open = false;
@@ -74,7 +78,7 @@ function buildPanel(rerender, acts) {
     p.querySelectorAll('.da-seg button').forEach(x => {
         const v = x.dataset.v === '1';
         x.classList.toggle('on', v === on);
-        x.onclick = () => { if (v === on) return; on = v; write(on); rerender(); };
+        x.onclick = () => { if (v === on) return; on = v; write(on); changeFns.forEach(f => f(on)); rerender(); };
     });
     for (const r of ROWS) {
         const a = acts[r.id];

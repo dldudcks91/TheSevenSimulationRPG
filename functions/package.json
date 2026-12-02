@@ -1,0 +1,14 @@
+{
+  "name": "thesevensim-arena-judge",
+  "private": true,
+  "description": "결투장 · 콜로세움 판정 서버 함수 (R625 · INTERFACE §4 「플레이 기록」) — game/ 은 scripts/build_server.py 가 짓는다",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": "24"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  }
+}

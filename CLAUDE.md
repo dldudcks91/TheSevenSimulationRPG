@@ -41,6 +41,7 @@ TheSevenSimulationRPG/
 ├── CLAUDE.md
 ├── start.bat              # 로컬 서버 실행 — ES Modules 는 file:// 에서 막힌다
 ├── serve.py               # 그 서버 본체 — http.server + `Cache-Control: no-cache` + ETag (같은 파일명 아트 교체는 반영 · 안 바뀐 그림은 다시 안 받는다)
+├── functions/             # 결투 판정 서버 함수(Firebase · Node 24) — 게임 파일을 복사해 같은 game_logic 으로 판정 · 보안 규칙 원본은 루트 firestore.rules → src/dev/README.md 「서버 함수」
 ├── docs/
 │   ├── game_design/       # 게임의 WHAT — GAME_DESIGN.md(메인 · §9 최근 결정 · §10 미확정 색인) + 주제별 세부 문서(끝에 「남은 것 — 미확정 과제」) · 초안(*_draft) + DECISION_LOG.md(이력 아카이브 — 평소엔 안 연다)
 │   ├── client/            # 소프트웨어의 HOW — DEV_PLAN(계획·부채) · ARCHITECTURE(구조) · INTERFACE(이식 계약) · DEV_LOG(이력 아카이브 — 평소엔 안 연다)
@@ -79,4 +80,4 @@ TheSevenSimulationRPG/
 - **짧은 동의(「ㄱ」 · 「ok」)의 범위**는 글로벌 CLAUDE.md, **커밋 · 푸시**는 위 규칙 5
 
 ---
-*마지막 업데이트: 2026-11-29*
+*마지막 업데이트: 2026-12-02*

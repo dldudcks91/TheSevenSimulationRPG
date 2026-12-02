@@ -21,8 +21,10 @@
  */
 import { SKILL_LOOKS } from './skill_looks.js';
 import { SKILL_ART, CHARGE_ART, ART_STYLES, ART_DEFAULT, artFile, artTable, chargeFile, artSweeps } from './skill_art.js';
+import { adminOn, onAdminChange } from './devadmin.js';
 
-/* ═══ 켜고 끄기 — `⚙` 판의 설정 탭이 건다 (SCREEN_DESIGN §2-2 · ADR-0413 · ADR-0414) ═══ */
+/* ═══ 켜고 끄기 — `⚙` 판의 설정 탭 `연출` 이 건다 (SCREEN_DESIGN §2-2 · ADR-0413 · ADR-0414) ═══
+   `연출` 은 관리자 모드(Unlock)에서만 선다 — 꺼져 있으면(배포판은 늘) 고른 값을 안 읽고 기본값으로 돈다 · 값은 아래 `loadPrefs` 가 채운다 (ADR-1509) */
 
 /** 기본값 — 이 브라우저에서 한 번도 안 고른 사람이 보는 화면 */
 export const SKILL_FX_DEFAULT = true;
@@ -37,7 +39,8 @@ function readPref(k, def) {
         return v === 'on' ? true : v === 'off' ? false : def;
     } catch { return def; }   // 프라이빗 모드 등 — 기본값으로
 }
-const fxOn = { skill: readPref('skill', SKILL_FX_DEFAULT), basic: readPref('basic', BASIC_FX_DEFAULT), hit: readPref('hit', HIT_FX_DEFAULT), lunge: readPref('lunge', LUNGE_FX_DEFAULT) };
+const FX_DEFAULT = { skill: SKILL_FX_DEFAULT, basic: BASIC_FX_DEFAULT, hit: HIT_FX_DEFAULT, lunge: LUNGE_FX_DEFAULT };
+const fxOn = { ...FX_DEFAULT };
 /** 스킬 이펙트가 켜져 있나 — 사건마다 읽는다(바꿔도 다시 그리지 않는다) */
 export const skillFxOn = () => fxOn.skill;
 /** 기본 공격 이펙트(무기 모양)가 켜져 있나 — 스킬 이펙트와 따로 · 타격마다 읽는다 (ADR-0501) */
@@ -58,13 +61,14 @@ export function setFxOn(k, on) {
 export const SHAKE_LEVELS = [0, 1, 2, 3];   // 0 = 흔들림 없이 번쩍임만
 export const SHAKE_DEFAULT = 1;
 const SHAKE_KEY = 'thesevensim.fxShake';
-let shake = (() => {
+const readShake = () => {
     try {
         const s = localStorage.getItem(SHAKE_KEY);   // 없으면 null — Number(null) 이 0 이라 먼저 거른다
         const v = s === null ? NaN : Number(s);
         return SHAKE_LEVELS.includes(v) ? v : SHAKE_DEFAULT;
     } catch { return SHAKE_DEFAULT; }
-})();
+};
+let shake = SHAKE_DEFAULT;
 /** 고른 단계 — 타격마다 읽는다 */
 export const shakeLevel = () => shake;
 /** 단계를 고른다 — 누른 순간부터 다음 타격에 먹는다 */
@@ -76,12 +80,13 @@ export function setShakeLevel(n) {
 
 /* 이펙트 그림체 — 관전의 스킬 이펙트를 어느 그림체 파일로 그리나(`skill_art.js:ART_STYLES` · SCREEN_DESIGN §2-2 · ADR-0561) */
 const ART_KEY = 'thesevensim.fxArt';
-let artPref = (() => {
+const readArt = () => {
     try {
         const v = localStorage.getItem(ART_KEY);
         return ART_STYLES.includes(v) ? v : ART_DEFAULT;
     } catch { return ART_DEFAULT; }
-})();
+};
+let artPref = ART_DEFAULT;
 /** 고른 그림체 — 스킬 그림을 띄울 때마다 읽는다 */
 export const fxArtStyle = () => artPref;
 /** 그림체를 고른다 — 누른 순간부터 다음 사건에 먹는다(관전 카드의 스킬 그림을 그 그림체로 바로 읽기 시작한다 · 덜 읽힌 칸은 그동안 코드 조합으로 선다) */
@@ -96,13 +101,14 @@ export function setFxArtStyle(s) {
 export const FX_ALPHA_STEPS = [0, 25, 50, 75];   // 0 = 그대로 · 100 은 끈 것과 같아 없다
 export const FX_ALPHA_DEFAULT = 0;
 const ALPHA_KEY = 'thesevensim.fxAlpha';
-let fxAlpha = (() => {
+const readAlpha = () => {
     try {
         const s = localStorage.getItem(ALPHA_KEY);   // 없으면 null — Number(null) 이 0 이라 먼저 거른다
         const v = s === null ? NaN : Number(s);
         return FX_ALPHA_STEPS.includes(v) ? v : FX_ALPHA_DEFAULT;
     } catch { return FX_ALPHA_DEFAULT; }
-})();
+};
+let fxAlpha = FX_ALPHA_DEFAULT;
 /** 고른 투명도 — 스킬 조각을 붙일 때마다 읽는다 */
 export const fxTransparency = () => fxAlpha;
 /** 투명도를 고른다 — 누른 순간부터 다음 사건에 먹는다 · 이미 떠 있는 조각은 제 진하기로 마저 돈다 */
@@ -486,6 +492,17 @@ let battleSkills = [];
 let battleCharge = false;
 /* 지금 그림을 띄우는 그림체 — 관전은 설정이 고른 것(`artPref`) · 도감 이펙트 세그먼트의 미리보기(`fxPreview`)가 부르는 동안만 그 탭의 것 (ADR-0559 · ADR-0561) */
 let artStyle = artPref;
+/** 설정 `연출` 값을 읽는다 — 관리자 모드(Unlock)면 이 브라우저에 고른 값 · 아니면(배포판은 늘) 기본값. 고른 값은 지우지 않는다 (SCREEN_DESIGN §2-2 · ADR-1509) */
+function loadPrefs() {
+    const admin = adminOn();
+    for (const k of Object.keys(fxOn)) fxOn[k] = admin ? readPref(k, FX_DEFAULT[k]) : FX_DEFAULT[k];
+    shake = admin ? readShake() : SHAKE_DEFAULT;
+    artPref = artStyle = admin ? readArt() : ART_DEFAULT;
+    fxAlpha = admin ? readAlpha() : FX_ALPHA_DEFAULT;
+}
+loadPrefs();
+// Unlock 을 누르는 순간 갈아 낀다 — 그림체가 바뀌었으면 관전 카드의 스킬 그림을 그 그림체로 읽는다
+onAdminChange(() => { loadPrefs(); if (fxOn.skill) fxPreload(artPref, battleSkills, battleCharge); });
 /** 그 그림체로 바꾼 그림 정의 — 이어 서는 그림(`then`)도 같이. 코드 모양이면 파일이 없다(null) */
 const styled = (def, style) => def && { ...def, file: artFile(def.file, style), ...(def.then && { then: styled(def.then, style) }) };
 /** 스킬 그림 한 장을 읽는다 — 파일마다 한 번 */

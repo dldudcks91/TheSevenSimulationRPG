@@ -56,7 +56,7 @@ import { createMainMission } from './main_mission.js';
 import { MG_SCENES, MG_SPRITES } from './minigame_art.js';
 import { t, L, has, isLock, lang, setLang, applyDocumentLang } from './i18n.js';
 import { createLanguagePicker } from './language-picker.js';
-import { mountBattle, unitPreview, enemyPreviews, shrineChip, LOG_STYLES, logStyle, setLogStyle, gravePlaque, graveLeftText, paceOf, arenaBgImage } from './battle.js';
+import { mountBattle, unitPreview, enemyPreviews, shrineChip, LOG_STYLES, logStyle, setLogStyle, gravePlaque, graveLeftText, paceOf, arenaBgImage, tacticEffectText } from './battle.js';
 import { paceAt, paceStep } from './pace.js';   // 원정 박자 — 관전 재생기와 같은 걸음으로 안 보는 부대 · 숨긴 탭을 민다(세움 포함 · ADR-0654)
 import { bindTipNode, helpMark, headingHelp, hideTip, isTouchInput, isAltHeld, isShiftHeld, heroTipCard, skillTipCard, skillLineHtml, skillCalcLines, skillChipsHtml, skillLevelSteps, needWeaponChip, stagePoint, stageRect, rangeText, attrRowsHtml, sheetRowsHtml, sheetDeltaRows, bindStatTips, sheetPages, codexMonsterTipCard, codexSkillTipCard, monsterSkillIcons, potionTipCard } from './tip.js';
 import { D, SYS, loadData, monsterName, monsterFace, monsterSin, stageName, placeName, placeKey, placeCells, stageStory, fillStory, stageBgOf, chapterOf, codexStages, codexSlotMonsters, skillInfo, potionInfo, skillShowsLv, pickJosa } from './data.js';
@@ -66,10 +66,10 @@ import { makeRng, deriveSeed } from '../game_logic/rng.js';
 import { labFixResist, labRelabel } from './data.js';   // 개발 장치 — 실험실 결투의 측정 스위치 · uid 접두 (§18 · ADR-1070). 걷어내려면 이 줄 · `renderLabDuel` 묶음
 // 개발용 색 피커 — 게임 기능이 아니다 (SCREEN_DESIGN §10). 걷어내려면 이 줄과 devpalette.js 를 지운다
 import { mountDevPalette } from './devpalette.js';
-import { mountFocusCompare, mountSkinCompare } from './devcompare.js';   // 임시 — 공격자 포커스 · 겉모양 비교 버튼(⚙ 설정 탭 마지막 줄들). 걷어내려면 이 줄 · settingsBody 의 호출 · devcompare.js
+import { mountFocusCompare } from './devcompare.js';   // 임시 — 공격자 포커스 비교 버튼(⚙ 설정 탭 `연출` 마지막 줄). 걷어내려면 이 줄 · settingsBody 의 호출 · devcompare.js
 import { skillFxOn, basicFxOn, hitFxOn, lungeFxOn, setFxOn, SHAKE_LEVELS, shakeLevel, setShakeLevel, previewOf, fxPreview, fxPreload, fxArtStyle, setFxArtStyle, FX_ALPHA_STEPS, fxTransparency, setFxTransparency, skillArtUrl } from './fx.js';   // ⚙ 설정 · 도감 이펙트 세그먼트
 import { SKILL_ART, ART_STYLES, artDrawing } from './skill_art.js';
-import { mountAdmin } from './devadmin.js';   // 개발 장치 — 관리자 모드(고르는 판 · Unlock = 건물로 막힌 것이 열린 척 · SCREEN_DESIGN §10-3). 걷어내려면 이 줄 · 아래 호출 · devadmin.js · data.js 주입
+import { mountAdmin, adminOn } from './devadmin.js';   // 개발 장치 — 관리자 모드(고르는 판 · Unlock = 건물로 막힌 것이 열린 척 · SCREEN_DESIGN §10-3). 걷어내려면 이 줄 · 아래 호출 · devadmin.js · data.js 주입
 import { saveSlotsTab } from './devsave.js';   // 개발 장치 — ⚙ 판 Save 탭 · 세이브 슬롯 셋(SCREEN_DESIGN §10-4 · ADR-0738). 걷어내려면 이 줄 · mountDevPalette 의 셋째 인자 · devsave.js · storage.js 슬롯 함수
 import { startPreload, preloadState } from './preload.js';   // 켜면 기본 화면 그림을 미리 받는다 — 메뉴는 1차(첫 화면 그림)만 막대를 세우고 나머지는 뒤에서 (SCREEN_DESIGN §3 · ADR-1080 · ADR-1097)
 import { DEV_HOST } from './env.js';   // 개발 환경인가 — 아니면(배포판) 개발 장치 · 개발용 URL 이 안 선다 (SCREEN_DESIGN §10 머리 · ADR-0751)
@@ -147,7 +147,7 @@ const activeCells = h => {
     const plus = h && G ? SYS.item.skillPlusOf(SYS.game.heroItems(G, h)) : {};
     const list = (h ? SYS.skill.activesFor(h, { skillPlus: plus }) : [])
         // 스킬 레벨 [2026-10-06 · R216 · ADR-0529] — `up`(쌓은 단계)을 실어 설명창 · 줄이 레벨을 얹은 정의를 읽게 하고(`tip.js:defOf`) · `lv` 가 그림 오른쪽 아래 `Lv.n` 이다(`skLvTag` · ADR-0576 · ADR-0701)
-        .map(a => ({ ...skillInfo(a.id), source: a.source, up: a.up ?? 0, lv: 1 + (a.up ?? 0) }));
+        .map(a => ({ ...skillInfo(a.id), ...a, up: a.up ?? 0, lv: 1 + (a.up ?? 0) }));
     return ACTIVE_SOURCES.map(src => list.find(a => a.source === src) ?? null);
 };
 /* 스킬 그림 오른쪽 아래의 `Lv.n` — `lv` 를 든 스킬 칸에 선다: 영웅(`activeCells` · `arenaUnit`) · 출정 창 적 구성(바탕 레벨 · `foeSeat`)
@@ -250,6 +250,13 @@ function fmtDuration(ms) {
     if (h > 0) return t('time.hm', { h, m });
     if (m > 0) return sec > 0 && m < 10 ? t('time.ms', { m, s: sec }) : t('time.m', { m });
     return t('time.s', { s: sec });
+}
+/** 긴 시간 표기 — 하루가 넘으면 일(열흘이 넘으면 일만) · 그 아래는 `fmtDuration` (연구소 고른 칸 — 칸 레벨 누적 · 남은 시간 · ADR-1502) */
+function fmtSpan(ms) {
+    const H = 3600000, D1 = 24 * H, d = Math.floor(Math.max(0, ms) / D1);
+    if (d >= 10) return t('time.d', { d: Math.round(ms / D1) });
+    if (d >= 1) { const h = Math.floor((ms - d * D1) / H); return h ? t('time.dh', { d, h }) : t('time.d', { d }); }
+    return fmtDuration(ms);
 }
 /** 원정 플레이 시간 `H:MM:SS` — 시는 24를 넘어도 일로 안 접는다 (SCREEN_DESIGN §2 · ADR-0356 · ADR-0514) */
 function fmtExpTime(ms) {
@@ -467,6 +474,7 @@ const state = {
     lvSeen: {}, lvSeenOf: null,
     heroUid: null,
     btNoPick: false,        // 관전에서 아레나 빈 곳을 눌러 장착 대상을 비웠다 — 관전 화면에 있는 동안만 · `heroUid` 는 그대로 (ADR-0849)
+    labSeat: null,          // 연구소 고른 칸 — 칸 id · null 이면 오른쪽은 고른 줄(`state.post`) (SCREEN_DESIGN §8 「고른 칸」 · ADR-1502) · 세이브 아님
     codexChapter: 1,
     helpQuery: '',          // 도움말 검색 — 화면 상태이며 세이브에 넣지 않는다 (ADR-0947)
     helpFolder: 'expedition', // 주제별 폴더 — 고른 폴더와 스크롤은 화면 상태다 (ADR-0964)
@@ -516,7 +524,7 @@ const state = {
     bookCls: 'all',              // 도서관 탭 — 보유 스킬북 직업 줄에서 고른 칸(`all` | 직업 id · §17 · ADR-1206 · ADR-1291) · 영웅을 바꿔도 남는다 · 세이브 아님
     bookSel: null,               // 도서관 탭 — 보유 스킬북 칸에서 고른 책 id — **스킬정보 습득 줄**이 새 책으로 받는다(그 영웅이 가진 스킬의 책이면 그 칸 줄 테두리만) (§17 · ADR-0573 · ADR-1308 — ~~스킬 업그레이드 패널~~ ADR-1304 · ~~스킬 북 분해와 같이~~ ADR-1291) · 영웅을 바꿔도 남는다(버튼이 그 영웅 기준으로 바뀐다) · 세이브 아님
     // 도서관 아랫줄 폴더 탭 [2026-11-23 · §17 · ADR-1326] — `bookTab` = 'own'(보유 스킬북 · 기본) | 'salvage'(분해) | 'craft'(스킬 북 제작) · 영웅을 바꿔도 남는다 ·
-    //   `bookCube` = 분해 탭 바닥의 함에 오른 책 id → 권수(올린 순서) — 분해 탭 칸 누르기가 그 책 남은 권수를 통째로 올린다 · 탭을 옮기면 · 도서관을 떠나면 · [취소] 면 빈다 · 세이브 아님
+    // bookCube = 분해함에 올린 책별 권수. 확정 전에는 재고와 별도로 둔다.
     bookTab: 'own', bookCube: new Map(),
     bookCraftCls: null,          // 도서관 탭 — 스킬 북 제작 직업 줄에서 고른 직업 id · `null` = 안 골랐다 → 띠에서 고른 영웅의 직업(「전체」 없음 · §17 · ADR-1291) · 영웅을 바꿔도 남는다 · 세이브 아님
     bookCraftSel: null,          // 도서관 탭 — 스킬 북 제작 칸에서 고른 책 id (§17 · R540 · ADR-1262) · 만들어도 고른 채 남는다 · 영웅과 무관 · 세이브 아님
@@ -1543,15 +1551,18 @@ const SET_PANES = ['game', 'screen', 'fx'];
 let setPane = SET_PANES[0];
 /**
  * `⚙` 판 설정 탭의 속 — 맨 위 하위 탭 `게임` · `화면` · `연출`(SCREEN_DESIGN §2-2 · ADR-1050)이 줄을 가른다:
- *   게임 = 닉네임 · 우클릭 분해 · 튜토리얼 어둡게 / 화면 = 아트 스타일(초상 스타일이 둘 이상일 때만) · 로그 · Skin(개발용 임시) /
+ *   게임 = 닉네임 · 우클릭 분해 · 튜토리얼 어둡게 / 화면 = 아트 스타일(초상 스타일이 둘 이상일 때만) · 로그 /
  *   연출 = 스킬 이펙트 · 이펙트 그림체 · 이펙트 투명도 · 기본 공격 이펙트 · 피격 반응 · 피격 시 흔들림 · 공격 시 흔들림 · Focus(개발용 임시 — devcompare.js).
+ *   **`연출` 은 관리자 모드(Unlock)일 때만 선다** — 꺼져 있으면(배포판은 늘) 하위 탭이 둘이고 연출은 기본값으로 돈다(`fx.js:loadPrefs` · ADR-1509).
  * 누르면 **이 속만** 갈아 끼운다 — 연출은 사건마다 켜짐을 읽으므로 화면(도는 관전)은 그대로다. 값은 이 브라우저에만(`fx.js:setFxOn`)
  * 로그 방식은 문서 뿌리 속성 하나라 쌓인 줄까지 한꺼번에 바뀐다(`battle.js:setLogStyle`). 아트 스타일은 전체 렌더로 그림을 갈아 끼운다.
  */
 function settingsBody() {
     const box = el('div', 'set-box');
     const panes = el('div', 'set-panes');
-    panes.appendChild(segmented(SET_PANES.map(id => ({ id, label: t(`set.pane.${id}`) })), setPane,
+    const shown = SET_PANES.filter(id => id !== 'fx' || adminOn());   // `연출` 은 관리자 모드에서만 (ADR-1509)
+    if (!shown.includes(setPane)) setPane = SET_PANES[0];             // 보던 중 Unlock 이 꺼지면 `게임`
+    panes.appendChild(segmented(shown.map(id => ({ id, label: t(`set.pane.${id}`) })), setPane,
         id => { setPane = id; acct.out = false; box.replaceWith(settingsBody()); }));
     box.appendChild(panes);
     if (setPane === 'game') settingsGame(box);
@@ -1643,7 +1654,7 @@ function settingsLayoutRow(box) {
     if (isMobilePreview()) box.appendChild(el('p', 'set-preview-note', t('set.layout.preview')));
 }
 
-/** `화면` 하위 탭 — 화면 배치 · 아트 스타일(고를 것이 있을 때만) · 로그 · Skin(임시) */
+/** `화면` 하위 탭 — 화면 배치 · 아트 스타일(고를 것이 있을 때만) · 로그 (겉모양은 D2 Min 하나라 줄이 없다 · ADR-1507) */
 function settingsScreen(box) {
     if (!MOBILE_LOCKED) settingsLayoutRow(box);   // 모바일 잠금 동안은 줄을 걷는다 (ADR-1195)
     // 고를 것이 있을 때만 선다 — 도감 고르개(`faceStylePicker`)와 같은 규칙 (ADR-0986)
@@ -1659,7 +1670,6 @@ function settingsScreen(box) {
     logSet.appendChild(segmented(LOG_STYLES.map(s => ({ id: s, label: t(s === 'grid' ? 'set.logGrid' : 'set.logText') })),
         logStyle(), id => { setLogStyle(id); box.replaceWith(settingsBody()); }));
     box.appendChild(logSet);
-    mountSkinCompare(box);    // 임시 — `화면` 마지막 줄 Skin [Now | D2 Min] (devcompare.js · SCREEN_DESIGN §10-5 · ADR-0791)
 }
 
 /** `연출` 하위 탭 — 스킬 이펙트 · 이펙트 그림체 · 이펙트 투명도 · 기본 공격 이펙트 · 피격 반응 · 피격 시 흔들림 · 공격 시 흔들림 · Focus(임시) */
@@ -1978,8 +1988,9 @@ function ngOverwriteBody() {
 const TRACK_HIDE_MS = 10 * 60 * 1000;
 // 닉네임 글자 수 상한 — 퍼널 페이지 표의 한 칸이다. 같은 이유로 CSV 가 아니다
 const NICK_MAX = 16;
-// 개발 환경은 안 올린다 — 판정은 개발 장치와 같은 `env.js:DEV_HOST` 하나 (ADR-0751)
-const TRACK_ON = !DEV_HOST && !new URLSearchParams(location.search).has('dev');
+// 개발 환경은 안 올린다 — 판정은 개발 장치와 같은 `env.js:DEV_HOST` 하나 (ADR-0751) · 개발 주소의 `?emu=1` 은 Firebase 에뮬레이터에 붙어 배포판처럼 올리고 받는다
+//   (`cloud.js:EMU` · `?dev=` 판과 같이 써도 에뮬레이터로만 간다 — 결투 서버 판정 검증 · R625)
+const TRACK_ON = CLOUD.EMU || (!DEV_HOST && !new URLSearchParams(location.search).has('dev'));
 // 이 탭이 마지막으로 올린 것(세이브 저장 시각 + 닉네임) — 같으면 안 올린다 · `at` = 마지막으로 올리기 시작한 시각(숨길 때 간격) ·
 //   `cleared` = 마지막으로 대조한 깬 칸 수(`trackClears` — -1 = 아직 안 봤다). 화면 상태가 아니라서 `state` 밖에 둔다
 const track = { sent: null, busy: false, at: 0, cleared: -1 };
@@ -2007,10 +2018,11 @@ function arenaGhostOf(x) {
     try { payload = JSON.parse(x.team); } catch { return null; }
     const r = SYS.arena.importTeam(payload);
     if (!r.ok || !Number.isInteger(x.rating) || x.rating < 0) return null;
-    return { id: x.id, nick: x.nick, rating: x.rating, team: r.team, loadout: r.loadout };   // loadout = 그 사람 방어 편성의 물약 (R460 · 전술은 team 의 능력치에 들었다)
+    return { id: x.id, nick: x.nick, rating: x.rating, team: r.team, loadout: r.loadout, code: x.team };   // loadout = 그 사람 방어 편성의 물약 (R460 · 전술은 team 의 능력치에 들었다) · code = 받은 문자열(가짜 판정이 그대로 판정한다 · R625)
 }
 
 /** 진행 요약 — 세이브에서 칸을 **고르기만** 한다. 칸의 뜻은 INTERFACE §4 「플레이 기록」 */
+// ⚠ 칸을 더하면 `firestore.rules` 의 `playerOk` 목록도 같이 고친다 — 규칙이 정해진 칸만 받는다(R631 · 안 고치면 기록이 조용히 안 올라간다)
 function trackSummary(local, rec) {
     const head = { nick: rec.nick, lang: lang(), sessions: rec.sessions, reach: rec.reach, started: !!local };
     if (!local) return head;
@@ -2066,13 +2078,21 @@ async function trackPush() {
     track.at = now();
     const r = await CLOUD.pushTrack(trackSummary(local, rec), local, { nick: rec.nick, device: loadDevice(), held: acct.held });
     if (r.err === 'taken') { track.busy = false; freeze('account'); return r; }
-    // 콜로세움 방어 편성은 따로 쓴다 — 규칙이 이 문서를 거부해도 플레이 기록은 올라간다 (cloud.js `pushArenaTeam` · arena_design §9)
+    // 결투장 방어 편성은 따로 보낸다 — 서버 함수가 검사해 쓴다 · 실패해도 플레이 기록은 올라간다 (cloud.js `pushArenaTeam` · arena_design §9 · R625)
     const arena = arenaUpload(rec.nick);
     const a = arena ? await CLOUD.pushArenaTeam(arena.doc) : null;
     track.busy = false;
     if (r.ok) { track.sent = sent; acctLearn(r.account); }
     if (a?.ok) Object.assign(arenaNet, { sent: arena.key, drop: arena.doc === 'drop' ? false : arenaNet.drop });
+    if (a?.ok && arena.doc !== 'drop') takeRating('arena', a.stats);
     return r;
+}
+
+/** 서버 레이팅을 세이브 사본에 받는다 — 서버에 없으면(null) 시작값 · 옛 로컬 값은 안 이어진다 · 바뀌었을 때만 저장 (R625 · INTERFACE §2-7 `setRatingCopy`) */
+function takeRating(key, stats) {
+    if (!G || stats === undefined) return;
+    const before = JSON.stringify(G[key]);
+    if (SYS.game.setRatingCopy(G, key, stats).ok && JSON.stringify(G[key]) !== before) save();
 }
 
 /** 콜로세움 방어 편성 묶음 — 등록했고 세 명이 찼으면 그 편성의 지금 모습 · 해제했으면 'drop' · 지난번과 같거나 올릴 것이 없으면 null (arena_design §9) */
@@ -2085,7 +2105,8 @@ function arenaUpload(nick) {
     if (heroes.length !== SYS.arena.teamSize) return null;
     // 물약 칸 · 마시는 기준 · 전술 칸도 싣는다 — 바뀌면 묶음 키가 달라져 다시 올라간다 (arena_design §9 · R460)
     const team = JSON.stringify(SYS.arena.exportTeam(heroes, G.items, SYS.game.formationState(G, no).byUid, SYS.game.arenaExport(G, no)));
-    const doc = { nick, rating: SYS.game.arenaState(G).rating, team };
+    // 레이팅은 안 보낸다 — 서버 값이다 · fp = 서버가 같은 판의 데이터로 검사하게 (R625)
+    const doc = { nick, team, fp: D.fingerprint };
     const key = JSON.stringify(doc);
     return key === arenaNet.sent ? null : { doc, key };
 }
@@ -2097,12 +2118,61 @@ async function arenaPull(force = false, reroll = false) {
     if (!force && now() - arenaNet.at < ARENA_PULL_MS) return false;
     arenaNet.busy = true;
     arenaNet.at = now();   // 시도 시각 — 실패해도 간격을 지킨다(규칙 게시 전 · 끊긴 동안 탭을 오갈 때마다 다시 부르지 않게)
-    const r = await CLOUD.pullArena();
+    const [r, mine] = await Promise.all([CLOUD.pullArena(), CLOUD.pullRatings()]);
     arenaNet.busy = false;
+    // 레이팅 숫자는 서버 값의 사본 — 받기와 함께 내 레이팅 문서를 덮는다 (R625 · SCREEN_DESIGN §1 「온라인 데모」)
+    if (mine.ok) { takeRating('arena', mine.arena); takeRating('tagLeague', mine.tag); }
     if (!r.ok) return false;
     arenaNet.me = r.me;
     arenaTake(r.teams.filter(x => x.id !== r.me), r.log, false, reroll);
     return true;
+}
+
+/**
+ * 레이팅 결투를 묻는다 (R625 · ADR-1499) — 배포판(`TRACK_ON`)은 서버 함수 `arenaFight`. `?dev=arena&ghosts=1`(`arenaNet.fake`)은 **가짜 판정** —
+ * 같은 판정 함수를 브라우저 난수로 돌리고 레이팅은 `ratingAfter` 로 세이브 값에서 잇는다(서버 자리를 대신하는 개발 장치 · `?dev=account` 와 같은 결).
+ * → `{ok, seed, outcome, rating, stats, theirs}` / `{ok: false, err}`
+ */
+async function askJudge(mode, target, mine) {
+    if (!arenaNet.fake || mode !== 'arena') return CLOUD.fightArena(mode, target, mine, D.fingerprint);
+    const ghost = arenaNet.pool?.find(g => g.id === target);
+    if (!ghost?.code) return { ok: false, err: 'network' };
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    const j = SYS.game.arenaJudge(mine, JSON.parse(ghost.code), seed);
+    if (!j.ok) return { ok: false, err: 'network' };
+    const r = SYS.game.ratingAfter(G.arena, ghost.rating, j.outcome);
+    return { ok: true, seed, outcome: j.outcome, rating: { before: r.before, after: r.after, delta: r.delta }, stats: r.stats, theirs: ghost.code };
+}
+
+/** 서버 거절 → 실패 알림 문구 — 판이 다름 · 차단 · 요청 제한은 제 문장 · 나머지(끊김 등)는 「다시 눌러 주세요」 (R625 · R630 · SCREEN_DESIGN §1) */
+const JUDGE_FAIL = { version: 'ar.judgeVersion', banned: 'ar.judgeBanned', rate: 'ar.judgeRate' };
+const judgeFailKey = err => JUDGE_FAIL[err] ?? 'ar.judgeFail';
+
+/** 받은 판정 → 같은 판정 함수를 `seed` · `theirs` 로 다시 돌린 관전 판. 못 세우면 null (서버 판정이 레이팅을 이미 적었으면 숫자는 그대로 받는다) */
+function replayJudged(mode, mine, r) {
+    let theirs = null;
+    try { theirs = JSON.parse(r.theirs); } catch { return null; }
+    const j = mode === 'tag' ? SYS.game.tagJudge(mine, theirs, r.seed) : SYS.game.arenaJudge(mine, theirs, r.seed);
+    return j.ok ? j : null;
+}
+
+/** 결투장 레이팅 결투 한 판 — 서버 판정 → 레이팅 사본 · 지난 결과 · 토스트 → 관전 판 `{team, opponent, result}` · 못 닿으면 실패 알림 한 줄 · null (R625 · SCREEN_DESIGN §1) */
+async function arenaJudgeRated(A, cand) {
+    const mine = SYS.game.arenaPayload(G);
+    if (!mine || !cand?.ghost) return null;
+    const owner = G;
+    const r = await askJudge('arena', cand.ghost, mine);
+    if (G !== owner || frozen) return null;
+    if (!r.ok) { flash(judgeFailKey(r.err)); return null; }
+    takeRating('arena', r.stats);
+    A.last = { outcome: r.outcome, rated: true, after: r.rating.after, delta: r.rating.delta };
+    A.fresh = true;
+    // 같은 상대와 24시간 안에 다시 싸우면 서버가 레이팅을 안 움직인다(`repeat` · R631) — 숫자 대신 그 까닭 한 줄
+    A.toast = r.repeat ? { key: 'ar.ratingRepeat', params: {} } : { key: 'ar.ratingFlash', params: { after: r.rating.after, delta: signed(r.rating.delta) } };
+    if (!arenaNet.fake) arenaPull();
+    const j = replayJudged('arena', mine, r);
+    if (!j) { flash('ar.judgeFail'); return null; }
+    return { team: j.team, opponent: j.opponent, result: j.result };
 }
 
 /** 받은 것을 화면 상태로 — 팀은 `importTeam` 을 지난 것만 · 처음 받으면(또는 `reroll`) 후보를 새로 굴린다(관전 중이면 돌아올 때) */
@@ -2110,7 +2180,7 @@ function arenaTake(teams, log, quiet = false, reroll = false) {
     const first = arenaNet.pool === null;
     arenaNet.pool = teams.map(arenaGhostOf).filter(Boolean).map(g => {
         arenaNet.nicks.set(g.id, g.nick);
-        return { id: g.id, rating: g.rating, team: g.team, loadout: g.loadout };
+        return { id: g.id, rating: g.rating, team: g.team, loadout: g.loadout, code: g.code };
     });
     arenaNet.log = log.filter(x => x && x.result in ARENA_DEF_RESULT && Number.isInteger(x.rating)).map(x => ({ ...x, friendly: x.friendly === true }));
     if (reroll || (first && arenaNet.pool.length)) state.arena.fresh = true;
@@ -2857,7 +2927,8 @@ async function tagSync() {
     if (view.writing) { view.writeAgain = true; return; }
     const nick = cleanNick(loadTrack().nick);
     const roster = nick && SYS.game.tagExport(G);
-    const doc = roster ? { nick, rating: G.tagLeague.rating, team: JSON.stringify(roster) } : 'drop';
+    // 레이팅은 안 보낸다 — 서버 값이다 · fp = 서버가 같은 판의 데이터로 검사하게 (R625)
+    const doc = roster ? { nick, team: JSON.stringify(roster), fp: D.fingerprint } : 'drop';
     const key = doc === 'drop' ? 'drop' : JSON.stringify(doc);
     if (key === view.published) {
         if (view.writeFailed) { view.writeFailed = false; tagRedraw(view); }
@@ -2868,6 +2939,7 @@ async function tagSync() {
         const result = await CLOUD.pushArenaTeam(doc, 'tag');
         view.writeFailed = !result.ok;
         if (result.ok) view.published = key;
+        if (result.ok && doc !== 'drop') takeRating('tagLeague', result.stats);
     } finally {
         view.writing = false;
         if (view.writeAgain && view.owner === G) { view.writeAgain = false; tagSync(); }
@@ -2880,8 +2952,10 @@ async function tagPull() {
     if (view.read === 'loading' || (view.read === 'ready' && now() - view.pulled < ARENA_PULL_MS)) return;
     view.read = 'loading';
     tagRedraw(view);
-    const response = await CLOUD.pullArena('tag');
+    const [response, mine] = await Promise.all([CLOUD.pullArena('tag'), CLOUD.pullRatings()]);
     if (view.owner !== G) return;
+    // 레이팅 숫자는 서버 값의 사본 — 받기와 함께 덮는다 (R625)
+    if (mine.ok) { takeRating('tagLeague', mine.tag); takeRating('arena', mine.arena); }
     if (response.ok) {
         view.pool = [];
         for (const row of response.teams) {
@@ -3027,16 +3101,25 @@ function renderTagMatch(main) {
     const stage = el('div', 'tag-stage');
     stage.dataset.keep = 'tag-match';
     const head = el('div', 'tag-actions');
-    const fight = tagButton(t('tag.fight'), () => {
-        if (!rival || view.series || frozen) return;
-        const series = SYS.game.tagFight(G, view.order, rival, makeRng(crypto.getRandomValues(new Uint32Array(1))[0]));
-        if (!series) return;
-        view.series = series;
-        save();
-        if (TRACK_ON) CLOUD.pushArenaHit(rival.id, { nick: loadTrack().nick, rating: series.rating.before, result: ARENA_DEF_RESULT[series.outcome] }, 'tag');
+    // 태그매치는 서버가 판정한다(R625 · ADR-1499) — 답이 올 때까지 버튼이 잠기고(`view.judging`) · 못 닿으면 실패 알림 한 줄 · 레이팅은 서버 값의 사본
+    const fight = tagButton(t('tag.fight'), async () => {
+        if (!rival || view.series || frozen || view.judging) return;
+        const mine = SYS.game.tagExport(G, view.order);
+        if (!mine) return;
+        view.judging = true; fight.disabled = true;
+        const owner = G;
+        const r = await CLOUD.fightArena('tag', rival.id, mine, D.fingerprint);
+        view.judging = false;
+        if (G !== owner || view.owner !== G || frozen) return;
+        if (!r.ok) { flash(judgeFailKey(r.err)); render(); return; }
+        takeRating('tagLeague', r.stats);
+        const j = replayJudged('tag', mine, r);
+        if (!j) { flash('ar.judgeFail'); render(); return; }
+        view.series = { ...j.series, outcome: r.outcome, rating: { ok: true, ...r.rating } };
+        if (r.repeat) flash('ar.ratingRepeat');   // 같은 상대 24시간 — 레이팅 그대로 (R631)
         tagReplay(view, 0, true); tagSync();
     }, 'primary tag-fight');
-    fight.disabled = !rival;
+    fight.disabled = !rival || !!view.judging || !TRACK_ON;
     head.append(el('h3', 'sub-h', t('tag.attackOrder')), fight);
     stage.appendChild(head);
     for (const [slot, no] of view.order.entries()) {
@@ -3079,24 +3162,13 @@ function renderArena(main) {
         from: friend ? t('ar.fromFriend', { name: arenaWho(friend.nick, friend.id), rating: friend.rating })
             : cand ? t('ar.fromGhost', { name: arenaWho(arenaNet.nicks.get(cand.ghost), cand.ghost), tier: tierName(cand.tier), rating: cand.rating }) : null,
         fightLabel: t('ar.fight'),
+        // 레이팅 결투는 서버가 판정하고 적는다 — 관전 중에 창을 닫아도 이미 적혔다 (arena_design §8 · R625 · ADR-1499)
+        judge: friend ? null : () => arenaJudgeRated(A, cand),
+        // 친선전(친구와 전투 목록)은 게임이 싸우고 레이팅 · 전적을 안 움직인다 — 방어자의 기록함에 「친선전」 한 줄은 서버 함수가 쓴다 (ADR-1042 · R625)
         onFight: result => {
             const outcome = arenaOutcome(result);
-            // 친선전(친구와 전투 목록)은 레이팅 · 전적을 안 움직이고 방어자의 기록함에 「친선전」 한 줄만 · 랭크전은 **싸운 순간** 적는다 — 관전 중에 창을 닫아도 이미 적혔다 (arena_design §8 · ADR-1042)
-            if (friend) {
-                if (TRACK_ON && friend.id !== arenaNet.me) CLOUD.pushArenaHit(friend.id, { nick: loadTrack().nick, rating: SYS.game.arenaState(G).rating, result: ARENA_DEF_RESULT[outcome], friendly: true });
-                A.last = { outcome, sec: result.durationSec, rated: false };
-                return;
-            }
-            const r = SYS.game.arenaRecord(G, cand.rating, outcome);
-            // 고스트였으면 방어자의 기록함에 한 줄 — 방어자 레이팅은 안 움직인다 · 받기는 간격이 지났을 때만 (arena_design §9)
-            if (cand.ghost && TRACK_ON) {
-                CLOUD.pushArenaHit(cand.ghost, { nick: loadTrack().nick, rating: r.before, result: ARENA_DEF_RESULT[outcome] });
-                arenaPull();
-            }
-            save();
-            A.last = { outcome, rated: true, after: r.after, delta: r.delta };
-            A.fresh = true;
-            A.toast = { key: 'ar.ratingFlash', params: { after: r.after, delta: signed(r.delta) } };
+            if (TRACK_ON && friend.id !== arenaNet.me) CLOUD.pushFriendly(friend.id, outcome);
+            A.last = { outcome, sec: result.durationSec, rated: false };
         },
         last: !last ? null : last.rated
             ? t('ar.last.rated', { result: t(ARENA_OUTCOME_KEY[last.outcome]), after: last.after, delta: signed(last.delta) })
@@ -3261,8 +3333,17 @@ function arenaStage(A, o) {
     A.unfold = false;
     const controls = el('div', 'arena-actions');
     const fight = el('button', 'btn primary arena-fight', o.fightLabel);
-    fight.disabled = !(opponent || o.monsters?.length) || picked.length !== SYS.arena.teamSize;
+    fight.disabled = !(opponent || o.monsters?.length) || picked.length !== SYS.arena.teamSize || !!A.judging;
     fight.onclick = () => {
+        // 레이팅 결투 — 서버가 판정한다(R625 · ADR-1499): 답이 올 때까지 버튼이 잠기고(다시 그려도 `A.judging`) · 못 닿으면 결투가 안 선다(실패 알림은 `o.judge` 가)
+        if (o.judge) {
+            if (A.judging) return;
+            A.judging = true;
+            fight.disabled = true;
+            o.judge().then(m => { if (m) A.match = { ...m, resume: null, bg: o.bg }; })
+                .finally(() => { A.judging = false; render(); });
+            return;
+        }
         // 무한의 탑 — 상대가 몬스터라 원정 라운드 하나를 돈다(`o.run` · 우리 팀 · 결과 · 관전에 넘길 것을 낸다 · ADR-1294) · 결과는 관전 전에 적힌다
         if (o.run) {
             const m = o.run();
@@ -3584,7 +3665,7 @@ function renderExpIdle(main) {
     main.appendChild(tabs);
     zp.classList.add('diff-panel');
     const curCh = expChapter();
-    // 고른 장의 죄종 색 — 겉모양(`D2 Min`)이 목록 판 · 챕터 탭 · 장소 줄에 장 색을 입힐 때 읽는다(`Now` 는 안 읽는다 · §10-5 · ADR-0902)
+    // 고른 장의 죄종 색 — 겉모양(`D2 Min`)이 목록 판 · 챕터 탭 · 장소 줄에 장 색을 입힐 때 읽는다(§10-5 · ADR-0902)
     zp.style.setProperty('--ch', sinColor(chapterOf(curCh)?.sin ?? 'wrath'));
     const cb = el('div', 'sub-bar');
     // 잠김 = 고른 단에서 그 장의 칸이 하나도 안 열렸다(ADR-0740) · 그중 여는 칸이 없는 장(`chapterGate` null)은 자물쇠 대신 부서진 글자다(ADR-0739)
@@ -3793,7 +3874,8 @@ function bindStoreDrag(cell, where, it) {
  */
 function bindCardDrag(node, sel, onDrop, onMove = null) {
     node.onpointerdown = ev => {
-        if (ev.button || ev.target.closest('button')) return;
+        const button = ev.target.closest('button');
+        if (ev.button || (button && button !== node)) return;
         const x0 = ev.clientX, y0 = ev.clientY;
         // 카드 사각형(한 장 단위) — 툴팁 자리와 같은 함수다: 한 장의 transform · 옛 `zoom` 방식(Chrome 127 이하)을 거기서 푼다
         const r0 = stageRect(node);
@@ -3836,6 +3918,7 @@ function bindCardDrag(node, sel, onDrop, onMove = null) {
             onMove?.(null);                           // 끄는 동안의 표시(삽입선)를 걷는다 — 띠 밖에 놓아 다시 안 그려도 남지 않게
             formDragEnded = true;                     // 뒤따라 오는 클릭 한 번을 삼킨다
             setTimeout(() => { formDragEnded = false; }, 0);
+            if (e.type === 'pointercancel') return;
             const tgt = document.elementFromPoint(e.clientX, e.clientY)?.closest(sel);
             if (!tgt || tgt === node) return;
             if (onDrop(tgt, e)) render();
@@ -4184,7 +4267,7 @@ function departDebuff(z) {
     const fx = t(`exp.debuff.${d.effect}`, { v: pc(d.value), i: d.intervalSec, d: d.durationSec, c: pc(d.cap) });
     return `<small style="color:${sinColor(d.sin)}">${t('exp.debuffLine', { sin: sinName(d.sin), fx })}</small>`;
 }
-/** 창 판에 거는 변수 — `--ch` 장 색 · `--dw-bg` 장소 그림(목록 줄과 같은 그림 · 없으면 안 건다). `Now` 는 안 읽고 `D2 Min` 의 머리 띠가 읽는다 (§10-5 · ADR-0902) */
+/** 창 판에 거는 변수 — `--ch` 장 색 · `--dw-bg` 장소 그림(목록 줄과 같은 그림 · 없으면 안 건다). `D2 Min` 의 머리 띠가 읽는다 (§10-5 · ADR-0902) */
 /* @end */
 function departVars() {
     const z = D.stages[state.expStage];
@@ -4832,7 +4915,7 @@ let bagStale = false;
 let pointerHeld = false;      // 누르고 있는 중 — `startClocks` 가 창 전체에서 잰다
 // 자원 미니게임이 도는 동안도 손이 바쁘다 — 미뤄 둔 그리기가 판 도중에 창을 다시 세우지 않게 (§8 · ADR-0532)
 const handBusy = () => pointerHeld || !!$('#tooltip')?.classList.contains('show') || mgRun?.phase === 'play'
-    || !!$('.help-search-input:focus, .acct-in:focus');   // 검색 · 계정 창 칸을 치는 중에는 시계 갱신이 입력(한글 조합)을 끊지 않는다 (ADR-0947 · ADR-1263)
+    || !!$('.help-search-input:focus, .acct-in:focus, .bk-cube input:focus');   // 입력 중에는 시계 갱신을 미룬다.
 
 /** 런이 끝나는 시각 — **마지막 라운드가 계산되기 전엔 모른다**(무한대). 계산되면 결과의 `reason` 이 서고 그 끝이 곧 런의 끝이다 (R89) */
 const runEnd = B => (B.result.reason != null ? B.result.durationSec : Infinity);
@@ -4969,7 +5052,8 @@ function expTick() {
     const lab = SYS.game.labSettle(G, at);
     // 도서관 줄 조각(R546)도 다시 그린다 — 도서관 제작 · 창고 스킬북 탭의 조각 수가 그 자리에서 바뀐다 (한 시간에 한 번꼴)
     // 대장간 줄도 — 담금질이 붙으면 그 장비의 강화 칸 · 툴팁이 바뀐다 (R612 — 정산 결과 `forge = {tempers}` · ~~`items` · `potions`~~ R574 — 옛 조건이 눈금마다 TypeError 를 냈다)
-    if (lab.xp.length || Object.keys(lab.books ?? {}).length || lab.shards || lab.forge?.tempers?.length) { save(); if (handBusy()) clockRender = true; else renderClock(); }
+    // 칸 레벨이 오르거나(`seatUps` — 칸 배지 · 칸 레벨 줄 · 효과 값) 의뢰 레벨이 올라 게시판을 다시 굴렸어도(`rerolled`) 다시 그린다 (R626 · ADR-1500)
+    if (lab.xp.length || Object.keys(lab.books ?? {}).length || lab.shards || lab.forge?.tempers?.length || lab.seatUps?.length || lab.rerolled) { save(); if (handBusy()) clockRender = true; else renderClock(); }
     else if (lab.gold || Object.keys(lab.gained).length) save();
     if (lab.gold) refreshGold();      // 도박장 골드 — 자원 띠의 숫자만 곧바로 (원정 골드와 같은 길 · R89)
     // 전직 — 끝난 것을 확정한다 (2026-09-28 · R16 · SCREEN_DESIGN §16). 끝나면 카드 · 띠가 바뀌므로 다시 그린다
@@ -5836,8 +5920,8 @@ function dismissBody() {
    덮어쓰기는 고를 때 버튼이 이미 [덮어쓰기](위험 색)로 서 있고, 누르면 확인 창이 한 번 더 묻는다(ADR-1020) — ~~첫 누름이 `state.bookArm` 으로 무장~~(ADR-0420 · 2026-10-09 걷음) */
 
 /** 책 아이콘 칸 하나 — 스킬 그림 · (있으면) 오른쪽 아래 글자 · 고르면 파란 겉 테두리 · 올리면 설명창 · 누르면 고르기 / 풀기 */
-function bookCell(id, picked, tip, onPick, corner = '') {
-    const cell = el('div', `inv-cell filled${picked ? ' td-picked' : ''}`, `<span class="inv-icon">${skillImg(skillInfo(id))}</span>${corner}`);
+function bookCell(id, picked, tip, onPick, corner = '', tag = 'div') {
+    const cell = el(tag, `inv-cell filled${picked ? ' td-picked' : ''}`, `<span class="inv-icon">${skillImg(skillInfo(id))}</span>${corner}`);
     bindTipNode(cell, tip);
     cell.onclick = onPick;
     return cell;
@@ -5913,6 +5997,14 @@ const wornWeaponClasses = h => {
     const worn = G?.items?.[h?.equipped?.weapon] ?? null;
     return worn ? D.weaponGroups[worn.group]?.classes ?? null : null;
 };
+function librarySkillCalc(skill, ctx, lvLine = null) {
+    const rows = skillCalcLines(skill, ctx).map(x => `<span class="calc-row">${x}</span>`);
+    if (lvLine) rows.push(`<span class="calc-row calc-lv"><span class="calc-k">${t('bk.calc.lvUp')}</span><span class="calc-lvx">${lvLine}</span></span>`);
+    const calc = el('div', 'lib-slot-calc', rows.join(''));
+    for (const chip of calc.querySelectorAll('[data-calc-tip]'))
+        bindTipNode(chip, () => el('div', 'tip-card tip-mini', `<div class="tip-name">${chip.dataset.calcTip}</div>`));
+    return calc;
+}
 function libSlotRow(h, bs, i, slot, tipCtx) {
     const row = el('div', 'td-buy bk-buy lib-slot');
     // 맨 위 제목 띠 — 그 칸의 출처 이름(영웅 · 습득 · 전직 · 캐릭터 탭 카드 아래 글자와 같은 말) · 줄 폭 전체 (ADR-1328)
@@ -5992,14 +6084,9 @@ function libSlotRow(h, bs, i, slot, tipCtx) {
     if (descEl) bindTipNode(descEl, () => (learn ? skillTipCard({ id: learn.id }, { ...tipCtx, off }) : skillTipCard(shown, tipCtx)));
     row.appendChild(head);
     // 계산 줄 — 설명의 숫자마다 `이름 값 = 식`(밑수 · 배율 · 능력치 값과 계수 · 쿨감 · 태그 몫) · 같은 스킬 · 같은 맥락이라 설명의 숫자와 같다 (§17 · ADR-1338)
-    //   레벨 줄 — 업그레이드 줄만 글이 선다(ADR-1317). 스킬이 있는 줄은 두 자리를 늘 세운다(비어도) — 자리가 높이를 잡아 영웅마다 칸 줄 높이가 같다 (ADR-1357)
-    if (shown) {
-        const calc = el('div', 'lib-slot-calc', skillCalcLines(shown, tipCtx).map(x => `<span class="calc-row">${x}</span>`).join(''));
-        // 능력치 칩에 올리면 한 줄 툴팁 「약어 값 · × 계수」 — 글은 `skillCalcLines` 가 칩에 실어 온다 (ADR-1432)
-        calc.querySelectorAll('.tip-chip.attr[data-calc-tip]').forEach(c => bindTipNode(c, () => el('div', 'tip-card tip-mini', `<div class="tip-name">${c.dataset.calcTip}</div>`)));
-        row.appendChild(calc);
-        row.appendChild(el('div', 'lib-slot-lv', lvLine ?? ''));
-    }
+    //   레벨 줄 = 계산 줄 격자의 마지막 줄 — 업그레이드 줄만 선다(ADR-1317) · 이름 칸 「레벨업」 · 내용은 값 칸부터 줄 끝까지(위 줄의 칸 폭을 안 바꾼다 · ADR-1506).
+    //   스킬이 있는 줄은 격자가 세 줄 자리(계산 둘 + 레벨 하나)를 늘 잡는다(비어도) — 영웅마다 칸 줄 높이가 같다 (ADR-1357)
+    if (shown) row.appendChild(librarySkillCalc(shown, tipCtx, lvLine));
     // 고유 스킬과 무기가 다르면 붉은 한 줄 — 습득 줄(새 책 · 배운 스킬)만 · 둘 다 무기가 필요한데 둘 다 맞는 무기군이 없다 (ADR-1319)
     const innate = cells[0];
     const innDef = i === 1 && innate ? SYS.skill.resolve(innate) : null;
@@ -6018,8 +6105,7 @@ function libSlotRow(h, bs, i, slot, tipCtx) {
 
 /** 보유 스킬북 탭 · 분해 탭의 몸 — **직업 줄**(「전체」 + 직업 · 고른 직업의 책만 · ADR-1206 · 두 탭이 같은 고른 직업) · **가진 책 칸**(그림 + 오른쪽 아래 권수 `×n` —
  *  1권도 찍는다 · 한 줄 23칸 · 순서는 창고 스킬북 탭과 같다 · 두 탭이 같은 자리 · ADR-1326). 보유 탭 칸 누르기 = 고르기(`bookSel`) — **스킬정보 습득 줄**이 새 책으로 받는다(ADR-1308).
- *  **분해 탭이면**(`cubing`) 칸은 파선 테두리 · `×n` = 함에 안 오른 남은 권수 · 누르기 = 그 책 통째로 함에 올리기(다 오른 칸은 흐리고 누르면 제자리로) —
- *  장비 보관 칸과 같은 손짓(ADR-0673). 설명창은 띠에서 고른 영웅 기준(이미 가진 스킬이면 지금 레벨의 것 · R216) (§17 · ADR-0573 · ADR-1291 · ADR-1304 · ADR-1326) */
+ *  분해 탭은 직업 줄과 재고 사이에 분해함을 둔다. 책을 끌어 놓거나 누르면 한 권씩 오른다. */
 function bookOwnInto(box, h, bs, cubing = false) {
     const tipCtx = h ? heroSkillCtx(h) : {};
     const ids = ['all', ...bookClasses().map(c => c.id)];
@@ -6029,6 +6115,7 @@ function bookOwnInto(box, h, bs, cubing = false) {
         state.bookCls = id;
         if (state.bookSel && id !== 'all' && bookClassOf(state.bookSel) !== id) state.bookSel = null;
     }));
+    if (cubing) bookCubeInto(box, bs, tipCtx);
     const shown = fil === 'all' ? bs.books : bs.books.filter(b => bookClassOf(b.id) === fil);
     if (!shown.length) { box.appendChild(el('div', 'muted bk-empty', t('bk.none'))); return; }   // 책이 없다 · 고른 직업의 책이 없다
     const grid = el('div', `bk-grid bk-own-grid${cubing ? ' picking' : ''}`);
@@ -6036,10 +6123,29 @@ function bookOwnInto(box, h, bs, cubing = false) {
         const bu = b.plan?.act === 'upgrade' ? b.plan.lv : null;   // 이미 가진 스킬이면 지금 레벨의 설명창 (R216) · 영웅이 없으면 `plan` 이 없다
         const tip = () => skillTipCard(bu === null ? { id: b.id } : { id: b.id, up: bu, lv: bu + 1 }, tipCtx);
         if (cubing) {
-            // 분해 탭 — 누르면 바닥의 함에 오를 뿐 아무것도 안 사라진다 · 남은 권수가 없으면(통째로 올랐다) 흐리고 누르면 제자리로 (ADR-1304 · ADR-1326)
-            const left = b.n - Math.min(b.n, state.bookCube.get(b.id) ?? 0);
-            const cell = bookCell(b.id, false, tip, () => { hideTip(); bookCubeToggle(b.id, b.n); render(); }, `<span class="inv-lv">×${left}</span>`);
-            if (!left) cell.classList.add('gone', 'cube-out');
+            const left = b.n - (state.bookCube.get(b.id) ?? 0);
+            const add = () => {
+                const count = state.bookCube.get(b.id) ?? 0;
+                if (count >= b.n) return false;
+                if (!count && state.bookCube.size >= BOOK_CUBE_LIMIT) { flash('ch.sel.full'); return false; }
+                state.bookCube.set(b.id, count + 1);
+                hideTip();
+                return true;
+            };
+            const cell = bookCell(b.id, false, tip, () => { if (!formDragEnded && add()) render(); }, `<span class="inv-lv">×${left}</span>`, 'button');
+            cell.type = 'button';
+            cell.dataset.book = b.id;
+            cell.setAttribute('aria-label', L(skillInfo(b.id).name));
+            cell.disabled = !left;
+            // 책을 끄는 손짓을 브라우저의 관성 스크롤로 처리하면 다음 버튼 탭이 소모된다.
+            cell.addEventListener('touchmove', ev => ev.preventDefault(), { passive: false });
+            bindCardDrag(cell, '.bk-cube', (_target, ev) => {
+                if (!add()) return false;
+                if (ev.pointerType !== 'touch') return true;
+                // touchend가 원래 책 칸에 도착한 뒤 목록을 교체한다.
+                requestAnimationFrame(render);
+                return false;
+            }, ev => dropMark(dropUnder(ev, cell, '.bk-cube')));
             grid.appendChild(cell);
             continue;
         }
@@ -6047,6 +6153,7 @@ function bookOwnInto(box, h, bs, cubing = false) {
             () => { state.bookSel = state.bookSel === b.id ? null : b.id; render(); },
             `<span class="inv-lv">×${b.n}</span>`));
     }
+    if (cubing) grid.dataset.keep = 'library-salvage-stock';
     box.appendChild(grid);
 }
 
@@ -6055,65 +6162,114 @@ function clearBookCube() {
     state.bookCube.clear();
 }
 
-const BOOK_CUBE_COLS = 20, BOOK_CUBE_ROWS = 1;   // 도서관 분해 탭 함 칸 — 20칸 한 줄(책 종류 수 · 칸 하나에 그 책 권수가 다 든다 · ADR-1326 — ~~10 × 2~~ ADR-1304) · 열 수는 style.css `.bk-cube-grid` 와 같이 고친다
+const BOOK_CUBE_LIMIT = 20;   // 한 번에 올릴 수 있는 책 종류 수
 
-/** 보유 칸 누르기 — 그 책의 남은 권수를 통째로 함에 올린다 · 다 올라 있으면 통째로 내린다 · 함 칸이 다 찼으면 플래시만 (ADR-1304) */
-function bookCubeToggle(id, n) {
-    const on = state.bookCube.get(id) ?? 0;
-    if (on >= n) { state.bookCube.delete(id); return; }
-    if (!on && state.bookCube.size >= BOOK_CUBE_COLS * BOOK_CUBE_ROWS) { flash('ch.sel.full'); return; }
-    state.bookCube.set(id, n);
+function bookCubeRow(id, have, tipCtx, onEdit) {
+    const name = L(skillInfo(id).name);
+    const row = el('div', 'bk-cube-row');
+    const icon = el('span', 'inv-cell filled bk-buy-ico', `<span class="inv-icon">${skillImg(skillInfo(id))}</span>`);
+    bindTipNode(icon, () => skillTipCard({ id }, tipCtx));
+    const label = el('span', 'bk-cube-name');
+    label.textContent = name;
+    label.title = name;
+    const qty = el('div', 'fg-sy-qty');
+    const input = el('input', 'set-nick fg-sy-n');
+    input.type = 'number';
+    input.inputMode = 'numeric';
+    input.min = '1';
+    input.max = String(have);
+    input.required = true;
+    input.value = String(state.bookCube.get(id));
+    input.setAttribute('aria-label', `${name} · ${t('fg.synth.qty')}`);
+
+    const step = (text, value) => {
+        const button = el('button', 'btn sm fg-sy-step', text);
+        button.onclick = () => { input.value = String(value()); edit(); };
+        return button;
+    };
+    const minus = step('−', () => state.bookCube.get(id) - 1);
+    const plus = step('+', () => state.bookCube.get(id) + 1);
+    const max = step(t('fg.synth.all'), () => have);
+    const remove = el('button', 'btn sm bk-cube-remove', '×');
+    remove.title = t('bk.cube.remove', { name });
+    remove.setAttribute('aria-label', remove.title);
+    remove.onclick = () => { state.bookCube.delete(id); render(); };
+
+    // 숫자를 편집하는 중에는 화면을 다시 그리지 않아 포커스와 캐럿을 지킨다.
+    function syncSteps() {
+        const n = state.bookCube.get(id);
+        minus.disabled = n <= 1;
+        plus.disabled = max.disabled = n >= have;
+    }
+    function edit() {
+        if (input.validity.valid) state.bookCube.set(id, input.valueAsNumber);
+        syncSteps();
+        onEdit(id, have - state.bookCube.get(id));
+    }
+    input.oninput = edit;
+    input.onblur = () => {
+        if (!input.validity.valid) { input.value = String(state.bookCube.get(id)); edit(); }
+    };
+    input.onkeydown = ev => { if (ev.key === 'Enter') input.blur(); };
+    syncSteps();
+    const total = el('span', 'bk-cube-total', `/ ${have.toLocaleString()}`);
+    total.title = t('cn.owned', { n: have.toLocaleString() });
+    qty.append(minus, input, total, plus, max);
+    row.append(icon, label, qty, remove);
+    return row;
 }
 
-/**
- * 도서관 분해 탭 바닥의 함 줄 [2026-11-23 사용자 지시 「분해함으로 한번 만들어봐」 → 「ㅇㅇ탭으로 나눠봐」 · §17 · ADR-1304 · ADR-1326] — 패널 바닥 · 가는 선 위 ·
- * 본문 스크롤 밖이라 늘 선다(떠 있는 창이 아니다 — 스킬정보를 안 덮는다). 왼쪽 함 칸 20칸 한 줄(올린 순서 · 그림 + `×n` = 함에 오른 권수 · 누르면 그 책 통째로 제자리로) ·
- * 오른쪽 끝 열 = 얻는 조각 · [분해하기] · [취소](= 함 비우기). 판정 · 얻는 조각은 `game.bookSalvagePreview` · 실행은 `game.salvageBooks`(다 되거나 하나도 안 된다). [분해하기] 뒤 함이 빈다
- */
-function bookCubeInto(panel, h, bs) {
-    // 가진 권수보다 많이 올라 있지 않게 — 올린 뒤 책이 줄었으면 가진 만큼 · 다 떨어졌으면 함에서 빠진다
-    const own = new Map(bs.books.map(b => [b.id, b.n]));
-    for (const [id, k] of [...state.bookCube]) {
-        const n = own.get(id) ?? 0;
-        if (!n) state.bookCube.delete(id); else if (k > n) state.bookCube.set(id, n);
+/** 직업 필터 아래의 분해함. 올린 권수만 미리 보고, 확정할 때 재고와 조각을 한 번에 정산한다. */
+function bookCubeInto(body, bs, tipCtx) {
+    const owned = new Map(bs.books.map(b => [b.id, b.n]));
+    for (const [id, n] of state.bookCube) {
+        const have = owned.get(id) ?? 0;
+        if (!have) state.bookCube.delete(id);
+        else if (n > have) state.bookCube.set(id, have);
     }
-    const picks = Object.fromEntries(state.bookCube);
-    const pv = SYS.game.bookSalvagePreview(G, picks);
-    const tipCtx = h ? heroSkillCtx(h) : {};
-    const box = el('div', 'bk-cube');
-    const grid = el('div', 'salv-grid bk-cube-grid');
-    const inCube = [...state.bookCube];
-    for (let i = 0; i < BOOK_CUBE_COLS * BOOK_CUBE_ROWS; i++) {
-        const e = inCube[i];
-        if (!e) { grid.appendChild(el('div', 'inv-cell')); continue; }
-        const [id, k] = e;
-        grid.appendChild(bookCell(id, false, () => skillTipCard({ id }, tipCtx),
-            () => { hideTip(); state.bookCube.delete(id); render(); },   // 통째로 제자리로
-            `<span class="inv-lv">×${k}</span>`));
-    }
-    // 한 줄 = 함 칸 | 오른쪽 끝 세로 열(얻는 조각 위 · 버튼 아래) — 바닥 줄이 낮아 위 칸이 세로를 더 받는다 (ADR-1326)
-    box.appendChild(grid);
+
+    const box = el('div', 'td-buy bk-buy bk-cube');
+    const rows = el('div', 'bk-cube-list');
+    rows.dataset.keep = 'library-salvage-rows';
     const foot = el('div', 'bk-cube-foot');
-    foot.appendChild(el('span', 'bk-cube-gain', t('bk.salv.gain', { n: pv.shards.toLocaleString() })));
-    const go = el('button', 'btn sm primary', t('ch.sel.go'));
-    go.disabled = !!pv.err;
+    const gain = el('span', 'bk-cube-gain');
+    const go = el('button', 'btn sm primary');
+    const clear = el('button', 'btn sm', t('ch.sel.cancel'));
+    function preview() {
+        const pv = SYS.game.bookSalvagePreview(G, Object.fromEntries(state.bookCube));
+        gain.textContent = t('bk.salv.gain', { n: pv.shards.toLocaleString() });
+        go.textContent = pv.n ? t('bk.cube.go', { n: pv.n.toLocaleString() }) : t('ch.sel.go');
+        go.disabled = !!pv.err || !!rows.querySelector('input:invalid');
+        clear.disabled = !state.bookCube.size;
+    }
+    const onEdit = (id, left) => {
+        const cell = body.querySelector(`.bk-own-grid [data-book="${CSS.escape(id)}"]`);
+        if (cell) { cell.disabled = !left; cell.querySelector('.inv-lv').textContent = `×${left}`; }
+        preview();
+    };
+    if (!state.bookCube.size) {
+        const empty = el('div', 'bk-cube-empty');
+        empty.append(el('span', 'inv-cell bk-buy-ico'), el('span', '', t('bk.cube.drop')));
+        rows.appendChild(empty);
+    }
+    for (const id of [...state.bookCube.keys()].reverse()) rows.appendChild(bookCubeRow(id, owned.get(id), tipCtx, onEdit));
     go.onclick = () => {
-        const r = SYS.game.salvageBooks(G, picks);
-        if (!r.ok) flashErr('bk', r.err, 'skillbook');
-        else { save(); flash('bk.cube.done', { n: r.n.toLocaleString(), s: r.shards.toLocaleString() }); }
-        state.bookCube.clear();   // 함이 빈다
+        const r = SYS.game.salvageBooks(G, Object.fromEntries(state.bookCube));
+        if (!r.ok) flashErr('bk', r.err, 'book_salvage');
+        else {
+            clearBookCube();
+            save();
+            flash('bk.cube.done', { n: r.n.toLocaleString(), s: r.shards.toLocaleString() });
+        }
         hideTip(); render();
     };
-    // [취소] = 함 비우기 — 탭은 닫히는 창이 아니다 · 함이 비면 꺼진다 (ADR-1326)
-    const cx = el('button', 'btn sm', t('ch.sel.cancel'));
-    cx.disabled = !state.bookCube.size;
-    cx.onclick = () => { clearBookCube(); hideTip(); render(); };
-    const btns = el('div', 'bk-cube-btns');
-    btns.appendChild(go);
-    btns.appendChild(cx);
-    foot.appendChild(btns);
-    box.appendChild(foot);
-    panel.appendChild(box);
+    clear.onclick = () => { clearBookCube(); hideTip(); render(); };
+    const actions = el('div', 'bk-cube-btns');
+    actions.append(clear, go);
+    foot.append(gain, actions);
+    box.append(rows, foot);
+    body.appendChild(box);
+    preview();
 }
 
 /* 세부 옵션의 표기 규칙(감쇠율 · 저항 상한 · 단위 · 대표 3줄)과 줄 조립은 `tip.js` 에 산다 [2026-09-14] — 유닛 툴팁도 같은 행을 그리게 되어
@@ -6765,7 +6921,7 @@ function dragScrollY(box) {
 }
 
 /** 책 [분해] — 고른 책 1권 → 스킬 조각(`game.salvageBook` · `[balance.csv:book_salvage_shard]` · R540 · ADR-1262) · 고르고 누른다(§3 두 번 누름 · 확인 창 없음 · ADR-1199).
- *  창고 스킬북 탭 도구 줄이 쓴다(`pick` = 창고에서 고른 책) — 도서관은 아랫줄 분해 탭 바닥의 함(`bookCubeInto` · ADR-1326)이다.
+ *  창고 스킬북 탭 도구 줄이 쓴다(`pick` = 창고에서 고른 책). 도서관의 책별 수량은 분해함에서 정한다.
  *  그 책이 남아 있으면 고른 채 · 다 쓰면 칸이 빠져 저절로 풀린다(`bookStashGrid`) */
 function bookSalvageBtn(pick = state.bookStashSel) {
     const id = SYS.game.bookState(G).books.some(b => b.id === pick) ? pick : null;
@@ -7251,7 +7407,8 @@ const masteryAccent = ({ sin, cls }) => sin ? sinColor(sin) : cls ? classColor(c
 // 죄종 · 직업 판은 노드 ID의 회색 실루엣을 판 색으로 칠한다 (SCREEN_DESIGN §7 · ADR-0555).
 const masteryIconPath = (id, owner = {}) => {
     const row = D.masteryNodes.find(r => r.node_id === id);
-    if (row?.tree_kind !== 'class') return M.packed(`./assets/art/icons/mastery/sin/${id}${M.ICON_EXT}`);
+    // 제 그림이 아직 없는 칸은 같은 죄종의 걷은 칸 그림을 빌린다 (죄종 T3 · R627 · ADR-1501)
+    if (row?.tree_kind !== 'class') return M.packed(`./assets/art/icons/mastery/sin/${M.MASTERY_ICON_STAND_IN[id] ?? id}${M.ICON_EXT}`);
     const stem = row.owner_id === '*' && owner.cls ? `${id}_${owner.cls}` : id;
     return M.packed(`./assets/art/icons/mastery/class/${stem}${M.ICON_EXT}`);
 };
@@ -7302,16 +7459,30 @@ function masteryDisplayName(node, cls) {
     return name.replace('{group}', groups);
 }
 
+/**
+ * 영웅 레벨로 크는 칸(죄종 T3 · R627) — 칸 값은 계수라 그대로는 안 읽힌다. **그 레벨에서 더하는 값**(정수)으로 바꿔 찍는다 [2026-12-02 · SCREEN_DESIGN §7 · ADR-1501].
+ *   곱하는 곡선은 전투 시트(`hero.computeCombat`)와 같은 `SYS.formula` 함수다 — 계수 × growthMult(레벨) · × weaponMid(레벨). 그 밖의 축은 값 그대로
+ */
+const MASTERY_LEVEL_CURVE = { hp_flat_growth: 'growthMult', dr_flat_growth: 'growthMult', dmg_max_weapon_pct: 'weaponMid' };
+const masteryShownValue = (stat, v, level) => MASTERY_LEVEL_CURVE[stat] ? Math.round(v * SYS.formula[MASTERY_LEVEL_CURVE[stat]](level)) : v;
+
 function masteryTipCard(node, rankLabel = t('sk.tip.rank', { n: node.rank, max: node.maxRank }), owner = {}) {
     const fb = statRow(node.stat) ?? M.MASTERY_LABELS[node.stat];   // 마스터리에만 있는 축(탐욕 T3)은 mock 이 단위를 든다
     const name = masteryDisplayName(node, owner.cls);
     // 효과 = 「무엇이 n 증가한다」 — 축마다 통째인 문장 · 값은 부호 없이(동사가 방향을 든다 · SCREEN_DESIGN §7 · ADR-0332)
     const key = `sk.masteryEffect.${node.stat}`;
-    // 값 = 지금 랭크의 합 · 안 찍은 칸(0랭크)은 1랭크 값 · 랭크당 값은 안 적는다(ADR-1337) — 조건부 칸(죄종 T3 · R343 · R468)은 값이 하나다
+    // 값 = 지금 랭크의 합(`hero.masteryRankValue` — 죄종 T3 는 5랭크가 두 배 · R627) · 안 찍은 칸(0랭크)은 1랭크 값 · 랭크당 값은 안 적는다(ADR-1337) — 조건부 칸(R343)은 값이 하나다.
+    //   `masteryState.total` 은 소수 셋째 자리에서 잘려(0.0072 → 0.007) 색욕 ① 같은 잔 값이 틀어진다 — 노드 정의로 다시 받는다
     const one = node.rank === 0 || SYS.hero.masteryWiden(node.cond, 1);
-    const effect = t(has(key) ? key : 'sk.masteryEffect', {
+    const def = SYS.hero.masteryById[node.id];
+    const total = def ? SYS.hero.masteryRankValue(def, node.rank) : node.total;
+    // 레벨로 크는 칸의 레벨 = 판 주인 영웅 · 영웅이 없는 도감 예시는 그 칸이 열리는 레벨 (ADR-1501)
+    const shown = masteryShownValue(node.stat, one ? node.value : total, owner.level ?? node.unlockLevel ?? 1);
+    // 끝 랭크에서 문장이 바뀌는 칸은 `<key>_max`(죄종 T4 전리품 5랭크 = 그 라운드 끝까지 · R634 · ADR-1510) — 사전에 `_max` 가 없는 칸은 그대로
+    const atMax = node.rank > 0 && node.rank >= node.maxRank && has(`${key}_max`);
+    const effect = t(atMax ? `${key}_max` : has(key) ? key : 'sk.masteryEffect', {
         stat: L(M.statLabel(node.stat, fb)),
-        v: `<span class="tip-hl">${M.baseValue(node.stat, one ? node.value : node.total, fb)}</span>`,
+        v: `<span class="tip-hl">${M.baseValue(node.stat, shown, fb)}</span>`,
     });
     const card = el('div', 'tip-card skill mastery');
     const color = masteryAccent(owner);
@@ -7359,8 +7530,9 @@ function masteryCell(node, owner = {}) {
  * 프레임(3줄 × 3칸)은 CSV 행 수와 무관하게 고정 — 비어 있어도 그려야 어디까지 갈 수 있는지가 보인다.
  * 죄종·직업 판은 프레임 아래에 빈 칸 하나를 더 둔다.
  */
-function masteryBox({ tag, title, sub, nodes, onLearn, onUnlearn, locked, preview = false, bands = false, sin = null, cls = null, sinGear = null }) {
-    const owner = { sin, cls, sinGear };   // sinGear = 낀 죄종 장비 수 — 죄종 T2-1 의 「2/3」 (2026-10-05)
+function masteryBox({ tag, title, sub, nodes, onLearn, onUnlearn, locked, preview = false, bands = false, sin = null, cls = null, sinGear = null, level = null }) {
+    // sinGear = 낀 죄종 장비 수 — 죄종 T2-1 의 「2/3」 (2026-10-05) · level = 판 주인 영웅 레벨 — 레벨로 크는 칸의 값(죄종 T3 · ADR-1501 · 도감 판은 없다)
+    const owner = { sin, cls, sinGear, level };
     const color = masteryAccent(owner);
     // `locked` — true = 흐린 판(도감의 미기획 판) · 문자열 = 격자 위 잠김 베일 + 그 한 줄(스킬 창의 전직 판)
     const box = el('div', `sk-box${locked === true ? ' locked' : ''}${color ? ' mastery-colored' : ''}`);
@@ -7617,7 +7789,7 @@ function skillTreeBody() {
     // 판 머리는 **제목 한 줄**이다 — 부제(공유 · 직업 줄 · 전직 해금)는 뺐다 [2026-09-27 사용자 지시]
     wrap.appendChild(masteryBox({
         title: t('sk.sinTree', { sin }),
-        nodes: ms.nodes.filter(n => n.treeKind === 'sin'), onLearn: learn, onUnlearn: unlearn, sin: h.sin, sinGear: ms.sinGear,
+        nodes: ms.nodes.filter(n => n.treeKind === 'sin'), onLearn: learn, onUnlearn: unlearn, sin: h.sin, sinGear: ms.sinGear, level: h.level,
     }));
     wrap.appendChild(masteryBox({
         title: t('sk.mastery', { cls }),
@@ -7638,7 +7810,7 @@ function skillTreeBody() {
 
 /** 카드 이름 — `tc.name.<카드>`(영어가 원본 · 한글은 직역 — CLAUDE.md 규칙 6) */
 const tacticCardName = id => t(`tc.name.${id}`);
-/** 카드 그림 — 네모 장면 원화 그대로(등급 색을 안 입힌다 — ADR-1450) · 그림 없는 카드는 공통 전술 문양 */
+/** 카드 그림 — 가로 3:2 원화. 그림 없는 카드는 공통 전술 문양. */
 function tacticImg(card) {
     if (!card) return '';
     const art = M.tacticIcon(card.id);
@@ -7647,11 +7819,6 @@ function tacticImg(card) {
 /** 등급 칩 — 다섯 색(아이템 희귀도의 색을 빌린다 · 축은 별개 — §15) */
 const tacticGradeChip = g => `<span class="rs-grade ${g}">${t(`rs.grade.${g}`)}</span>`;
 /** 카드 효과 한 문장 — 규칙의 수치 p1 ~ p3 를 채운다: 초는 수(「4」 · 「1.5」) · 몫은 「30%」(`tactic.RULE_PARAMS` — 칸마다 `sec` · `frac`) · 효과만(CLAUDE.md 규칙 7) */
-function tacticEffectText(card) {
-    const kinds = SYS.tactic.RULE_PARAMS?.[card.rule] ?? [];
-    const fmt = (v, kind) => (v == null ? '' : kind === 'frac' ? `${Math.round(v * 100)}%` : `${Math.round(v * 10) / 10}`);
-    return t(`tc.desc.${card.id}`, { p1: fmt(card.p1, kinds[0]), p2: fmt(card.p2, kinds[1]), p3: fmt(card.p3, kinds[2]) });
-}
 /** 카드 툴팁 — 이름 줄(그림 · 이름 = 등급 색 · **오른쪽 끝에 태그만**) · 효과 한 문장 (§15 · ADR-1440). 편성 탭 · 가방 창 · 출정 창 · 결투장 판 · 리포트가 같이 쓴다.
  *  `lines` 를 주면(가방 창의 사용한 카드 · ADR-1399) 아래에 옵션 줄 둘 — 줄 등급 칩 + 적용 값 */
 function tacticTipCard(card, grade, lines = null) {
@@ -8443,7 +8610,7 @@ const BOOK_TABS = [['own', 'bk.owned.h', 'lib-own'], ['salvage', 'bk.salvage', '
 const BOOK_TAB_DOOR = { salvage: 'book_salvage', craft: 'skill_craft' };
 
 /** 아랫줄 — **폴더 탭 셋 + 고른 탭의 패널 하나** [2026-11-23 사용자 「폴더 탭으로 구분」 → 「ㅇㅇ탭으로 나눠봐」 · §17 · ADR-1326 — ~~패널 둘 · [분해] → 떠 있는 함~~ ADR-1308 · 1304]:
- *  탭 = 보유 스킬북(기본 · 가진 책 칸 — 스킬정보 습득 줄에 넣을 새 책을 고른다) · 분해(같은 칸 — 누르면 바닥의 함에 · `bookCubeInto`) · 스킬 북 제작.
+ *  탭 = 보유 스킬북(기본 · 가진 책 칸 — 스킬정보 습득 줄에 넣을 새 책을 고른다) · 분해(책 칸에서 위 분해함에 올린다) · 스킬 북 제작.
  *  탭 줄은 대장간 작업 탭과 같은 폴더 탭(`.fg-tabs` · ADR-0963) · 패널은 아랫줄 왼쪽 2 / 3 폭이고(ADR-1332) 남는 세로를 다 받는다 · 패널 제목 = 고른 탭 이름(대장간과 같다 · 제작만 `?` — ADR-0600).
  *  줄(`lib-books`)은 격자라 `renderLibrary` 가 오른쪽 칸에 전직의 방 패널을 더 넣는다(탭 줄 아래 · 탭 패널과 같은 높이 · ADR-1327).
  *  업그레이드는 윗줄 스킬정보 칸 줄이 한다(`libSlotRow`). 탭을 옮기면 함이 빈다(아무것도 안 사라진다).
@@ -8475,10 +8642,9 @@ function bookSections(h) {
     const body = el('div', 'box-body bk-box lib-body');
     body.dataset.keep = `library-${tab}`;
     if (tab === 'craft') bookCraftInto(body, h, bs);
-    else bookOwnInto(body, h, bs, tab === 'salvage');
+    else bookOwnInto(body, h, bs, tab === 'salvage' && !locked);
     if (locked) { body.classList.add('lock-host'); body.appendChild(lockVeil(door)); }
     p.appendChild(body);
-    if (tab === 'salvage' && !locked) bookCubeInto(p, h, bs);   // 바닥 함 줄 — 본문 스크롤 밖
     wrap.appendChild(p);
     return wrap;
 }
@@ -8524,6 +8690,7 @@ function bookCraftInto(box, h, bs) {
     };
     bar.appendChild(btn);
     own.appendChild(bar);
+    if (sel) own.appendChild(librarySkillCalc({ id: sel.id }, tipCtx));
     if (!shown.length) { own.appendChild(el('div', 'muted bk-empty', t('bk.craft.none'))); box.appendChild(own); return; }
     // 칸 — 티어마다 한 줄(1티어 → 2티어 · 줄 머리 「n티어」 · 그 직업에 없는 티어는 줄이 안 선다 · 줄 안은 `skill.csv` 행 순 · ADR-1291) ·
     //   그림만(재고 `×n` 은 보유 스킬북 칸이 든다) · 올리면 스킬 설명창 · 누르면 고르기(다시 누르면 풀린다) · 만들어도 고른 채 남는다
@@ -8770,6 +8937,13 @@ function refreshDispatchBars(at) {
         if (p) for (const g of libBars) dpSegSet(g, p.frac);
     }
     // ~~대장간 줄 등록 창의 영웅마다 게이지(`data-lfbar`)~~ — 등록 창째 걷었다 (2026-11-30 · ADR-1456)
+    const seatBars = document.querySelectorAll('[data-seatbar]');   // 칸 레벨 다음 레벨까지 (R626 · ADR-1500) — 레벨이 오르면 정산이 다시 그린다
+    const seatLeft = document.querySelectorAll('[data-seatleft]');   // 고른 칸의 다음 레벨까지 남은 시간 (ADR-1502)
+    if (seatBars.length || seatLeft.length) {
+        const seats = SYS.game.labState(G, at).seats;
+        for (const g of seatBars) { const s = seats.find(x => x.seat === g.dataset.seatbar); if (s) dpSegSet(g, s.frac); }
+        for (const g of seatLeft) { const s = seats.find(x => x.seat === g.dataset.seatleft); if (s?.remainMs != null) g.textContent = dpSeatLeft(s); }
+    }
 }
 
 /** 지점 이름 — 선술집 잠긴 대기 칸 툴팁 · 훈련 줄 「범위」 · 대장간 탭 잠긴 강화 눈금이 쓴다 (`dp.node.<지점>`) */
@@ -8831,14 +9005,15 @@ function dpTreeRow(S, g) {
     const card = el('div', `dp-card${open ? ' open' : ''}${mine ? ' on pick' : ''}`);
     card.dataset.group = g.id;
     card.dataset.lines = g.posts.map(p => p.id).join(' ');   // 튜토리얼 길 안내(자원 줄 등록)가 그 줄의 행을 찾는다 (ADR-1251 · ADR-1466)
-    // 머리 = 건설 부지 카드 그대로(`.cn-lot` — 그림이 꽉 차고 이름은 아래 어두운 띠 위 · 닫힌 건물은 베일 · 고르면 부지의 고른 표시 · ADR-1493 — ~~그림 96 × 64 + 아래 이름~~ ADR-1488)
+    // 머리 그림 = 건설 부지 카드(`.cn-lot` — 그림이 꽉 찬다 · 닫힌 건물은 베일 · 고르면 부지의 고른 표시 · ADR-1493 — ~~그림 96 × 64 + 아래 이름~~ ADR-1488) · 이름은 그 아래 소제목(ADR-1505)
     const head = el('div', 'dp-card-h');
-    const lot = el('div', `cn-lot has-img dp-card-lot${open ? ' on' : ''}${mine ? ' pick' : ''}`);
+    // 머리의 고른 표시 = 오른쪽이 이 열의 고른 줄일 때만 — 고른 칸이 있으면 그 칸이 든다(한 번에 하나 · ADR-1502)
+    const lot = el('div', `cn-lot has-img dp-card-lot${open ? ' on' : ''}${mine && !labSeatPick(S) ? ' pick' : ''}`);
     lot.style.setProperty('--lot-img', `url("${new URL(M.buildingImg(first.bld) ?? labLineIcon(first, 'wide'), location.href).href}")`);   // 부지와 같은 원본 그림(작은 정사각 썸네일은 늘리면 지붕만 남는다) · 변수 속 상대 url() 은 스타일시트 기준으로 풀린다 — 절대 경로로 (`buildingLot` 과 같다)
-    const foot = el('div', 'cn-lot-foot');
-    foot.appendChild(el('span', 'cn-lot-name dp-card-n', t(`dp.group.${g.id}`)));   // `.dp-card-n` — 모바일이 행 이름을 읽는다(`mobile-pages.js`)
-    lot.appendChild(foot);
     head.appendChild(lot);
+    // 이름 = 그림 아래 소제목(밑줄 — 오른쪽 판 소제목과 같은 선) · 닫힌 열은 흐린 글 (ADR-1505 — ~~그림 아래 어두운 띠 위 `.cn-lot-foot`~~ ADR-1493) ·
+    //   `.dp-card-n` — 모바일이 행 이름을 읽는다(`mobile-pages.js`)
+    head.appendChild(el('div', `sub-h dp-card-n dp-col-name${open ? '' : ' muted'}`, t(`dp.group.${g.id}`)));
     card.appendChild(head);
     if (!open) card.firstElementChild.appendChild(el('span', 'dp-card-lv', lockLine(dpNeedFull(lines[0], lines[0].nodes[0]))));
     else {
@@ -8847,7 +9022,7 @@ function dpTreeRow(S, g) {
         for (const s of g.seats) row.appendChild(dpSeat(S, s));
         card.firstElementChild.appendChild(row);
     }
-    card.onclick = () => { if (formDragEnded) return; state.post = first.id; render(); };
+    card.onclick = () => { if (formDragEnded) return; state.post = first.id; state.labSeat = null; render(); };   // 머리 = 고른 줄로(고른 칸을 푼다 · ADR-1502)
     cell.appendChild(card);
     return cell;
 }
@@ -8857,25 +9032,30 @@ function dpTreeRow(S, g) {
 function dpSeat(S, s) {
     const h = s.uid ? heroById(s.uid) : null;
     const name = t(`dp.seat.${s.kind}`), art = M.labSeatIcon(s.kind);
-    const c = el('div', `dp-reg-face dp-seat${h ? ' filled' : ' empty'}${s.open ? '' : ' locked'}`);
+    const c = el('div', `dp-reg-face dp-seat${h ? ' filled' : ' empty'}${s.open ? '' : ' locked'}${state.labSeat === s.seat ? ' pick' : ''}`);   // `pick` = 고른 칸(낡은 네모 · ADR-1502)
     Object.assign(c.dataset, { seat: s.seat, line: s.line, kind: s.kind });
+    // 칸 레벨 — 오른쪽 아래 `Lv.n`(스킬 · 아이템 칸의 레벨 배지와 같은 모양) · Lv1 부터 · 빈 칸도(레벨은 칸에 남는다) (R626 · ADR-1500)
+    const lvTag = s.lv >= 1 ? `<span class="dp-seat-lv">${t('sk.lvTag', { n: s.lv })}</span>` : '';
     if (!s.open) {
         const line = S.lines.find(l => l.line === s.line);
         c.innerHTML = `<span class="lock-ico">${lockIcon(true)}</span>`;
         c.title = line ? `${name} — ${dpNeedFull(line, line.nodes[0])}` : name;
     } else if (h) {
-        c.innerHTML = heroFace(h) + `<img class="dp-seat-mark" src="${art}" alt="" draggable="false">`;
+        // 칸 그림 표식은 왼쪽 아래 — 오른쪽 아래는 칸 레벨 배지 (ADR-1500 — ~~오른쪽 아래~~ ADR-1457)
+        c.innerHTML = heroFace(h) + `<img class="dp-seat-mark" src="${art}" alt="" draggable="false">` + lvTag;
         c.title = `${name} · ${L(h.name)}`;
         c.dataset.uid = h.uid;   // 앉은 영웅 — 띠 카드(`data-uid`)와 같은 키 (메인미션 · 검증이 집는다)
         bindLabDrag(c, h.uid, s.seat);
     } else {
-        c.innerHTML = `<img class="dp-seat-art" src="${art}" alt="" draggable="false">`;
+        c.innerHTML = `<img class="dp-seat-art" src="${art}" alt="" draggable="false">` + lvTag;
         c.title = name;
     }
     // 카드 클릭(행 첫 줄)으로 새지 않는다 · 끈 뒤의 클릭 한 번은 삼킨다(`bindCardDrag`)
-    c.onclick = e => { e.stopPropagation(); if (formDragEnded) return; state.post = s.line; render(); };
+    c.onclick = e => { e.stopPropagation(); if (formDragEnded) return; state.post = s.line; state.labSeat = s.seat; render(); };   // 누르기 = 그 칸의 고른 칸 (ADR-1502 — ~~그 칸 줄의 고른 줄~~ ADR-1478)
     return c;
 }
+/** 고른 칸 — `state.labSeat` 의 `labState.seats` 한 덩어리 · 표에 없는 칸이면 null(고른 줄이 선다) */
+const labSeatPick = S => (state.labSeat && S.seats.find(s => s.seat === state.labSeat)) || null;
 // ~~dpTreeNode(지점 노드) · dpSideHead · dpResearchDone · dpSide(고른 지점 — 다음 레벨 · 비용 · [연구] / [그만두기]) · dpLvList(레벨 목록)~~ —
 //   연구와 함께 걷었다 (2026-11-30 · R618 · ADR-1478 — ~~ADR-0684 · 0696 · 1054 · 1305 · 1331 · 1341 · 1343 · 1350 · 1356 · 1362~~)
 /** 이름 | (출처) | 값 한 줄 — 고른 줄의 「지금 내는 것」 · 효과 표 (ADR-0971) · `dim` = 흐림(0 인 효과) */
@@ -8921,8 +9101,8 @@ function dpSideLine(post, line, S) {
         list.appendChild(el('div', 'dp-tier', `<img src="${M.NAV_ICON('library')}" alt="" draggable="false"><span class="dp-tier-n">${t('dp.out.shard')}</span><b>${live ? dpRate(p.perHour) : '—'}</b>`
             + (live ? dpSeg(p.frac, 'data-libbar="1"') : '')));
         box.appendChild(list);
-        box.insertAdjacentHTML('beforeend', dpKv(t('dp.out.bookChance'), `${M.pctNum(p.chance)}%`)
-            + dpKv(t('dp.out.cand'), p.skills.length ? p.skills.map(id => L(SYS.skill.defs[id].name)).join(' · ') : '—'));
+        // 후보 스킬 — ~~스킬북 확률~~(R626 D9 — 책은 서재 칸마다 자기 시계 · 속도는 아래 「칸 레벨」 · ADR-1500)
+        box.insertAdjacentHTML('beforeend', dpKv(t('dp.out.cand'), p.skills.length ? p.skills.map(id => L(SYS.skill.defs[id].name)).join(' · ') : '—'));
     }
     else if (post.make) {
         // 대장간 = 담금질 — 담금질 칸 영웅마다 이름 | 붙일 곳 n(가운데 흐린 칸) | 간격 · 붙일 곳이 없어 쉬면 「붙일 곳 없음」 · 강화 상한(「강화」 지점 값과 같은 꼴) (R612 · ADR-1446)
@@ -8931,6 +9111,86 @@ function dpSideLine(post, line, S) {
             r.clock.rest ? t('lf.rest.nowhere') : t('lf.every', { h: dpRateNumber(r.hours) }), t('lf.free', { n: r.free })));
         box.insertAdjacentHTML('beforeend', rows.join('') + dpKv(t('dp.out.upMax'), t('dp.val.upgrade', { n: SYS.game.limitsOf(G).upgrade })));
     }
+    // 칸 레벨 (R626 · ADR-1500) — 그 줄의 열린 칸마다 한 줄(재료 줄과 같은 모양): 칸 그림 · 이름(+ 번호) · Lv · 지금 효과 + 다음 레벨까지 게이지
+    const seats = S.seats.filter(s => s.line === post.id && s.open);
+    if (seats.length) {
+        box.appendChild(helpHeading('div', 'sub-h dp-side-sub', t('dp.seats.h'), 'resource_lines'));
+        const list = el('div', 'dp-tiers dp-seat-lvs');
+        for (const s of seats) list.appendChild(el('div', 'dp-tier', dpSeatLvRow(S, s)));
+        box.appendChild(list);
+    }
+    return box;
+}
+/** 칸 이름 — 같은 일의 칸이 여럿이면 뒤에 번호(표 순 · 수색 · 훈련 · 서재) (ADR-1500) */
+const dpSeatLabel = (S, s) => {
+    const same = S.seats.filter(x => x.kind === s.kind);
+    return same.length > 1 ? `${t(`dp.seat.${s.kind}`)} ${same.findIndex(x => x.seat === s.seat) + 1}` : t(`dp.seat.${s.kind}`);
+};
+/** 배수(1 + n) → `+n%` 의 n · 비율 → % 의 수 — 찍는 모양만 (값은 `labState.seats[].fx` · ADR-1302 와 같은 꼴) */
+const dpUp = v => M.pctNum(v - 1);
+/** 칸이 하는 일마다 지금 효과 한 줄 — `fx`(지점 → 값)를 그 일의 문구에 넣는다 (`dp.seat.fx.*` · ADR-1500) */
+const DP_SEAT_FX = {
+    mine: f => t('dp.seat.fx.prod', { p: dpUp(f.mine) }), gather: f => t('dp.seat.fx.prod', { p: dpUp(f.gather) }), log: f => t('dp.seat.fx.prod', { p: dpUp(f.log) }),
+    expand: f => t('dp.seat.fx.expand', { h: dpRateNumber(f.offline) }),
+    visit: f => t('dp.seat.fx.visit', { p: dpUp(f.interval), q: M.pctNum(f.quality) }),
+    commission: f => t('dp.seat.fx.commission', { n: f.commission }),
+    gamble: f => t('dp.seat.fx.gamble', { p: dpUp(f.income), q: M.pctNum(f.burst) }),
+    train: f => t('dp.seat.fx.train', { p: dpUp(f.speed), n: f.range }),
+    mentor: f => t('dp.seat.fx.mentor', { p: M.pctNum(f.mentor) }),
+    study: f => t('dp.seat.fx.speed', { p: dpUp(f.study) }),
+    copy: f => t('dp.seat.fx.speed', { p: dpUp(f.interval) }),
+    archive: f => t('dp.seat.fx.archive', { p: M.pctNum(f.archive) }),
+    temper: f => t('dp.seat.fx.speed', { p: dpUp(f.temper) }),
+};
+const dpSeatFx = s => { const f = Object.fromEntries((s.fx ?? []).map(x => [x.node, x.value])); return DP_SEAT_FX[s.kind]?.(f) ?? '—'; };
+/** 「칸 레벨」 한 줄 — 그림 · 이름 + `Lv n` · 지금 효과 + 다음 레벨까지 10칸 게이지(앱 시계가 `data-seatbar` 를 갈아 끼운다) */
+const dpSeatLvRow = (S, s) => `<img src="${M.labSeatIcon(s.kind)}" alt="" draggable="false"><span class="dp-tier-n">${dpSeatLabel(S, s)} <span class="dp-seat-lvn">${t('dp.lv', { n: s.lv })}</span></span>`
+    + `<b data-seatfx="${s.seat}">${dpSeatFx(s)}</b>${dpSeg(s.frac, `data-seatbar="${s.seat}"`)}`;
+/** 「레벨별」 표의 고비 간격 — 1 · 이 간격의 배수 · 끝 레벨 + 지금 레벨 (화면이 고르는 행 · 값은 `labSeatLevels` · ADR-1502) */
+const DP_SEAT_LV_STEP = 10;
+/** 다음 레벨까지 남은 시간 한 줄(앱 시계가 `data-seatleft` 를 갈아 끼운다) */
+const dpSeatLeft = s => t('dp.seat.left', { t: fmtSpan(s.remainMs) });
+/**
+ * 고른 칸 (SCREEN_DESIGN §8 「고른 칸」 · ADR-1502) — 오른쪽 판 · 위에서부터: 머리(칸 그림 네모 · 하는 일 한 줄) → 앉은 영웅 한 줄(빈 칸이면 없다) →
+ * 「칸 레벨」 한 줄(고른 줄의 그 줄 그대로) + 앉아 있으면 다음 레벨까지 남은 시간 → 「레벨별」 표(1 · 10 단위 · 끝 + 지금 레벨 — 레벨 | 효과 | 누적 앉은 시간).
+ * 잠긴 칸은 머리 아래 무엇이 여는지만. 판 제목(칸 이름)은 `renderResource` 가 단다. 능력치 보너스는 꺼 둔 동안 자리가 없다(PLAN_lab_seats D9)
+ */
+function dpSeatSide(S, s) {
+    const box = el('div', 'dp-side');
+    box.appendChild(el('div', `dp-side-h${s.open ? '' : ' locked'}`,
+        `<span class="dp-side-orb dp-seat-orb"><img src="${M.labSeatIcon(s.kind)}" alt="" draggable="false"></span>
+        <span class="dp-side-t"><span class="dp-line-desc">${t(`dp.seat.desc.${s.kind}`)}</span></span>`));
+    if (!s.open) {
+        const line = S.lines.find(l => l.line === s.line);
+        if (line) box.insertAdjacentHTML('beforeend', `<span class="dp-side-end"><span class="lock-ico">${lockIcon(true)}</span><span>${dpNeedFull(line, line.nodes[0])}</span></span>`);
+        return box;
+    }
+    const body = el('div', 'dp-side-line');
+    // 앉은 영웅 — 재료 줄과 같은 모양(그림 자리에 얼굴 · 이름 · Lv)
+    const h = s.uid ? heroById(s.uid) : null;
+    if (h) body.appendChild(el('div', 'dp-tiers', `<div class="dp-tier dp-seat-hero"><span class="dp-seat-face">${heroFace(h)}</span><span class="dp-tier-n">${L(h.name)}</span><b>${t('dp.lv', { n: h.level })}</b></div>`));
+    // 칸 레벨 — 고른 줄의 「칸 레벨」 줄 그대로 + 남은 시간
+    body.appendChild(helpHeading('div', 'sub-h dp-side-sub', t('dp.seats.h'), 'resource_lines'));
+    body.appendChild(el('div', 'dp-tiers dp-seat-lvs', `<div class="dp-tier">${dpSeatLvRow(S, s)}</div>`));
+    if (s.remainMs != null) body.appendChild(el('div', 'dp-side-idle muted', `<span data-seatleft="${s.seat}">${dpSeatLeft(s)}</span>`));
+    // 레벨별 — 1 · 10 · 20 … 끝 + 지금 레벨(Lv0 은 안 낀다) · 지금 행 강조
+    const T = SYS.game.labSeatLevels(G, s.seat);
+    if (T) {
+        const lvs = new Set([1]);
+        for (let n = DP_SEAT_LV_STEP; n < T.max; n += DP_SEAT_LV_STEP) lvs.add(n);
+        lvs.add(T.max);
+        if (s.lv >= 1) lvs.add(s.lv);
+        body.appendChild(helpHeading('div', 'sub-h dp-side-sub', t('dp.seatlv.h'), 'resource_lines'));
+        const tbl = el('div', 'dp-lvt');
+        for (const n of [...lvs].sort((a, b) => a - b)) {
+            const r = T.rows[n];
+            // 의뢰 칸 = 그 칸 레벨이 여는 의뢰 레벨 상한(수령 수는 안 본다 — 「까지」 · 실제 레벨은 위 「칸 레벨」 줄)
+            const fx = s.kind === 'commission' ? t('dp.seat.fx.commissionCap', { n: r.fx.find(f => f.node === 'commission')?.value ?? 0 }) : dpSeatFx({ kind: s.kind, fx: r.fx });
+            tbl.insertAdjacentHTML('beforeend', `<div class="dp-lvt-r${n === s.lv ? ' cur' : ''}"><span>${t('dp.lv', { n })}</span><span>${fx}</span><span>${fmtSpan(r.ms)}</span></div>`);
+        }
+        body.appendChild(tbl);
+    }
+    box.appendChild(body);
     return box;
 }
 
@@ -8965,10 +9225,11 @@ function renderResource(main) {
     const wrap = el('div', 'dp-wrap fill');
     // 왼쪽 — 건물마다 한 행(행 카드 + 칸) (ADR-0681 · ADR-1457 · ADR-1478)
     wrap.appendChild(dpTree(S));
-    // 오른쪽 — 고른 줄(늘 · 들어오면 첫 행 첫 줄 · ADR-1478 — ~~고른 지점~~) · 머리 위에 줄 이름
-    const side = dpLineSide(post, labLineOf(S, post), S);
+    // 오른쪽 — 고른 칸(칸을 눌렀을 때 · 판 제목 = 칸 이름 · ADR-1502) 아니면 고른 줄(들어오면 첫 행 첫 줄 · ADR-1478 — ~~고른 지점~~) · 머리 위에 줄 이름
+    const seat = labSeatPick(S);
+    const side = seat ? dpSeatSide(S, seat) : dpLineSide(post, labLineOf(S, post), S);
     side.classList.add('panel');
-    side.prepend(helpHeading('h2', '', t(post.label), 'resource'));
+    side.prepend(helpHeading('h2', '', seat ? dpSeatLabel(S, seat) : t(post.label), 'resource'));
     wrap.appendChild(side);
     page.appendChild(wrap);
     main.appendChild(page);
@@ -10999,14 +11260,12 @@ function mountForgeSelection() {
     const queue = () => { if (!frame) frame = requestAnimationFrame(sync); };
     const resize = new ResizeObserver(queue);
     resize.observe(cell);
-    const skin = new MutationObserver(queue);
-    skin.observe(document.documentElement, { attributes: true, attributeFilter: ['data-skin', 'data-skin-parts'] });
     document.addEventListener('scroll', queue, { capture: true, passive: true });
     window.addEventListener('resize', queue);
     sync();
     return () => {
         cancelAnimationFrame(frame);
-        resize.disconnect(); skin.disconnect();
+        resize.disconnect();
         document.removeEventListener('scroll', queue, true);
         window.removeEventListener('resize', queue);
         outline.remove();
@@ -12068,7 +12327,7 @@ function codexMonster(p) {
     // 장은 **이번 버전이 여는 장까지만** — 그 뒤(6 · 7장)는 버튼도 행도 없다 (§9 · ADR-0741) · 고른 장이 그 밖이면 첫 장
     const chs = D.chapterList.filter(c => c.id <= D.balance.chapter_open_max);
     const ch = chs.find(c => c.id === state.codexChapter) ?? chs[0];
-    // **해금은 안 본다** — 그 안의 전 챕터·전 몬스터를 그대로 그린다 (SCREEN_DESIGN §9, 2026-09-06)
+    // **스테이지 해금은 안 본다** — 그 안의 전 챕터 · 전 스테이지 행을 그린다 · 몬스터 카드는 본 몬스터만 열린다(`codexCardOrBlank` · SCREEN_DESIGN §9 · ADR-1504)
     const locks = codexLocks();   // 도서관이 안 연 단계 — 카드 · 툴팁이 같은 한 벌을 읽는다 (ADR-0762)
     const stages = codexStages().filter(st => st.chapter === ch.id).map(st => ({
         ...st, monsters: st.monsters.map(m => codexEntry(m, locks)),
@@ -12125,7 +12384,7 @@ function codexStageRow(stage) {
         <div class="cs-head">
             <div class="cs-title"><span class="muted">${M.roman(stage.num)}</span> ${L(stage.name)}</div>
         </div>
-        <div class="mon-strip">${stage.monsters.map(m => monsterCard(m, state.codexGrade)).join('')}</div>`;
+        <div class="mon-strip">${stage.monsters.map(codexCardOrBlank).join('')}</div>`;
     // 몬스터 툴팁 — 초상 옆 이야기 · 아래 처치 단계 · **카드 옆에 붙는다**(읽는 카드라 커서를 따라가면 흔들린다 · ADR-0206 · ADR-0120).
     //   초상 · 핍의 작은 툴팁(파일명 · 문턱)은 그대로 둔다 — 사용자 지시 「나중에 수정」
     for (const node of row.querySelectorAll('.mon-card[data-mid]')) {
@@ -12146,12 +12405,9 @@ function bindMonSkillTips(row) {
     }
 }
 
-/** `???` 자리 — 스테이지 표에 없는 다음 번호의 행 (ADR-0255). 앞 카드는 그 번호로 적힌 몬스터가 채우고(전투에 안 나온다 · ADR-0361)
- *  남은 칸은 이름 · 초상 없는 `???` 카드다 — 그 칸엔 툴팁이 없다 */
-function codexUnknownRow(chapter, num, n) {
-    const row = el('div', 'codex-stage unknown');
-    const found = codexSlotMonsters(chapter, num).slice(0, n).map(m => codexEntry(m, codexLocks()));
-    const card = `
+/** 이름 · 초상 없는 `???` 빈 칸 — VI 자리의 남은 칸 · 안 본 몬스터가 같이 쓴다(`data-mid` 가 없어 툴팁도 없다 · ADR-0255 · ADR-1504) */
+function codexBlankCard() {
+    return `
         <div class="mon-card unknown">
             <span class="face none"></span>
             <div class="mon-body">
@@ -12162,11 +12418,20 @@ function codexUnknownRow(chapter, num, n) {
                 </div>
             </div>
         </div>`;
+}
+/** 본 몬스터면 카드 · 아니면 빈 칸 — 도감은 전투에서 마주친 몬스터만 연다(`game.codexKnown` · §9 · ADR-1504) */
+const codexCardOrBlank = m => (SYS.game.codexKnown(G, m.id) ? monsterCard(m, state.codexGrade) : codexBlankCard());
+
+/** `???` 자리 — 스테이지 표에 없는 다음 번호의 행 (ADR-0255). 앞 카드는 그 번호로 적힌 몬스터가 채우고(전투에 안 나온다 · ADR-0361)
+ *  남은 칸은 이름 · 초상 없는 `???` 카드다 — 그 칸엔 툴팁이 없다 · 앞 카드도 안 본 몬스터면 빈 칸이다(ADR-1504) */
+function codexUnknownRow(chapter, num, n) {
+    const row = el('div', 'codex-stage unknown');
+    const found = codexSlotMonsters(chapter, num).slice(0, n).map(m => codexEntry(m, codexLocks()));
     row.innerHTML = `
         <div class="cs-head">
             <div class="cs-title"><span class="muted">${M.roman(num)}</span> ???</div>
         </div>
-        <div class="mon-strip">${found.map(m => monsterCard(m, state.codexGrade)).join('')}${card.repeat(n - found.length)}</div>`;
+        <div class="mon-strip">${found.map(codexCardOrBlank).join('')}${codexBlankCard().repeat(n - found.length)}</div>`;
     for (const node of row.querySelectorAll('.mon-card[data-mid]')) {
         const m = found.find(x => String(x.id) === node.dataset.mid);
         if (m) bindTipNode(node, () => codexMonsterTipCard(m, state.codexGrade), { anchor: true });
@@ -13433,8 +13698,8 @@ async function boot() {
     if (DEV_HOST && (boot.has('dev') || boot.has('tab'))) { state.screen = 'start'; if (loadSave()) continueGame(); }
     // 같은 브라우저의 다른 탭이 세이브를 쓰면 이 탭은 멈춘다 (§2-1)
     onSaveWrittenElsewhere(freeze);
-    // 방문 집계 — 플레이 기록과 같은 주소에서만 Analytics 를 켠다 · 안 기다린다 (§2-1 · ADR-1049)
-    if (TRACK_ON) CLOUD.startAnalytics();
+    // 방문 집계 — 플레이 기록과 같은 주소에서만 Analytics 를 켠다 · 안 기다린다 (§2-1 · ADR-1049) · 에뮬레이터 판(`?emu=1`)은 안 켠다(진짜 집계로 간다)
+    if (TRACK_ON && !CLOUD.EMU) CLOUD.startAnalytics();
     // 관전 최대화를 Esc 로 되돌린다 (§4-2 「최대화」 · ADR-1059) — 창 · 우클릭 메뉴 · 분해함이 떠 있으면 그것이 먼저 닫힌다(그래서 그 셋의 Esc 보다 **먼저** 건다 —
     //   뒤에 걸면 창을 닫은 같은 Esc 가 최대화까지 푼다)
     document.addEventListener('keydown', e => {
@@ -13896,6 +14161,31 @@ async function boot() {
         SYS.game.labSettle(G, now());
         // 연구소 탭 · 고른 줄 = 대장간 (~~등록 창 · `&open=0`~~ — 등록 창을 걷었다 · ADR-1456)
         state.tab = 'resource'; state.post = LAB_FORGE.id;
+        save();
+    }
+    if (dev === 'labseat') {   // 연구소 칸 레벨 (SCREEN_DESIGN §8 · R626 · ADR-1500) — 칸은 끌어야만 앉고 레벨은 앉은 시간이 올려 헤드리스가 못 닿는다
+        if (!G) startGame();
+        devBuild();   // 건물 전부 끝까지 — 연구소 줄이 다 열리고 인원 상한도 끝
+        G.labSeatAt = null;   // 칸 시간은 첫 앉힘에서 센다
+        // 시각을 달리해 앉힌다 — 앉힐 때마다 정산이 먼저 앉은 칸에 그 사이 시간을 더한다(레벨은 로직이 올린다) · 30일 · 3일 · 6시간 전 · 모자란 영웅은 관리자 영웅(로스터 상한까지)
+        const plan = [[30 * 24, ['res_mine', 'visit_1']], [3 * 24, ['train_1', 'lib_study_1']], [6, ['res_gather', 'visit_commission']]];
+        let i = 0;
+        for (const [h, seats] of plan) for (const seat of seats) {
+            if (!G.heroes[i]) SYS.game.adminHero(G, null, 10);
+            const hero = G.heroes[i++];
+            if (hero) SYS.game.labRegister(G, hero.uid, seat, now() - h * 3600000);
+        }
+        SYS.game.labSettle(G, now());
+        // 빈 칸도 레벨이 남는다 — 서재 첫 칸 영웅을 뺀다(ADR-1500)
+        const st = SYS.game.labState(G, now()).seats.find(s => s.seat === 'lib_study_1');
+        if (st?.uid) SYS.game.labUnregister(G, st.uid, now());
+        // `&post=<줄>` — 고른 줄(없으면 수색)
+        const lq = new URLSearchParams(location.search).get('post');
+        state.tab = 'resource'; state.post = LAB_LINES.some(p => p.id === lq) ? lq : LAB_VISIT.id;
+        // `&seat=<칸>` — 그 칸을 고른 채(오른쪽 = 고른 칸 · 칸 클릭으로만 서서 헤드리스가 못 닿는다 · ADR-1502)
+        const sq = new URLSearchParams(location.search).get('seat');
+        const sp = sq && SYS.game.labState(G, now()).seats.find(s => s.seat === sq);
+        if (sp) { state.labSeat = sp.seat; state.post = sp.line; }
         save();
     }
     // ~~`?dev=watch` 파견 관전 창~~ — 2026-10-18 창째 걷었다 (ADR-0665)

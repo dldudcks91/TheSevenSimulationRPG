@@ -146,7 +146,8 @@ $b = [System.IO.File]::ReadAllBytes($json); "$($b.Length) bytes · first3 = $($b
 | `?dev=prologue` | 프롤로그 (SCREEN_DESIGN §3-1) — `&s=n` 이면 n번째 씬. 마지막 씬(5)만 인용·챕터 줄이 선다 (2026-09-03) |
 | `?dev=book` | **책을 쥔 도서관 탭** (SCREEN_DESIGN §17 · R179 · ADR-0426) — 도서관 끝까지(책 · 전직 — ADR-0567) · 가진 책 둘째 칸을 고른 채(ADR-0573) · 영웅 0 레벨 `skillbook_learn_level` · 책 셋(제 직업 책은 두 권씩 — 권수 `×n` 이 보인다 · ADR-0460) 중 하나를 배운 채로 연다 · **고유 책 한 권**도 쥔다 — 배운 책 · 고유 책 줄이 [업그레이드] 로 선다 (2026-10-06 · R216 · ADR-0529) · **`&bkup=1`** 배운 책을 고른 채(스킬정보 습득 줄 테두리 — 업그레이드는 칸 줄 `Lv.a → Lv.b · 책 가진/드는` · ADR-1308) · `&bkup=max` 면 그 스킬을 상한 레벨로(ADR-1208) · **`&bkcls=<class_id>`** 스킬 업그레이드 직업 줄의 그 직업을 고른 채(고른 책이 그 직업이 아니면 풀린다 · ADR-1206) · **`&overwrite=1`** 덮어쓰기 확인 창을 연 채(ADR-1020) · **`&bkcube=1`** 아랫줄 분해 탭을 고르고 남의 직업 책을 통째로 함에 올린 채(ADR-1304 · ADR-1326) · 스킬 북 제작 — 쥔 책이 「본 책」이라 제작 칸에 서고 조각 `skill_craft_shards` 개 · 골드를 쥐여 제작 첫 칸을 고른 채 · **`&shards=n`** 조각을 n 개로(모자란 비용 줄) · **`&lib=adv`** 전직의 방 창을 연 채 (R540 · ADR-1262) |
 | `?dev=tree` | **스킬 창이 열린** 캐릭터 탭 — 창은 버튼으로만 열린다. 영웅 0 에게 포인트 [balance.csv:mastery_t1_max_rank] 를 주고 **한 칸을 미리 찍어 둔다** (2026-09-08) — 새 게임은 포인트가 0 이라 창의 결정 둘(찍기 · **우클릭 되돌리기**)에 못 닿았다 · **`&adv=1`** 이면 영웅 0 을 전직시키고 전직 스킬을 배워 한 단계 올린 채로 연다 — 전직 판(메인 + 꼬리 셋)이 열리며 공용 스킬 포인트 한 줄과 메인 다음 단계의 영웅 레벨 조건을 확인한다 (2026-10-06 · R216 · ADR-0529) · **`&adv=1&learn=0`** 이면 전직만 하고 전직 스킬은 안 배운 채 — 스킬 줄 자물쇠 칸 · 전직 포인트 `0/1` (2026-11-14) |
-| `?dev=arena` | **결투장 탭(ELO)** (2026-10-12 · SCREEN_DESIGN §1 · ADR-0602 · 탭 둘 2026-10-18 · ADR-0670) — 후보 셋을 **고정 씨앗 1** 로 굴린 채(늘 같다 · 가운데가 골라짐) · `&rating=n` 레이팅을 세이브에 적고 그 근처로 · `&friendly=1` **친선전 카드가 골라진 채**(가짜 고스트가 있으면 그 첫째 · 없으면 내 고른 편성을 받은 팀처럼 세워 자기 팀과 붙는다 · ADR-1042) · **`&users=1`** 친구와 전투 창을 연 채(`&q=` 찾기 글 — `Ghost` · `#1234` · `이름#1234` · 가짜 고스트가 목록을 채운다) · **`&reg=1`** 등록 판(이름 · 방어 편성을 비운 채 · ADR-1042) — 안 주면 비어 있는 이름을 「Tester」로 · 방어 편성을 고른 편성으로 채워 본 화면이 선다(이 브라우저 · 세이브에 적는다) · `&lv=n` 고른 편성 영웅을 레벨 n 까지(이긴 쪽 화면을 본다) · `&tpl=<formation_template.csv:tpl_id>` 고른 편성의 진형(`2-1` · `1-2` · `0-3`) (`&tab=party` 를 겹치면 그 진형의 편성 보드) · **`&def=n`** 방어 편성 n 을 등록한 채(세이브에 적는다 · 2026-11-11) · **`&ghosts=1`** 가짜 고스트 넷(레이팅 −150 · +40 · +120 · +400 의 AI 팀을 팀 코드로 싸서 받기와 같은 길로 · 닉네임 하나는 태그 글자를 품는다) · 가짜 방어 기록 셋(하나는 친선전) · 내 태그 자리(`dev-me`) — Firebase 를 안 부른다(SCREEN_DESIGN §1 「온라인 데모」 · ADR-1040 · ADR-1042) |
+| `?dev=arena` | **결투장 탭(ELO)** (2026-10-12 · SCREEN_DESIGN §1 · ADR-0602 · 탭 둘 2026-10-18 · ADR-0670) — 후보 셋을 **고정 씨앗 1** 로 굴린 채(늘 같다 · 가운데가 골라짐) · `&rating=n` 레이팅을 세이브에 적고 그 근처로 · `&friendly=1` **친선전 카드가 골라진 채**(가짜 고스트가 있으면 그 첫째 · 없으면 내 고른 편성을 받은 팀처럼 세워 자기 팀과 붙는다 · ADR-1042) · **`&users=1`** 친구와 전투 창을 연 채(`&q=` 찾기 글 — `Ghost` · `#1234` · `이름#1234` · 가짜 고스트가 목록을 채운다) · **`&reg=1`** 등록 판(이름 · 방어 편성을 비운 채 · ADR-1042) — 안 주면 비어 있는 이름을 「Tester」로 · 방어 편성을 고른 편성으로 채워 본 화면이 선다(이 브라우저 · 세이브에 적는다) · `&lv=n` 고른 편성 영웅을 레벨 n 까지(이긴 쪽 화면을 본다) · `&tpl=<formation_template.csv:tpl_id>` 고른 편성의 진형(`2-1` · `1-2` · `0-3`) (`&tab=party` 를 겹치면 그 진형의 편성 보드) · **`&def=n`** 방어 편성 n 을 등록한 채(세이브에 적는다 · 2026-11-11) · **`&ghosts=1`** 가짜 고스트 넷(레이팅 −150 · +40 · +120 · +400 의 AI 팀을 팀 코드로 싸서 받기와 같은 길로 · 닉네임 하나는 태그 글자를 품는다) · 가짜 방어 기록 셋(하나는 친선전) · 내 태그 자리(`dev-me`) — Firebase 를 안 부른다 · **레이팅 결투는 가짜 판정**(같은 판정 함수를 브라우저 난수로 · 레이팅은 세이브에서 잇는다 — 서버 자리를 대신한다 · R625)(SCREEN_DESIGN §1 「온라인 데모」 · ADR-1040 · ADR-1042 · ADR-1499) |
+| `?emu=1` | **Firebase 에뮬레이터에 붙는다**(개발 주소에서만 · 2026-12-01 · R625) — 플레이 기록 · 방어 편성 · 결투 판정을 배포판처럼 하되 에뮬레이터로만 간다(`cloud.js:EMU` — 방문 집계는 안 켠다) · `?dev=arena&emu=1&lv=30` 처럼 다른 개발용 URL 과 겹친다 · 에뮬레이터를 먼저 띄운다(아래 「서버 함수」) |
 | `?dev=colosseum` | **시련의 탑 탭(층 사다리)** (2026-10-18 · SCREEN_DESIGN §1 · ADR-0670) — `&cleared=n` 오른 층을 세이브에 적은 채 · `&floor=n` 고른 층(깬 층 · 다음 층만 — 아니면 다음 층) · `&lv=n` · `&tpl=` 는 위와 같다. 층의 상대는 시드가 층 번호라 늘 같다 · **`&tdm=cols`** 는 두 탭 다 결투 관전 아래 두 팀 판을 **스킬별 보기**로 연다(2026-10-24 · ADR-0772 — 탭 id `colosseum` = 화면 「시련의 탑」 · `arena` = 「결투장」 · ADR-1071) |
 | `?dev=endless` | **무한의 탑 탭(몬스터 층 사다리)** (2026-11-19 · R554 · SCREEN_DESIGN §1 · ADR-1294) — `&cleared=n` 오른 층을 세이브에 적은 채 · `&floor=n` 고른 층(깬 층 · 다음 층만 — 아니면 다음 층) · `&lv=n` · `&tpl=` 는 위와 같다 · **`&fight=1`** 은 그린 뒤 [도전]을 눌러 관전이 선 채(헤드리스로 관전을 보는 장치 — 누르는 길은 화면 버튼 그대로). 층의 무리는 시드가 층 번호라 늘 같다 |
 | `?dev=tactics` | **편성 탭** — 전술 칸이 **전부 열린** 상태 (칸은 지휘 천막 랭크가 연다 — **지휘 천막을 끝까지 지은 채**로 연다 · R137 · SCREEN_DESIGN §15) |
@@ -169,6 +170,7 @@ $b = [System.IO.File]::ReadAllBytes($json); "$($b.Length) bytes · first3 = $($b
 | `?dev=mg` | **자원 미니게임 창이 열린 연구소 탭** (2026-10-06 · SCREEN_DESIGN §8 · ADR-0532) — 연구소를 끝까지 지은 채 · `&open=0` 이면 창 없이 탭만 · `&mg=<파견처>`(mine · gather · log · 기본 mine) · `&go=1` 이면 1단계 판을 연 채 · `&rk=n` 연구소 n랭크(잠긴 행 · 칸 · 인원 상한) · `&line=<줄>` 줄을 다 열고 그 줄을 고른 채 · `&tv=n` 선술집 n랭크(3 이면 도박장 칸이 잠긴 선술집 행) · `&heroes=n` 로스터를 n 명까지 채운 채(보유 칸 · 골드를 채우고 선술집 명단에서 고용 — 인원 상한은 `&rk=1` 과 함께) · `&reg=1` 로스터 앞 영웅들을 행마다 첫 칸에 하나씩 앉힌 채 · `&reg=<칸>,<칸>…` 로스터 앞 영웅부터 그 칸들(`lab_seat.csv:seat`)에 하나씩 앉힌 채 (2026-11-30 · ADR-1456 · ADR-1478 — ~~`&lr=1` 등록 창 · `&lv` · `&node` · `&res` · `&lview`~~ 연구와 함께 걷음 · 오른쪽은 늘 고른 줄) |
 | `?dev=explore` | **탐험 판** (SCREEN_DESIGN §8-4 · R590 · ADR-1400 ~ ADR-1404) — 표는 원정 드롭으로만 들어오고 판은 시간이 걸려 클릭으로 못 닿는다. 건물을 다 지은 판(지점 셋 · 첫 표) · 장을 다 연 판 · 편성 III 까지. **표 넣기**(`exploreAddTickets` — 1장 지점 셋 × 등급 · 2장 동굴 · `&tk=0` 이면 안 넣는다) · **판 보내기** `&send=cave,caravan,ruins`(기본 셋 · 하나면 편성 1 에 전원 · `&s=idle` 이면 안 보낸다) · **판 중간 상태** `&jump=<편성>:<단계>[:<초 전>]`(`exploreJump`) · `&watch=<편성>` 관전 · `&sel=<장>:<지점>` 지점 창(기본 `1:cave`) · `&recall=<편성>` 부른 채 · `&wait=1` 다시 켠 것처럼 기다림(끝 시각 유지) · `&res=<편성>` 끝까지 계산한 결과 카드 · `&lv=<n>` 영웅 n 레벨 |
 | `?dev=mats` | **연구소 대장간 줄이 도는 판** (2026-11-24 · R574 · 2026-11-29 · R612 · 2026-11-30 · SCREEN_DESIGN §8 · ADR-1446 · ADR-1456) — 대장간 · 연구소를 끝까지 지은 채 골드 · 재료(줄 × 단계 전부)를 채우고, 로스터 앞 영웅(담금질 칸 수만큼)을 담금질 칸에 앉힌 채 연구소 탭(고른 줄 = 대장간)을 연다 · `&hrs=n` 이면 n시간 전에 앉힌 채 정산(줄 담금질이 붙은 판 — 예 `?dev=mats&hrs=5` · 강화 칸에서 「연구소:」 줄은 `&tab=forge&fg=up&fgi=weapon`). 칸은 끌어야만 앉는다 |
+| `?dev=labseat` | **연구소 칸 레벨이 선 판** (2026-12-02 · R626 · SCREEN_DESIGN §8 · ADR-1500) — 칸은 끌어야만 앉고 레벨은 앉은 시간이 올려 클릭으로 못 닿는다. 건물을 끝까지 짓고 채광 · 수색 첫 칸을 30일 · 훈련 첫 칸 · 서재 첫 칸을 3일 · 채집 · 의뢰 칸을 6시간 전에 앉혀(모자란 영웅은 관리자 영웅) 정산한 뒤 서재 첫 칸 영웅을 뺀다(빈 칸에 레벨이 남는다) · `&post=res|visit|train|gamble|lib|forge` 고른 줄(기본 수색) · `&seat=<칸 id>` 그 칸을 고른 채 — 오른쪽 = 고른 칸(R632 · ADR-1502) |
 | `&fgi=<부위>` · `&fgu=n` · `&tp=1` · `&tp=<손질>` · `&tpa=<손질>` | **대장간 강화 칸의 대상 · 손질** (2026-11-14 · R486 · 2026-11-15 · R505 · SCREEN_DESIGN §8-2 · ADR-1134 · ADR-1200) — 고른 영웅(없으면 로스터 첫 영웅)이 낀 그 부위(`weapon` · `armor` …) 장비를 강화 대상으로 고른 채 연다 · `&fgu=n` 이면 그 장비를 +n 단계로 놓고 · `&tp=1` 이면 첫 손질(달구기) · `&tp=heat|reinforce|quench` 면 그 손질을 장비가 정한 단계로 붙인 채(R511)(카드 `적용됨` · 작업 판 확률 줄) · `&tpa=<손질>` 은 붙이지 않고 그 카드만 고른 채. 대상 고르기는 클릭으로만 서서 헤드리스가 강화 칸 가운데에 못 닿는다 — `?dev=mats&tab=forge&fg=up&fgi=weapon&fgu=3&tp=reinforce` |
 | `&ipk=<부위>` · `&ipk=bag` | **클릭으로 고른 장비** (2026-11-23 · SCREEN_DESIGN §6 「고르기 · 장착」 · ADR-1306 · ADR-1307) — 고른 영웅(없으면 로스터 첫 영웅)이 낀 그 부위 장비를 고른 채(파란 고른 표시 · 칸 안쪽 · 회색 선 위) · `bag` 이면 보고 있는 인벤토리의 첫 장비. 고르기는 클릭으로만 선다 — `?dev=mats&tab=character&ipk=weapon` |
 | `&sko=1` | **스킬 우선순위 판을 펼친** 캐릭터 탭 (2026-11-24 · SCREEN_DESIGN §6 · ADR-1225) — 고른 영웅(없으면 로스터 첫 영웅)의 [우선순위] 판. 판은 클릭으로만 펼쳐진다 — 기본 옵션 칸 안에 판이 들어가는지 잴 때 쓴다 — `?dev=mats&tab=character&sko=1` |
@@ -185,7 +187,6 @@ $b = [System.IO.File]::ReadAllBytes($json); "$($b.Length) bytes · first3 = $($b
 | `&cxlv=<n>` | **모든 몬스터의 도감이 n 레벨에 닿은 채** (SCREEN_DESIGN §9 · §10 · ADR-0667) — 켜진 단계 · 켜진 추가옵션을 본다. `?dev=newgame&tab=codex&cxlv=4` 처럼 `?dev=` 뒤에 · 세이브하지 않는다 · **그 레벨을 여는 랭크까지 도서관을 둔다**(도감 단계는 도서관이 연다 · ADR-0762) — `&cn=library:1` 과 겹치면 안 열린 단계(회색으로 찬 핍 · 자물쇠 줄)를 본다 |
 | `?face=<스타일>` | 영웅·몬스터 초상 스타일 — 지금은 `gemini` 하나(`gpt` 는 2026-10-30 삭제 · ADR-0986) · `src/assets/art/faces/<스타일>/`. 스타일이 둘 이상이면 설정 · 도감에도 고르개가 선다 · localStorage에 남는다. 없는 초상은 빈 칸 |
 | `?bg=<스타일>` | **스테이지 배경 아트 스타일 교체** [2026-09-16] — `src/assets/art/backgrounds/<스타일>/`. 목록은 `ui/mock.js:BG_STYLES`(**`illustrate` 정식** · `pixel` · `gpt` 비교용 — `gpt` 는 이 URL 로만 열린다 · ADR-0152 · ADR-0986) · `?face=` 와 같이 localStorage 에 남는다. ⚠ 그 스타일에 그림이 없는 스테이지는 그라디언트로 떨어진다(두 스타일 다 챕터 1~3 뿐) · **거점 배경 · 탐험 지도는 스타일을 안 탄다** |
-| `?skin=now\|d2min` | **겉모양 비교** [2026-10-26] (SCREEN_DESIGN §10-5 · ADR-0791) — `⚙` 설정 탭 마지막 줄 `Skin` 과 같은 값 · 그 로드에서만 저장값(`devSkin`)보다 먼저다 · 저장하지 않는다. 예: `?dev=play&skin=d2min` |
 헤드리스 (Edge) — 스크린샷:
 ```
 msedge --headless=new --screenshot=<out.png> --virtual-time-budget=8000 <URL>
@@ -245,69 +246,28 @@ $h = Get-Content "$env:TEMP\dom.html" -Raw -Encoding UTF8; if ($h -match '<title
 
 1. **Authentication → 로그인 방법 → 익명** 을 사용 설정 (Google 은 이 페이지가 쓰므로 켠 채 둔다) · **이메일/비밀번호** 도 사용 설정(아이디 계정 — SCREEN_DESIGN §2-1 「계정」 · ADR-1263 · 「이메일 링크」는 끈 채 · 2026-11-18 — 안 켜면 계정 만들기가 「계정 기능이 아직 꺼져 있습니다」)
 2. 이 페이지를 열어 Google 로 로그인 → 「읽기 거부」 줄에 뜬 **uid** 를 복사
-3. **Firestore Database → 규칙** 을 아래로 바꾸고 `<ADMIN_UID>` 자리에 2 의 uid 를 넣어 게시
+3. **보안 규칙** — 원본은 저장소 루트 `firestore.rules` 다(2026-12-01 · R625 — 콘솔에 손으로 붙이지 않는다). 2 의 uid 를 저장소 루트 `firebase_admin.local.txt`(줄마다 uid 하나 · git 이 무시한다)에 적고 아래 「서버 함수」 절의 짓기 · 올리기로 게시한다 — 스크립트가 관리자 uid 를 채운 사본(`_firebase/firestore.rules`)을 올린다
 
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function isAdmin() { return request.auth != null && request.auth.uid in ['<ADMIN_UID>']; }
-    match /players/{uid} {
-      allow write: if request.auth != null && request.auth.uid == uid;
-      allow read: if isAdmin();
-    }
-    match /saves/{uid} {
-      allow write: if request.auth != null && request.auth.uid == uid;
-      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);   // 본인 — 아이디 계정의 사본 받기 · 주인 표식 확인 (2026-11-18)
-    }
-    // 결투장 데모 — 방어 편성(누구나 읽고 본인만 쓴다) · 방어 기록(공격자가 쓰고 방어자만 읽는다) (arena_design §9 · 2026-11-11)
-    function validDefense(uid) {
-      return request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nick', 'rating', 'tag', 'team', 'at'])
-        && request.resource.data.nick is string && request.resource.data.nick.size() <= 16
-        && request.resource.data.rating is int
-        && request.resource.data.tag is int && request.resource.data.tag >= 0 && request.resource.data.tag < 10000
-        && request.resource.data.team is string && request.resource.data.team.size() <= 200000
-        && request.resource.data.at == request.time;
-    }
-    match /arenaTeams/{uid} {
-      allow read: if request.auth != null;
-      allow delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if validDefense(uid);
-    }
-    match /tagTeams/{uid} {
-      allow read: if request.auth != null;
-      allow delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if validDefense(uid);
-    }
-    function validDefenseHit() {
-      return request.auth != null && request.resource.data.by == request.auth.uid
-        && request.resource.data.keys().hasOnly(['by', 'nick', 'rating', 'result', 'friendly', 'at'])
-        && request.resource.data.nick is string && request.resource.data.nick.size() <= 16
-        && request.resource.data.rating is int
-        && request.resource.data.result in ['win', 'draw', 'loss']
-        && request.resource.data.get('friendly', true) == true
-        && request.resource.data.at == request.time;
-    }
-    match /arenaLog/{def}/hits/{hit} {
-      allow read, delete: if request.auth != null && request.auth.uid == def;
-      allow create: if validDefenseHit();
-    }
-    match /tagLog/{def}/hits/{hit} {
-      allow read, delete: if request.auth != null && request.auth.uid == def;
-      allow create: if validDefenseHit();
-    }
-  }
-}
-```
-
-- **결투장 데모의 두 칸**(`arenaTeams` · `arenaLog`)은 2026-11-11 에 더해졌다 — 규칙을 다시 게시하기 전에는 방어 편성 올리기 · 받기 · 방어 기록이 거부되고 후보가 없다(플레이 기록은 따로 쓰므로 그대로 올라간다). `16` 은 닉네임 상한(`app.js:NICK_MAX`)과 같은 값이다. **2026-11-11 방어 편성 문서에 `tag` 칸이 더해졌다**(친구와 전투 창의 태그 찾기 · ADR-1042) — 이 규칙을 다시 게시하기 전에는 새 게임판의 방어 편성 올리기가 거부된다(옛 규칙의 `hasOnly` 에 `tag` 가 없다). **같은 날 방어 기록 문서에 `friendly` 칸**(친구와 전투 친선전일 때만 `true`)도 더해졌다 — 게시 전에는 친선전 기록만 거부되고 레이팅 결투 기록은 옛 모양이라 그대로 들어간다
+- **결투장 · 콜로세움 문서는 서버 함수만 쓴다**(2026-12-01 · R625) — `arenaTeams` · `tagTeams` · 방어 기록함 · `ratings` 는 브라우저 직접 쓰기를 규칙이 막고, 서버 함수가 관리 SDK 로 쓴다. 함수를 올리기 전에는 방어 편성 올리기 · 레이팅 결투 · 친선전 기록이 실패 알림으로 막힌다(플레이 기록은 따로 쓰므로 그대로 올라간다)
 
 - **2026-11-18 `saves` 읽기에 본인이 더해졌다**(아이디 계정 · ADR-1263) — 계정으로 불러오기 · 계정이 묶인 브라우저의 [불러오기]가 사본을 받고, 계정의 올리기는 트랜잭션으로 사본의 주인 표식(`device`)을 먼저 읽는다. 이 규칙을 다시 게시하기 전에는 받기가 「세이브를 받지 못했습니다」이고 **계정의 올리기가 통째로 거부된다**(익명 유저의 올리기는 읽지 않아 그대로 들어간다)
 - **비밀번호는 아무도 못 본다** — Firebase 가 해시로만 든다. 잊은 유저에게는 새 비밀번호를 정해 줄 수만 있다(관리자 SDK `auth.update_user(uid, password=…)` — 서비스 계정 키가 필요하고 그 스크립트는 아직 없다). 계정의 uid 는 콘솔 Authentication 사용자 목록에서 `아이디@<인증 도메인>` 줄로 찾는다
 - 콘솔 설정 전에도 게임은 그대로 돈다 — 올리기만 실패하고 콘솔 경고가 남는다
 - 옛 Google 계정의 `saves/<uid>` 문서는 남아 있다 — 퍼널은 `players` 만 읽어 안 섞인다
 - 무료 한도는 하루 쓰기 2만 건 — 한 번에 문서 둘 · 바뀐 것이 있을 때 켤 때 · 첫 클리어 · 탭 숨김(`app.js:TRACK_HIDE_MS` 간격) · 닫을 때만 올려 플레이 한 시간에 많아야 스무 건 남짓이다(R579). 페이지를 열 때마다 유저 수만큼 읽는다
+
+### 서버 함수 — 결투 판정 (2026-12-01 · R625 · ARCHITECTURE §8 · §11 · INTERFACE §4 「플레이 기록」)
+
+결투장 · 콜로세움의 레이팅 결투 · 방어 편성 검사 · 친선전 기록을 Firebase Functions 가 맡는다(`functions/index.js`). 서버는 게임 파일을 **복사해** 화면과 같은 조립으로 판정한다 — 다시 짜지 않는다.
+
+- **도구** — 이 PC 의 `%USERPROFILE%\tools\node24`(Node 24 + `firebase-tools`) · `%USERPROFILE%	ools\jdk21`(에뮬레이터용 Java). 기본 PATH 의 Node 18 · Java 8 은 그대로 둔다 — 서버 일을 하는 셸에서만 앞에 붙인다: `export PATH="/c/Users/user/tools/node24:/c/Users/user/tools/jdk21/bin:$PATH"` · `export JAVA_HOME="C:/Users/user/tools/jdk21"`(Git Bash). 서버 런타임이 Node 24 인 까닭 — 같은 시드 결투가 Edge 와 끝자리까지 같다(Node 18 은 갈린다 · PLAN_server_seed §5)
+- **짓기** — `python scripts/build_server.py`(정식판 = HEAD · `--ref origin/main` 이면 배포된 판 · `--demo _demo/demo-normal.zip` 을 더하면 itch 데모 판도 싣는다 · `--src <폴더>/src` 는 시험용) → `functions/game/<판>/src/` · `_firebase/firestore.rules`. 판마다 CSV 지문을 찍는다 — 게임이 보낸 지문과 같은 판으로 판정하고 없으면 `version` 으로 거절한다. 처음 한 번 `cd functions && npm install`
+- **에뮬레이터로 시험** — `firebase emulators:start --only auth,firestore,functions --project thesevensimulationrpg-922aa`(포트 auth 9099 · firestore 8085 · functions 5001 — `firebase.json`) → `node scripts/check_arena_server.mjs`(함수 셋 · 보안 규칙을 실제로 부른다 — 「전부 통과」) · 화면은 세션 포트의 `serve.py` 로 `index.html?dev=arena&emu=1&lv=30` — 에뮬레이터에 붙어 배포판처럼 올리고 받고 판정받는다(아래 개발용 URL)
+- **올리기** — 사용자 몫이 먼저다: Firebase 콘솔에서 **Blaze 요금제 + 예산 알림** · `firebase login` 승인 · `firebase_admin.local.txt` · **Firestore 데이터베이스 위치 확인**(`firebase firestore:databases:get` — 함수 지역 `ui/firebase_config.js:FUNCTIONS_REGION` 을 그 위치와 맞춘다) · **콘솔의 지금 규칙과 `firestore.rules` 를 대조**(콘솔에서 따로 고친 줄이 있으면 덮인다). 그 뒤 `python scripts/build_server.py --ref origin/main` → `firebase deploy --only functions,firestore:rules`
+- ⚠ **서버를 올리기 전에 결투 쪽 게임 변경을 푸시하지 않는다** — 함수가 없으면 배포판 결투장 · 콜로세움이 전부 실패 알림으로 막힌다
+- ⚠ **CSV 가 바뀐 푸시마다 서버도 다시 올린다** — 안 올리면 지문이 달라 결투가 `version` 으로 거절된다(`game_logic` 코드만 바뀐 경우는 지문이 못 잡는다 — 그때도 다시 올린다)
+- **차단 · 요청 제한** (2026-12-02 · R630) — 함수 셋은 먼저 `bans/{uid}` 와 계정마다 요청 횟수(`gates/{uid}` · 상한 `functions/index.js:GATES`)를 본다. **차단하는 법** — 화면의 `이름#태그` 로 콘솔 Firestore `arenaTeams`(또는 `tagTeams`)에서 `nick` · `tag` 가 같은 문서를 찾는다 — 문서 ID 가 uid 다 → `bans` 컬렉션에 그 uid 를 문서 ID 로 하나 만든다(필드는 자유 · 예 `why`) → 트리거 `arenaBanned` 가 그 계정의 방어 편성 둘 · `ratings` 를 지운다. **풀기** = 그 `bans` 문서를 지운다(레이팅은 시작값부터). 첫 배포 때 Firestore 트리거가 쓰는 API(Eventarc 등)를 켜라고 물을 수 있다 · 트리거는 함수 지역 = Firestore 위치여야 선다
+- **보강** (2026-12-02 · R631 · PLAN_arena_server_judge §5) — 같은 상대는 24시간에 한 번만 레이팅이 움직인다(`functions/index.js:REPEAT_MS`) · 팀 글 상한 `TEAM_MAX` · 친선전은 공격자마다 한 줄 · 규칙 = 방어 편성 목록 30장까지 · `players` · `saves` 는 정해진 칸만 — ⚠ **퍼널 요약(`app.js:trackSummary`) · 세이브 사본(`cloud.js:copyOf`)에 칸을 더하면 `firestore.rules` 의 `playerOk` · `saveOk` 목록도 같이 고친다**(안 고치면 그 사람의 기록이 조용히 안 올라간다 — 에뮬레이터 검사는 정해진 칸으로만 써 보므로 못 잡는다 · `?dev=arena&emu=1` 로 한 번 켜 보고 `players` 문서가 서는지 본다)
 
 ## 밸런스 손잡이 (`src/data/balance.csv`)
 
@@ -348,4 +308,4 @@ service cloud.firestore {
 옛 측정표(2026-08-27 ~ 09-10)는 [DEV_LOG.md §3](../../docs/client/DEV_LOG.md) 로 옮겼다 — 새로 재면 이 절을 **갈아 끼운다**(옛 표를 「직전 측정」으로 남기지 않는다 · [DEV_PLAN.md §7](../../docs/client/DEV_PLAN.md)).
 
 ---
-*마지막 업데이트: 2026-11-29*
+*마지막 업데이트: 2026-12-02*

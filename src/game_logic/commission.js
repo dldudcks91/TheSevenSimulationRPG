@@ -183,22 +183,26 @@ export function createCommission(data) {
         if (!(Number.isInteger(r.claims_total) && r.claims_total >= 0)) bad(`의뢰 Lv${lv} — claims_total ${r.claims_total}`);
         if (!(typeof r.need_mult === 'number' && r.need_mult > 0)) bad(`의뢰 Lv${lv} — need_mult ${r.need_mult}`);
         if (!(typeof r.gold_mult === 'number' && r.gold_mult > 0)) bad(`의뢰 Lv${lv} — gold_mult ${r.gold_mult}`);
-        return { level: lv, total: r.claims_total, needMult: r.need_mult, goldMult: r.gold_mult };
+        // 의뢰 칸 레벨 고비 (2026-12-02 · R626 · PLAN_lab_seat_levels D7) — 그 레벨에 필요한 연구소 「의뢰」 칸 레벨
+        if (!(Number.isInteger(r.seat_lv) && r.seat_lv >= 0)) bad(`의뢰 Lv${lv} — seat_lv ${r.seat_lv}`);
+        return { level: lv, total: r.claims_total, seatLv: r.seat_lv, needMult: r.need_mult, goldMult: r.gold_mult };
     });
     if (!fame.length) bad('의뢰 레벨 표가 비었다');
-    if (fame[0].total !== 0 || fame[0].needMult !== 1 || fame[0].goldMult !== 1) bad('의뢰 Lv0 은 문턱 0 · 배수 1 이어야 한다 — 틀의 값이 레벨 0 의 값이다');
+    if (fame[0].total !== 0 || fame[0].seatLv !== 0 || fame[0].needMult !== 1 || fame[0].goldMult !== 1) bad('의뢰 Lv0 은 문턱 0 · 칸 레벨 0 · 배수 1 이어야 한다 — 틀의 값이 레벨 0 의 값이다');
     for (let i = 1; i < fame.length; i++) {
         const a = fame[i - 1], b = fame[i];
+        if (b.seatLv < a.seatLv) bad(`의뢰 Lv${b.level} — 칸 레벨 ${b.seatLv} 이 Lv${a.level} 의 ${a.seatLv} 보다 작다 (R626)`);
         if (!(b.total > a.total)) bad(`의뢰 Lv${b.level} — 문턱 ${b.total} 이 Lv${a.level} 의 ${a.total} 보다 크지 않다`);
         if (b.needMult < a.needMult) bad(`의뢰 Lv${b.level} — 목표 배수가 준다`);
         if (!(b.goldMult / b.needMult > a.goldMult / a.needMult)) bad(`의뢰 Lv${b.level} — 목표당 골드가 Lv${a.level} 보다 크지 않다(골드가 목표보다 가파르다)`);
     }
 
-    /** 의뢰 레벨 → 그 레벨 한 벌 — 0 ~ 최고로 자른다 · 0 이상 정수가 아니면 0 · `total` = 그 레벨 연구의 완료 수 문턱 · `next` = 다음 레벨의 문턱(최고면 null) · rng 0 (R592) */
+    /** 의뢰 레벨 → 그 레벨 한 벌 — 0 ~ 최고로 자른다 · 0 이상 정수가 아니면 0 · `total` = 그 레벨의 완료 수 문턱 · `next` = 다음 레벨의 문턱(최고면 null) ·
+     *  `seatLv` · `nextSeatLv` = 그 레벨 · 다음 레벨의 의뢰 칸 레벨 고비(최고면 null · 2026-12-02 · R626) · rng 0 (R592) */
     function fameOf(lv) {
         const x = Number.isInteger(lv) && lv > 0 ? Math.min(lv, fame.length - 1) : 0;
         const f = fame[x], nx = fame[x + 1] ?? null;
-        return { level: f.level, total: f.total, next: nx ? nx.total : null, needMult: f.needMult, goldMult: f.goldMult, max: !nx };
+        return { level: f.level, total: f.total, next: nx ? nx.total : null, seatLv: f.seatLv, nextSeatLv: nx ? nx.seatLv : null, needMult: f.needMult, goldMult: f.goldMult, max: !nx };
     }
 
     /* ── 굴림 ── */

@@ -23,14 +23,14 @@
 
 | 무엇 | 지금 | 자리 |
 |---|---|---|
-| 「Lv3 은 효과가 없어」 | 11-18 도감 구간 셋(R539)으로 낡았다 | construction_draft.md 64행 근처 |
-| 강신 칸 「전부 미정」 | advance_tree_draft §4-2(11-13)가 이미 채웠다 | PLAN_advance_skills.md §2 |
-| 본문 취소선 | CLAUDE.md 「기획서 본문에 취소선 금지」 위반 — `~~` 다섯 줄(「분해의 남은 설계」 행 등) | item_design.md |
-| 꼬리 날짜 | 11-13 으로 남았다 — 실제는 11-19 까지 고쳐졌다 | PLAN_mastery_tiers.md |
+| ✅ 「Lv3 은 효과가 없어」 | 11-18 도감 구간 셋(R539)으로 낡았다 — 12-02 확인 때 이미 없었다 | construction_draft.md 64행 근처 |
+| ✅ 강신 칸 「전부 미정」 | advance_tree_draft §4-2(11-13)가 이미 채웠다 — 12-02 고침 | PLAN_advance_skills.md §2 |
+| ✅ 본문 취소선 | 12-02 — 다섯 줄을 걷었다(버린 안 둘은 「버린 안」 ⑩ ⑪ · 「분해의 남은 설계」 ① ~ ③ 은 「정해진 것」으로) | item_design.md |
+| ✅ 꼬리 날짜 | 12-02 — 2026-11-20 으로 고침 | PLAN_mastery_tiers.md |
 | 간체 용어집이 둘 | `LOCALIZATION_ZH_GLOSSARY.md` 를 가리키는 곳이 없다 · LOCALIZATION_ZH.md 는 `reference/zh_localization/arpg_glossary.md` 를 용어집으로 링크 — 정본 하나로 | docs/client/ |
-| 끊긴 안내 | `tmp/minigame_review` — 없는 폴더 | src/dev/README.md |
+| ✅ 끊긴 안내 아님 | `tmp/minigame_review` — `scripts/verify_resource_minigames.py` 가 돌 때 만든다(12-02 확인 · 그대로 둔다) | src/dev/README.md |
 | 빈 무시 줄 | `tmp/explore-art-deps/` — 폴더가 없다(받아 쓰는 도구가 있으면 둔다) | .gitignore |
-| 틀린 이력 문장 | 「apply_ch2_st4_naga_portraits 는 key_green 을 빌려 써서 남겨 둔다」 — 스크립트를 지웠다 | src/assets/art/faces/source/README.md 501행 근처 |
+| ✅ 틀린 이력 문장 | 「apply_ch2_st4_naga_portraits 는 key_green 을 빌려 써서 남겨 둔다」 — 12-02 「11-20 구형 정리 때 지웠다」로 고침 | src/assets/art/faces/source/README.md 640행 |
 | 끊긴 링크 2 | R488(MOBILE_GESTURE_PLAN) · R540(PLAN_skill_shard) — 이력 대장이라 뒀다 · 링크만 벗길지 | DEV_PLAN R 행 |
 | 지운 PLAN 이름 | 코드 주석 약 30곳(battle.js · state.js · app.js · test.js) · INTERFACE 글자 9곳 — 동작 무관 · 그 코드를 손댈 때 같이 | src/ · INTERFACE.md |
 | 크기 상한 초과 | §4 84.8KB · §3-1 56.4KB(상한 30KB) — 원래부터 | DEV_PLAN.md |
@@ -59,4 +59,4 @@
 
 ---
 
-*마지막 업데이트: 2026-11-20*
+*마지막 업데이트: 2026-12-02*

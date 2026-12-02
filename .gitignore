@@ -23,6 +23,14 @@ _scratch/
 _site/
 _demo/
 
+# 결투 서버 함수 — scripts/build_server.py 가 짓는 게임 묶음 · 관리자 uid 를 채운 규칙 사본 · Firebase 도구 기록 (R625 · ARCHITECTURE §8)
+functions/game/
+_firebase/
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+ui-debug.log
+
 # Local agent worktrees and downloaded build dependencies
 .claude/worktrees/
 tmp/explore-art-deps/

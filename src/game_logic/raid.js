@@ -217,11 +217,13 @@ export function createRaidSystem({ battle, arena, game, monsters = {}, chapters 
         function view() {
             const boss = ctx.enemies[0];
             return { id, t: ctx.t, phase, ended: engine.ended, won: engine.result.won, reason: engine.result.reason,
-                timeLimit: d.timeout_sec, boss: { hp: boss.hp, hpMax: boss.hpMax, monsterId: d.monster_id, exposedUntil },
+                timeLimit: d.timeout_sec, boss: { hp: boss.hp, hpMax: boss.hpMax, monsterId: d.monster_id, exposedUntil,
+                    effects: engine.effectsOf(boss), staggerUntil: boss.stagUntil },
                 warning: pending ? clone(pending) : null, breaks, failedBreaks,
                 parties: contributions.map(c => ({ ...c,
                     alive: living(c.no).length, members: members(c.no).map(u => ({ key: u.key, uid: u.uid, hp: u.hp, hpMax: u.hpMax,
                         rank: u.rank, period: u.period, next: u.next, noBasic: u.noBasic, charges: u.charges ?? 0,
+                        effects: engine.effectsOf(u), staggerUntil: u.stagUntil,
                         chan: u.chan ? { skill: u.chan.def.id, left: u.chan.left, interval: u.chan.iv, elapsed: u.chan.acc } : null,
                         skills: u.actives.map(a => ({ id: a.id, readyAt: a.readyAt, off: a.off })),
                         buffs: Object.values(u.buffs).filter(b => !b.quiet).map(b => ({ s: b.s, until: Number.isFinite(b.until) ? b.until : null })) })) })),

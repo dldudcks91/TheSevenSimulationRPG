@@ -96,13 +96,16 @@ def demo_tables(manifest, scope):
             return True
         raise ERROR(f"Review new building requirement: {part}")
 
-    t["building_rank"] = [r for r in t["building_rank"] if all(map(requirement, r["require"].split("|")))]
+    # The command tent stops at rank 1 in the demo, so tactic slots 2 and 3 stay locked (user 11-30). The engine
+    # clamps trial tower and arena kits to the slots a finished town opens (ui/data.js tacticSlotCeiling), so they follow.
+    rank_cap = {"command": 1}
+    t["building_rank"] = [r for r in t["building_rank"] if all(map(requirement, r["require"].split("|")))
+                          and int(r["rank"]) <= rank_cap.get(r["building_id"], int(r["rank"]))]
     ranks = {(r["building_id"], r["rank"]) for r in t["building_rank"]}
     t["building_effect"] = [r for r in t["building_effect"] if (r["building_id"], r["rank"]) in ranks]
     lab_rank = sum(int(r["value"]) for r in t["building_effect"] if r["target"] == "resource_tier")
+    # Node levels come from seat levels, not lab ranks (R618 · R626), so max_lv ships as in the full game.
     t["lab_node"] = [r for r in t["lab_node"] if int(r["unlock_rank"]) <= lab_rank]
-    for r in t["lab_node"]:
-        r["max_lv"] = str(min(int(r["max_lv"]), lab_rank * int(knobs["lab_node_lv_per_rank"])))
     fame = next(int(r["max_lv"]) for r in t["lab_node"] if r["node"] == "commission")
     t["commission_level"] = [r for r in t["commission_level"] if int(r["level"]) <= fame]
     segments = sum(1 if r["target"] == "codex" else int(r["value"]) for r in t["building_effect"]
@@ -353,10 +356,11 @@ def build(out, tables, scope, manifest):
                 s = array(s, "SKILL_ICON_FILES", sorted(p.stem for p in art if p.parent == ART / "icons/skills"))
                 s = s.replace("icons/difficulty/hell${ICON_EXT}", "icons/explore/ruins${ICON_EXT}")
                 s = re.sub(r"^    (\d+): \{ at:.*$", lambda m: m[0] if int(m[1]) <= scope["normal"] else "", s, flags=re.M)
-            elif path.name in {"skill_art.js", "skill_looks.js"}:
+            elif path.name in {"skill_art.js", "skill_art_legacy.js", "skill_looks.js"}:
+                # skill_art.js imports the legacy table, so it ships too; trim its monster rows the same way.
                 s = re.sub(r"^    (mon_\w+): .*?$", lambda m: m[0] if m[1] in skills else "", s, flags=re.M)
                 if path.name == "skill_art.js":
-                    # The demo ships one folder style; the suffixed sets (skill_art_legacy.js) stay out (ADR-1448).
+                    # The demo ships one folder style; the suffixed sets' art (skill_art_legacy.js) stays out (ADR-1448).
                     style = re.search(r"const FOLDER_STYLES = \['(\w+)'", s)[1]
                     s = array(s, "LEGACY_STYLES", [])
                     s = array(s, "FOLDER_STYLES", [style])
@@ -367,10 +371,6 @@ def build(out, tables, scope, manifest):
                 s = localize(s, scope, tables, catalog_ui)
             elif path == deploy.SRC / "ui/locales.js":
                 s = locale_registry(s)
-            elif path.name == "devcompare.js":
-                s = array(s, "SKINS", [["now", "Now"]])
-                s = array(s, "KIT_SKINS", [])
-                s = replace_one(s, r"(?<=const SKIN_DEFAULT = )[^;]+;", "'now';")
             elif path.name == "env.js":
                 s = replace_one(s, r"(?<=const DEV_HOST = )[^;]+;", "false;")
             if path.name not in {"i18n.js", "locales.js"}:

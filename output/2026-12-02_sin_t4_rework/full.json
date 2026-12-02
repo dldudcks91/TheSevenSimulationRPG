@@ -1,0 +1,498 @@
+{
+ "meta": {
+  "N": 500,
+  "TIERS": [
+   "gold",
+   "platinum",
+   "diamond",
+   "champion"
+  ],
+  "RANK": 5,
+  "pairs": 2000,
+  "secs": 880.9,
+  "baseWin": 0.4915,
+  "baseDur": 26.730250000000026,
+  "bal": {}
+ },
+ "refs": {
+  "wrath": {
+   "pairs": 804,
+   "carriers": 1.16,
+   "kw": 0.1534,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0.93,
+     "se": 0.28
+    },
+    {
+     "x": 0.1,
+     "dW": 1.49,
+     "se": 0.42
+    },
+    {
+     "x": 0.2,
+     "dW": 3.05,
+     "se": 0.54
+    }
+   ]
+  },
+  "envy": {
+   "pairs": 684,
+   "carriers": 1.14,
+   "kw": 0.1392,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0.73,
+     "se": 0.33
+    },
+    {
+     "x": 0.1,
+     "dW": 1.24,
+     "se": 0.47
+    },
+    {
+     "x": 0.2,
+     "dW": 2.85,
+     "se": 0.58
+    }
+   ]
+  },
+  "greed": {
+   "pairs": 764,
+   "carriers": 1.14,
+   "kw": 0.1901,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 1.24,
+     "se": 0.36
+    },
+    {
+     "x": 0.1,
+     "dW": 1.77,
+     "se": 0.47
+    },
+    {
+     "x": 0.2,
+     "dW": 3.8,
+     "se": 0.59
+    }
+   ]
+  },
+  "sloth": {
+   "pairs": 688,
+   "carriers": 1.2,
+   "kw": 0.1523,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 1.02,
+     "se": 0.34
+    },
+    {
+     "x": 0.1,
+     "dW": 1.38,
+     "se": 0.47
+    },
+    {
+     "x": 0.2,
+     "dW": 3.05,
+     "se": 0.61
+    }
+   ]
+  },
+  "gluttony": {
+   "pairs": 760,
+   "carriers": 1.17,
+   "kw": 0.1591,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 1.05,
+     "se": 0.36
+    },
+    {
+     "x": 0.1,
+     "dW": 1.51,
+     "se": 0.48
+    },
+    {
+     "x": 0.2,
+     "dW": 3.16,
+     "se": 0.61
+    }
+   ]
+  },
+  "lust": {
+   "pairs": 672,
+   "carriers": 1.24,
+   "kw": 0.1474,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 1.34,
+     "se": 0.43
+    },
+    {
+     "x": 0.1,
+     "dW": 1.86,
+     "se": 0.52
+    },
+    {
+     "x": 0.2,
+     "dW": 2.6,
+     "se": 0.62
+    }
+   ]
+  },
+  "pride": {
+   "pairs": 760,
+   "carriers": 1.14,
+   "kw": 0.1422,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 1.25,
+     "se": 0.34
+    },
+    {
+     "x": 0.1,
+     "dW": 1.97,
+     "se": 0.47
+    },
+    {
+     "x": 0.2,
+     "dW": 2.43,
+     "se": 0.59
+    }
+   ]
+  }
+ },
+ "summary": [
+  {
+   "id": "sin_wrath_t4_followup",
+   "cell": "sin_wrath_t4_followup",
+   "stat": "wrath_followup",
+   "sin": "wrath",
+   "over": null,
+   "eq": 6.89,
+   "se": 3.11,
+   "dWin": 1.06,
+   "dur": 27.3,
+   "byTier": {
+    "gold": 14.6,
+    "platinum": 8.1,
+    "diamond": 6.5,
+    "champion": -1.6
+   }
+  },
+  {
+   "id": "sin_wrath_t4_frenzy",
+   "cell": "sin_wrath_t4_frenzy",
+   "stat": "wrath_frenzy",
+   "sin": "wrath",
+   "over": null,
+   "eq": 1.22,
+   "se": 3.06,
+   "dWin": 0.19,
+   "dur": 27.2,
+   "byTier": {
+    "gold": 3.2,
+    "platinum": -1.6,
+    "diamond": 0,
+    "champion": 3.2
+   }
+  },
+  {
+   "id": "sin_wrath_t4_firstblood",
+   "cell": "sin_wrath_t4_firstblood",
+   "stat": "wrath_firstblood",
+   "sin": "wrath",
+   "over": null,
+   "eq": 15,
+   "se": 3.12,
+   "dWin": 2.3,
+   "dur": 26.9,
+   "byTier": {
+    "gold": 14.6,
+    "platinum": 16.2,
+    "diamond": 14.6,
+    "champion": 14.6
+   }
+  },
+  {
+   "id": "sin_envy_t4_snatch",
+   "cell": "sin_envy_t4_snatch",
+   "stat": "envy_snatch",
+   "sin": "envy",
+   "over": null,
+   "eq": 12.08,
+   "se": 6.73,
+   "dWin": 1.68,
+   "dur": 25.4,
+   "byTier": {
+    "gold": 6.3,
+    "platinum": 23.1,
+    "diamond": 18.9,
+    "champion": 0
+   }
+  },
+  {
+   "id": "sin_envy_t4_covet",
+   "cell": "sin_envy_t4_covet",
+   "stat": "envy_covet",
+   "sin": "envy",
+   "over": null,
+   "eq": 13.65,
+   "se": 6.67,
+   "dWin": 1.9,
+   "dur": 25.1,
+   "byTier": {
+    "gold": 10.5,
+    "platinum": 10.5,
+    "diamond": 25.2,
+    "champion": 8.4
+   }
+  },
+  {
+   "id": "sin_envy_t4_hamstring",
+   "cell": "sin_envy_t4_hamstring",
+   "stat": "envy_hamstring",
+   "sin": "envy",
+   "over": null,
+   "eq": 6.83,
+   "se": 7.02,
+   "dWin": 0.95,
+   "dur": 25.2,
+   "byTier": {
+    "gold": 8.4,
+    "platinum": 2.1,
+    "diamond": 14.7,
+    "champion": 2.1
+   }
+  },
+  {
+   "id": "sin_greed_t4_spoils",
+   "cell": "sin_greed_t4_spoils",
+   "stat": "greed_spoils",
+   "sin": "greed",
+   "over": null,
+   "eq": 5.51,
+   "se": 1.45,
+   "dWin": 1.05,
+   "dur": 26.9,
+   "byTier": {
+    "gold": 4.1,
+    "platinum": 6.9,
+    "diamond": 8.3,
+    "champion": 2.8
+   }
+  },
+  {
+   "id": "sin_sloth_t4_deferpain",
+   "cell": "sin_sloth_t4_deferpain",
+   "stat": "sloth_deferpain",
+   "sin": "sloth",
+   "over": null,
+   "eq": 23.86,
+   "se": 4.64,
+   "dWin": 3.63,
+   "dur": 28,
+   "byTier": {
+    "gold": 24.8,
+    "platinum": 34.4,
+    "diamond": 13.4,
+    "champion": 22.9
+   }
+  },
+  {
+   "id": "sin_sloth_t4_slumber",
+   "cell": "sin_sloth_t4_slumber",
+   "stat": "sloth_slumber",
+   "sin": "sloth",
+   "over": null,
+   "eq": 40.57,
+   "se": 7.19,
+   "dWin": 6.18,
+   "dur": 23.6,
+   "byTier": {
+    "gold": 72.5,
+    "platinum": 34.4,
+    "diamond": 30.5,
+    "champion": 24.8
+   }
+  },
+  {
+   "id": "sin_sloth_t4_deferdeath",
+   "cell": "sin_sloth_t4_deferdeath",
+   "stat": "sloth_deferdeath",
+   "sin": "sloth",
+   "over": null,
+   "eq": 39.14,
+   "se": 4.83,
+   "dWin": 5.96,
+   "dur": 28.6,
+   "byTier": {
+    "gold": 45.8,
+    "platinum": 40.1,
+    "diamond": 34.4,
+    "champion": 36.3
+   }
+  },
+  {
+   "id": "sin_gluttony_t4_hunger",
+   "cell": "sin_gluttony_t4_hunger",
+   "stat": "glut_hunger",
+   "sin": "gluttony",
+   "over": null,
+   "eq": 11.99,
+   "se": 3.2,
+   "dWin": 1.91,
+   "dur": 25.5,
+   "byTier": {
+    "gold": 23.1,
+    "platinum": 9.9,
+    "diamond": 6.6,
+    "champion": 8.3
+   }
+  },
+  {
+   "id": "sin_gluttony_t4_chew",
+   "cell": "sin_gluttony_t4_chew",
+   "stat": "glut_chew",
+   "sin": "gluttony",
+   "over": null,
+   "eq": 3.72,
+   "se": 1.7,
+   "dWin": 0.59,
+   "dur": 25.1,
+   "byTier": {
+    "gold": 6.6,
+    "platinum": 1.7,
+    "diamond": 3.3,
+    "champion": 3.3
+   }
+  },
+  {
+   "id": "sin_gluttony_t4_digest",
+   "cell": "sin_gluttony_t4_digest",
+   "stat": "glut_digest",
+   "sin": "gluttony",
+   "over": null,
+   "eq": 5.79,
+   "se": 2.26,
+   "dWin": 0.92,
+   "dur": 26.3,
+   "byTier": {
+    "gold": 9.9,
+    "platinum": -3.3,
+    "diamond": 9.9,
+    "champion": 6.6
+   }
+  },
+  {
+   "id": "sin_lust_t4_brand",
+   "cell": "sin_lust_t4_brand",
+   "stat": "lust_brand",
+   "sin": "lust",
+   "over": null,
+   "eq": 7.57,
+   "se": 2.51,
+   "dWin": 1.12,
+   "dur": 29.6,
+   "byTier": {
+    "gold": 12.1,
+    "platinum": 8.1,
+    "diamond": 4,
+    "champion": 6.1
+   }
+  },
+  {
+   "id": "sin_lust_t4_charm",
+   "cell": "sin_lust_t4_charm",
+   "stat": "lust_charm_side",
+   "sin": "lust",
+   "over": null,
+   "eq": 26.75,
+   "se": 6.12,
+   "dWin": 3.94,
+   "dur": 28.6,
+   "byTier": {
+    "gold": 22.2,
+    "platinum": 14.1,
+    "diamond": 42.4,
+    "champion": 28.3
+   }
+  },
+  {
+   "id": "sin_lust_t4_intoxicate",
+   "cell": "sin_lust_t4_intoxicate",
+   "stat": "lust_intoxicate",
+   "sin": "lust",
+   "over": null,
+   "eq": 3.53,
+   "se": 1.82,
+   "dWin": 0.52,
+   "dur": 30.2,
+   "byTier": {
+    "gold": 6.1,
+    "platinum": 4,
+    "diamond": 4,
+    "champion": 0
+   }
+  },
+  {
+   "id": "sin_pride_t4_laststand",
+   "cell": "sin_pride_t4_laststand",
+   "stat": "pride_laststand",
+   "sin": "pride",
+   "over": null,
+   "eq": 4.16,
+   "se": 1.38,
+   "dWin": 0.59,
+   "dur": 25.9,
+   "byTier": {
+    "gold": 7.4,
+    "platinum": 1.9,
+    "diamond": 1.9,
+    "champion": 5.6
+   }
+  },
+  {
+   "id": "sin_pride_t4_command",
+   "cell": "sin_pride_t4_command",
+   "stat": "pride_command",
+   "sin": "pride",
+   "over": null,
+   "eq": 2.31,
+   "se": 2.22,
+   "dWin": 0.33,
+   "dur": 25,
+   "byTier": {
+    "gold": 0,
+    "platinum": 5.6,
+    "diamond": 0,
+    "champion": 3.7
+   }
+  },
+  {
+   "id": "sin_pride_t4_lookdown",
+   "cell": "sin_pride_t4_lookdown",
+   "stat": "pride_lookdown",
+   "sin": "pride",
+   "over": null,
+   "eq": 8.79,
+   "se": 2.56,
+   "dWin": 1.25,
+   "dur": 25.4,
+   "byTier": {
+    "gold": 9.3,
+    "platinum": 11.1,
+    "diamond": 11.1,
+    "champion": 3.7
+   }
+  }
+ ]
+}

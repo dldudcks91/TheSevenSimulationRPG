@@ -150,28 +150,29 @@ export function createFormula(balance) {
         atIlvl(armorDefTable, ilvl) * (slotMult ?? 0) * (groupMult ?? 1);
 
     /**
-     * 강화 배율 — `+`강화 단계 하나가 베이스 능력치(무기 피해 양끝 · 방어구 고유값)에 곱하는 값 (item_design §1 · R25).
-     * item.js 에 있던 식을 여기로 옮겼다 [2026-09-14 · R90] — 무기 피해 범위를 hero.computeCombat 도 파생해야 해서 한 곳에 둔다
+     * 강화 배율 — `+`강화 단계 하나가 **방어구 고유값**에 곱하는 값 (item_design §1 · R25).
+     * item.js 에 있던 식을 여기로 옮겼다 [2026-09-14 · R90] · 무기 피해는 2026-12-02 부터 배율이 아니라 아이템 레벨 칸이다(`weaponDamage` · R636)
      */
     const upgradeMult = up => 1 + (up ?? 0) * B.equip_upgrade_base_pct;
-    /** 강화 배율에 넣는 단계 수 = `up + great × (great_mult − 1)` — 대성공 한 번은 일반 성공 `[balance.csv:equip_upgrade_great_mult]` 번 몫이다 [2026-11-15 · R505 · item_design §7-2] */
+    /** 강화가 먹는 단계 수 = `up + great × (great_mult − 1)` — 대성공 한 번은 일반 성공 `[balance.csv:equip_upgrade_great_mult]` 번 몫이다 [2026-11-15 · R505 · item_design §7-2] · 무기 = 더하는 아이템 레벨 칸 수 · 방어구 = 강화 배율의 단계 수 */
     const upgradeSteps = item => (item?.up ?? 0) + (item?.great ?? 0) * (B.equip_upgrade_great_mult - 1);
 
     /**
      * 무기 피해 범위 [2026-09-14 · R90 · battle_design §9-1] — **굴림이 아니라 파생**이다. 같은 무기군 · 같은 ilvl · 같은 강화면 같은 범위.
      *   가운데 = weapon_atk_base + 구간 단위 누적합(ilvl) [2026-09-15 확정 · R105 — ~~× growthMult(ilvl)~~ 곱셈 축을 떠났다]
      *   **× 한 방 배율** = 무기군 `hitMult`(weapon_group.csv:hit_mult) · 무기군을 모르면 1 [2026-11-10 · R434 — 센 무기의 한 방]
-     *   양끝 = 가운데 × 한 방 배율 × (1 ∓ 폭) × 강화 배율 → **반올림은 곱을 다 한 뒤 한 번**(표기 = 계산).
+     *   양끝 = 가운데 × 한 방 배율 × (1 ∓ 폭) → **반올림은 곱을 다 한 뒤 한 번**(표기 = 계산).
+     *   **강화 = 아이템 레벨 칸** [2026-12-02 · R636 · PLAN_equip_upgrade 「무기 강화 = B」] — 가운데를 `ilvl + up` 에서 읽는다(50레벨 +9강 = 59레벨 무기) ·
+     *     `up` 은 `upgradeSteps(item)` 이라 대성공은 두 칸 · 표가 `ILVL_CAP` 까지라 만렙 위도 선다 · ~~× 강화 배율 `upgradeMult(up)`~~ 은 방어구만 남았다
      *   폭(비율) = 무기군 `variance`(weapon_group.csv:variance_pct) · 없으면 dmg_variance_pct. 최소 ≥ 1 · 최대 ≥ 최소 (INTERFACE §5-3).
      *   범위 안의 굴림은 `strike` 가 직격마다 한다 — 여기는 양끝만 낸다.
-     * @param group 무기군 정의(모르면 null — 전역 폭) · @returns {{min: number, max: number}}
+     * @param group 무기군 정의(모르면 null — 전역 폭) · @param up 강화 단계 수(대성공 몫 포함) · @returns {{min: number, max: number}}
      */
     function weaponDamage(ilvl, group, up = 0) {
-        const mid = atIlvl(weaponMidTable, ilvl) * (group?.hitMult ?? 1);
+        const mid = atIlvl(weaponMidTable, (ilvl ?? 1) + (up ?? 0)) * (group?.hitMult ?? 1);
         const w = group?.variance ?? B.dmg_variance_pct;
-        const m = upgradeMult(up);
-        const min = Math.max(1, Math.round(mid * (1 - w) * m));
-        return { min, max: Math.max(min, Math.round(mid * (1 + w) * m)) };
+        const min = Math.max(1, Math.round(mid * (1 - w)));
+        return { min, max: Math.max(min, Math.round(mid * (1 + w))) };
     }
 
     /**

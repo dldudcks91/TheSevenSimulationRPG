@@ -16,12 +16,13 @@
  *
  * **마스터리(패시브 수치층)는 접사와 같은 채널에 더한다** (skill_design §3-1~§3-4 확정 2026-08-28).
  *   죄종 마스터리와 직업 마스터리는 **포인트 풀을 공유**하고(§1-4) 액티브를 주지 않는다 — 여기 들어오는 것은
- *   전부 수치 노드뿐이다. T3 는 「주요 옵션 극대화」(skill_design §3-3 · 2026-10-23)이고 지금 선 것은 **탐욕 T3** 하나 —
- *   제 몫 골드 · 드랍 · 매직의 합(탐욕 합)에 비례하는 수치라 여기서 센다(`*_per_greed` — `computeCombat` · R325).
+ *   전부 수치 노드뿐이다. **죄종 T3 21칸**(2026-12-01 · PLAN_sin_t3 · R627)은 본인 죄종 장비 수(`sin_gear`)가 켜고 5랭크가 두 배다(`masteryRankValue`) —
+ *   탐욕 ① ② 는 제 몫 골드 · 드랍 · 매직의 합(탐욕 합)에 비례하는 수치라 여기서 센다(`*_per_greed` — `computeCombat` · R325) ·
+ *   새 능력치 여덟(장비 몫 증폭 셋 · 레벨 비례 셋 · 최대 HP 비례 재생 · 받는 쪽 넘친 회복 보호막)도 `computeCombat` 이 읽는다(INTERFACE §2-4).
  *   노드 정의는 `mastery_node.csv`, 랭크당 값은 `balance.csv` 다.
  *   직업 T2 세 칸은 **낀 장비가 켠다**(T2-1 · T2-2 = 든 무기군 · T2-3 = 갑옷 칸의 갑옷군 — `requires` · 2026-09-22 R138).
- *   죄종 T2 는 조건 없는 칸(2026-11-13 R463) · **죄종 T3(탐욕 밖)는 조건부**(`cond` · 죄종마다 조건 하나 · 랭크가 조건을 넓힌다 · 2026-11-13 R468)라
- *   상시 값에 안 더하고 `mastery_cond` 로 내보낸다 — 판정은 전투가 타격 · 틱마다 한다(battle.js `strikeOnce` · `timeSum`).
+ *   죄종 T2 는 조건 없는 칸(2026-11-13 R463). **조건부 칸**(`cond` · 랭크가 조건을 넓힌다 · 2026-11-13 R468)은 상시 값에 안 더하고 `mastery_cond` 로
+ *   내보낸다 — 판정은 전투가 타격 · 틱마다 한다(battle.js `strikeOnce` · `timeSum`) · 지금 그 칸은 없다(죄종 T4 도 조건을 걷었다 — 2026-12-02 R634).
  *   ⚠ **포인트 지급 곡선은 기획 미확정**(skill_design §7) — `mastery_point_per_level` 은 임시 형태다.
  *
  * 전투 계수가 실제로 걸리는 축은 둘뿐 [개정 2026-09-10 · battle_design §8 · DEV_PLAN R72] — 민첩(행동 주기) ·
@@ -79,10 +80,16 @@ export const ADV_KEYS = ['vs_burn_dmg', 'freeze_power', 'lightning_proc_chance',
     // 직업 마스터리 T4 — 셋 중 하나 [2026-11-14 · R437 · skill_design §3-5 「새 T4」] — 같은 길(`advance_fx` → `u.adv`)로 전투가 읽는다 · 두 번째 화살(`extra_shot_chance`) · 넘치는 잔(`overheal_shield`)은 위 키를 같이 쓴다
     'basic_cleave', 'skill_repeat_chance', 'elem_to_phys', 'hit_stun_chance', 'aura_guard_share', 'crit_taken_cut', 'skill_fixed_share', 'cast_refill_chance',
     'round_barrier', 'sin_vuln', 'last_prayer', 'basic_cd_tick', 'dodge_chance',
-    // 죄종 마스터리 T4 — 셋 중 하나 [2026-11-14 · skill_design §3-3 「죄종 T4」] — 조건 칸은 그 죄종 T3 조건(`computeCombat:t4_cond`)으로 켜진다
-    'wrath_blood', 'wrath_party_crit', 'wrath_steady', 'envy_strip', 'envy_party_pierce', 'envy_return', 'greed_mark', 'greed_reroll', 'greed_barrier',
-    'sloth_heavy', 'sloth_party_cdr', 'sloth_defer', 'glut_cull', 'glut_party_dmg', 'glut_absorb', 'lust_crit_vuln', 'lust_share_heal', 'lust_charm',
-    'pride_nth', 'pride_party_haste', 'pride_cap'];
+    // 죄종 마스터리 T4 — 셋 중 하나 · 조건 없이 그 죄종의 그림 [2026-12-02 · R634 · PLAN_sin_t4 §8 D2 · skill_design §3-3 「죄종 T4」] — 값 × 랭크(T3 의 5랭크 배수 없음) ·
+    //   읽는 자리는 battle.js 「죄종 마스터리 T4」 묶음 · 투자(`greed_invest`)만 `computeCombat` 이 탐욕 입력을 곱해 내고 state.js 가 경험치에 더한다
+    'wrath_followup', 'wrath_frenzy', 'wrath_firstblood', 'envy_snatch', 'envy_covet', 'envy_hamstring', 'greed_pickpocket', 'greed_invest', 'greed_spoils',
+    'sloth_deferpain', 'sloth_slumber', 'sloth_deferdeath', 'glut_hunger', 'glut_chew', 'glut_digest', 'lust_brand', 'lust_charm_side', 'lust_intoxicate',
+    'pride_laststand', 'pride_command', 'pride_lookdown',
+    // 죄종 마스터리 T3 색욕 ③ 넘치는 품 [2026-12-01 · PLAN_sin_t3 §3-2 · R627] — **받는 쪽** 넘친 회복 → 보호막 비율(주는 쪽 `overheal_shield` 와 다른 키 · 같은 판정 — skill_runtime.healedOver)
+    'overheal_shield_pct'];
+/** 죄종 T3 「장비 ~ +%」가 키우는 장비 몫의 축 [2026-12-01 · PLAN_sin_t3 §3-2 · R627] — 시기 ① 관통 · 탐욕 ③ 골드 · 드랍 · 매직 · 경험치 (나태 ② 발동 확률은 발동 줄에서 바로 곱한다) */
+const GEAR_PEN = ['def_ignore', 'res_reduction', ...ELEMENTS.map(e => `res_reduction_${e}`)];
+const GEAR_GREED = ['gold_find', 'item_find', 'magic_find', 'xp_gain_pct'];
 /** 전직 공통 줄이 쓸 수 있는 능력치 — 위 새 키 + 이미 읽히는 장비 어휘 몇 + 반지 태그 꼴(`skill_tag`) · 로드 검사 */
 const COMMON_STATS = new Set([...ADV_KEYS, 'skill_tag', 'cast_speed_pct', 'aspd_pct', 'fire_dmg_pct', 'res_reduction_lightning', 'life_steal', 'cooldown_reduction',
     'damage_reduction', 'hp_pct', 'def_flat', 'res_max_bonus', 'heal_out_pct', 'atk_pct']);
@@ -162,7 +169,6 @@ export function createHeroSystem(data) {
         opening: ['mastery_sloth_t3_sec', 'mastery_sloth_t3_sec_step', 'sec', +1, 'mastery_sloth_t3_sec_rank2'],
         late: ['mastery_gluttony_t3_sec', 'mastery_gluttony_t3_sec_step', 'sec', -1],
     };
-    const T4_COND_BY_SIN = { wrath: 'hurt', envy: 'higher', sloth: 'opening', gluttony: 'late', lust: 'fresh', pride: 'lower' };
     const COND_STATS = Object.fromEntries(Object.keys(WIDEN_KEYS).map(c => [c, COND_ALL]));
     const RANK_WIDENS = Object.fromEntries(Object.entries(WIDEN_KEYS).map(([cond, [base, step, field, dir, rank2]]) => [cond, rank => {
         const fromRank2 = rank2 && rank >= 2;
@@ -227,16 +233,31 @@ export function createHeroSystem(data) {
         };
     });
     const masteryById = Object.fromEntries(masteryNodes.map(n => [n.id, n]));
-    // 조건부 노드나 현행 T4가 쓰는 문턱·간격 키를 검증한다.
+    // 조건부 노드가 쓰는 문턱·간격 키를 검증한다 — 지금 쓰는 노드가 없다(죄종 T4 조건 걷음 2026-12-02 R634 · 키도 지웠다) · 노드가 다시 서면 키부터 있어야 한다
     for (const [cond, [base, step, , , rank2]] of Object.entries(WIDEN_KEYS)) {
         const keys = rank2 ? [base, step, rank2] : [base, step];
-        const used = masteryNodes.some(n => n.cond === cond || (n.treeKind === 'sin' && n.tier === 4 && T4_COND_BY_SIN[n.ownerId] === cond));
+        const used = masteryNodes.some(n => n.cond === cond);
         if (used && keys.some(key => !(B[key] >= 0)))
             throw new Error(`mastery: balance.csv 의 ${keys.join(' · ')} 중 없거나 틀린 키가 있다 (cond '${cond}')`);
     }
     // 탐욕 T3(`*_per_greed`)가 있으면 탐욕 합의 상한도 있어야 한다 — 없으면 `Math.min` 이 NaN 을 낸다 (R325)
-    if (masteryNodes.some(n => n.stat.endsWith('_per_greed')) && !(B.mastery_greed_t3_input_cap >= 0))
+    if (masteryNodes.some(n => n.stat.endsWith('_per_greed') || n.stat === 'greed_invest') && !(B.mastery_greed_t3_input_cap >= 0))   // 탐욕 T4 ② 투자도 같은 상한 (R634)
         throw new Error('mastery: balance.csv 의 mastery_greed_t3_input_cap 이 없거나 틀렸다');
+    // 죄종 T3 5랭크 = 두 배 [2026-12-01 사용자 · PLAN_sin_t3 §1 · D4 · R627] — 죄종 T3 칸이 있으면 배수 키가 있어야 한다(없으면 5랭크 값이 NaN 으로 조용히 샌다)
+    const lastRankBoost = n => n.treeKind === 'sin' && n.tier === 3;
+    if (masteryNodes.some(lastRankBoost) && !(B.mastery_t3_last_rank_mult >= 1))
+        throw new Error('mastery: balance.csv 의 mastery_t3_last_rank_mult 가 없거나 1 미만이다');
+    /**
+     * 그 칸이 그 랭크에서 내는 값 [신설 2026-12-01 · R627 · INTERFACE §2-4] — `masteryBonus` · `state.masteryState` · 화면(다음 랭크 값)이 같이 쓰는 계산 하나.
+     *   보통 칸 = 값 × 랭크 · **죄종 T3 는 랭크가 상한이면 마지막 랭크 몫이 [balance.csv:mastery_t3_last_rank_mult] 배**(1 ~ 4랭크 = a · 5랭크 = 2a · 합 6a) ·
+     *   조건부 칸은 랭크가 문턱을 넓히므로 값 하나(랭크 > 0) · 랭크는 상한에서 자른다(넘친 랭크는 세이브 손상) · 순수 · rng 0
+     */
+    const masteryRankValue = (n, rank) => {
+        const r = Math.min(rank ?? 0, n.maxRank);
+        if (!(r > 0)) return 0;
+        if (n.cond) return n.value;
+        return n.value * (r + (lastRankBoost(n) && r === n.maxRank ? B.mastery_t3_last_rank_mult - 1 : 0));
+    };
 
     /** 낀 장비 중 그 영웅 죄종을 가진 장비 수 — 장비당 같은 죄종 최대 1 이라 장비 수와 같다 (item_design §1 · 2026-10-05) */
     const sinGearCount = (hero, items) => (items ?? []).filter(it => hero?.sin && (it?.sins ?? []).includes(hero.sin)).length;
@@ -291,17 +312,6 @@ export function createHeroSystem(data) {
         const key = masteryRowKey(n);
         return masteryNodesFor(hero).reduce((s, x) => s + (masteryRowKey(x) === key ? (hero?.mastery?.[x.id] ?? 0) : 0), 0);
     };
-    /** 죄종 T4의 기존 전투 조건. T3 장비 수와 별개로 T3 최고 랭크에서 문턱을 계산한다. */
-    const t4CondOf = hero => {
-        const cond = T4_COND_BY_SIN[hero?.sin];
-        if (!cond) return null;
-        const own = masteryNodesFor(hero).filter(n => n.treeKind === 'sin');
-        if (!own.some(n => n.tier >= 4 && (hero?.mastery?.[n.id] ?? 0) > 0)) return null;
-        const t3 = own.filter(n => n.tier === 3);
-        if (!t3.length) return null;
-        const r = Math.max(1, ...t3.map(n => Math.min(hero?.mastery?.[n.id] ?? 0, n.maxRank)));
-        return { cond, ...RANK_WIDENS[cond](r) };
-    };
     /**
      * **셋 중 하나** [2026-11-10 사용자 「3개중에 1개만 찍을 수 있게」 · skill_design §3-5 「새 T4」 · R437] — 4단(T4) 줄은 한 칸에만 찍는다.
      *   그 줄의 **다른 칸**에 랭크가 있으면 참(이 칸은 잠겼다) · 4단이 아니면 늘 거짓 — 찍기 · 화면 상태 · 세이브 정리 · AI 팀 · 팀 코드 검사기가 이것 하나를 본다
@@ -342,12 +352,13 @@ export function createHeroSystem(data) {
             const r = Math.min(ranks[n.id] ?? 0, n.maxRank);   // 상한 초과는 세이브 손상 — 계산에선 잘라 쓴다
             if (!(r > 0) || !gateOn(n, items, hero)) continue;
             // 조건부 칸은 값을 랭크로 곱하지 않고 랭크가 연 문턱(`thr` · `sec`)을 싣는다 (R343 · R468 — 조건 여섯 모두)
-            if (n.cond) cond.push({ cond: n.cond, stat: n.stat, v: n.value, ...RANK_WIDENS[n.cond](r) });
-            else if (n.stat === 'damage_reduction') dr.push(n.value * r);
+            if (n.cond) cond.push({ id: n.id, cond: n.cond, stat: n.stat, v: n.value, ...RANK_WIDENS[n.cond](r) });
+            // 칸 값 = `masteryRankValue` — 죄종 T3 는 5랭크가 두 배(R627) · 그 밖은 값 × 랭크 그대로
+            else if (n.stat === 'damage_reduction') dr.push(masteryRankValue(n, r));
             else if (n.stat === TAG_VALUE) {
-                for (const tag of valueTags) tags.push({ stat: 'skill_tag', tag, effect: 'value', v: n.value * r });
+                for (const tag of valueTags) tags.push({ stat: 'skill_tag', tag, effect: 'value', v: masteryRankValue(n, r) });
             }
-            else flat[n.stat] = (flat[n.stat] ?? 0) + n.value * r;
+            else flat[n.stat] = (flat[n.stat] ?? 0) + masteryRankValue(n, r);
         }
         // 전직 공통 줄 [2026-11-13 · R471 · advance_tree_draft §1] — 마스터리와 같은 공용 포인트 · 같은 채널이다. 칸 = 원천 하나(피해 감소는 곱) ·
         //   반지 태그 보너스 꼴(`skill_tag` — 함성 · 오오라 · 축복 · 저주 · 냉기 스킬)은 `tags` 로 따로 낸다(`computeCombat` 이 `skillTags` 에 더한다)
@@ -859,6 +870,8 @@ export function createHeroSystem(data) {
                 if (a.stat === 'debuff_dur_reduction') ddrList.push(a.v);   // 장비 줄 하나 = 원천 하나 (R465)
             }
         }
+        // 장비 몫 [2026-12-01 · PLAN_sin_t3 §3-2 · R627] — 여기까지의 합(베이스 · 접사 · 무기군 특성 줄)이 죄종 T3 「장비 ~ +%」가 키우는 몫이다(마스터리 · 도감 · 전술 몫은 안 키운다)
+        const gearSum = { ...flat };
         // 경직 시간 증가는 출처 안에서 더하고 출처끼리 곱한다 [2026-11-27 사용자 「출처마다 내부적으로 합한다음에 곱으로」 · R601 · battle_design §2-3] — 장비 몫 = 여기까지의 합
         const sdGear = flat.stagger_dur_pct ?? 0;
         // 마스터리는 접사와 같은 채널로 합류한다 — 이 줄 아래로는 출처를 구분하지 않는다(위 경직 시간 증가 · 아래 피해 감소 · 디버프 시간 감소는 출처를 따로 모은다)
@@ -867,6 +880,13 @@ export function createHeroSystem(data) {
         for (const x of mb.tags) { const bz = skillTags[x.tag] ??= {}; bz[x.effect] = (bz[x.effect] ?? 0) + x.v; }   // 전직 공통 줄의 태그 칸 (R471)
         for (const v of mb.dr) drList.push(v);
         if (mb.flat.debuff_dur_reduction) ddrList.push(mb.flat.debuff_dur_reduction);   // 마스터리(기사 T2-3) = 원천 하나 (R465)
+        // 죄종 T3 「장비 ~ +%」 [2026-12-01 · PLAN_sin_t3 §3-2 · R627 · INTERFACE §2-4] — 시기 ① 관통 · 탐욕 ③ 골드 · 드랍 · 매직 · 경험치. 증폭 값은 마스터리 · 도감 · 전술
+        //   어디서 오든 한 합이고 **장비 몫(`gearSum`)만** 키운다 · 탐욕은 아래 제 몫 · 탐욕 합을 재기 **전**에 더한다(탐욕 T3 ① ② 로 이어진다) · 증폭이 0 이면 아무것도 안 더한다
+        const ampOf = k => (mb.flat[k] ?? 0) + (codex.flat?.[k] ?? 0) + (party?.flat?.[k] ?? 0);
+        for (const [amp, keys] of [['gear_pen_amp_pct', GEAR_PEN], ['gear_greed_amp_pct', GEAR_GREED]]) {
+            const m = ampOf(amp);
+            if (m) for (const k of keys) if (gearSum[k]) flat[k] += gearSum[k] * m;
+        }
         // 파티 정산의 제 몫 — 파티 단위 출처(도감 · 전술 · 신단)를 더하기 **전**의 골드 · 드랍 · 매직 [2026-10-05 · INTERFACE §2-6 「파티 골드 · 드랍 · 매직 배율」].
         //   파티 몫은 전원에게 같은 값이라 합산하면 인원수만큼 불어난다 — 전투가 한 번만 더한다(`find_party`)
         const ownFind = { gold: flat.gold_find ?? 0, item: flat.item_find ?? 0, magic: flat.magic_find ?? 0 };
@@ -892,8 +912,9 @@ export function createHeroSystem(data) {
         const greed = Math.min(own.gold + own.item + own.magic, B.mastery_greed_t3_input_cap);
         for (const [from, to] of [['atk_pct_per_greed', 'atk_pct'], ['hp_pct_per_greed', 'hp_pct'], ['cdr_per_greed', 'cooldown_reduction']])
             if (f(from)) flat[to] = f(to) + f(from) * greed;
-        // 탐욕 T4 ③ 황금 보호막 [2026-11-14] — 라운드 시작 보호막 = 최대 HP × 랭크 값 × 탐욕 합(T3 와 같은 합 · 같은 상한) · 전투가 `adv.greed_barrier` 로 읽는다
-        if (f('greed_barrier')) flat.greed_barrier = f('greed_barrier') * greed;
+        // 탐욕 T4 ② 투자 [2026-12-02 · R634 · PLAN_sin_t4 §8 D2] — 파티 전원 경험치 + = (이 영웅 제 몫 골드 획득 + 매직 찬스 · 운 계수 뒤) × 랭크 값 ·
+        //   입력 상한은 탐욕 T3 합 상한과 같다(드랍률은 안 넣는다 — 사용자 「골드획득+매직찬스」) · 몬스터 전투의 경험치 정산(state.js)이 `advance_fx.greed_invest` 로 읽는다
+        if (f('greed_invest')) flat.greed_invest = f('greed_invest') * Math.min(own.gold + own.magic, B.mastery_greed_t3_input_cap);
 
         const weapon = items.find(it => it.slot === 'weapon');
         // 장비 발동은 부위와 무관하게 착용 · 접사 순서대로 보존한다. 능력치 합산 · 액티브 칸과 별개다.
@@ -904,10 +925,12 @@ export function createHeroSystem(data) {
             proc_cast_attack: 'castProcs', proc_cast_buff: 'castProcs', proc_cast_debuff: 'castProcs',
             proc_struck_buff: 'struckProcs', proc_struck_debuff: 'struckProcs', proc_struck_defense: 'struckProcs',   // 피격 시 방어 스킬(갑옷 나태 ② · R444)
         };
+        // 죄종 T3 나태 ② 장비 발동 확률 +% [2026-12-01 · PLAN_sin_t3 §3-2 · R627] — 발동 줄은 장비에서만 나오므로 그 확률(발동 레벨 줄의 고정 확률도 `v`)에 바로 곱한다 · 0 이면 종전 값
+        const procAmp = f('gear_proc_amp_pct');
         for (const it of items) for (const a of it.affixes ?? []) {
             const channel = procChannels[a.stat];
             if (channel && typeof a.skill === 'string' && a.skill.length > 0 && Number.isFinite(a.v) && a.v > 0)
-                procs[channel].push({ skill: a.skill, chance: Math.min(1, a.v), level: procSkillLevel(a.skillLv) });
+                procs[channel].push({ skill: a.skill, chance: Math.min(1, procAmp ? a.v * (1 + procAmp) : a.v), level: procSkillLevel(a.skillLv) });
         }
         // 무기군 × **계보 배율**(그 무기의 베이스 행 — 주기와 한 방에 같은 배율 · 평타 DPS 불변 · 2026-11-11 · R445). 배율이 1 이면 무기군 그대로다
         const group = weapon ? F.weaponLine(data.weaponGroups[weapon.group] ?? null, weaponBaseById[weapon.baseId] ?? null) : null;
@@ -932,8 +955,10 @@ export function createHeroSystem(data) {
         //   강화 배율은 무기 범위에만 든다(formula.weaponDamage) · 반올림은 양끝마다 한 번 · 최소 · 최대 데미지가 다 0 이면 종전과 같은 값이다
         //   최소가 최대를 넘으면 최대 = 최소 + 1 [2026-10-05 · 사용자 확정 · R206 · item_design §1 — D2 방식]
         const wMul = 1 + weaponPct;
+        // 죄종 T3 색욕 ② 최대 데미지 = 값 × 무기 피해 가운데 값(영웅 레벨 · formula.weaponMid) · 정수 — 레벨당 최대 데미지와 같은 자리(무기 % 곱 전) [2026-12-01 · PLAN_sin_t3 §3-2 · R627]
+        const dmgMaxWeapon = Math.round(f('dmg_max_weapon_pct') * F.weaponMid(hero.level));
         const lo = Math.round((range.min + atkFlat + f('dmg_min_flat') + f('dmg_min_per_level') * hero.level) * wMul);
-        const hi0 = Math.round((range.max + atkFlat + f('dmg_max_flat') + f('dmg_max_per_level') * hero.level) * wMul);
+        const hi0 = Math.round((range.max + atkFlat + f('dmg_max_flat') + f('dmg_max_per_level') * hero.level + dmgMaxWeapon) * wMul);
         const hi = lo > hi0 ? lo + 1 : hi0;
         const atk = { min: Math.round(lo * (1 + atkPctSum)), max: Math.round(hi * (1 + atkPctSum)) };
 
@@ -951,8 +976,10 @@ export function createHeroSystem(data) {
         //   갈래 id 가 부위마다 겹쳐(`leather`) 부위와 함께 찾는다. 무기의 `group`(무기군)은 `weapon` 칸이라 여기 안 걸린다
 
         // 투구 오만 「레벨당 체력」은 **더하기**다 — 영웅 레벨 × 값이 체력 flat 과 같은 자리에 든다 [2026-09-17 · item_design §1 「투구 옵션」]
+        //   죄종 T3 나태 ① 체력 + 값 × 성장 배율(영웅 레벨 · growthMult)도 같은 자리 — 체력 % 곱 **전** [2026-12-01 · PLAN_sin_t3 §3-2 · R627]
         const hpMax = Math.round(
-            ((hero.hpBase ?? hpBaseOf(hero.cls)) + units * attrMult('vit', A.vit) + f('hp_flat') + f('hp_per_level') * hero.level)
+            ((hero.hpBase ?? hpBaseOf(hero.cls)) + units * attrMult('vit', A.vit) + f('hp_flat') + f('hp_per_level') * hero.level
+                + f('hp_flat_growth') * F.growthMult(hero.level))
             * (1 + f('hp_pct')));   // ~~× (1 + 도감 「체력」)~~ 2026-10-18 계열 보정 폐지 — 도감 Lv4 의 `hp_pct` 는 위 Σ 에 든다 (R286)
         // 신발 오만 「레벨당 공격 속도」 — 영웅 레벨 × 값이 공속 합에 더해진다 [2026-09-18 · item_design §1 신발 행] (합산은 더하기 — 원천별 곱 여부는 GAME_DESIGN §10)
         // **공격 속도와 캐스팅 속도는 별개 옵션이다** [2026-10-03 · 사용자 · R203 · battle_design §2] — 마법 무기는 `cast_speed_pct` 만, 물리 무기 · 맨손은 공격 속도 계열만
@@ -986,7 +1013,8 @@ export function createHeroSystem(data) {
             //   받는 피해 감소 — **때린 쪽**의 종족 · 등급 · 열이 조건이다. 셋은 더한 뒤 한 원천으로 곱한다(battle.strikeOnce)
             vsDr: { normal: f('vs_normal_dr'), demon: f('vs_demon_dr'), undead: f('vs_undead_dr') },
             vsEliteDr: f('vs_elite_dr'), vsFrontDr: f('vs_front_dr'), vsBackDr: f('vs_back_dr'),
-            drFlat: f('dr_flat'),                // 절대값 피해 감소 — 모든 감소 뒤에 뺀다(formula.strike)
+            // 절대값 피해 감소 — 모든 감소 뒤에 뺀다(formula.strike) · 죄종 T3 폭식 ③ 값 × 성장 배율(영웅 레벨 · growthMult)을 더한다(2026-12-01 · PLAN_sin_t3 §3-2 · R627)
+            drFlat: f('dr_flat') + Math.round(f('dr_flat_growth') * F.growthMult(hero.level)),   // 성장 몫은 정수 — 장비 고정 피해 감소 줄과 같은 눈금(R627)
             recv: f('hp_recovery_pct'),          // 체력 회복 +% — 재생 · 회복 스킬 · 흡혈 · 물약 · 처치 시 회복에 곱한다(보호막 제외)
             killHeal: f('kill_heal_pct'),        // 처치 시 체력 회복 — 처치마다 제 최대 HP × 값(battle.killHeal · 장갑 색욕 ① · 도감 · 전술 · 2026-10-21 R299 · 투구 색욕 ① 은 2026-11-26 받는 체력 회복으로)
             startGauge: f('start_gauge_pct'),    // 전투 시작 시 행동 게이지 +% — 빈 게이지를 그만큼 채운 채 세운다 · 원정은 라운드마다(battle.primeGauge · 가죽 신발 특성 · R303)
@@ -1066,8 +1094,9 @@ export function createHeroSystem(data) {
             // 전 영웅이 레벨 곡선 밑수를 갖고(성장 축 = hero_hp_base 와 같은 기하) 그 위에 접사·마스터리가 얹힌다.
             // 밑수는 세기가 아니라 생존의 바닥이라 능력치와 무관하게 존재한다. ~~마지막에 건강 계수를 곱한다~~ 는
             // **2026-09-10 폐기** — 건강은 HP 성장분으로 옮겨갔다 (hero_design §4-1 · DEV_PLAN R72).
+            //   죄종 T3 색욕 ① = 최대 HP × 값 — 위 최대 HP 가 확정된 **뒤**의 값을 쓴다 [2026-12-01 · PLAN_sin_t3 §3-2 · R627]
             hp_regen: Number(
-                (B.hp_regen_base_per_level * F.growthMult(hero.level) + f('hp_regen'))
+                (B.hp_regen_base_per_level * F.growthMult(hero.level) + f('hp_regen') + f('hp_regen_maxhp_pct') * hpMax)
                     .toFixed(3)),
             cooldown_reduction: f('cooldown_reduction'),    // 표기 쿨을 줄인다 — 시전 시점에 곱한다 (battle.js) · 로브 특성 줄(R446 — ~~갈래 고정값~~ 2026-11-12 칸 삭제) · 투구 나태 ②(2026-10-21 R299 — ~~티아라 공통옵션~~)가 여기 얹힌다
             // 타격 회복 — 물리 경직 시간을 줄인다 (battle_design §2-3 · R110 · battle.js stagger). **비율**이다(0.5 = 50% · R111 단위 규약).
@@ -1113,8 +1142,6 @@ export function createHeroSystem(data) {
             // 전직 공통 줄의 새 능력치 [2026-11-13 · R471 · INTERFACE §2-6 「전직 트리 장치」] — **`combat_stat.csv` 행이 아니다**(시트에 안 선다) · 0 인 키는 빠진다 · 다 0 이면 null ·
             //   전투가 `u.adv` 로 든다(battle.makeUnit) — 읽는 자리는 키마다 하나(battle.js)
             advance_fx: (() => { const o = Object.fromEntries(ADV_KEYS.map(k => [k, f(k)]).filter(([, v]) => v)); return Object.keys(o).length ? o : null; })(),
-            // 죄종 T4의 전투 문턱은 T3의 최고 랭크(없으면 1랭크)를 기준으로 한다.
-            t4_cond: t4CondOf(hero),
         };
     }
 
@@ -1185,10 +1212,11 @@ export function createHeroSystem(data) {
     return {
         withBattleStats, fillZh,
         rollAttributes, rollAttributesTrace, attrCenters, rollTier, rollInnate, rollFace, rollHero, rollStartParty, rollCandidates, avoidNames, rollHeroOf, rollGoblin, xpNeeded, starXpNeeded, grantXp, computeCombat, finalDamagePerSec,
-        masteryNodes, masteryById, masteryNodesFor, migrateMasteryRanks, masteryBonus, masteryWiden, masteryRowKey, masteryRowUsed, masteryPickOneBlocked, masteryRowOpen, masteryRowHeld, gateOn, sinGearCount, levelScaled,
+        masteryNodes, masteryById, masteryNodesFor, migrateMasteryRanks, masteryBonus, masteryRankValue, masteryWiden, masteryRowKey, masteryRowUsed, masteryPickOneBlocked, masteryRowOpen, masteryRowHeld, gateOn, sinGearCount, levelScaled,
         weaponTrait: groupId => (weaponTraitLines[groupId] ?? []).map(l => ({ ...l })),   // 무기군 특성 줄 — 전투 합산과 같은 모양(사본 · R443)
         classIds: data.classes.map(c => c.id),   // 「직업 순」 = `class.csv` 행 순서 — 책 정렬(`game.sortBooks`)이 읽는다 (2026-10-14 · ADR-0620)
         mainClasses: mainClasses.slice(),        // 본편 직업 — 결투장 등급 상대가 직업 셋을 여기서 뽑는다 (INTERFACE §2-17 · 2026-10-17)
+        statIds: statIds.slice(),                // 기본 능력치 일곱(`stat.csv` 행 순서) — 결투장 검사가 능력치 합의 끝을 잰다 (2026-12-02 · R631)
         // 새 게임 첫 진형의 랭크 · 첫 파티 앞줄 보장의 기준 (위 `startRankOf` · INTERFACE §2-4)
         startRankOf,
     };

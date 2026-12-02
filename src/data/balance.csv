@@ -159,7 +159,7 @@ potion_slot_max,2,proposed,1,물약 칸 **기본값** — 건설 전 값이고 �
 potion_use_hp_pct,0.5,proposed,1,물약을 마시는 HP 비율 **기본값** — 살아 있는 영웅의 HP 비율이 이 값 미만이면 자동으로 마신다 · 차례를 안 쓴다 · 편성마다 플레이어가 고치고(`presets[].potionHp` · 2026-10-29 R378) 안 고친 편성 · 편성 없이 부른 전투가 이 값이다 [신설 2026-09-15 · R103]
 potion_use_hp_steps,10,proposed,0,편성 탭 물약 기준 버튼의 등분 — 한 번 누르면 HP 비율이 1/이 값만큼 오르내린다 · 고를 수 있는 값은 1/n ~ (n−1)/n(0% · 100% 는 없다) · 기본값(potion_use_hp_pct)이 이 칸 위에 서야 한 칸씩 돌아온다 [신설 2026-10-29 사용자 「체력 몇%에서 마실지 정하는 버튼」 · R378]
 potion_cooldown_sec,4,proposed,1,물약 쿨타임(초) — 파티가 같이 쓰는 하나(누가 마시든 이 시간 동안 아무도 못 마신다) · 원정 시작 때 준비 상태 · 라운드를 넘어 잇는다 · 사용자 3~5초 [신설 2026-09-15 · R103 · 파티 하나 2026-11-02 · R427]
-equip_upgrade_max,3,fixed,0,강화 단계 상한 **기본값** — 건설 전 값이고 대장간 랭크의 더하기가 얹힌다(building_effect.csv upgrade · 2026-09-22 R137) · 대장간 r5 가 +3 · r6 이 +3(2026-11-17 · R530 — 파괴 구간 +7 ~ +9 를 연다 · 5장을 깬 뒤) — 다 지으면 +9강(확정 목표 · 2026-08-31 item_design §1 · 2026-09-24 대장간 r2 의 +3 을 뺐던 것을 r6 에 다시 넣었다)
+equip_upgrade_max,3,fixed,0,강화 단계 상한 **기본값** — 대장간 r1 이 강화를 열 때의 상한이고 대장간 랭크의 더하기가 얹힌다(building_effect.csv upgrade · 2026-09-22 R137) · 대장간 r6(나이트메어 2장 보스) +3 → +6 강등 구간 · r7(헬 2장 보스) +3 → +9 파괴 구간(2026-12-02 사용자 「나이트에 +6, 헬에서 +9로가」 · R628) — 다 지으면 +9강(확정 목표 · 2026-08-31 item_design §1) · 옛 연구소 「강화」 지점(R566)은 2026-11-30 R618 연구 걷기로 0 이다
 equip_upgrade_slots,9,fixed,0,강화 단계 눈금 칸 수 — 대장간 강화 칸이 언제나 그리는 칸(지금 상한 너머는 잠긴 칸 · 상한이 더 크면 상한) · 확정 목표 +9강(item_design §1) · 상한 판정은 안 바꾼다 [2026-10-30 사용자 「최대9단계까지 해놓고 그냥 잠금처리」 · SCREEN_DESIGN §8-2 · ADR-0968]
 equip_upgrade_chance_mult_normal,1,proposed,1,⚠제안 — 강화 성공 확률 등급 배수 · 일반 [신설 2026-11-15 · R505 · item_design §7-2 · **2026-11-17 등급마다 낮아진다** — 사용자 「등급이 높을수록 성공확률이 떨어짐」 · R530] — 성공 확률 = upgrade_chance.csv 단계 확률 × 이 값 · 좋은 장비일수록 낮다(사용자 「좋은장비일수록 덜 오르고 … 강화확률을 올리도록 유도」) · 깎인 몫은 실패로 간다(강등은 안 바꾼다) · **파괴는 이 값으로 나눈다** — 좋은 등급일수록 잘 깨진다(2026-11-18 사용자 「파괴가 … 더 높아야지 등급이 높으면」 · R548 · item.upgradeRisk) · 깎인 만큼은 손질(temper_action.csv)로 메운다 · 키가 없는 등급은 1
 equip_upgrade_chance_mult_magic,0.9,proposed,1,⚠제안 — 강화 성공 확률 등급 배수 · 매직 — 일반 행과 같은 규칙
@@ -235,7 +235,7 @@ shop_price_legendary,15625,proposed,1,상단 판매용 장비 기준가(골드) 
 shop_price_unique,39063,proposed,1,상단 판매용 장비 기준가(골드) — 유니크 ⚠임시 · 기존 등급 간 ×2.5 곡선 연장 · 일반 상단 등장 등급은 그대로 [신설 2026-10-30 · 58594 → 39063 2026-11-29 — shop_price_normal 과 같은 결정]
 shop_sell_divisor,6,fixed,0,상단 장비 판매가의 나눗수 — 같은 레벨·등급 상점 기준가를 이 값으로 나누고 소수점은 버린다 · 부위·베이스·강화·옵션은 가격에 영향 없음 · 상점 판매 도움말(i18n hint.shop_sell)이 이 값을 {n} 으로 받는다 [신설 2026-10-30 사용자 「상점 판매가의 1/3가격으로 통일」] 3 → 9 [2026-11-29 사용자 「판매가를 1/3 수준으로 줄여봐」 — 처치 골드를 4분의 1 로 줄인 뒤(R599) 1장 일반 하나 판매가 처치 67마리 몫이었다 · 9 면 22마리(R599 전 17마리) · 구매가는 그대로 · PLAN_gold_curve D2] 9 → 6 [2026-11-29 사용자 「구매가 지금의 2/3정도로만바꿔보자」 — 기준가 shop_price_* 를 2/3 로 내려 판매가는 그대로(600 ÷ 9 = 400 ÷ 6)]
 shop_price_step_levels,10,proposed,0,상단 장비 가격 구간의 폭(장비 레벨) — 등급별 shop_price_* 는 첫 구간(1 ~ 이 값) 값이고 이만큼 오를 때마다 shop_price_step_mult 를 한 번 곱한다 · 구간 = floor((ilvl − 1) ÷ 이 값) [신설 2026-10-06 사용자 지시 「상점 아이템 가격을 10레벨 단위로」]
-shop_price_step_mult,2.5,proposed,1,상단 장비 가격의 구간마다 배율 — 가격 = shop_price_<희귀도> × 이 값 ^ 구간(반올림) · 처치 골드는 10레벨에 약 1.8배라 이 값이 그보다 크면 뒤 구간일수록 상점이 무겁다 ⚠임시 [신설 2026-10-06 사용자 지시 「10레벨에 일반을 1500원」 → ×2.5]
+shop_price_step_mult,1.5,proposed,1,상단 장비 가격의 구간마다 배율 — 가격 = shop_price_<희귀도> × 이 값 ^ 구간(반올림) · 판매가(shop_sell_divisor)도 이 기준가에서 나온다 · 이 값이 처치 골드의 10레벨 배수보다 크면 뒤 구간일수록 상점이 무겁다 ⚠임시 [신설 2026-10-06 사용자 지시 「10레벨에 일반을 1500원」 → ×2.5] 2.5 → 1.5 [2026-11-23 사용자 「ㅇㅇ배수만 좀 줄여놓자 일단」 · 2026-12-02 적용 — 41 ~ 50레벨 일반 기준가 15,625 → 2,025 · PLAN_gold_curve G7]
 shop_price_var_pct,0.3,proposed,1,상단 장비 구매가의 가산 폭(비율 · 0.3 = 30%) — 구매가 = 기준가(shop_price_<희귀도> × shop_price_step_mult ^ 구간 반올림) × (1 + 이 값 × 섞은 점수) 반올림 · 섞은 점수 0 ~ 1 이라 기준가가 바닥 · 최대 기준가 × (1 + 이 값) · 판매가(shop_sell_divisor)는 가산 없는 기준가에서 낸다 · 0 이상 ⚠임시 [신설 2026-11-16 사용자 「장비별 레벨 + 옵션점수를 기준으로 약간의 변동」 · 「가격이 비싸면 유저가 혹할 수 있게」 → 「너의 추천대로」 · base_expedition §2-6 · R514]
 shop_price_var_level_share,0.5,proposed,1,상단 장비 구매가의 섞은 점수에서 레벨 점수의 비중(0 ~ 1) — 섞은 점수 = 이 값 × 레벨 점수 + (1 − 이 값) × 옵션 점수 · 레벨 점수 = 가격 구간(shop_price_step_levels) 안의 자리(구간 첫 레벨 0 · 끝 레벨 1) · 옵션 점수 = item.optionScore(줄마다 그 레벨에서 나올 수 있던 범위 중 자리의 평균 · 메인 줄은 단어까지) ⚠임시 [신설 2026-11-16 · R514]
 shop_refresh_hours,1,fixed,0,구매 목록 교체 쿨다운(시간) — 교체는 항상 무료 · 대기 중 교체 불가 · 매번 교체 시점부터 시작 · 오프라인에도 진행 · 자동 갱신 없음 · 첫 교체는 즉시 가능 (2026-10-31 사용자 지시)
@@ -281,36 +281,45 @@ mastery_t4_prayer_hp,0.3,proposed,1,마지막 기도(사제 T4-3)가 켜지는 H
 mastery_archer_t4_extra,0.01,proposed,1,궁수 T4-1 두 번째 화살 — 랭크당 평타가 한 발 더 나갈 확률 [⚠값 제안 2026-11-14 R437 · 결투 측정 11-14 0.04 → 0.01]
 mastery_archer_t4_rhythm,0.06,proposed,1,궁수 T4-2 사냥꾼의 박자 — 랭크당 평타마다 도는 제 스킬 쿨(초) [⚠값 제안 2026-11-14 R437]
 mastery_archer_t4_dodge,0.015,proposed,1,궁수 T4-3 날랜 발 — 랭크당 맞을 때 피할 확률 [⚠값 제안 2026-11-14 R437 · 결투 측정 11-14 0.03 → 0.015]
-mastery_wrath_t4_blood,0.04,proposed,1,분노 T4-1 피의 대가 — 랭크당 공격 스킬 데미지 % [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_t4_wrath_hp_cost,0.03,proposed,1,피의 대가(분노 T4-1) — 공격 스킬 한 번에 쓰는 HP(지금 HP 비율 · 내림 · 1 아래로 안 깎인다) [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_wrath_t4_rally,0.05,proposed,1,분노 T4-2 북돋는 분노 — 랭크당 같은 편 치명 확률 [⚠값 제안 2026-11-14 · 죄종 T4 · 결투 측정 11-14 0.02 → 0.05]
-mastery_wrath_t4_steady,0.15,proposed,1,분노 T4-3 흔들리지 않는 분노 — 랭크당 받는 스턴 · 경직 시간 감소 [⚠값 제안 2026-11-14 · 죄종 T4 · 결투 측정 11-14 0.08 → 0.15]
-mastery_envy_t4_strip,0.06,proposed,1,시기 T4-1 빼앗기 — 랭크당 버프 하나를 지울 확률 [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_envy_t4_grudge,0.08,proposed,1,시기 T4-2 함께 품은 원한 — 랭크당 같은 편 방어력 무시 [⚠값 제안 2026-11-14 · 죄종 T4 · 결투 측정 11-14 0.04 → 0.08]
-mastery_envy_t4_misery,0.06,proposed,1,시기 T4-3 나누는 불행 — 랭크당 디버프 · 상태이상을 건 적에게 되돌릴 확률 [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_greed_t4_bounty,0.03,proposed,1,탐욕 T4-1 현상금 표식 — 랭크당 표식 대상 데미지 % [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_greed_t4_search,0.06,proposed,1,탐욕 T4-2 다시 뒤지기 — 랭크당 드롭 판정을 한 번 더 할 확률 [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_greed_t4_ward,0.05,proposed,1,탐욕 T4-3 황금 보호막 — 랭크당 보호막(최대 HP × 값 × 탐욕 합) [⚠값 제안 2026-11-14 · 죄종 T4 · 결투 측정 11-14 0.06 → 0.05]
-mastery_sloth_t4_heavy,0.02,proposed,1,나태 T4-1 무거운 손 — 랭크당 데미지 % [⚠값 제안 2026-11-14 · 죄종 T4 · 결투 측정 11-14 0.04 → 0.02]
-mastery_t4_sloth_slow_ratio,0.5,proposed,1,무거운 손(나태 T4-1) — 데미지 % 에 곱한 만큼 공격 · 캐스팅이 느려진다 [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_sloth_t4_idle,0.1,proposed,1,나태 T4-2 한가한 시간 — 랭크당 같은 편 쿨타임 감소 [⚠값 제안 2026-11-14 · 죄종 T4 · 결투 측정 11-14 0.04 → 0.1]
-mastery_sloth_t4_defer,0.15,proposed,1,나태 T4-3 미뤄 둔 고통 — 랭크당 나눠 받는 비율 [⚠값 제안 2026-11-14 · 죄종 T4 · 결투 측정 11-14 0.06 → 0.15]
-mastery_t4_sloth_defer_sec,4,proposed,1,미뤄 둔 고통(나태 T4-3) — 나눠 받는 시간(초) [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_gluttony_t4_consume,0.02,proposed,1,폭식 T4-1 먹어 치우기 — 랭크당 일반 몬스터 처형 문턱(최대 HP 비율 · 장비 처형에 더한다) [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_gluttony_t4_feast,0.08,proposed,1,폭식 T4-2 잔치의 광란 — 랭크당 같은 편 데미지 % [⚠값 제안 2026-11-14 · 죄종 T4 · 결투 측정 11-14 0.03 → 0.08]
-mastery_gluttony_t4_stomach,0.02,proposed,1,폭식 T4-3 무쇠 위장 — 랭크당 원소 피해를 회복으로 바꾸는 비율 [⚠값 제안 2026-11-14 · 죄종 T4 · 결투 측정 11-14 0.04 → 0.02]
-mastery_lust_t4_exposed,0.03,proposed,1,색욕 T4-1 드러난 심장 — 랭크당 받는 피해 증가 [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_t4_lust_sec,4,proposed,1,드러난 심장(색욕 T4-1) — 받는 피해 증가 창의 시간(초) [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_lust_t4_embrace,0.06,proposed,1,색욕 T4-2 나누는 포옹 — 랭크당 받은 회복을 나누는 비율 [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_lust_t4_beguile,0.1,proposed,1,색욕 T4-3 홀리기 — 랭크당 때린 적이 홀릴 확률 [⚠값 제안 2026-11-14 · 죄종 T4 · 결투 측정 11-14 0.04 → 0.1]
-mastery_t4_charm_pct,0.2,proposed,1,홀리기(색욕 T4-3) — 홀린 적의 데미지 감소 [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_t4_charm_sec,3,proposed,1,홀리기(색욕 T4-3) — 홀린 시간(초) [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_pride_t4_contempt,1,proposed,1,오만 T4-1 경멸 — 랭크당 n 이 하나 준다(n = mastery_t4_pride_nth − 값 · 최소 2) [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_t4_pride_nth,7,proposed,1,경멸(오만 T4-1) — 확정 치명이 나오는 공격 간격의 시작값(1랭크 = 6번째) [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_pride_t4_charge,0.02,proposed,1,오만 T4-2 당당한 돌격 — 랭크당 같은 편 공격 · 캐스팅 속도 [⚠값 제안 2026-11-14 · 죄종 T4 · 결투 측정 11-14 0.03 → 0.02]
-mastery_t4_pride_sec,6,proposed,1,당당한 돌격(오만 T4-2) — 라운드 시작 뒤 속도 창의 시간(초) [⚠값 제안 2026-11-14 · 죄종 T4]
-mastery_pride_t4_unbowed,0.04,proposed,1,오만 T4-3 굽히지 않는 자 — 랭크당 넘친 몫 감소 [⚠값 제안 2026-11-14 · 죄종 T4 · 결투 측정 11-14 0.1 → 0.04]
-mastery_t4_pride_cap_pct,0.2,proposed,1,굽히지 않는 자(오만 T4-3) — 한 방의 문턱(최대 HP 비율) [⚠값 제안 2026-11-14 · 죄종 T4]
+mastery_wrath_t4_followup,0.1,proposed,1,분노 T4-1 연타 — 랭크당 공격 스킬 치명이 터지면 그 스킬이 한 번 더 나갈 확률(5랭크 50%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_wrath_t4_frenzy,0.06,proposed,1,분노 T4-2 광분 — 랭크당 치명이 터진 뒤 창 동안 주는 피해 증가(최종 데미지 · 5랭크 30%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_frenzy_taken_pct,0.2,proposed,1,광분(분노 T4-2) — 창 동안 받는 피해 증가(고정) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_frenzy_sec,4,proposed,1,광분(분노 T4-2) — 창 시간(초) · 창이 끝나야 다시 걸린다 [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_wrath_t4_firstblood,0.1,proposed,1,분노 T4-3 첫 피 — 랭크당 그 라운드에 처음 공격하는 적에게 데미지 %(5랭크 50%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_envy_t4_snatch,0.06,proposed,1,시기 T4-1 빼앗기 — 랭크당 맞힐 때 그 적의 데미지를 빼앗을 확률(5랭크 30%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_snatch_pct,0.15,proposed,1,빼앗기(시기 T4-1) — 빼앗는 몫(그 적 최종 데미지 − · 나 +) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_snatch_sec,4,proposed,1,빼앗기(시기 T4-1) — 빼앗은 창 시간(초) · 다시 걸리면 시간만 새로 [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_envy_t4_covet,0.05,proposed,1,시기 T4-2 훔친 갑옷 — 랭크당 맞힐 때 그 적의 방어 · 모든 원소 저항을 빼앗을 확률(5랭크 25%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_covet_pct,0.15,proposed,1,훔친 갑옷(시기 T4-2) — 빼앗는 몫(방어 % · 모든 원소 저항 %p · 그 적 − · 나 +) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_covet_sec,4,proposed,1,훔친 갑옷(시기 T4-2) — 빼앗은 창 시간(초) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_envy_t4_hamstring,0.05,proposed,1,시기 T4-3 발목 잡기 — 랭크당 맞힐 때 그 적의 스킬 쿨을 늘릴 확률(5랭크 25%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_hamstring_sec,2,proposed,1,발목 잡기(시기 T4-3) — 한 번에 늘어나는 쿨(초) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_hamstring_cap_pct,0.5,proposed,1,발목 잡기(시기 T4-3) — 쿨이 한 번 도는 동안 스킬마다 늘어나는 합의 상한(그 스킬 쿨의 비율) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_greed_t4_pickpocket,0.005,proposed,1,탐욕 T4-1 소매치기 — 랭크당 피해 한 번마다 뜯는 골드(그 적 처치 골드의 비율 · × (1 + 이 영웅 골드 획득) · 몬스터 전투만 · 5랭크 2.5% ⚠임시) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_greed_t4_invest,0.04,proposed,1,탐욕 T4-2 투자 — 랭크당 파티 전원 경험치 + = (이 영웅 골드 획득 + 매직 찬스) × 값 · 입력 상한 mastery_greed_t3_input_cap · 몬스터 전투만(5랭크 입력 1.0 에서 +20% ⚠임시) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_greed_t4_spoils,0.25,proposed,1,탐욕 T4-3 전리품 — 랭크당 쓰러진 적의 버프를 주운 시간 배수(남은 시간 × 값 × 랭크) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_spoils_full_mult,1.25,proposed,1,전리품(탐욕 T4-3) — 배수가 이 값 이상이면 주운 버프가 그 라운드 끝까지(5랭크 = 0.25 × 5) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_sloth_t4_deferpain,0.08,proposed,1,나태 T4-1 미뤄 둔 고통 — 랭크당 맞은 직격 피해를 나눠 받는 몫(5랭크 40%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_deferpain_sec,4,proposed,1,미뤄 둔 고통(나태 T4-1) — 나눠 받는 시간(초) · 라운드가 끝나면 남은 몫은 지운다 [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_sloth_t4_slumber,0.03,proposed,1,나태 T4-2 깊은 잠 — 랭크당 자는 동안 초마다 쌓이는 최종 데미지(5랭크 초당 15%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_slumber_max_sec,4,proposed,1,깊은 잠(나태 T4-2) — 최대 자는 시간(초) · 지나면 깬다 [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_sloth_t4_deferdeath,0.12,proposed,1,나태 T4-3 미뤄 둔 죽음 — 랭크당 미룬 동안 주는 데미지(평소 × 값 · 5랭크 60%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_deferdeath_start_pct,1,proposed,1,미뤄 둔 죽음(나태 T4-3) — 미룬 죽음이 될 때 서는 HP(최대 HP 비율) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_deferdeath_drain_pct,0.1,proposed,1,미뤄 둔 죽음(나태 T4-3) — 초마다 닳는 HP(최대 HP 비율 · 사용자 숫자 초당 10%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_gluttony_t4_hunger,0.003,proposed,1,폭식 T4-1 허기 — 랭크당 라운드가 열린 뒤 초마다 오르는 데미지 %(5랭크 초당 1.5%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_hunger_cap_pct,0.2,proposed,1,허기(폭식 T4-1) — 오르는 데미지 % 상한(고정) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_gluttony_t4_chew,0.006,proposed,1,폭식 T4-2 씹을수록 — 랭크당 같은 적을 맞힐 때마다 그 적에게 주는 데미지 % 한 겹(5랭크 3%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_chew_max,6,proposed,1,씹을수록(폭식 T4-2) — 최대 겹 [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_gluttony_t4_digest,0.006,proposed,1,폭식 T4-3 소화 — 랭크당 같은 적에게 맞을 때마다 그 적에게서 받는 피해 감소 한 겹(5랭크 3%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_digest_max,6,proposed,1,소화(폭식 T4-3) — 최대 겹 [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_lust_t4_brand,0.03,proposed,1,색욕 T4-1 낙인 — 랭크당 낙인 찍힌 적을 때린 같은 편이 빨아 오는 몫(준 피해 비율 · 흡혈 규칙 · 5랭크 15%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_lust_t4_charm,0.04,proposed,1,색욕 T4-2 매혹 — 랭크당 매혹된 적의 다음 공격이 제 편을 때릴 확률(5랭크 20%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_lust_t4_intoxicate,0.1,proposed,1,색욕 T4-3 도취 — 랭크당 도취된 적에게 새로 걸리는 상태이상 · 디버프 시간 증가(5랭크 50%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_intoxicate_sec,4,proposed,1,도취(색욕 T4-3) — 도취 창 시간(초) · 다시 맞히면 시간만 새로 [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_pride_t4_laststand,0.1,proposed,1,오만 T4-1 홀로 서기 — 랭크당 같은 편이 모두 쓰러진 뒤 그 라운드 끝까지 데미지 %(5랭크 50%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_pride_t4_command,0.04,proposed,1,오만 T4-2 호령 — 랭크당 리더일 때 내가 입히는 최종 데미지 +(5랭크 20% · 사용자 숫자) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_t4_command_ally_ratio,0.5,proposed,1,호령(오만 T4-2) — 같은 편이 입히는 최종 데미지 감소 = 내 값 × 이 비율(사용자 숫자 2 : 1) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
+mastery_pride_t4_lookdown,0.03,proposed,1,오만 T4-3 내려다보기 — 랭크당 지금 HP 가 나보다 낮은 적을 맞힐 때 데미지 %(5랭크 15%) [⚠값 제안 2026-12-02 · 죄종 T4 · R634]
 mastery_t2_sin_gear_1,3,proposed,1,죄종 마스터리 T2 첫 단 — 낀 장비 중 그 영웅 죄종 장비가 이 수 이상인 동안 T2 ① 이 켜진다 · 일곱 죄종 공통 ⚠임시 (PLAN_mastery_tiers §0-1 · 2026-11-12)
 mastery_t2_sin_gear_2,6,proposed,1,죄종 마스터리 T2 둘째 단 — 그 죄종 장비가 이 수 이상인 동안 T2 ② ⚠임시 (PLAN_mastery_tiers §0-1 · 2026-11-12)
 mastery_t2_sin_gear_3,9,proposed,1,죄종 마스터리 T2 셋째 단 — 그 죄종 장비가 이 수 이상인 동안 T2 ③ · 착용 칸이 여덟이라 아홉째 칸 「죄종 인장」(레이드 보상 · ADR-1058)이 열려야 닿는다 ⚠임시 (PLAN_mastery_tiers §0-1 · 2026-11-12)
@@ -336,40 +345,29 @@ mastery_pride_t2_g3_atk_pct,0.01,proposed,1,오만 마스터리 T2-1 — 조건 
 mastery_pride_t2_g6_dr_pct,0.005,proposed,1,오만 마스터리 T2-2 — 조건 없이 랭크당 `damage_reduction` ⚠임시 (PLAN_mastery_tiers §0-1 · 2026-11-13 R463 — 옛 장비 수 단 칸의 키 · 값 그대로)
 mastery_pride_t2_g9_fhr,0.05,proposed,1,오만 마스터리 T2-3 — 조건 없이 랭크당 `fhr` ⚠임시 (PLAN_mastery_tiers §0-1 · 2026-11-13 R463 — 옛 장비 수 단 칸의 키 · 값 그대로)
 mastery_t3_sin_gear_min,6,fixed,0,일곱 죄종 T3 공통 장비 조건 — 자기 죄종 장비 6개 이상 착용 시 효과 적용
-mastery_wrath_t3_hp_pct,0.4,proposed,1,분노 T4가 쓰는 기존 HP 문턱 — 분노 T3 최고 1랭크 기준
-mastery_wrath_t3_hp_step_pct,0.1,proposed,1,분노 T4가 쓰는 기존 HP 문턱의 증가 폭 — 분노 T3 최고 랭크가 1 오를 때마다 더한다
-mastery_envy_t3_gap_pct,0.4,proposed,1,현행 죄종 T4에서 T3 최고 랭크로 계산하는 기존 전투 조건 매개변수
-mastery_envy_t3_gap_step_pct,0.1,proposed,1,현행 죄종 T4에서 T3 최고 랭크로 계산하는 기존 전투 조건 매개변수
-mastery_sloth_t3_sec,3,proposed,1,현행 죄종 T4에서 T3 최고 랭크로 계산하는 기존 전투 조건 매개변수
-mastery_sloth_t3_sec_rank2,4,proposed,1,현행 죄종 T4에서 T3 최고 랭크로 계산하는 기존 전투 조건 매개변수
-mastery_sloth_t3_sec_step,2,proposed,1,현행 죄종 T4에서 T3 최고 랭크로 계산하는 기존 전투 조건 매개변수
-mastery_gluttony_t3_sec,30,proposed,1,현행 죄종 T4에서 T3 최고 랭크로 계산하는 기존 전투 조건 매개변수
-mastery_gluttony_t3_sec_step,5,proposed,1,현행 죄종 T4에서 T3 최고 랭크로 계산하는 기존 전투 조건 매개변수
-mastery_lust_t3_hp_pct,1,proposed,1,현행 죄종 T4에서 T3 최고 랭크로 계산하는 기존 전투 조건 매개변수
-mastery_lust_t3_hp_step_pct,0.05,proposed,1,현행 죄종 T4에서 T3 최고 랭크로 계산하는 기존 전투 조건 매개변수
-mastery_pride_t3_gap_pct,0.4,proposed,1,현행 죄종 T4에서 T3 최고 랭크로 계산하는 기존 전투 조건 매개변수
-mastery_pride_t3_gap_step_pct,0.1,proposed,1,현행 죄종 T4에서 T3 최고 랭크로 계산하는 기존 전투 조건 매개변수
-mastery_wrath_t3_dmgmax_flat,3,proposed,1,분노 T3-1 — 분노 장비 6개 이상 착용 시 랭크당 최대 데미지 +3 · 5랭크 +15 · 무기 데미지 % 적용 전
-mastery_wrath_t3_critchance_pct,0.03,proposed,1,분노 T3-2 — 분노 장비 6개 이상 착용 시 랭크당 치명타 확률 +3%p · 5랭크 +15%p
-mastery_wrath_t3_critdamage_pct,0.03,proposed,1,분노 T3-3 — 분노 장비 6개 이상 착용 시 랭크당 치명타 피해 +3%p · 5랭크 +15%p · 운 계수 적용 전
-mastery_envy_t3_critchance_pct,0.04,proposed,1,시기 T3-1 — 시기 장비 6개 이상 착용 시 랭크당 치명타 확률 +4%p
-mastery_envy_t3_resall_pct,0.02,proposed,1,시기 T3-2 — 시기 장비 6개 이상 착용 시 랭크당 모든 원소 저항 +2%p
-mastery_envy_t3_cdr_pct,0.07,proposed,1,시기 T3-3 — 시기 장비 6개 이상 착용 시 랭크당 쿨타임 감소 +7%p
-mastery_sloth_t3_dr_pct,0.009,proposed,1,나태 T3-1 — 나태 장비 6개 이상 착용 시 랭크당 피해 감소 +0.9%p
-mastery_sloth_t3_hpregen_flat,1.2,proposed,1,나태 T3-2 — 나태 장비 6개 이상 착용 시 랭크당 HP 재생 +1.2
-mastery_sloth_t3_cdr_pct,0.028,proposed,1,나태 T3-3 — 나태 장비 6개 이상 착용 시 랭크당 쿨타임 감소 +2.8%p
-mastery_gluttony_t3_dr_pct,0.01,proposed,1,폭식 T3-1 — 폭식 장비 6개 이상 착용 시 랭크당 피해 감소 +1%p
-mastery_gluttony_t3_atk_pct,0.012,proposed,1,폭식 T3-2 — 폭식 장비 6개 이상 착용 시 랭크당 데미지 +1.2%
-mastery_gluttony_t3_drflat,1.2,proposed,1,폭식 T3-3 — 폭식 장비 6개 이상 착용 시 랭크당 고정 피해 감소 +1.2
-mastery_lust_t3_hpregen_flat,4,proposed,1,색욕 T3-1 — 색욕 장비 6개 이상 착용 시 랭크당 HP 재생 +4
-mastery_lust_t3_resall_pct,0.016,proposed,1,색욕 T3-2 — 색욕 장비 6개 이상 착용 시 랭크당 모든 원소 저항 +1.6%p
-mastery_lust_t3_critchance_pct,0.04,proposed,1,색욕 T3-3 — 색욕 장비 6개 이상 착용 시 랭크당 치명타 확률 +4%p
-mastery_pride_t3_atk_pct,0.01,proposed,1,오만 T3-1 — 오만 장비 6개 이상 착용 시 랭크당 데미지 +1%
-mastery_pride_t3_dr_pct,0.012,proposed,1,오만 T3-2 — 오만 장비 6개 이상 착용 시 랭크당 피해 감소 +1.2%p
-mastery_pride_t3_fhr,0.07,proposed,1,오만 T3-3 — 오만 장비 6개 이상 착용 시 랭크당 타격 회복 +7%p
-mastery_greed_t3_dmg_pct,0.04,proposed,1,탐욕 마스터리 T3-1 황금 칼날 — 랭크당 데미지 % = 값 × 탐욕 합(제 몫 골드 획득 + 드랍률 + 매직아이템 획득확률 · 운 계수 뒤 · 파티 합산 · 체감 전 — 상한 [balance.csv:mastery_greed_t3_input_cap]) · 데미지 % 괄호에 더한다 ⚠임시 (skill_design §3-3 · 2026-10-24 · R325 · 2026-11-14 절반 — R477)
-mastery_greed_t3_hp_pct,0.03,proposed,1,탐욕 마스터리 T3-2 황금 심장 — 랭크당 최대 HP % = 값 × 탐욕 합 · 체력 % 칸(hp_pct)에 더한다 ⚠임시 (skill_design §3-3 · 2026-10-24 · R325 · 2026-11-14 절반 — R477)
-mastery_greed_t3_cdr_pct,0.015,proposed,1,탐욕 마스터리 T3-3 시간은 돈이다 — 랭크당 쿨타임 감소 = 값 × 탐욕 합 · [combat_stat.csv:cooldown_reduction] 에 더한다 · 쿨감 합의 상한은 아직 없다(바닥은 [balance.csv:skill_cd_floor_mult]) ⚠임시 (skill_design §3-3 · 2026-10-24 · R325 · 2026-11-14 절반 — R477)
+mastery_t3_last_rank_mult,2,proposed,1,죄종 마스터리 T3 21칸의 마지막(상한) 랭크 몫 배수 — 1 ~ 4랭크 = 랭크당 값 · 5랭크 = 랭크당 값 × 이 값(2 = 두 배 · 합 6배) · T1 · T2 · 직업 · T4 는 안 탄다(hero.masteryRankValue) [신설 2026-12-01 사용자 「렝크당 6%인애들 마지막5개찍을때를 2%로해 … 모든애들을 이런식으로 약간씩 조절가능?」 · PLAN_sin_t3 §1 · D4 · R627]
+mastery_wrath_t3_cdr_pct,0.02,proposed,1,분노 T3-1 끓는 피 — 랭크당 쿨타임 감소 · 5랭크는 × mastery_t3_last_rank_mult [신설 2026-12-01 · PLAN_sin_t3 §1 · R627 · 결투 상당 5.8 — 옛 키 mastery_wrath_t3_dmgmax_flat(최대 데미지) 대체]
+mastery_wrath_t3_critchance_pct,0.025,proposed,1,분노 T3-2 최후의 저항 — 랭크당 치명타 확률 · 5랭크는 × mastery_t3_last_rank_mult [2026-12-01 0.03 → 0.025 · PLAN_sin_t3 §1 · R627 · 결투 상당 6.3]
+mastery_wrath_t3_critdamage_pct,0.035,proposed,1,분노 T3-3 죽음의 소망 — 랭크당 치명타 피해 · 운 계수 적용 전 · 5랭크는 × mastery_t3_last_rank_mult [2026-12-01 0.03 → 0.035 · 사용자 「3번 치명피해 20%로 수정」 — 두 배 규칙으로 다듬어 합 21% · PLAN_sin_t3 §1 · R627]
+mastery_envy_t3_penamp_pct,0.11,proposed,1,시기 T3-1 깎아내리기 — 랭크당 장비 관통 효과 +%(장비 몫의 def_ignore · res_reduction · res_reduction_<원소> × (1 + 값) — 마스터리 · 도감 · 전술 몫은 안 키운다) · 5랭크는 × mastery_t3_last_rank_mult ⚠제안 [신설 2026-12-01 · PLAN_sin_t3 §1 · D4 · R627 · 결투 상당 5.4 — 옛 키 mastery_envy_t3_critchance_pct 대체]
+mastery_envy_t3_resall_pct,0.015,proposed,1,시기 T3-2 원망 — 랭크당 모든 원소 저항 · 5랭크는 × mastery_t3_last_rank_mult [2026-12-01 0.02 → 0.015 · PLAN_sin_t3 §1 · R627]
+mastery_envy_t3_evade_pct,0.012,proposed,1,시기 T3-3 곁눈질 — 랭크당 회피율(evade_pct) · 5랭크는 × mastery_t3_last_rank_mult [신설 2026-12-01 사용자 「시기에 회피율 넣자」 · PLAN_sin_t3 §1 · R627 — 옛 키 mastery_envy_t3_cdr_pct 대체]
+mastery_sloth_t3_hpgrow,1.2,proposed,1,나태 T3-1 군살 — 랭크당 체력 + 값 × growthMult(영웅 레벨) · 체력 % 곱 전 · 5랭크는 × mastery_t3_last_rank_mult [신설 2026-12-01 · PLAN_sin_t3 §1 · R627 · 결투 상당 6.8 — 옛 키 mastery_sloth_t3_dr_pct 대체]
+mastery_sloth_t3_procamp_pct,0.15,proposed,1,나태 T3-2 손 안 대고 — 랭크당 장비 발동 확률 +%(발동 줄 확률 × (1 + 값) · 발동 레벨 줄의 고정 확률 포함) · 5랭크는 × mastery_t3_last_rank_mult 결투 측정 12-02 0.1 → 0.15 — 5랭크 +90% 가 AI 장비(영웅당 발동 줄 0.3)에서 상시 데미지 1.7% 상당 · 나태 장비 6개(발동 줄 약 1)로 환산 약 5.7%(output/2026-12-01_sin_t3_rework) [신설 2026-12-01 · PLAN_sin_t3 §1 · R627 — 옛 키 mastery_sloth_t3_hpregen_flat 대체]
+mastery_sloth_t3_cdr_pct,0.02,proposed,1,나태 T3-3 느긋함 — 랭크당 쿨타임 감소 · 5랭크는 × mastery_t3_last_rank_mult [2026-12-01 0.028 → 0.02 · PLAN_sin_t3 §1 · R627]
+mastery_gluttony_t3_resmax_pct,0.01,proposed,1,폭식 T3-1 질긴 내장 — 랭크당 모든 최대 저항(res_max_bonus) · 5랭크는 × mastery_t3_last_rank_mult [신설 2026-12-01 사용자 「모든 최대저항 1 · 1 · 1 · 1 · 2로해」 · PLAN_sin_t3 §1 · D1 · R627 — 결투 측정 0 을 알고 고른 값]
+mastery_gluttony_t3_dr_pct,0.01,proposed,1,폭식 T3-2 두꺼운 가죽 — 랭크당 피해 감소(원천 하나) · 5랭크는 × mastery_t3_last_rank_mult [2026-12-01 값 그대로 · ① → ② 자리 · PLAN_sin_t3 §1 · R627]
+mastery_gluttony_t3_drgrow,0.2,proposed,1,폭식 T3-3 부른 배 — 랭크당 고정 피해 감소 + 값 × growthMult(영웅 레벨) · 5랭크는 × mastery_t3_last_rank_mult [신설 2026-12-01 · PLAN_sin_t3 §1 · R627 · 결투 상당 6.5 — 옛 키 mastery_gluttony_t3_drflat(고정값) 대체]
+mastery_lust_t3_regen_pct,0.0012,proposed,1,색욕 T3-1 손짓 — 랭크당 초당 HP 재생 = 최대 HP × 값(최대 HP 확정 뒤) · 5랭크는 × mastery_t3_last_rank_mult [신설 2026-12-01 사용자 「HP재생 후하게 넣고」 · 「알아서 낮춰서 맞춰봐」 · PLAN_sin_t3 §1 · R627 · 결투 상당 6.5 — 옛 키 mastery_lust_t3_hpregen_flat(고정값) 대체]
+mastery_lust_t3_dmgmax_pct,0.025,proposed,1,색욕 T3-2 달아오른 손 — 랭크당 최대 데미지 + round(값 × weaponMid(영웅 레벨)) · 무기 % 곱 전 · 5랭크는 × mastery_t3_last_rank_mult [신설 2026-12-01 사용자 「색욕에 최대데미지로 넣고」 · PLAN_sin_t3 §1 · R627 · 결투 상당 6.4 — 옛 키 mastery_lust_t3_resall_pct 대체]
+mastery_lust_t3_overheal_pct,0.15,proposed,1,색욕 T3-3 넘치는 품 — 랭크당 받은 모든 회복의 넘친 몫 → 보호막 비율(시간 advance_overheal_shield_sec) · 5랭크는 × mastery_t3_last_rank_mult 결투 측정 12-02 0.1 → 0.15 — 5랭크 90% · 상한 0.35 에서 상시 데미지 5.9% 상당(output/2026-12-01_sin_t3_rework) [신설 2026-12-01 사용자 「넘친 모든 회복 수치->보호막」 · PLAN_sin_t3 §1 · R627 — 옛 키 mastery_lust_t3_critchance_pct 대체]
+mastery_lust_t3_overheal_cap_pct,0.35,proposed,1,색욕 T3-3 넘치는 품의 보호막 상한(최대 HP 비율) — 그 조각은 최대 HP × 이 값에서 자른다 결투 측정 12-02 0.1 → 0.35 — 상한이 값을 정한다(비율 60% 기준 상한 10% · 20% · 30% = 2.4 · 3.6 · 4.6% 상당 · output/2026-12-01_sin_t3_rework) [신설 2026-12-01 · PLAN_sin_t3 §1 · R627]
+mastery_pride_t3_maxhp_pct,0.01,proposed,1,오만 T3-1 높은 자리 — 랭크당 체력 % · 5랭크는 × mastery_t3_last_rank_mult [신설 2026-12-01 사용자 「체력% · 데미지% 굿」 · PLAN_sin_t3 §1 · R627 · 결투 상당 6.5 — 옛 키 mastery_pride_t3_dr_pct 대체 · 이름이 T4 조건 매개변수 mastery_*_t3_hp_pct 와 안 겹치게 maxhp]
+mastery_pride_t3_atk_pct,0.01,proposed,1,오만 T3-2 군림 — 랭크당 데미지 % · 5랭크는 × mastery_t3_last_rank_mult [2026-12-01 값 그대로 · ① → ② 자리 · PLAN_sin_t3 §1 · R627]
+mastery_pride_t3_resall_pct,0.015,proposed,1,오만 T3-3 고고함 — 랭크당 모든 원소 저항 · 5랭크는 × mastery_t3_last_rank_mult [신설 2026-12-01 사용자 「모든 원소 저항으로 넣자」 · PLAN_sin_t3 §1 · R627 — 옛 키 mastery_pride_t3_fhr 대체]
+mastery_greed_t3_dmg_pct,0.01,proposed,1,탐욕 마스터리 T3-1 황금 칼날 — 랭크당 데미지 % = 값 × 탐욕 합(제 몫 골드 획득 + 드랍률 + 매직아이템 획득확률 · 운 계수 뒤 · 파티 합산 · 체감 전 — 상한 [balance.csv:mastery_greed_t3_input_cap]) · 데미지 % 괄호에 더한다 · 5랭크는 × mastery_t3_last_rank_mult ⚠임시 (skill_design §3-3 · 2026-10-24 · R325 · 2026-11-14 절반 — R477 · 2026-12-01 0.04 → 0.01 · PLAN_sin_t3 §1 · R627)
+mastery_greed_t3_hp_pct,0.01,proposed,1,탐욕 마스터리 T3-2 황금 심장 — 랭크당 최대 HP % = 값 × 탐욕 합 · 체력 % 칸(hp_pct)에 더한다 · 5랭크는 × mastery_t3_last_rank_mult ⚠임시 (skill_design §3-3 · 2026-10-24 · R325 · 2026-11-14 절반 — R477 · 2026-12-01 0.03 → 0.01 · PLAN_sin_t3 §1 · R627)
+mastery_greed_t3_gearamp_pct,0.1,proposed,1,탐욕 T3-3 금빛 눈 — 랭크당 장비 탐욕 옵션 +%(장비 몫의 gold_find · item_find · magic_find · xp_gain_pct × (1 + 값) — 제 몫 · 탐욕 합을 재기 전) · 5랭크는 × mastery_t3_last_rank_mult ⚠시작값 — 결투 몫은 ① ② 를 키우는 만큼(D2) [신설 2026-12-01 사용자 「3번째는 아이템으로 획득한 탐욕관련 옵션+%더해주는거」 · PLAN_sin_t3 §1 · R627 — 옛 키 mastery_greed_t3_cdr_pct 대체]
 mastery_greed_t3_input_cap,1,proposed,1,탐욕 마스터리 T3 의 탐욕 합 상한(비율 — 1 = 100%) · 넘긴 몫은 T3 가 안 센다 ⚠임시 (skill_design §3-3 · 2026-10-24 · R325)
 party_gold_find_k,1,proposed,1,파티 골드 획득 체감 K — 파티 합 s 의 실효 = s × K ÷ (s + K) · 합이 작으면 거의 그대로 · K 를 못 넘는다 ⚠임시 (item_design §1 · 2026-10-05 사용자 — 옛 파티 평균 대체)
 party_item_find_k,1,proposed,1,파티 드랍률 체감 K — 골드와 같은 식 ⚠임시 (item_design §1 · 2026-10-05)
@@ -466,6 +464,7 @@ dispatch_offline_cap_hours,4,proposed,1,연구소 산출의 기본 오프라인 
 lab_hero_mult,1,proposed,0,연구소 **인원 배수** — 자원 · 도박장 줄의 속도 = 등록한 영웅 수 × 이 값(도박장은 × 매력 단계 몫 · 2026-11-29 R612 — ~~+ 힘 덤~~) — **영웅이 없으면 0(그 줄이 안 돈다)** · 1 이면 1명 100% · 2명 200% · 3명 300% · 사람 수만 센다 · 훈련 · 도서관은 영웅 한 명 한 명이 이미 산출이라 · 수색 · 대장간은 영웅마다 시계가 따로 돌아 받지 않는다(state.js:LAB_HEAD_LINES) ⚠임시 [개정 2026-11-26 사용자 「1명당 100%로 가야지」 — 4/3 → 1 · 개정 2026-11-24 사용자 「영웅이 있어야 적용가능하다로 모두 수정하자」 · R574 D16 — 뜻이 「기본 + 한 명마다」 → 「한 명마다」 · 1 → 4/3 · 신설 2026-11-14 · GAME_DESIGN §9 11-14 · R489]
 lab_hero_base,5,fixed,0,연구소에 들어갈 수 있는 영웅 수 **기본값** — 연구소 랭크마다 building_effect.csv 의 lab_heroes +1 이 더해 r1 6 → r7 12(limitsOf.labHeroes) · 앉은 수가 상한이면 안 앉은 영웅을 빈 칸에 못 넣는다(찬 칸에 넣기 · 옮기기 · 맞바꾸기는 된다) [신설 2026-11-30 사용자 「6명으로 하고 시작을 r7에서 12명으로하자」 · R615 · PLAN_lab_seats D3 · D5]
 lab_seat_share,3,proposed,1,연구소 칸 하나의 몫 — 재료 칸(채광 · 채집 · 벌목)은 앉아 있으면 **그 재료만** · 도박장 칸도 — 속도 = 앉은 수 × lab_hero_mult × 이 값 · 3 = 옛 꽉 찬 줄(세 명) 하나 ⚠제안 [신설 2026-11-30 · R615 · PLAN_lab_seats D6]
+lab_study_hours,8,proposed,1,연구소 서재 칸 — 앉은 영웅 본인 스킬 책(고유 · 배운 칸의 직업 스킬) 한 권의 기준 간격(시간) · 서재 칸마다 시계 하나 · 칸 레벨의 「서재」 지점 배수가 나눈다 · 꺼진 동안 상한 = 기본 생산 상한 ⚠임시 [신설 2026-12-02 · R626 · PLAN_lab_seat_levels D9 — 옛 「조각 하나마다 도서관 대박 확률」 대체]
 lab_tier_sum_2,15,proposed,1,⚠ 꺼 둠 — 2026-11-30 R615(PLAN_lab_seats) · 연구소 등록 효과 **단계** 문턱 — 그 줄에 등록한 영웅(최대 셋) 능력치 합이 이 값 이상이면 2단계 · 아래면 1단계(등록이 하나라도 있으면 1단계 · 없으면 그 줄이 안 돈다) · 효과 = 단계 × 단계당 몫(lab_<줄>_<능력치>_* 키) · 줄 모두가 같이 받는다 · 문턱 넷은 오름차순 ⚠제안 [신설 2026-11-29 사용자 「1단계 합 15미만 2단계 합 30미만 3단계 합 45미만 4단계 합 60미만 5단계 60으로해」 · R612 · PLAN_lab_stats D1]
 lab_tier_sum_3,30,proposed,1,⚠ 꺼 둠 — 2026-11-30 R615(PLAN_lab_seats) ·연구소 등록 효과 3단계 문턱 — 셋의 합 30 ~ 44 ⚠제안 [신설 2026-11-29 · R612]
 lab_tier_sum_4,45,proposed,1,⚠ 꺼 둠 — 2026-11-30 R615(PLAN_lab_seats) ·연구소 등록 효과 4단계 문턱 — 셋의 합 45 ~ 59 · 생성 상한 18 셋 = 54 가 닿는 끝 ⚠제안 [신설 2026-11-29 · R612]
@@ -483,8 +482,8 @@ lab_forge_str_speed_pct,0.1,proposed,1,⚠ 꺼 둠 — 2026-11-30 R615(PLAN_lab_
 lab_forge_luck_up_pct,0.05,proposed,1,⚠ 꺼 둠 — 2026-11-30 R615(PLAN_lab_seats) ·연구소 대장간 줄 **운** — 단계마다 줄 담금질이 한 단계 위 몫(temper_action.csv 단계 2)으로 붙을 확률 +이 값(비율) ⚠제안 [신설 2026-11-29 · R612 · PLAN_lab_stats D2]
 lab_forge_temper_hours,2,proposed,1,연구소 대장간 줄 — 담금질 하나의 간격(시간) · 등록한 영웅마다 시계 하나(수색과 같은 모양) · 차면 그 영웅이 낀 강화 부위 장비 중 담금질이 없고 강화 상한 아래인 것 하나에 무작위 담금질(최하급 몫 · temper_action.csv 단계 1) · 붙일 곳이 없으면 시계가 쉰다 · 꺼진 동안 시간 상한 없음(붙일 칸 수가 상한) · 비용 없음 ⚠제안 [신설 2026-11-29 사용자 「처음에는 2시간」 · R612 · PLAN_lab_stats D4 — 옛 lab_forge_gear_hours · lab_forge_potion_hours · lab_forge_slots · lab_forge_mat_mult(장비 · 물약 제작) 대체]
 lab_node_lv_per_rank,1,fixed,0,⚠ 연구 걷음 R618(2026-11-30 · PLAN_lab_seats §5-1 — 코드가 안 읽는다 · 칸 레벨 상한을 정할 때 다시 본다) · 연구소 지점 레벨 상한 —연구소 n랭크 = n레벨(지점이 생긴 랭크 lab_node.csv:unlock_rank 전엔 0) · 상한 = min(max_lv · 연구소 랭크 × 이 값) · 이미 넘게 올린 세이브는 깎지 않는다 [신설 2026-11-12 · R455 · 2026-11-24 사용자 「채광 2Lv을 찍으려면 연구소 2Lv이 필요 이런식으로」 · R571 — 옛 「생긴 랭크부터 랭크마다 2」]
-train_level_per_hour,0.1,proposed,1,연구소 훈련 줄 — 등록한 영웅이 한 시간에 받는 경험치 = 지금 레벨의 필요 경험치(level_xp.csv) × 이 값 × 통솔 단계 속도(lab_train_ldr_speed_pct · R612 — ~~힘 효과~~) + 「속도」 연구의 시간당 고정 XP · 상한 = 로스터 최고 레벨 − 「범위」 거리 ⚠임시 [신설 2026-10-21 사용자 「훈련은 거기에 투입된 영웅들이 기본적으로 받는거임」 · R298] · **만렙 영웅은 별 경험치를 받는다** — 지금 레벨 = 만렙 행의 필요 경험치 · 범위 상한은 레벨에만 걸고 별엔 안 건다 [2026-11-11 사용자 「연구소 훈련도 그냥 쌓으라고해」 · hero_design §5]
-lab_shard_hours,0.2,proposed,1,연구소 도서관 — 스킬 조각 한 개 생산 간격(시간 — 0.2 = 1시간에 5개 · 2026-11-29 사용자 「도서관버프해 그럼」 · 측정 output/2026-11-29_lab_efficiency — 1시간에 1개는 원정 책의 3 ~ 10% 몫이었다 · R613) · 영웅과 무관한 줄 시계 하나 · 간격 지점과 등록 효과(매력 단계 · R612 — ~~힘~~)가 속도를 올린다 · 조각 하나마다 「대박」 지점 + 지능 단계 확률로 등록 영웅 스킬 책 한 권 [2026-11-18 사용자 「1시간에 1개로 해봐 기본이」 · 「영웅없어도 나오지 이제」 · R546 — 옛 키 lab_book_hours(등록 영웅마다 그 영웅 스킬 책 · R399 · R504)]
+train_level_per_hour,0.1,proposed,1,연구소 훈련 줄 — 훈련 칸에 앉은 영웅이 한 시간에 받는 경험치 = 지금 레벨의 필요 경험치(level_xp.csv) × 이 값 × 그 칸 「속도」 지점 배수 × (1 + 교관 칸 몫) [2026-12-02 · R626 — ~~+ 「속도」 연구의 시간당 고정 XP~~ · ~~× 통솔 단계 속도~~ 꺼 둠] · 상한 = 로스터 최고 레벨 − 「범위」 거리 ⚠임시 [신설 2026-10-21 사용자 「훈련은 거기에 투입된 영웅들이 기본적으로 받는거임」 · R298] · **만렙 영웅은 별 경험치를 받는다** — 지금 레벨 = 만렙 행의 필요 경험치 · 범위 상한은 레벨에만 걸고 별엔 안 건다 [2026-11-11 사용자 「연구소 훈련도 그냥 쌓으라고해」 · hero_design §5]
+lab_shard_hours,0.2,proposed,1,연구소 도서관 — 스킬 조각 한 개 생산 간격(시간 — 0.2 = 1시간에 5개 · 2026-11-29 사용자 「도서관버프해 그럼」 · 측정 output/2026-11-29_lab_efficiency — 1시간에 1개는 원정 책의 3 ~ 10% 몫이었다 · R613) · 필사 칸 시계 하나 · 필사 칸 레벨의 「간격」 지점 배수가 속도를 올린다 · 책은 서재 칸 시계가 낸다(2026-12-02 · R626 · lab_study_hours — ~~조각 하나마다 「대박」 지점 + 지능 단계 확률로 등록 영웅 스킬 책 한 권~~) [2026-11-18 사용자 「1시간에 1개로 해봐 기본이」 · 「영웅없어도 나오지 이제」 · R546 — 옛 키 lab_book_hours(등록 영웅마다 그 영웅 스킬 책 · R399 · R504)]
 amulet_skill_plus_min,0,fixed,1,목걸이 특정 기본 스킬 레벨 증가 아래끝 · 0이면 줄을 만들지 않는다(R309)
 amulet_skill_plus_max,2,proposed,1,목걸이 특정 기본 스킬 레벨 증가 위끝 · 사용자 제시값 · 잘린 정규분포(아이템 레벨 무관 · item_base_roll_sd · R551)(R309)
 item_proc_skill_level,1,fixed,1,장비 발동 스킬 생성 레벨(실제 Lv · 양의 정수) · 새 접사의 skillLv에 저장 · 현재 전부 Lv1 · 난수 소비 없음(R410)
@@ -593,4 +592,4 @@ elite_enchant_frost_pct,0.2,proposed,1,정예 강화 · 마법 갈래 냉기 —
 elite_enchant_bolt_sec,4,proposed,1,정예 강화 · 마법 갈래 전기 — 주기적 번개의 간격(초 · 등장한 때부터 잰다) ⚠제안 (사용자 2026-11-17 「랜덤하게 주기적으로 번개공격」 · R528)
 elite_enchant_bolt_mult,0.6,proposed,1,정예 강화 · 마법 갈래 전기 — 주기적 번개 한 번의 전기 피해(공격력 중앙값 × 능력치 계수 × 이 값 · 무작위 상대 하나 · 그 전기 저항이 깎는다) ⚠제안 (R528)
 elite_trait_def_mult,2,proposed,1,정예 특성 방어 칸 물리(단단한) — 물리 방어에 곱하는 배수(헬 · 종족 · 전역 배율 뒤) · 원소 칸은 그 원소 저항을 res_cap_absolute 까지 올린다(키 없음) (사용자 2026-11-15 「ㅇㅇ」 · monster_design §6 · R501)
-stage_tactic_min_order,2,fixed,0,장소별 적 작전 카드가 적용되는 첫 난이도 순서 · 2 = 나이트메어 · 일반·정예 라운드
+stage_tactic_min_order,2,fixed,0,장소별 적 작전 카드가 적용되는 첫 난이도 순서 · 2 = 나이트메어 · 일반 라운드만(정예 · 보스 라운드는 노말부터 자리 진형 카드 — R629)

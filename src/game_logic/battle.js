@@ -94,12 +94,14 @@ import { OPENING_SPAWN, STAGE_SPAWN_RULES, spawnRuleKey } from './spawn_rule.js'
 import { chapterDebuffLookup } from './chapter_debuff.js';
 /* @end */
 import { makeRng, deriveSeed } from './rng.js';
+import { createEffectTracker } from './battle_effects.js';
 
 /** 난수 용도 번호는 저장 · 서버 재현 계약이다. 표의 값이 바뀌면 같은 판의 내용도 바뀐다. */
 export const ENCOUNTER_STREAMS = Object.freeze({
     formation: 0xF04D, gear: 0x6EA4, skill: 0x5C11, drop: 0xD40F,
     weapon: 0x6A00, wear: 0xC10F, part: 0x6E40,
     order: 0x0DE5,   // 시작 순서 줄 — 라운드마다 `makeRng(deriveSeed(roundSeed ^ order, 0))` 하나(`startRanks` · 2026-11-16 R515 · INTERFACE §5-3)
+    tactic: 0xE7AC,  // 적 진형 카드 줄 — 정예 · 보스 라운드마다 후보가 있으면 1회(`enemyFormationOf` · 2026-12-02 R629 · INTERFACE §5-3)
 });
 /** 부위 번호는 선택 부위의 유무 · 순서와 무관하다. 새 부위는 뒤에 붙인다. */
 export const MONSTER_GEAR_PARTS = Object.freeze(['weapon', 'helmet', 'armor', 'gloves', 'boots', 'amulet', 'ring']);
@@ -157,6 +159,28 @@ function tacticTable(tactics) {
 }
 
 const TICK = 0.1;
+/**
+ * 탐욕 T4 ③ 전리품이 줍는 버프의 능력치 [2026-12-02 · R634 · PLAN_sin_t4 §8 D2] — 창 합이 능력치를 미는 수치 칸만(표식 · 장치 창 — 도발 · 변신 · 회피 횟수 · 보호막 따위는 안 줍는다).
+ *   값이 양수인 · 상태이상이 아닌 · 상대 편이 걸지 않은 · 시간이 있는 · 조용하지 않은 창만 버프로 친다(옛 시기 T4 빼앗기의 버프 정의와 같다)
+ */
+const SPOIL_STATS = new Set(['atk_pct', 'period_pct', 'guard_pct', 'res_pct', 'def_pct', 'res_elem', 'hp_max_pct', 'regen_pct', 'regen_hp_pct', 'dr_pct',
+    'crit_pct', 'crit_dmg_pct', 'lifesteal_pct', 'final_dmg_pct', 'final_phys_pct', 'phys_pct', 'recv_pct', 'basic_pct', 'vs_burn_pct', 'def_ignore']);
+/** 나태 T4 ① 미뤄 둔 고통의 장치 지속 피해 출처 id — 노드 id 그대로(화면이 노드 id 로 이름 · 그림을 찾는다 · R634) */
+const DEFER_PAIN = 'sin_sloth_t4_deferpain';
+/** 죄종 T4 창 · 표식 · 겹 · 이벤트의 출처 id(`s`) = 그 칸의 노드 id [2026-12-02 · R634 · PLAN_sin_t4 §8 D1] */
+const T4N = Object.freeze({
+    followup: 'sin_wrath_t4_followup', frenzy: 'sin_wrath_t4_frenzy', firstblood: 'sin_wrath_t4_firstblood',
+    snatch: 'sin_envy_t4_snatch', covet: 'sin_envy_t4_covet', hamstring: 'sin_envy_t4_hamstring',
+    spoils: 'sin_greed_t4_spoils', slumber: 'sin_sloth_t4_slumber', deferdeath: 'sin_sloth_t4_deferdeath',
+    hunger: 'sin_gluttony_t4_hunger', chew: 'sin_gluttony_t4_chew', digest: 'sin_gluttony_t4_digest',
+    brand: 'sin_lust_t4_brand', charm: 'sin_lust_t4_charm', intoxicate: 'sin_lust_t4_intoxicate',
+    laststand: 'sin_pride_t4_laststand', command: 'sin_pride_t4_command', lookdown: 'sin_pride_t4_lookdown',
+});
+/** 죄종 T4 가 읽는 보조 키 — 칸을 든 유닛이 없어도 로드에서 본다(없으면 NaN 이 조용히 샌다 · R634) */
+const SIN_T4_KEYS = ['mastery_t4_frenzy_taken_pct', 'mastery_t4_frenzy_sec', 'mastery_t4_snatch_pct', 'mastery_t4_snatch_sec', 'mastery_t4_covet_pct', 'mastery_t4_covet_sec',
+    'mastery_t4_hamstring_sec', 'mastery_t4_hamstring_cap_pct', 'mastery_t4_spoils_full_mult', 'mastery_t4_deferpain_sec', 'mastery_t4_slumber_max_sec',
+    'mastery_t4_deferdeath_start_pct', 'mastery_t4_deferdeath_drain_pct', 'mastery_t4_hunger_cap_pct', 'mastery_t4_chew_max', 'mastery_t4_digest_max',
+    'mastery_t4_intoxicate_sec', 'mastery_t4_command_ally_ratio'];
 /** 걸음을 끊는 자리의 부동소수 여유 — 시각은 0.1 을 거듭 더해 꼬리가 붙는다(`advance`). **틱을 몇 번 도느냐만** 정하고 틱 안의 계산에는
  *  안 들어가므로 결과를 안 바꾼다(끊는 자리만 옮긴다 · INTERFACE §5-3 · R130). 행동 차례 판정(`u.next`)도 같은 여유를 쓴다(2026-10-02 · #69) */
 const STEP_EPS = 1e-6;
@@ -213,6 +237,9 @@ export function createBattleSystem(data) {
     // 파티 골드 · 드랍 · 매직의 체감 K [2026-10-05] — 없으면 정산이 NaN 으로 조용히 샌다
     for (const k of ['party_gold_find_k', 'party_item_find_k', 'party_magic_find_k'])
         if (!(B[k] > 0)) throw new Error(`battle: balance.csv 의 ${k} 가 없거나 0 이하다`);
+    // 죄종 T4 보조 키 [2026-12-02 · R634] — 조립에 죄종 T4 칸이 있으면 다 있어야 한다(손으로 만든 검증 시스템처럼 마스터리 표가 없으면 안 본다)
+    if (HS.masteryNodes?.some(n => n.treeKind === 'sin' && n.tier === 4))
+        for (const k of SIN_T4_KEYS) if (!(typeof B[k] === 'number' && B[k] >= 0)) throw new Error(`battle: balance.csv 의 ${k} 가 없거나 음수다 (죄종 T4 · R634)`);
     // 적의 랭크 — `monster.csv:role` → `monster_role.csv:rank` (0 전열 · 1 후열). 화면이 들고 있던 규칙을 CSV 로 올린 것이다
     const ROLES = data.monsterRoles ?? {};
     // 종족의 몸 [2026-10-29 · R388 · monster_design §3-1 · INTERFACE §2-6] — 표가 없는 조립(손으로 만든 검증 시스템)은 비어 몸이 없다(종전 그대로).
@@ -326,6 +353,20 @@ export function createBattleSystem(data) {
     const STAGE_TACTICS = data.stageTactics ?? new Map();
     if (STAGE_TACTICS.size && !(Number.isInteger(B.stage_tactic_min_order) && B.stage_tactic_min_order > 0))
         throw new Error('battle: balance.csv:stage_tactic_min_order는 양의 정수여야 한다');
+    /*
+     * 정예 · 보스 라운드의 적 진형 카드 [2026-12-02 · 사용자 · R629 · INTERFACE §2-6 「작전 카드 규칙」] — 그 라운드에 선 적의 자리(전열 · 후열 수)마다
+     *   그 자리를 조건으로 거는 진형 규칙(tactic_card_design §4 표) · 후보 = 주입 `formationCards` 중 그 규칙을 든 카드(행 순) · 고르기는 `enemyFormationOf`
+     */
+    const ENEMY_FORMATION_RULES = {
+        front: ['desperate_charge', 'last_stand', 'pursuit'],
+        '2-1': ['mutual_cover', 'crane_wing', 'field_medics'],
+        '1-2': ['guardian', 'vanguard_barrier', 'aimed_fire'],
+        back: ['open_order', 'focused_fire', 'rapid_deployment'],
+    };
+    // 생성 때 `tactics` 와 같은 검사 — 모르는 규칙 · 어긋난 수치 · 같은 규칙 두 번이면 던진다
+    const FORMATION_CARDS = [...tacticTable({ enemy: data.formationCards ?? [] }).enemy.values()];
+    const formationPool = Object.fromEntries(Object.entries(ENEMY_FORMATION_RULES)
+        .map(([at, rules]) => [at, FORMATION_CARDS.filter(c => rules.includes(c.rule))]));
     const wearChanceOf = diff => diffOf(diff)?.wearChance ?? 1;
     /**
      * 몬스터 장비의 희귀도 가중치 — **그 등급 × 그 단의 한 행** `[gear_rarity.csv]` [2026-10-24 · 사용자 확정 · R350 · item_design §1 희귀도 —
@@ -776,8 +817,6 @@ export function createBattleSystem(data) {
             coolMinus: c.option_fx?.coolMinus ?? 0,  // 표기 쿨에서 먼저 빼는 초(직업 T1-2 · 2026-11-09 R432 · `skill_runtime.cooldownSec`)
             // 전직 공통 줄의 새 능력치(`hero.computeCombat:advance_fx` · 2026-11-13 R471) — 키마다 읽는 자리가 하나다 · 없으면 빈 객체
             adv: c.advance_fx ?? {},
-            // 죄종 마스터리 T4 의 조건(그 죄종 T3 조건 · 문턱 — `hero.computeCombat:t4_cond` · 2026-11-14) · 죄종 T4 를 안 찍었으면 null
-            t4cond: c.t4_cond ?? null,
             // 조건부 쿨감의 원값 [2026-10-05 · 2026-11-12 · R468] — 틱 줄이 있으면 틱마다 `cdr = cdrBase + 켜진 몫`(advance) · 없으면 `cdr` 그대로
             cdrBase: c.cooldown_reduction ?? 0,
             // 죄종 마스터리 조건부 [2026-10-05 · INTERFACE §2-6 「마스터리 조건부」 · 2026-11-13 R468 죄종 T3] — `strikeOnce` 가 그 타격 동안만 얹는다 ·
@@ -832,7 +871,7 @@ export function createBattleSystem(data) {
         'resReductionEl', 'buffDur', 'freezeDur', 'recvBase', 'burnDur', 'poisonDur', 'stunDur', 'ddr',
         'staggerDur', 'staggerDurCodex', 'castRefund', 'castStack', 'statusDur', 'debuffDur', 'healOut', 'potionPct',
         'bonusPct', 'crit', 'critDmg', 'ls', 'reflect', 'regen', 'regenBase', 'cdr', 'cdrBase', 'period', 'basePeriod', 'periodRaw', 'speedBase', 'periodWeapon', 'fhr',
-        'goldFind', 'itemFind', 'findParty', 'fx', 'magicFind', 'stats', 'mcond', 'mtime', 'liveAtk', 'adv', 't4cond'];
+        'goldFind', 'itemFind', 'findParty', 'fx', 'magicFind', 'stats', 'mcond', 'mtime', 'liveAtk', 'adv'];
 
     /**
      * 소환 유닛 — **HP 와 대상 풀 참여만** 있는 유닛 (skill_design §12-6 프로즌월).
@@ -1225,11 +1264,12 @@ export function createBattleSystem(data) {
             if (eHp !== null && !(Number.isFinite(eHp) && eHp >= 0)) throw new Error(`battle: 적 potionHp ${eHp} — 0 이상 수여야 한다 (INTERFACE §2-6)`);
             enemyPot = { max: eMax, slots: eSlots.map(p => (p ? { id: p.id, heal: p.heal } : null)), left: eSlots.filter(Boolean).length, next: 0, readyAt: 0, line: eHp ?? B.potion_use_hp_pct, used: 0 };
         }
-        // 명시한 편성은 출발 때 굳힌다. 스테이지의 적 카드는 나이트메어부터 일반·정예 라운드에 적용한다.
+        // 명시한 편성은 출발 때 굳힌다. 명시한 적 편성이 없는 스테이지 전투는 라운드마다 적 카드를 전투가 고른다 (R629 · INTERFACE §2-6) —
+        //   일반 라운드 = 장소 카드(나이트메어부터) · 정예 · 보스 라운드 = 자리 진형 카드(모든 난이도 · 아래 `enemyFormationOf`)
         const TAC = tacticTable(tactics);
-        const stageCard = !encounter && tactics?.enemy == null && (diffOf(difficulty)?.order ?? 0) >= B.stage_tactic_min_order
-            ? STAGE_TACTICS.get(`${stage?.chapter}-${stage?.stage_num}`) : null;
-        const stageEnemy = stageCard ? tacticTable({ enemy: [stageCard] }).enemy : null;
+        const autoEnemy = !encounter && tactics?.enemy == null;
+        const stageCard = autoEnemy && (diffOf(difficulty)?.order ?? 0) >= B.stage_tactic_min_order
+            ? STAGE_TACTICS.get(`${stage?.chapter}-${stage?.stage_num}`) ?? null : null;
         const fixedEnemy = TAC.enemy;
         let tacOn = TAC.party.size + TAC.enemy.size > 0;
         const tacOf = (side, rule) => TAC[side].get(rule) ?? null;
@@ -1242,7 +1282,7 @@ export function createBattleSystem(data) {
             if (!back.length) rules = ['desperate_charge', 'last_stand', 'pursuit', 'iron_line'];
             else if (!front.length) rules = ['open_order', 'focused_fire', 'rapid_deployment', 'volley'];
             else if (front.length === 2 && back.length === 1) rules = ['mutual_cover', 'crane_wing', 'field_medics', 'hammer_anvil'];
-            else if (front.length === 1 && back.length === 2) rules = ['vanguard_barrier', 'aimed_fire'];
+            else if (front.length === 1 && back.length === 2) rules = ['guardian', 'vanguard_barrier', 'aimed_fire'];
             else return null;
             for (const rule of rules) {
                 const card = tacOf(side, rule);
@@ -1250,11 +1290,26 @@ export function createBattleSystem(data) {
             }
             return null;
         }
+        /**
+         * 정예 · 보스 라운드의 적 진형 카드 [2026-12-02 · 사용자 · R629 · INTERFACE §2-6 · §5-3] — 그 라운드에 선 적(`formationAtDeployment` 와 같은 명단)을
+         *   전열 · 후열 수로 가르고 그 자리의 후보(`formationPool` · 행 순)에서 하나 · 굴림 = 그 라운드 씨앗의 `ENCOUNTER_STREAMS.tactic` 줄 1회(후보가 없으면 0회) ·
+         *   **전투 rng 0** · 자리가 표 밖(전열 1 + 후열 1 등)이면 null
+         */
+        function enemyFormationOf(roster, n) {
+            const front = roster.filter(u => (u.rank ?? 0) === 0).length, back = roster.length - front;
+            const at = !roster.length ? null : !back ? 'front' : !front ? 'back'
+                : front === 2 && back === 1 ? '2-1' : front === 1 && back === 2 ? '1-2' : null;
+            const pool = at ? formationPool[at] : [];
+            if (!pool.length) return null;
+            return pool[Math.floor(makeRng(deriveSeed(roundSeedOf(n) ^ ENCOUNTER_STREAMS.tactic, 0))() * pool.length)];
+        }
         const formationDamageMultiplier = (a, d) => {
+            // 미룬 죽음(나태 T4 ③ · R634) — 미룬 동안 주는 데미지 = 평소 × 랭크 값 · 직격과 비직격(이 배수를 타는 피해)에 같이 · 아니면 1
+            const dd = a && a.side !== d.side && a.t4Dd ? a.t4Dd.mult : 1;
             const card = a && a.side !== d.side && deployed[a.side];
-            if (card?.rule === 'desperate_charge') return 1 + card.p1;
-            if (card?.rule === 'focused_fire' && (d.rank ?? 0) === 0) return 1 + card.p1;
-            return 1;
+            if (card?.rule === 'desperate_charge') return (1 + card.p1) * dd;
+            if (card?.rule === 'focused_fire' && (d.rank ?? 0) === 0) return (1 + card.p1) * dd;
+            return dd;
         };
         // Damage copied from an earlier hit (sharing, overflow, meteor burn) already includes its attacker's bonus.
         function formationDamage(a, d, dmg) {
@@ -1485,6 +1540,9 @@ export function createBattleSystem(data) {
             // books = 떨어진 스킬북의 스킬 id — 처치당 1개를 장비와 나눠 쓴다(onKill · 2026-09-29 R179 · 2026-11-15 R504 ~~blueprints 스킬 도안~~) · drops 와 같이 이긴 라운드의 몫만
             // ~~materials 처치 재료~~ — 2026-10-29 R373 삭제(처치마다 굴림 둘이 빠져 같은 시드의 수열이 갈렸다 · INTERFACE §5-2)
             timeline, xpTotal: 0, gold: 0, kills: {}, killGrades: {}, drops: [], books: [], downed: [],
+            // seen = 전장에 선 몬스터 id — 처음 선 차례 · 겹치지 않는다 · **이긴 라운드만이 아니다**(연 순간 든다) · 적 영웅 · 소환물은 안 센다 ·
+            //   state 가 걸음마다 도감의 본 몬스터(`codexSeen`)로 옮긴다 (2026-12-02 · R633 · ADR-1504 · 세는 것뿐이라 rng 0 · 타임라인 밖)
+            seen: [],
             roundsCleared: 0, rounds: [], casts: {},
             // 빗나감 집계 — 레벨 부족의 전용 신호라 리포트에 따로 낸다 (§9-4·§9-8). 세는 것뿐이라 rng 소비 없음
             strikes: { party: { n: 0, miss: 0 }, enemy: { n: 0, miss: 0 } },
@@ -1505,6 +1563,11 @@ export function createBattleSystem(data) {
            「안 나갔다」와 「못 때렸다」가 갈린다 (SCREEN_DESIGN §4-3).
            ⚠ **소환물은 안 센다** — 행동하지 않아 가한 피해가 없고(`next: Infinity`), 얼음 벽이 맞은 것을
               주인이 맞은 것으로 적으면 「받은 피해」가 그 영웅의 사실이 아니게 된다 (skill_design §12-6) */
+        /** 도감의 본 몬스터 — 전장에 선 몬스터를 `out.seen` 에 한 번씩(처음 선 차례) · 적 영웅 · 소환물 · id 없는 유닛은 건너뛴다 (R633 · rng 0) */
+        const see = u => {
+            if (u.hero || u.summon || u.monsterId == null || out.seen.includes(u.monsterId)) return;
+            out.seen.push(u.monsterId);
+        };
         const contrib = new Map(party.map(p => [p.uid, { uid: p.uid, dealt: 0, taken: 0, kills: 0 }]));
         const credit = u => (u.side === 'party' && !u.summon) ? (contrib.get(u.uid) ?? null) : null;
         /** 지금까지의 기여 — 정수로 낸다(리포트가 그대로 찍는 값이고, 부동소수 꼬리는 이식 대조에서 잡음이 된다) */
@@ -1628,7 +1691,7 @@ export function createBattleSystem(data) {
             // 전직 트리 장치 — 시전 끝(조각 · 마지막 방 · 두 번째 노바) · 원소 보호막을 건다 (2026-11-13 R471)
             advAfterCast: (u, def, eff, lead, one, echoing) => advAfterCast(u, def, eff, lead, one, echoing),
             advShield: (u, d, x, until) => advShield(u, d, x, until),
-            onHealed: (x, got) => t4ShareHeal(x, got),   // 색욕 T4 ② — 스킬 회복 (2026-11-14)
+            charmRoll: u => t4CharmRoll(u),   // 매혹(색욕 T4 ②) — 걸린 유닛의 다음 공격 한 번 (R634)
             // 전직 트리 장치 3b ~ 3e (2026-11-14 R471 · 아래 「전직 트리 장치」 블록) — 걸리는 시간 · 지운 뒤 · 닫힌 뒤 · 평타 대상 · 평타 뒤 · 덤 · 행동 전 · 스나이프 · 벗기기 · 덫 · 일으키기
             advStatus: (u, tgt, x, dur, at, ail) => advStatus(u, tgt, x, dur, at, ail),
             advCleansed: (u, tgt, gone, at) => advCleansed(u, tgt, gone, at),
@@ -1646,7 +1709,13 @@ export function createBattleSystem(data) {
         // 리저렉션의 런당 횟수 [2026-11-14 · R471 · balance.csv:resurrection_per_run] — 일으키기 줄을 든 유닛만 · 파티는 런 내내 하나 · 적은 등장할 때(`beginRound`)
         const reviveInit = list => { for (const x of list) if (x.reviveLeft === undefined && (x.actives ?? []).some(a => a.def.effects.some(e => e.effect === 'revive'))) x.reviveLeft = B.resurrection_per_run; };
         reviveInit(party);
-        t4Init(party);   // 나태 T4 ① 무거운 손 (2026-11-14)
+        /**
+         * 죄종 T3 색욕 ③ 넘치는 품 [2026-12-01 · PLAN_sin_t3 §3-2 · R627 · INTERFACE §2-6 「받은 회복의 넘친 몫 → 보호막」] — 받은 회복 하나(`amt` = 받는 양 · 체력 회복 +% 뒤)의
+         *   넘친 몫을 보호막으로 · **회복을 HP 에 넣기 전**에 부른다(모자란 HP 를 그때 잰다) · 판정은 사제 넘치는 잔과 같은 `rt.healedOver` · 값이 없으면 아무 일도 없다 · rng 0
+         */
+        const healOver = (x, amt) => rt.healedOver(x, amt - (x.hpMax - x.hp), t);
+        /** 재생이 HP 가 가득 찬 유닛에게도 도나 — 넘친 회복을 보호막으로 받는 유닛만(그 틱 전체가 넘친 몫) · 없으면 종전대로 가득 차면 쉰다 */
+        const regenAtFull = x => (x.adv?.overheal_shield_pct ?? 0) > 0;
 
         // Encounter-specific orchestration. Ordinary runs keep the same events and RNG stream.
         const ruleContext = () => ({ t: r1(t), party, enemies: units.enemies, timeline,
@@ -1668,9 +1737,10 @@ export function createBattleSystem(data) {
         let potionReadyAt = 0;         // 파티 물약이 다시 준비되는 시각 — 준비 상태로 출발 · **라운드를 넘어 잇는다**(스킬 쿨과 다르다 · R427) · 갈아입기가 안 건드린다
         const drinkPotions = () => {
             if (potionReadyAt > t + EPS) return;
+            // 회복을 못 받는 유닛(나태 T4 ③ 미룬 죽음 · `noHeal` · R634)은 안 마신다 — 마셔도 0 이라 칸만 버린다
             const want = party
                 .map((u, i) => ({ u, i }))
-                .filter(({ u }) => !u.summon && u.hp > 0 && u.hp / u.hpMax < potionLine);
+                .filter(({ u }) => !u.summon && u.hp > 0 && !u.noHeal && u.hp / u.hpMax < potionLine);
             want.sort((a, b) => (a.u.hp / a.u.hpMax - b.u.hp / b.u.hpMax) || (a.i - b.i));
             for (const { u } of want) {
                 if (potionLeft <= 0 || potionReadyAt > t + EPS) break;
@@ -1689,10 +1759,9 @@ export function createBattleSystem(data) {
                 // 치중대(작전 카드 · R586) — 그 양의 p1 을 같은 편 동료가 나눠 받고 마신 영웅은 그만큼 덜 · 카드가 없으면 null 이라 종전 그대로
                 const bg = tacOn ? tacBaggage(u, amt0) : null;
                 const amt = bg ? amt0 - bg.each * bg.to.length : amt0;
-                const hp0 = u.hp;
+                healOver(u, amt);   // 색욕 T3 ③ — 물약의 넘친 몫 (R627)
                 u.hp = Math.min(u.hpMax, u.hp + amt);
                 potionReadyAt = t + B.potion_cooldown_sec;
-                t4ShareHeal(u, u.hp - hp0);   // 색욕 T4 ② — 물약도 받은 회복이다
                 // `ready` = 파티 물약이 다시 준비되는 시각 — 재생기가 물약 띠의 쿨 판을 이것으로 걷는다(쿨을 계산하지 않는다 · R427)
                 timeline.push({ t: r1(t), e: 'potion', u: u.key, s: slot.id, i, amt, dhp: u.hp, left: potionLeft, ready: r1(potionReadyAt) });
                 if (bg) tacBaggageGive(u, bg);
@@ -1705,7 +1774,7 @@ export function createBattleSystem(data) {
             if (P.readyAt > t + EPS) return;
             const want = units.enemies
                 .map((u, i) => ({ u, i }))
-                .filter(({ u }) => !u.summon && u.hp > 0 && u.hp / u.hpMax < P.line);
+                .filter(({ u }) => !u.summon && u.hp > 0 && !u.noHeal && u.hp / u.hpMax < P.line);
             want.sort((a, b) => (a.u.hp / a.u.hpMax - b.u.hp / b.u.hpMax) || (a.i - b.i));
             for (const { u } of want) {
                 if (P.left <= 0 || P.readyAt > t + EPS) break;
@@ -1719,6 +1788,7 @@ export function createBattleSystem(data) {
                     : u.recv ? Math.round(slot.heal * (1 + u.recv)) : slot.heal;
                 const bg = tacOn ? tacBaggage(u, amt0) : null;   // 치중대 — 파티 쪽과 같은 규칙 (R586)
                 const amt = bg ? amt0 - bg.each * bg.to.length : amt0;
+                healOver(u, amt);   // 색욕 T3 ③ — 물약의 넘친 몫 (R627)
                 u.hp = Math.min(u.hpMax, u.hp + amt);
                 P.readyAt = t + B.potion_cooldown_sec;
                 timeline.push({ t: r1(t), e: 'potion', u: u.key, s: slot.id, i, amt, dhp: u.hp, left: P.left, ready: r1(P.readyAt), side: 'enemy' });
@@ -1835,18 +1905,19 @@ export function createBattleSystem(data) {
                 if (openingSpawn.steady?.includes(e.monsterId)) e.steady = true;
             }
             units.enemies = sp.list;
-            const roundCard = stageEnemy && (sp.type === 'normal' || sp.type === 'elite') ? stageCard : null;
-            TAC.enemy = roundCard ? stageEnemy : fixedEnemy;
+            // 적 카드 (R629) — 일반 라운드 = 장소 카드 · 정예 · 보스 라운드 = 선 자리의 진형 카드 · 명시한 적 편성 · 결투장 · 레이드는 그 편성 그대로
+            const roundCard = !autoEnemy ? null : sp.type === 'normal' ? stageCard : enemyFormationOf(sp.list, round);
+            TAC.enemy = roundCard ? tacticTable({ enemy: [roundCard] }).enemy : fixedEnemy;
             deployed.enemy = formationAtDeployment('enemy', sp.list);
             // 유닛에 얹는다 — 대기 무리(`band` · 불러내기가 세운다)도 같은 라운드의 몬스터다 · 칸이 없는 몬스터(보스 · 6 · 7장)는 null
             if (cxOf) for (const e of units.enemies) for (const u of [e, ...(e.band ?? [])]) u.codex = cxOf(u.monsterId);
+            for (const e of units.enemies) see(e);   // 도감의 본 몬스터 — 선 적만(대기 무리는 불러낼 때 · `callBand`) (R633)
             codexRoundOpen();
             // 적의 오오라 — 파티와 같은 규칙으로 **라운드 시작에** 창으로 건다 (R79 · 위 `applyAuras`). rng 0 이라 등장 지연 굴림 수열이 안 밀린다
             //   창 이벤트는 아래 `round` 이벤트 **뒤**에 낸다 — 파티 몫(`auraQueue`) 다음 (R98)
             const enemyAuras = applyAuras(units.enemies);
             reviveInit(units.enemies);   // 리저렉션 런당 횟수 — 결투장 적 영웅 (R471)
-            t4RoundStart(units.enemies);   // 수호의 원 — 결투장 적 영웅 (R437)
-            t4Init(units.enemies); t4Marks();   // 죄종 T4 — 무거운 손 · 현상금 표식(양쪽이 다 선 뒤 · 2026-11-14)
+            t4RoundStart(units.enemies);   // 수호의 원 — 결투장 적 영웅 (R437) · 죄종 T4 라운드 장부 · 깊은 잠 (R634)
             // 적 스킬은 **등장 라운드 시작 시각에 준비된 채** [개정 2026-11-16 · R515 · battle_design §6 — ~~등장 라운드 시작 시각부터 쿨 한 바퀴~~ R427] · 시작 순서는
             //   그 라운드의 시작 순서 줄(몬스터 · AI 팀 = 버프 · 디버프 먼저 — `startRanks`). 전투 rng 0 이라 아래 등장 지연 굴림 수열이 안 밀린다
             //   꺼진 칸(무기가 안 맞는 칸 · R187 · R204 — 몬스터 데이터는 전부 맞아 지금은 없다)은 얼린 쿨이 한 바퀴다(`readyCools`)
@@ -1871,7 +1942,7 @@ export function createBattleSystem(data) {
             roundLog = { n: round, kind: sp.type, killed: [], eliteSin: units.enemies.find(e => e.grade === 'elite')?.sin ?? null };
             out.rounds.push(roundLog);
             rules?.onStart?.(ruleContext());
-            timeline.push({ t: r1(t), e: 'round', n: round, kind: sp.type, enemies: units.enemies.map(enemyView), ...(Object.keys(pg).length ? { pg } : {}),
+            timeline.push({ t: r1(t), e: 'round', n: round, kind: sp.type, effectRows: true, enemies: units.enemies.map(enemyView), ...(Object.keys(pg).length ? { pg } : {}),
                 ...(openingTurn === 'basic' ? { openingActor: openingActor([...party, ...units.enemies])?.key } : {}),
                 ...(roundCard ? { enemyCard: roundCard.card } : {}),
                 ...(pots ? { pots: pots.map(p => (p ? { id: p.id, heal: p.heal } : null)) } : {}) });
@@ -1879,6 +1950,7 @@ export function createBattleSystem(data) {
             //   창은 이미 걸려 있다 — 이벤트만 낸다(rng 0 · 전투 결과 불변)
             for (const ev of [...auraQueue.splice(0), ...enemyAuras]) timeline.push({ t: r1(t), ...ev });
             if (tacEvs) for (const ev of tacEvs) timeline.push({ t: r1(t), ...ev });
+            syncEffects();
         };
 
         const onKill = e => {
@@ -1907,9 +1979,6 @@ export function createBattleSystem(data) {
             const dropRng = makeRng(e.dropSeed);
             //   탐험 표 등급의 보상 배수(`rules.dropMult` · R590)는 맨 끝에 곱한다 — 안 주면 × 1 이라 종전 값과 한 비트도 안 다르다 · 1 을 넘으면 확률 1 에서 막힌다(굴림 수 그대로)
             let got = dropRng() < B.drop_chance_pct * e.dropChanceMult * dropMult * cxDrop * runDrop ? 1 : 0;
-            // 탐욕 T4 ② 다시 뒤지기 [2026-11-14] — 드롭이 안 난 처치에서 파티의 가장 큰 값 확률로 판정을 한 번 더(그 몬스터 수열 · 든 영웅이 없으면 굴리지 않는다)
-            const reroll = got ? 0 : Math.max(0, ...party.filter(x => x.hp > 0 && !x.summon).map(x => x.adv?.greed_reroll ?? 0));
-            if (reroll > 0 && dropRng() < reroll) got = dropRng() < B.drop_chance_pct * e.dropChanceMult * dropMult * cxDrop * runDrop ? 1 : 0;
             if ((e.grade === 'stage_boss' || e.grade === 'chapter_boss') && got < B.boss_guaranteed_drop) got = B.boss_guaranteed_drop;
             /*
              * **떨어지는 것은 그 몬스터가 입고 있던 장비다** [개정 2026-09-11 · R79 · 사용자 지시 · item_design §1 2단계].
@@ -1958,6 +2027,7 @@ export function createBattleSystem(data) {
             if (ca) ca.dealt += dmg - ov;
             if (cd) cd.taken += dmg - ov;
             noteTaken(d, a, dmg - ov);
+            t4Pick(a, d, dmg);   // 소매치기(탐욕 T4 ①) — 피해 한 번 (R634)
             if (d.hp <= 0) {
                 if (ca && d.side !== 'party' && !d.summon && !d.rewarded) ca.kills += 1;
                 killHeal(a, d);
@@ -1985,7 +2055,9 @@ export function createBattleSystem(data) {
         };
         const killHeal = (a, d) => {
             if (!a || !(a.killHeal > 0) || a.hp <= 0 || a.side === d.side || d.summon || d.rewarded) return;
-            const amt = Math.min(a.hpMax - a.hp, F.leech(a.hpMax, a.killHeal, a.recv));
+            const raw = F.leech(a.hpMax, a.killHeal, a.recv);
+            healOver(a, raw);   // 색욕 T3 ③ — 처치 회복의 넘친 몫 (R627)
+            const amt = Math.min(a.hpMax - a.hp, raw);
             if (!(amt > 0)) return;
             a.hp += amt;
             timeline.push({ t: r1(t), e: 'regen', u: a.key, amt, dhp: a.hp });
@@ -1993,6 +2065,7 @@ export function createBattleSystem(data) {
 
         const downed = u => {
             if (u.swarm) u.swarm = null;     // 파리 떼는 몸과 함께 사라진다 (R380)
+            t4Downed(u);                     // 죄종 T4 — 전리품 줍기 · 미룬 죽음 · 겹 · 낙인 장부 · 홀로 서기 (R634 · 창이 걷히기 전)
             killHaste(u);
             timeline.push({ t: r1(t), e: 'down', u: u.key });
             // 적의 **소환 벽은 처치가 아니다** [2026-09-11 · R79] — 몬스터 행이 없어 골드·경험치·카드·드롭 어느 것도 정의되지 않는다.
@@ -2067,6 +2140,7 @@ export function createBattleSystem(data) {
                 if (!m.called) {
                     m.called = true;
                     units.enemies.push(m);
+                    see(m);                    // 처음 선 대기 무리 — 도감의 본 몬스터 (R633)
                     fresh = true;
                 } else {
                     revived.push(m);
@@ -2139,11 +2213,11 @@ export function createBattleSystem(data) {
             return (u.rank ?? 0) === 0 && !allies.some(x => x !== u && x.hp > 0 && !x.summon && (x.rank ?? 0) === 0);
         }
 
+        // 수호자 — 전열 1 · 후열 2로 출전했으면 그때 후열이던 유닛이 그 전투 내내 덜 받는다 · 출전 때 자리만 본다(리더 · 쓰러짐 · 자리 이동 무관 · R635)
         function guardianKeep(d) {
-            if (!d.rank) return 1;
-            const card = tacOf(d.side, 'guardian'), lead = leaderOf(d.side);
-            if (!card || !lead || lead.hp <= 0 || !aloneInFront(lead, sideList(d.side))) return 1;
-            tacOnce(d.side, card, { a: lead.key, d: d.key });
+            const card = deployed[d.side];
+            if (card?.rule !== 'guardian' || !card.back.includes(d)) return 1;
+            tacOnce(d.side, card, { d: d.key });
             return 1 - card.p1;
         }
 
@@ -2346,6 +2420,7 @@ export function createBattleSystem(data) {
             if (ca) ca.dealt += real;
             if (cd) cd.taken += real;
             noteTaken(d, a, real);
+            t4Pick(a, d, dmg);   // 소매치기(탐욕 T4 ①) (R634)
             if (d.hp <= 0) { if (ca && d.side !== 'party' && !d.summon && !d.rewarded) ca.kills += 1; killHeal(a, d); downed(d); }
             return real;
         }
@@ -2507,7 +2582,8 @@ export function createBattleSystem(data) {
                 const x = tacAim(u, foes);
                 if (x) return x;
             }
-            const foeSide = u.side === 'party' ? units.enemies : party;
+            // 상대 편 — 런타임의 적 목록(매혹(색욕 T4 ②)이 뒤집은 공격 한 번이면 같은 편 · R634 · 그 밖엔 종전과 같은 배열)
+            const foeSide = rt.foesOf(u);
             const duel = stateOf(u, 'duel')?.[1];      // 지목 창(표식) — 첫 창의 건 자 `by`
             if (duel) {
                 const marked = foeSide.find(p => p.key === duel.by && p.hp > 0);
@@ -2721,6 +2797,7 @@ export function createBattleSystem(data) {
             if (ca) ca.dealt += dmg - ov;
             if (cd) cd.taken += dmg - ov;
             noteTaken(u, src, dmg - ov);
+            t4Pick(src, u, dmg);   // 소매치기(탐욕 T4 ①) — 도트 한 틱도 한 번 (R634)
             if (u.hp <= 0) {
                 if (ca && u.side !== 'party' && !u.summon && !u.rewarded) ca.kills += 1;
                 killHeal(src, u);
@@ -2764,6 +2841,7 @@ export function createBattleSystem(data) {
                 if (ca) ca.dealt += dmg - ov;
                 if (cd) cd.taken += dmg - ov;
                 noteTaken(d, u, dmg - ov);
+                t4Pick(u, d, dmg);   // 소매치기(탐욕 T4 ①) (R634)
                 if (d.hp <= 0) {
                     if (ca && d.side !== 'party' && !d.summon && !d.rewarded) ca.kills += 1;
                     killHeal(u, d);
@@ -3070,23 +3148,6 @@ export function createBattleSystem(data) {
             if (hitType === 'lightning' && d.advFull?.[u.key]) { proc = true; delete d.advFull[u.key]; }
             // 호령 — 창 동안 치명 확률 · 치명 피해 · 흡혈 (때리는 쪽 창 · §4)
             crit = sumOf(u, 'crit_pct'); critDmg = sumOf(u, 'crit_dmg_pct'); ls = sumOf(u, 'lifesteal_pct');
-            // 죄종 마스터리 T4 때리는 쪽 [2026-11-14] — 분노 ① 스킬 데미지 · 나태 ① 한 방 · 탐욕 ① 표식 대상 · 오만 ① n번째 확정 치명 · 파티 몫(분노 ② 치명 · 시기 ② 방어 무시 · 폭식 ② 데미지)
-            let di = 0;
-            const A = u.adv ?? NO_ADV;
-            if (sk && A.wrath_blood && !sk.advOwn) cond += A.wrath_blood;
-            if (A.sloth_heavy) cond += A.sloth_heavy;
-            if (A.greed_mark && d.buffs?.[`m4:mark@${u.key}`]) cond += A.greed_mark;
-            if (A.pride_nth && t4On(u, d)) {
-                u.t4PrideN = (u.t4PrideN ?? 0) + 1;
-                if (u.t4PrideN >= Math.max(2, B.mastery_t4_pride_nth - A.pride_nth)) { u.t4PrideN = 0; crit += 1; }
-            }
-            if (u.side !== d.side) for (const x of rt.alliesOf(u)) {
-                const X = x.adv;
-                if (!X || x.hp <= 0) continue;
-                if (X.wrath_party_crit && t4On(x, null)) crit += X.wrath_party_crit;
-                if (X.envy_party_pierce && hitType === 'physical' && t4On(x, d)) di += X.envy_party_pierce;
-                if (X.glut_party_dmg && t4On(x, null)) cond += X.glut_party_dmg;
-            }
             // 원소 전환 변형 2 — 파티 화염 관통(원소 전환 오오라 창을 든 아군의 화염 타격)
             let pen = 0;
             if (hitType === 'fire') for (const b of Object.values(u.buffs)) if (b.stat === 'phys_conv' && b.element === 'fire') { pen = tfOfKey(b.by).conv_pen ?? 0; break; }
@@ -3094,8 +3155,8 @@ export function createBattleSystem(data) {
             const attackMul = mul;
             const take = advTaken(d, hitType);
             if (take !== 1) mul *= take;
-            return cond || proc || mul !== 1 || attackMul !== 1 || crit || critDmg || ls || pen || di
-                ? { cond, proc, mul, attackMul, crit, critDmg, ls, pen, di } : null;
+            return cond || proc || mul !== 1 || attackMul !== 1 || crit || critDmg || ls || pen
+                ? { cond, proc, mul, attackMul, crit, critDmg, ls, pen } : null;
         }
         /** 맞는 쪽 받는 피해 배수 — 의지 겹(원천 하나) · 끌려나온 후열의 물리 · 헌신 창 동안 · 없으면 1 · rng 0 */
         function advTaken(d, hitType) {
@@ -3183,11 +3244,8 @@ export function createBattleSystem(data) {
             const A = u.adv ?? NO_ADV;
             if (A.hit_stun_chance && d.hp > 0 && !d.summon && rng() < Math.min(1, A.hit_stun_chance)) stunX(u, d, B.mastery_t4_stun_sec, 'kni_t4_helmbreaker');
             if (A.sin_vuln && sk && d.hp > 0 && !d.summon) advWin(d, `m4:sin@${u.key}`, 'dr_pct', -A.sin_vuln, t + B.mastery_t4_vuln_sec, { by: u.key, foe: true });
-            // 시기 T4 ① 빼앗기 — 조건(상대가 나보다 성하다)을 채운 적을 맞히면 확률로(rng 1회) 버프 하나(끝없는 창 · 상태이상 · 상대 편 창 · 조용한 창 제외 · 처음 건 것)를 지운다
-            if (A.envy_strip && d.hp > 0 && t4On(u, d) && rng() < Math.min(1, A.envy_strip)) {
-                const e = Object.entries(d.buffs).find(([, b]) => !b.ail && !b.foe && !b.quiet && b.until !== Infinity);
-                if (e) { delete d.buffs[e[0]]; timeline.push({ t: r1(t), e: 'buffEnd', u: d.key, s: e[1].s ?? e[0] }); refreshDerived(d); }
-            }
+            // 시기 T4 (2026-12-02 · R634) — 맞힐 때 확률로(rng 1회 — 그 칸을 든 유닛이 산 적을 맞혔을 때만) 빼앗는다 · 셋 중 하나라 한 유닛에 하나뿐
+            if (u.side !== d.side && d.hp > 0 && !d.summon && u.hp > 0) t4Steal(u, d, A);
         }
 
         /** 불씨 한 겹 — 주인 `o` 의 겹을 그 적에 쌓고 차면 터진다(겹을 비운다) · 터짐 = 주인의 화염 직격 · 번짐 · 화상은 변형 */
@@ -3224,7 +3282,7 @@ export function createBattleSystem(data) {
                 const resist = F.appliedResist(d.res?.[x.el] ?? 0, d.resMaxBonus ?? 0, d.resMaxEl?.[x.el] ?? 0);
                 const incoming = guardDamage(d, F.indirect(x.dps * B.dot_tick_sec * (1 - resist)));
                 if (!(incoming > 0) || d.hp <= 0) continue;
-                const { damage: dmg, ov } = landWithCover(x.owner, d, incoming, x.el, { canShare: x.s !== 'sin_sloth_t4_defer' });
+                const { damage: dmg, ov } = landWithCover(x.owner, d, incoming, x.el, { canShare: x.s !== DEFER_PAIN });
                 const ev = { t: r1(t), e: 'dot', a: x.by, d: d.key, k: 'adv', s: x.s, dmg, dhp: d.hp, ty: x.el };
                 if (ov) ev.ov = ov;
                 timeline.push(ev);
@@ -3232,6 +3290,7 @@ export function createBattleSystem(data) {
                 if (ca) ca.dealt += dmg - ov;
                 if (cd) cd.taken += dmg - ov;
                 noteTaken(d, x.owner, dmg - ov);
+                t4Pick(x.owner, d, dmg);   // 소매치기(탐욕 T4 ①) — 장치 지속 피해 한 틱도 한 번 (R634)
                 if (d.hp <= 0) { if (ca && d.side !== 'party' && !d.rewarded) ca.kills += 1; killHeal(x.owner, d); downed(d); break; }
             }
         }
@@ -3435,7 +3494,9 @@ export function createBattleSystem(data) {
         function advTick(u) {
             advDotTick(u);
             if (u.hp <= 0) return;
-            autoTick(u);
+            t4Tick(u);   // 죄종 T4 — 깊은 잠 최대 시간 · 미룬 죽음이 닳는다 (R634 · rng 0)
+            if (u.hp <= 0) return;
+            if (!u.t4Sleep) autoTick(u);   // 깊은 잠(나태 T4 ②) 동안은 행동하지 않는다 — 자동 시전 칸도 준비된 채 기다린다
             advTickMore(u);
             if (u.hp <= 0) return;
             for (const [key, w] of Object.entries(u.buffs)) {
@@ -3531,82 +3592,239 @@ export function createBattleSystem(data) {
             }
             t4RoundStart(list);
         }
-        /** 수호의 원(마법사 마스터리 T4 ③ · `adv.round_barrier` · 2026-11-14 R437) — 라운드를 열 때 자기에게 최대 HP × 값의 보호막(배리어 · 라운드 끝까지) · 이벤트 `buff`(`amt`) */
+        /**
+         * 라운드를 열 때(파티 = `advRoundStart` · 적 = 등장할 때) — 수호의 원(마법사 마스터리 T4 ③ · `adv.round_barrier` · 2026-11-14 R437 — 자기에게 최대 HP × 값의 보호막 ·
+         *   라운드 끝까지 · 이벤트 `buff`(`amt`)) · 죄종 T4 라운드 장부(R634 — 첫 피 · 홀로 서기 · 낙인 · 씹을수록 / 소화 겹 · 미뤄 둔 고통의 남은 몫을 비우고 깊은 잠에 든다)
+         */
         function t4RoundStart(list) {
             for (const u of list) {
+                t4RoundReset(u);
                 if (u.hp <= 0) continue;
-                // 수호의 원 · 탐욕 T4 ③ 황금 보호막(탐욕 합 × 값 — `computeCombat` 이 곱해 온다 · 2026-11-14) — 같은 배리어 하나에 더한다
-                const v = (u.adv?.round_barrier ?? 0) + (u.adv?.greed_barrier ?? 0);
+                const v = u.adv?.round_barrier ?? 0;
                 if (v > 0) {
                     const amt = Math.round(u.hpMax * v);
-                    const s = u.adv?.round_barrier ? 'mag_t4_circle' : 'sin_greed_t4_ward';
                     // 그 출처의 조각만 새로 — 넘친 회복 · 흡혈 보호막 같은 다른 조각은 제 시간대로 남는다(R517)
-                    const bar = barrierPut(u, s, amt, Infinity);
-                    timeline.push({ t: r1(t), e: 'buff', u: u.key, s, stat: 'barrier_pct', v, until: null, amt, bar });
+                    const bar = barrierPut(u, 'mag_t4_circle', amt, Infinity);
+                    timeline.push({ t: r1(t), e: 'buff', u: u.key, s: 'mag_t4_circle', stat: 'barrier_pct', v, until: null, amt, bar });
                 }
-                // 오만 T4 ② 당당한 돌격 — 라운드를 열 때 같은 편 전원 공격 · 캐스팅 속도(주기 창) [balance.csv:mastery_t4_pride_sec] 초
-                const ph = u.adv?.pride_party_haste ?? 0;
-                if (ph > 0) for (const x of alive(rt.alliesOf(u))) if (!x.summon) advWin(x, `m4:pride@${u.key}`, 'period_pct', ph, t + B.mastery_t4_pride_sec, { by: u.key });
                 u.t4Prayed = false;
+                // 깊은 잠(나태 T4 ②) — 라운드가 열리면 잔다 · 최대 [balance.csv:mastery_t4_slumber_max_sec] 초 · 직격에 맞으면 깬다(`t4OnHit`) · 라운드마다 다시
+                if ((u.adv?.sloth_slumber ?? 0) > 0 && !u.summon) u.t4Sleep = { from: t, until: t + B.mastery_t4_slumber_max_sec };
+                // 홀로 서기(오만 T4 ①) — 1인 파티 · 같은 편이 이미 다 쓰러진 라운드는 처음부터 켜진다
+                if ((u.adv?.pride_laststand ?? 0) > 0) t4AloneCheck(u);
             }
         }
 
-        /* ── 죄종 마스터리 T4 [2026-11-14 · 사용자 「T4도 기존에 정한거 확정짓고 모두 적용해볼래?」 · skill_design §3-3 「죄종 T4」 · PLAN_mastery_tiers §5] ──
-           셋 중 하나 · 5단계 · 조건 칸은 그 영웅 죄종의 T3 조건(T3 에서 가장 높게 찍은 랭크가 연 문턱 · 안 찍었으면 1랭크 — `u.t4cond`)으로 판정한다.
-           능력치는 `u.adv`(전직 공통 줄과 같은 길) · 새 굴림은 그 능력치를 든 유닛이 있을 때만 */
-        /** 그 유닛의 T4 조건이 지금 켜졌나 — `other` = 견주는 상대(없으면 상대를 보는 조건은 꺼진다) */
-        const t4On = (x, other) => !!x.t4cond && condOn(x.t4cond, x, other);
-        /** 맞는 쪽 몫 — 오만 ③(한 방이 최대 HP × 문턱을 넘으면 넘친 몫 × (1 − 값)) · 폭식 ③(원소 피해 × 값 → 회복) · 나태 ③(조건 동안 × 값을 나눠 받는다) · 아무것도 없으면 null */
-        function t4Incoming(u, d, into, hitType) {
-            const D = d.adv;
-            if (!(into > 0)) return null;
-            let x = into, absorb = 0, defer = 0;
-            if (D.pride_cap > 0) { const cap = d.hpMax * B.mastery_t4_pride_cap_pct; if (x > cap) x = Math.round(cap + (x - cap) * (1 - Math.min(0.9, D.pride_cap))); }
-            if (D.glut_absorb > 0 && hitType !== 'physical' && hitType !== FIXED_DMG) { absorb = Math.floor(x * Math.min(0.9, D.glut_absorb)); x -= absorb; }
-            if (D.sloth_defer > 0 && t4On(d, u)) { defer = Math.floor(x * Math.min(0.9, D.sloth_defer)); x -= defer; }
-            return x === into ? null : { into: x, absorb, defer };
+        /* ── 죄종 마스터리 T4 [2026-12-02 · 사용자 「ㅇㅇ모두 수정해봐」 · R634 · PLAN_sin_t4 §8 · skill_design §3-3 「죄종 T4」 — 옛 11-14 판(T3 조건 · `t4cond`) 대체] ──
+           셋 중 하나 · 5단계 · 값 × 랭크 · **조건 없음**. 능력치는 `u.adv`(전직 공통 줄과 같은 길 · hero.ADV_KEYS) · 창 · 표식 · 겹 · 이벤트의 출처 id(`s`)는 그 칸의 노드 id(`T4N`) ·
+           새 굴림(rng 1회)은 그 칸을 든 유닛이 있을 때만 — 연타(시전 뒤) · 빼앗기 · 훔친 갑옷 · 발목 잡기(맞힌 뒤 · `advAfterHitMore`) · 매혹(걸린 유닛의 다음 공격 앞) */
+        /** 라운드 장부를 비운다 — 산 유닛 · 쓰러진 유닛 모두(적은 라운드마다 새로 서 빈 채로 온다) */
+        function t4RoundReset(u) {
+            u.t4Seen = null; u.t4Alone = false; u.t4Brand = null; u.t4Sleep = null; u.t4SlumberBonus = 0;
+            u.t4Chew = null; u.t4Digest = null;
+            // 미뤄 둔 고통(나태 T4 ①) — 라운드가 끝나면 남은 몫은 지운다
+            if (u.advDots?.length) u.advDots = u.advDots.filter(x => x.s !== DEFER_PAIN);
         }
-        /** 맞은 뒤 — 흡수한 몫 회복 · 미룬 몫은 [balance.csv:mastery_t4_sloth_defer_sec] 에 걸쳐 나눠 받는다(장치 지속 피해 · 남은 몫에 더한다 · 저항 없음) */
+        /** 홀로 서기(오만 T4 ①) — 같은 편(소환 제외)이 모두 쓰러졌으면 켜고 그 라운드 끝까지 남긴다(부활로 같은 편이 일어나도 안 꺼진다) · 켜졌나 */
+        function t4AloneCheck(u) {
+            if (!u.t4Alone && !rt.alliesOf(u).some(x => x !== u && x.hp > 0 && !x.summon)) u.t4Alone = true;
+            return u.t4Alone;
+        }
+        /** 첫 피(분노 T4 ③) — 이 라운드에 이 적을 처음 공격하나 · 적마다 · 시도가 센다(빗나감 · 피함도 그 적의 첫 공격이다) · 부활한 적은 같은 유닛이라 친 적 · 소환된 적은 새 유닛 */
+        function t4First(u, d) {
+            const seen = (u.t4Seen ??= new Set());
+            if (seen.has(d)) return false;
+            seen.add(d);
+            return true;
+        }
+        /** 때리는 쪽 데미지 %(같은 괄호) — 첫 피 · 허기(폭식 ① — 라운드가 열린 뒤 초마다 · 상한 고정) · 씹을수록(폭식 ② — 이 적에게 쌓은 겹) · 홀로 서기 · 내려다보기(오만 ③ — 지금 HP 수치가 나보다 낮은 적 · 같으면 안 켜진다) */
+        function t4Cond(u, d, fb) {
+            const A = u.adv ?? NO_ADV;
+            let c = 0;
+            if (fb) c += A.wrath_firstblood;
+            if (A.glut_hunger > 0) c += Math.min(B.mastery_t4_hunger_cap_pct, A.glut_hunger * Math.max(0, t - roundAt));
+            if (A.glut_chew > 0) c += A.glut_chew * (d.t4Chew?.get(u) ?? 0);
+            if (A.pride_laststand > 0 && t4AloneCheck(u)) c += A.pride_laststand;
+            if (A.pride_lookdown > 0 && d.hp < u.hp) c += A.pride_lookdown;
+            return c;
+        }
+        /** 호령(오만 T4 ②) — 그 편 리더(파티 = 편성 첫 칸 · 적 = 결투장 적 영웅 첫 칸)가 칸을 들고 살아 있으면 리더 = +값 · 같은 편 = −값 × [balance.csv:mastery_t4_command_ally_ratio] · 아니면 0 */
+        function t4Command(u) {
+            const lead = u.side === 'party' ? partyLead : encounter ? units.enemies.find(e => !e.summon) ?? null : null;
+            const v = lead?.adv?.pride_command ?? 0;
+            if (!(v > 0) || lead.hp <= 0) return 0;
+            return u === lead ? v : -v * B.mastery_t4_command_ally_ratio;
+        }
+        /** 낙인(색욕 T4 ①) — 이 적에 찍힌 낙인 중 때리는 쪽 편이 찍은 것의 합(흡혈에 더한다 — 피해 종류가 가르는 흡혈 규칙 그대로) */
+        function t4BrandLs(u, d) {
+            let s = 0;
+            for (const b of Object.values(d.buffs ?? {})) if (b.stat === 'brand' && b.bside === u.side) s += b.v;
+            return s;
+        }
+        /**
+         * 맞힌 직격 뒤(rng 0) — 연타 표지 · 광분 · 깊은 잠 깨기 · 씹을수록 / 소화 겹 · 낙인 · 매혹 · 도취 — `strikeOnce` 가 `hit` 이벤트 뒤에 부른다
+         *   광분(분노 ②) — 치명이면 창이 없을 때만 [balance.csv:mastery_t4_frenzy_sec] 초(주는 최종 데미지 +값 · 받는 피해 +[balance.csv:mastery_t4_frenzy_taken_pct]) · 창이 끝나야 다시 걸린다
+         *   낙인(색욕 ①) — 한 번에 한 적 · 찍힌 적이 쓰러졌거나(지워졌거나) 없으면 이번에 맞힌 적 · 라운드 끝까지 · 매혹(②) — 굴릴 때까지 · 도취(③) — [balance.csv:mastery_t4_intoxicate_sec] 초 · 다시 맞히면 시간만 새로
+         */
+        function t4OnHit(u, d, crit, sk) {
+            if (crit && sk) u.t4Crit = true;   // 연타(분노 ①) — skill_runtime.turn 이 이 시전의 끝에 읽는다
+            if (d.t4Sleep && d.hp > 0) t4Wake(d);   // 깊은 잠 — 직격에 맞으면 깬다
+            if (u.side === d.side || u.hp <= 0) return;
+            const A = u.adv ?? NO_ADV;
+            if (crit && A.wrath_frenzy > 0 && !u.buffs[T4N.frenzy]) {
+                const until = t + B.mastery_t4_frenzy_sec;
+                advWin(u, T4N.frenzy, 'final_dmg_pct', A.wrath_frenzy, until, { s: T4N.frenzy });
+                advWin(u, `${T4N.frenzy}:taken`, 'dr_pct', -B.mastery_t4_frenzy_taken_pct, until, { s: T4N.frenzy });
+            }
+            if (d.hp <= 0) return;
+            if (A.glut_chew > 0) { const m = (d.t4Chew ??= new Map()); m.set(u, Math.min(B.mastery_t4_chew_max, (m.get(u) ?? 0) + 1)); }
+            if ((d.adv?.glut_digest ?? 0) > 0) { const m = (d.t4Digest ??= new Map()); m.set(u, Math.min(B.mastery_t4_digest_max, (m.get(u) ?? 0) + 1)); }
+            if (d.summon) return;
+            if (A.lust_brand > 0) {
+                const key = `${T4N.brand}@${u.key}`, b = u.t4Brand;
+                if (!(b && b.hp > 0 && b.buffs[key])) { u.t4Brand = d; advWin(d, key, 'brand', A.lust_brand, Infinity, { by: u.key, foe: true, s: T4N.brand, bside: u.side, roundEnd: 'close' }); }
+            }
+            if (A.lust_charm_side > 0) advWin(d, `${T4N.charm}@${u.key}`, 'charm', A.lust_charm_side, Infinity, { by: u.key, foe: true, s: T4N.charm, roundEnd: 'close' });
+            if (A.lust_intoxicate > 0) advWin(d, `${T4N.intoxicate}@${u.key}`, 'intoxicate', A.lust_intoxicate, t + B.mastery_t4_intoxicate_sec, { by: u.key, foe: true, s: T4N.intoxicate });
+        }
+        /** 깨운다(깊은 잠) — 잔 시간 × 값이 최종 데미지로 그 라운드 끝까지 남는다 · 깨자마자 나간다(물리 무기 = 다음 차례가 지금 · 경직 · 스턴 몫은 남긴다 · 마법 무기 = 칸 하나가 찬 채로) */
+        function t4Wake(u) {
+            const s = u.t4Sleep;
+            if (!s) return;
+            u.t4Sleep = null;
+            u.t4SlumberBonus = (u.adv?.sloth_slumber ?? 0) * Math.min(Math.max(0, t - s.from), B.mastery_t4_slumber_max_sec);
+            if (u.noBasic) { if (!(u.charges >= 1)) { u.charges = 1; timeline.push({ t: r1(t), e: 'charge', u: u.key, ch: u.charges }); } }
+            else u.next = Math.max(0, (u.stagUntil ?? 0) - t, (u.stunUntil ?? 0) - t);
+        }
+        /** 시기 T4 — 맞힐 때 그 칸의 확률로(rng 1회) 빼앗는다: 빼앗기(①) = 최종 데미지 · 훔친 갑옷(②) = 방어 % · 모든 원소 저항 %p(그 적 − · 나 + · 다시 걸리면 시간만 새로) · 발목 잡기(③) = 스킬 쿨 */
+        function t4Steal(u, d, A) {
+            if (A.envy_snatch > 0 && rng() < Math.min(1, A.envy_snatch)) {
+                const p = B.mastery_t4_snatch_pct, until = t + B.mastery_t4_snatch_sec;
+                advWin(d, `${T4N.snatch}@${u.key}`, 'final_dmg_pct', -p, until, { by: u.key, foe: true, s: T4N.snatch });
+                advWin(u, T4N.snatch, 'final_dmg_pct', p, until, { s: T4N.snatch });
+            }
+            if (A.envy_covet > 0 && rng() < Math.min(1, A.envy_covet)) {
+                const p = B.mastery_t4_covet_pct, until = t + B.mastery_t4_covet_sec;
+                advWin(d, `${T4N.covet}@${u.key}`, 'def_pct', -p, until, { by: u.key, foe: true, s: T4N.covet });
+                advWin(d, `${T4N.covet}:res@${u.key}`, 'res_pct', -p, until, { by: u.key, foe: true, s: T4N.covet });
+                advWin(u, T4N.covet, 'def_pct', p, until, { s: T4N.covet });
+                advWin(u, `${T4N.covet}:res`, 'res_pct', p, until, { s: T4N.covet });
+            }
+            if (A.envy_hamstring > 0 && rng() < Math.min(1, A.envy_hamstring)) t4Hamstring(u, d);
+        }
+        /**
+         * 발목 잡기(시기 ③) — 그 적의 **쿨이 도는** 칸마다 [balance.csv:mastery_t4_hamstring_sec] 초 늦춘다 · 쿨 한 바퀴 동안 칸마다 늘린 합은 그 칸 쿨 × [balance.csv:mastery_t4_hamstring_cap_pct] 까지 ·
+         *   한 바퀴 = 늘린 몫을 뺀 준비 시각이 그대로인 동안(다시 쓰면 새 바퀴 — 스턴 같은 다른 밀기도 새 바퀴로 읽힌다) · 칸마다 `cd` 이벤트 · 늘린 칸이 있으면 표식 창(칩) · rng 0
+         */
+        function t4Hamstring(u, d) {
+            const sec = B.mastery_t4_hamstring_sec;
+            let any = false;
+            for (const a of d.actives ?? []) {
+                if (a.off || !Number.isFinite(a.readyAt) || !(a.readyAt > t + EPS)) continue;
+                const lap = a.readyAt - (a.t4Push ?? 0);
+                if (a.t4Lap === undefined || Math.abs(lap - a.t4Lap) > EPS) { a.t4Lap = a.readyAt; a.t4Push = 0; }
+                const add = Math.min(sec, cooldownSec(B, d, a.def) * B.mastery_t4_hamstring_cap_pct - a.t4Push);
+                if (!(add > EPS)) continue;
+                a.readyAt += add;
+                a.t4Push += add;
+                cdEvent(d, a);
+                any = true;
+            }
+            if (any) advWin(d, `${T4N.hamstring}@${u.key}`, 'cd_push', -sec, t + sec, { by: u.key, s: T4N.hamstring });
+        }
+        /** 맞는 쪽 몫 — 나태 T4 ① 미뤄 둔 고통: 맞은 직격 피해 × 값(최대 0.9)을 바로 받지 않는다 · 없으면 null */
+        function t4Incoming(u, d, into) {
+            const v = d.adv?.sloth_deferpain ?? 0;
+            if (!(v > 0) || !(into > 0)) return null;
+            const defer = Math.floor(into * Math.min(0.9, v));
+            return defer > 0 ? { into: into - defer, defer } : null;
+        }
+        /** 맞은 뒤 — 미룬 몫은 [balance.csv:mastery_t4_deferpain_sec] 에 걸쳐 나눠 받는다(장치 지속 피해 `sin_sloth_t4_deferpain` · 남은 몫에 더한다 · 저항 · 나누기 없음) */
         function t4IncomingAfter(u, d, tin) {
-            if (tin.absorb > 0 && d.hp > 0) advHeal(d, d, tin.absorb, 'sin_gluttony_t4_stomach');
-            if (tin.defer > 0 && d.hp > 0) {
-                const sec = B.mastery_t4_sloth_defer_sec;
-                d.advDots ??= [];
-                const old = d.advDots.find(z => z.s === 'sin_sloth_t4_defer');
-                const left = old ? old.dps * Math.max(0, old.until - t) : 0;
-                d.advDots = d.advDots.filter(z => z !== old);
-                d.advDots.push({ by: u.key, owner: u, s: 'sin_sloth_t4_defer', dps: (left + tin.defer) / sec, el: null, until: t + sec, acc: 0 });
-            }
+            if (!(tin.defer > 0) || d.hp <= 0) return;
+            const sec = B.mastery_t4_deferpain_sec;
+            d.advDots ??= [];
+            const old = d.advDots.find(z => z.s === DEFER_PAIN);
+            const left = old ? old.dps * Math.max(0, old.until - t) : 0;
+            d.advDots = d.advDots.filter(z => z !== old);
+            d.advDots.push({ by: u.key, owner: u, s: DEFER_PAIN, dps: (left + tin.defer) / sec, el: null, until: t + sec, acc: 0 });
         }
-        /** 라운드를 열고 적이 선 뒤 — 탐욕 T4 ① 현상금 표식: 상대 편에서 HP 가 가장 많은 하나(같으면 배열 앞 · rng 0)에 표식(정예로 친다 · 그 주인의 데미지 +값) */
-        function t4Marks() {
-            for (const u of [...party, ...units.enemies]) {
-                if (!(u.adv?.greed_mark > 0) || u.hp <= 0) continue;
-                const foes = alive(rt.foesOf(u)).filter(x => !x.summon);
-                if (!foes.length) continue;
-                const x = foes.reduce((a, b) => (b.hp > a.hp ? b : a));
-                x.buffs[`m4:mark@${u.key}`] = { stat: 'greed_mark', v: u.adv.greed_mark, until: Infinity, element: null, by: u.key, quiet: true, foe: true };
-            }
+        /**
+         * 미뤄 둔 죽음(나태 T4 ③) — `advSave` 맨 끝(다른 「안 쓰러짐」 장치가 다 지나간 뒤) · 라운드에 한 번 · HP = 최대 HP × [balance.csv:mastery_t4_deferdeath_start_pct] ·
+         *   회복 · 흡혈 · 보호막을 못 받는다(`noHeal` — skill_effects 받는 회복 · 보호막) · 주는 데미지 × 값(`formationDamageMultiplier`) · 닳기는 `t4Tick` · 쓰러지면 `t4Downed` 가 걷는다 · 세웠으면 참
+         */
+        function t4DeferDeath(d) {
+            const v = d.adv?.sloth_deferdeath ?? 0;
+            if (!(v > 0) || d.t4DdRound === round) return false;
+            d.t4DdRound = round;
+            d.t4Dd = { mult: v, acc: 0 };
+            d.noHeal = true;
+            refreshDerived(d);
+            d.hp = Math.max(1, Math.round(d.hpMax * B.mastery_t4_deferdeath_start_pct));
+            return true;
         }
-        /** 나태 T4 ① 무거운 손 — 느린 대신 센 한 방: 상시 조용한 주기 창(값 × [balance.csv:mastery_t4_sloth_slow_ratio] 만큼 느리게) · 한 번만 건다 */
-        function t4Init(list) {
-            for (const u of list) {
-                const v = u.adv?.sloth_heavy ?? 0;
-                if (!(v > 0) || u.buffs['m4:sloth']) continue;
-                u.buffs['m4:sloth'] = { stat: 'period_pct', v: -v * B.mastery_t4_sloth_slow_ratio, until: Infinity, element: null, by: u.key, quiet: true };
-                refreshDerived(u);
-            }
+        /** 틱마다(전직 트리 틱 앞) — 깊은 잠의 최대 시간 · 미룬 죽음이 [balance.csv:dot_tick_sec] 마다 최대 HP × [balance.csv:mastery_t4_deferdeath_drain_pct] × 간격씩 닳는다(`pay` 이벤트 · 다 닳으면 쓰러진다) */
+        function t4Tick(u) {
+            if (u.t4Sleep && t + STEP_EPS >= u.t4Sleep.until) t4Wake(u);
+            const dd = u.t4Dd;
+            if (!dd) return;
+            dd.acc += TICK;
+            if (dd.acc + EPS < B.dot_tick_sec) return;
+            dd.acc -= B.dot_tick_sec;
+            const amt = Math.max(1, Math.round(u.hpMax * B.mastery_t4_deferdeath_drain_pct * B.dot_tick_sec));
+            u.hp = Math.max(0, u.hp - amt);
+            timeline.push({ t: r1(t), e: 'pay', u: u.key, s: T4N.deferdeath, amt, dhp: u.hp });
+            if (u.hp <= 0) downed(u);
         }
-        /** 색욕 T4 ② 나누는 포옹 — 받은 회복 × 값이 같은 편 HP 비율 최저(자기 빼고 · 산 유닛)에게도 간다 · 나눈 회복은 다시 나누지 않는다 */
-        let t4Sharing = false;
-        function t4ShareHeal(x, got) {
-            const v = x.adv?.lust_share_heal ?? 0;
-            if (!(v > 0) || !(got > 0) || t4Sharing) return;
-            const others = alive(rt.alliesOf(x)).filter(y => y !== x && !y.summon && y.hp < y.hpMax);
-            if (!others.length) return;
-            const low = others.reduce((a, b) => (hpRatio(b) < hpRatio(a) ? b : a));
-            t4Sharing = true;
-            try { advHeal(x, low, got * v, 'sin_lust_t4_embrace'); } finally { t4Sharing = false; }
+        /** 소매치기(탐욕 T4 ①) — 몬스터 전투에서 피해 한 번(도트 한 틱도)마다 그 적 처치 골드(파티 골드 배율 · 도감 몫 전) × 값 × (1 + 이 영웅 제 몫 골드 획득)을 라운드 몫에 · 영웅 전투 · 소환 · 같은 편 · 0 피해는 없다 · rng 0 */
+        function t4Pick(a, d, dmg) {
+            const v = a?.adv?.greed_pickpocket ?? 0;
+            if (!(v > 0) || encounter || !(dmg > 0) || a.side === d.side || d.summon || d.hero || !(d.goldReward > 0)) return;
+            loot.gold += d.goldReward * d.goldMult * B.gold_rate * v * (1 + (a.goldFind ?? 0));
+        }
+        /**
+         * 쓰러질 때(`downed` 첫머리 · 창이 걷히기 전) — 전리품(탐욕 ③) · 미룬 죽음 끝 · 씹을수록 / 소화 겹 걷기 · 홀로 서기 판정
+         *   전리품 — 상대 편 산 영웅마다(칸을 든 · 소환 제외 · 누가 쓰러뜨렸든) 쓰러진 적의 버프(`SPOIL_STATS` · 양수 · 상태이상 · 상대 편 창 · 조용한 창 · 끝없는 창 제외)를 줍는다 ·
+         *   주운 시간 = 남은 시간 × 배수(값 × 랭크) · 배수가 [balance.csv:mastery_t4_spoils_full_mult] 이상이면 그 라운드 끝까지(라운드를 열 때 닫힌다) · 열쇠 `sin_greed_t4_spoils:<원래 열쇠>` · `by` = 쓰러진 적
+         */
+        function t4Downed(d) {
+            if (!d.summon) {
+                const takers = (d.side === 'party' ? units.enemies : party).filter(x => x.hp > 0 && !x.summon && (x.adv?.greed_spoils ?? 0) > 0);
+                const got = takers.length ? Object.entries(d.buffs).filter(([, b]) => SPOIL_STATS.has(b.stat) && b.v > 0 && !b.ail && !b.foe && !b.quiet && !b.field
+                    && b.until !== Infinity && b.until > t + EPS) : [];
+                if (got.length) for (const x of takers) {
+                    const m = x.adv.greed_spoils, full = m >= B.mastery_t4_spoils_full_mult - EPS;
+                    for (const [k, b] of got) x.buffs[`${T4N.spoils}:${k}`] = { stat: b.stat, v: b.v, until: full ? Infinity : t + (b.until - t) * m, element: b.element ?? null,
+                        by: d.key, s: T4N.spoils, quiet: true, ...(full ? { roundEnd: 'close' } : {}) };
+                    refreshDerived(x);
+                }
+            }
+            if (d.t4Dd) { d.t4Dd = null; d.noHeal = false; refreshDerived(d); }
+            d.t4Chew = null; d.t4Digest = null;
+            for (const x of [...party, ...units.enemies]) x.t4Digest?.delete(d);
+            for (const x of rt.alliesOf(d)) if (x !== d && x.hp > 0 && (x.adv?.pride_laststand ?? 0) > 0) t4AloneCheck(x);
+        }
+        /** 매혹 굴림(색욕 T4 ②) — 걸린 유닛의 다음 공격 앞(skill_runtime `ctx.charmRoll`) · 걸린 매혹을 다 걷고 가장 센 확률로 rng 1회 · 같은 편(자기 빼고)이 없으면 굴리지 않는다 · 성공이면 `charm` 이벤트 */
+        function t4CharmRoll(u) {
+            let p = -1;
+            for (const [k, b] of Object.entries(u.buffs)) if (b.stat === 'charm') { if (b.v > p) p = b.v; delete u.buffs[k]; }
+            if (p < 0 || !alive(rt.alliesOf(u)).some(x => x !== u)) return false;
+            if (!(rng() < Math.min(1, p))) return false;
+            timeline.push({ t: r1(t), e: 'charm', u: u.key, s: T4N.charm });
+            return true;
+        }
+        /** 관전 칩 줄(`effects` — battle_effects `addConditions`) — 창이 아닌 죄종 T4 상태 · 출처 = 노드 id */
+        function t4Rows(u, add) {
+            const A = u.adv ?? NO_ADV;
+            if (u.t4Sleep) add('slumber', T4N.slumber, 'slumber', A.sloth_slumber, u.t4Sleep.until, false);
+            else if (u.t4SlumberBonus > 0) add('slumber', T4N.slumber, 'final_dmg_pct', u.t4SlumberBonus, null, false);
+            if (u.t4Dd) add('deferdeath', T4N.deferdeath, 'deferred_death', u.t4Dd.mult, null, true);
+            if (A.glut_hunger > 0) add('hunger', T4N.hunger, 'hunger', A.glut_hunger, null, false, { cap: B.mastery_t4_hunger_cap_pct });
+            if (A.pride_laststand > 0 && u.t4Alone) add('laststand', T4N.laststand, 'atk_pct', A.pride_laststand, null, false);
+            const cmd = t4Command(u);
+            if (cmd) add('command', T4N.command, 'final_dmg_pct', cmd, null, cmd < 0);
+            for (const [a, n] of u.t4Chew ?? []) if (n > 0 && a.adv?.glut_chew > 0) add('chew@' + a.key, T4N.chew, 'chew', a.adv.glut_chew * n, null, true, { n });
+            for (const [a, n] of u.t4Digest ?? []) if (n > 0 && A.glut_digest > 0) add('digest@' + a.key, T4N.digest, 'dr_pct', Math.min(0.9, A.glut_digest * n), null, false, { n });
         }
 
         /* ── 전직 트리 장치 3b ~ 3e [2026-11-14 · R471 · advance_tree_draft §4 ~ §7 · PLAN_advance_tree_impl 「남은 일」] ──────────────────────
@@ -3625,11 +3843,12 @@ export function createBattleSystem(data) {
         /** 회복 하나 — 받는 회복 +% 를 곱한다 · 넘친 몫은 버린다 · `heal` 이벤트 */
         function advHeal(by, x, amt, s) {
             if (x.hp <= 0) return;
-            const got = Math.min(x.hpMax - x.hp, Math.round(amt * (1 + (x.recv ?? 0))));
+            const raw = Math.round(amt * (1 + (x.recv ?? 0)));
+            healOver(x, raw);   // 색욕 T3 ③ — 장치 회복의 넘친 몫 (R627)
+            const got = Math.min(x.hpMax - x.hp, raw);
             if (!(got > 0)) return;
             x.hp += got;
             timeline.push({ t: r1(t), e: 'heal', a: by.key, d: x.key, amt: got, dhp: x.hp, s });
-            t4ShareHeal(x, got);
         }
         /**
          * 장치 피해 하나 — 굴림 없는 정해진 양(넘김 · 대신 맞기 · 번짐 · 터짐 · 고정 몫). `bar` = 배리어를 거친다(대신 맞기 · 넘김) · 아니면 비직격(HP 에서 바로) ·
@@ -3674,6 +3893,7 @@ export function createBattleSystem(data) {
          */
         function advSave(d) {
             if (d.summon) return false;
+            if (d.t4Dd) return false;   // 미룬 죽음(나태 T4 ③) 동안 다 닳으면 쓰러진다 — 다른 장치가 다시 세우지 않는다 (R634)
             // 첫 원정의 버티는 몬스터(R623 · `OPENING_SPAWN.steady` — 1-1 주술사) — 첫 행동 전엔 HP 1 에서 선다 · 창 · 횟수 없음 · rng 0
             if (d.steady) { d.hp = 1; return true; }
             const e = stateOf(d, 'endure');
@@ -3697,7 +3917,8 @@ export function createBattleSystem(data) {
                 tacEvent(card.card, d.side, { u: d.key, dhp: 1 });
                 return true;
             }
-            return false;
+            // 미뤄 둔 죽음(나태 T4 ③ · R634) — 위 「안 쓰러짐」 장치가 다 지나간 뒤에도 쓰러질 때 · 라운드에 한 번
+            return t4DeferDeath(d);
         }
         /** 헌신 — 이 아군(`d`)이 맞는 직격을 대신 받을 가디언 · 가져오는 몫(덤 = 더 · 가장 다친 아군은 전부) · 가져온 피해 감소 · 없으면 null */
         function devotionOf(d) {
@@ -3778,9 +3999,6 @@ export function createBattleSystem(data) {
                 if (v) for (const x of alive(rt.alliesOf(d))) if (x !== d) advLand(o, x, F.indirect(real * v), 'arc_huntersmark', null, false);
             }
             if (!countering && u.hp > 0) { monkCounter(u, d); supportCounter(u, d); }
-            // 색욕 T4 ③ 홀리기 — 나를 때린 적이 확률로(rng 1회) 잠깐 데미지가 깎인다(적 데미지 감소 창 [balance.csv:mastery_t4_charm_pct] · [balance.csv:mastery_t4_charm_sec])
-            if (d.adv?.lust_charm && d.hp > 0 && u.hp > 0 && rng() < Math.min(1, d.adv.lust_charm))
-                advWin(u, `m4:charm@${d.key}`, 'final_dmg_pct', -B.mastery_t4_charm_pct, t + B.mastery_t4_charm_sec, { by: d.key, foe: true });
         }
         /** 몽크 반격 — 맞은 몽크(변형 1 = 전열 아군이 맞아도 · 덤 = 후열도)가 때린 적(변형 2 = 그 줄 · 덤 = 적 전원)에게 창 값 배율로 물리 직격 · 덤 경직 */
         function monkCounter(a, d) {
@@ -3971,7 +4189,6 @@ export function createBattleSystem(data) {
             if (ww) m *= Math.max(0, 1 - ww);
             if (winOf(u, 'war_divinedescent')) { const tf = tfOf(u); if (tf.descent_unstaggerable) return 0; if (tf.descent_steady) m *= Math.max(0, 1 - tf.descent_steady); }
             if (winOf(u, 'pri_diamondbody') && tfOf(u).diamond_unstaggerable) return 0;
-            if (u.adv?.wrath_steady && t4On(u, null)) m *= Math.max(0, 1 - Math.min(0.9, u.adv.wrath_steady));   // 분노 T4 ③ (2026-11-14)
             return m;
         }
         /** 클렌징 변형 2 — 상태이상이 풀린(만료 · 바로 풀림) 아군 회복 · 덤 = 파티 전원 절반 */
@@ -4023,7 +4240,7 @@ export function createBattleSystem(data) {
             }
             const cut = sumOf(tgt, 'ailment_cut');
             if (cut) dur *= Math.max(0, 1 - Math.min(0.9, cut));
-            if (!ail) { t4Envy(u, tgt, x, dur, at); return dur; }
+            if (!ail) return dur;
             const cw = Object.values(tgt.buffs).find(b => b.stat === 'ailment_cut' && b.s === 'kni_cleansing');
             if (cw) {
                 const tf = tfOfKey(cw.by);
@@ -4042,18 +4259,7 @@ export function createBattleSystem(data) {
                 }
             }
             if (ail.hold && tgt.chan?.def.id === 'war_whirlwind') { const v = tgt.chan.def.tf?.ww_steady; if (v) dur *= Math.max(0, 1 - v); }
-            // 분노 T4 ③ 흔들리지 않는 분노 — 조건(내 HP 가 낮다) 동안 받는 스턴 시간 감소(경직은 `advStaggerMult`)
-            if (ail.hold && tgt.adv?.wrath_steady && t4On(tgt, u)) dur *= Math.max(0, 1 - Math.min(0.9, tgt.adv.wrath_steady));
-            t4Envy(u, tgt, x, dur, at);
             return dur;
-        }
-        /** 시기 T4 ③ 나누는 불행 — 내게 걸린 디버프 · 상태이상이 확률로(rng 1회) 건 적(조건 — 그 적이 나보다 성하다)에게도 같은 시간으로 걸린다 · 되돌린 것은 다시 안 되돌린다 */
-        let t4Envying = false;
-        function t4Envy(u, tgt, x, dur, at) {
-            const v = tgt.adv?.envy_return ?? 0;
-            if (!(v > 0) || t4Envying || u.side === tgt.side || u.hp <= 0 || u.summon || !(dur > 0) || !t4On(tgt, u) || !(rng() < Math.min(1, v))) return;
-            t4Envying = true;
-            try { rt.applyStatus(tgt, u, { ...x, dur }, at); } finally { t4Envying = false; }
         }
         /** 지운 뒤(정화) — 덤 = 지운 수만큼 쿨 · 변형 2 = 잠깐 면역 · 변형 1 = 확률로(rng 1회 · 창마다) 건 적에게 되돌린다(덤 = 그 줄) */
         function advCleansed(u, tgt, gone, at) {
@@ -4277,12 +4483,14 @@ export function createBattleSystem(data) {
         }
         /** 초당 재생 몫 하나를 누산해 1 이상이면 회복(`regen` 이벤트) — HP 재생과 같은 규칙 */
         function regenAdd(x, perSec) {
-            if (!(perSec > 0) || x.hp <= 0 || x.hp >= x.hpMax) return;
+            if (!(perSec > 0) || x.hp <= 0 || (x.hp >= x.hpMax && !regenAtFull(x))) return;
             x.advRegAcc = (x.advRegAcc ?? 0) + perSec * (1 + (x.recv ?? 0)) * TICK;
             const whole = Math.floor(x.advRegAcc);
             if (whole < 1) return;
             x.advRegAcc -= whole;
+            healOver(x, whole);   // 색욕 T3 ③ — 재생의 넘친 몫 (R627)
             const amt = Math.min(whole, x.hpMax - x.hp);
+            if (!(amt > 0)) return;
             x.hp += amt;
             timeline.push({ t: r1(t), e: 'regen', u: x.key, amt, dhp: x.hp });
         }
@@ -4292,6 +4500,8 @@ export function createBattleSystem(data) {
         function strikeOnce(u, target, mult, element, s, sk = null, spread = sk?.spread ?? false, afterStrike = null) {
             // 마지막으로 친 적 — 틱 조건부 줄(쿨감 · HP 재생)의 HP 비교 상대 (R468 · `timeSum`). 틱 줄이 없는 유닛은 안 적는다 · rng 0
             if (u.mtime) u.lastFoe = target;
+            // 첫 피(분노 T4 ③ · R634) — 이 라운드에 이 적을 처음 공격하나(시도가 센다 — 피함 · 빗나감도 첫 공격이다) · 상대 편만 · 칸이 없으면 안 센다 · rng 0
+            const fb = u.side !== target.side && (u.adv?.wrath_firstblood ?? 0) > 0 ? t4First(u, target) : false;
             // 이베이드 [2026-10-16 · R247 · INTERFACE §2-6 「기본 스킬 50 의 장치」] — 횟수가 남은 창이 있으면 **굴리지 않고** 통째로 피한다.
             //   피해 · 경직 · 창 · 훅 · 반사 · 반격 · 집계 없음. 다 쓰면 그 창을 닫는다. 창이 없으면 아무 일도 없다(rng 불변)
             const ev0 = stateOf(target, 'evade');
@@ -4363,6 +4573,8 @@ export function createBattleSystem(data) {
                 if (nb) u.condPct += A.vs_buff_count_dmg * nb;
             }
             if (sk && hitType === 'lightning' && A.lightning_proc_chance && (sk.procChance ?? 0) > 0) u.procChance = Math.min(1, u.procChance + A.lightning_proc_chance);   // 썬더 공통 3
+            // 죄종 T4 때리는 쪽 데미지 % (R634 · 위 `t4Cond`) — 같은 괄호 · 상대 편 직격만 · 값이 없으면 안 더한다(부동소수 그대로) · rng 0
+            if (u.side !== target.side) { const c4 = t4Cond(u, target, fb); if (c4) u.condPct += c4; }
             // 죄종 마스터리 조건부 [2026-10-05 · 2026-11-13 R468 죄종 T3] — 둘 다 **때리기 전 HP** 로 판정한다. 때리는 쪽 몫은 치명 · 치명 피해 · 방어 무시 · 데미지 %(같은 괄호) ·
             //   최대 데미지(범위 위끝 — 괄호 앞 고정 수치라 지금 괄호를 곱해 더한다 · 무기 % 는 hero.computeCombat 이 먹여 넘긴다 R556) · 강타 · 흡혈 · 맞는 쪽 몫은 피해 감소(노드마다 원천 하나) · 모든 저항 · 고정 피해 감소 ·
             //   타격 회복(아래 경직) · 반사. 없으면 null 이라 종전과 같다 · rng 0
@@ -4408,6 +4620,9 @@ export function createBattleSystem(data) {
             // 혼자 앞에 서면(공통 줄 가디언 3 · `adv.alone_front_dr` · R471) — 전열에 다른 산 아군(소환 제외)이 없으면 받는 피해 감소 원천 하나 · 아래에서 되돌린다
             const alone = target.adv?.alone_front_dr && aloneInFront(target, rt.alliesOf(target)) ? target.adv.alone_front_dr : 0;
             if (alone) target.dr = 1 - (1 - target.dr) * (1 - alone);
+            // 소화(폭식 T4 ③ · R634) — 이 공격자에게 맞아 쌓인 겹 × 값(최대 0.9) = 받는 피해 감소 원천 하나 · 아래에서 되돌린다 · 겹이 없으면 안 건드린다
+            const dg = u.side !== target.side && (target.adv?.glut_digest ?? 0) > 0 ? Math.min(0.9, target.adv.glut_digest * (target.t4Digest?.get(u) ?? 0)) : 0;
+            if (dg) target.dr = 1 - (1 - target.dr) * (1 - dg);
             // 도감 Lv2 받는 피해 감소 — 도감 전체가 **원천 하나**(장비 Lv4 의 피해 감소와 같은 규칙 · R314)
             if (cxD?.damage_reduction) target.dr = 1 - (1 - target.dr) * (1 - cxD.damage_reduction);
             // 장 디버프 — 분노(받는 피해 증가) · 폭식(라운드 안에서 오르는 몬스터 데미지)은 **몬스터가 때린 직격**에서 맞는 영웅의 `dr` 에
@@ -4420,7 +4635,9 @@ export function createBattleSystem(data) {
             for (const b of Object.values(u.buffs ?? {})) {
                 if (b.stat === 'final_dmg_pct' || (b.stat === 'final_phys_pct' && hitType === 'physical')) dealt *= Math.max(0, 1 + b.v);
             }
-            if (u.adv?.final_dmg_bonus) dealt *= 1 + u.adv.final_dmg_bonus;   // 최종 데미지(공통 줄 크루세이더 1 · R471)
+            // 최종 데미지 곱 칸 하나 — 공통 줄 크루세이더 1(R471) + 깊은 잠이 쌓은 몫(나태 T4 ②) + 호령(오만 T4 ② · 상대 편 직격만) — 한 괄호에 더한다(R634) · 셋 다 0 이면 안 곱한다
+            const fin = (u.adv?.final_dmg_bonus ?? 0) + (u.t4SlumberBonus ?? 0) + (u.side !== target.side ? t4Command(u) : 0);
+            if (fin) dealt *= 1 + fin;
             if (dealt !== 1) target.dr = 1 - (1 - target.dr) * dealt;
             // 고정 피해 몫(공통 줄 크루세이더 3 · `adv.fixed_dmg_share` · R471) — 그 몫은 방어 · 저항 · 피해 감소를 안 받는다(`formula.strike` 의 `fixedShare`)
             // 전직 장치의 타격 직전 몫 — 노바 · 천둥신의 분노 세지기 · 반드시 터짐 (R471) · 없으면 null
@@ -4432,7 +4649,6 @@ export function createBattleSystem(data) {
             if (am?.crit) u.crit = (u.crit ?? 0) + am.crit;
             if (am?.critDmg) u.critDmg = (u.critDmg ?? 1) + am.critDmg;
             if (am?.pen) u.resReduction = (u.resReduction ?? 0) + am.pen;   // 위 `resRed0` 로 되돌린다
-            if (am?.di) u.defIgnore = (u.defIgnore ?? 0) + am.di;            // 시기 T4 ② 방어 무시 — 위 `defIgnore0` 으로 되돌린다
             const fs0 = u.fixedShare, conv0 = u.conv;
             if (u.adv?.fixed_dmg_share) u.fixedShare = u.adv.fixed_dmg_share;
             if (sk && u.adv?.skill_fixed_share) u.fixedShare = Math.min(1, (u.fixedShare ?? 0) + u.adv.skill_fixed_share);   // 꿰뚫는 비전(마법사 T4 ① · 스킬 타격만 · R437)
@@ -4527,8 +4743,8 @@ export function createBattleSystem(data) {
             // 방패벽 · 친위대(작전 카드 · R586 · 위 `tacShare`) — 헌신이 가져간 뒤의 남은 몫을 같은 편이 나눠 받는다 · 카드가 없으면 null 이라 0 을 빼 종전 그대로
             const tsh = tacOn && !took ? tacShare(target, frontDamage - shTook - moved, spread, u.side !== target.side) : null;
             const shared = tsh ? tsh.sum : 0;
-            // 죄종 마스터리 T4 맞는 쪽 [2026-11-14] — 오만 ③ 큰 한 방의 넘친 몫 감소 · 폭식 ③ 원소 피해 일부를 회복으로 · 나태 ③(조건 동안) 일부를 나눠 받기 · 없으면 그대로
-            const tin = !took && u.side !== target.side && target.adv ? t4Incoming(u, target, frontDamage - shTook - moved - shared, hitType) : null;
+            // 죄종 마스터리 T4 맞는 쪽 [2026-12-02 · R634] — 나태 ① 미뤄 둔 고통: 일부를 나눠 받기 · 없으면 그대로
+            const tin = !took && u.side !== target.side ? t4Incoming(u, target, frontDamage - shTook - moved - shared) : null;
             const intoHit = tin ? tin.into : frontDamage - shTook - moved - shared;
             const { absorbed: abs0 } = took ?? applyDamage(target, intoHit);
             const absorbed = abs0 + shTook;
@@ -4543,7 +4759,7 @@ export function createBattleSystem(data) {
             // 일반몹 처형 [2026-10-21 · R303 · 장갑 폭식 ② · item_design §1 「10-21 방어구 개정」 — 정의는 10-08 대화] — 이 직격이 맞은 뒤 **등급 「일반」 몬스터**의 체력이
             //   최대 HP × 값 이하면 그 자리에서 쓰러뜨린다 — 남은 체력이 `ev.cull` 이고 아래 처치 판정이 그대로 센다(기여 · 처치 시 회복 · 보상).
             //   영웅(결투장 상대 포함) · 정예 · 보스 · 소환은 아니다 · 도트 · 반사 · 비직격은 안 건다 · rng 0
-            const cullR = (fx?.cullNormal ?? 0) + (u.adv?.glut_cull ?? 0);   // 폭식 T4 ① 먹어 치우기 — 장비 처형과 같은 판정에 더한다 (2026-11-14)
+            const cullR = fx?.cullNormal ?? 0;
             // 첫 원정의 쓰러질 몬스터 [2026-12-01 · R623 · spawn_rule `OPENING_SPAWN.fragile` · INTERFACE §2-6 `rules.openingSpawn`] — 처음 맞는 직격(다른 편)이 맞은 뒤 남은 체력을 지운다 ·
             //   처형과 같은 길(`cull` · 처치 · 보상) · 맞으면 표식이 걷힌다 · rng 0
             const fragile = !!target.fragile && target.side !== u.side;
@@ -4555,10 +4771,12 @@ export function createBattleSystem(data) {
             // 기여 — **실제로 깎은 값**을 센다 [2026-10-23 · R326]: 배리어가 먹은 몫 + 깎인 HP(넘친 몫 빼고) + 처형으로 지운 체력. 관전의 누적 데미지 판과 같은 값이다
             //   (이벤트의 `dmg` 는 넘친 몫까지 그대로 — 피해 숫자 · 로그 줄)
             const real = took ? took.took : intoHit + shTook - ov + cull;
-            const cA = credit(u), cD = credit(target);
+            // 같은 편을 친 직격(매혹 — 색욕 T4 ② · R634)은 가한 피해로 안 센다 · 받은 피해는 센다
+            const cA = u.side !== target.side ? credit(u) : null, cD = credit(target);
             if (cA) cA.dealt += real;
             if (cD) cD.taken += real;
             noteTaken(target, u, real);
+            t4Pick(u, target, real);   // 소매치기(탐욕 T4 ①) — 직격 한 번 (R634)
             if (target.adv?.struck_dmg_store && target.hp > 0) target.advStore = (target.advStore ?? 0) + real * target.adv.struck_dmg_store;
             // `ty` — 그 타격의 피해 종류(`hitType`). 표시용이다 — 관전 로그가 피해 숫자를 종류 색으로 칠한다 (INTERFACE §2-6 · SCREEN_DESIGN §4-2)
             const ev = { t: r1(t), e: 'hit', a: u.key, d: target.key, dmg: frontDamage, crit, dhp: target.hp, ty: hitType };
@@ -4572,14 +4790,18 @@ export function createBattleSystem(data) {
             //   **피해 종류가 가른다** [2026-11-16 사용자 · battle_design §9-6 · R517] — 물리 = 체력 회복 · 원소 = 보호막 · 고정(사제 직격) = 없다 · 무기 종류 무관
             //   (옛 「마법 무기는 흡혈을 안 받는다」(R207)의 흡혈 몫을 대체 — 강타는 위에서 그대로 막는다)
             //   **흡혈이 안 통하는 종족**(`target.noLeech` — 언데드 · R522)을 맞힐 때는 출처 무관 0 — 체력 · 보호막 · 넘친 몫 모두 없다
-            const ls = !target.noLeech && (hitType === 'physical' || ELEMENTS.includes(hitType)) ? (u.ls ?? 0) + (ma?.sum.life_steal ?? 0) + (cxA?.life_steal ?? 0) + (am?.ls ?? 0) : 0;
+            //   낙인(색욕 T4 ① · R634) — 이 적에 우리 편이 찍은 낙인의 값도 같은 자리에 더한다(같은 흡혈 규칙 · 언데드 제외)
+            const ls = !target.noLeech && (hitType === 'physical' || ELEMENTS.includes(hitType)) ? (u.ls ?? 0) + (ma?.sum.life_steal ?? 0) + (cxA?.life_steal ?? 0) + (am?.ls ?? 0) + t4BrandLs(u, target) : 0;
             if (ls > 0 && u.hp > 0) {
                 if (hitType === 'physical') {
                     const got = F.leech(dmg, ls, u.recv);
                     const over = am?.ls ? got - (u.hpMax - u.hp) : 0;
+                    // 색욕 T3 ③ — 받는 쪽 넘친 몫 → 보호막(회복을 넣기 전에 잰다 · 이벤트는 이 타격의 `abar` · R627)
+                    const lsOver = rt.healedOverPut(u, got - (u.hpMax - u.hp), t);
                     u.hp = Math.min(u.hpMax, u.hp + got);    // 체력 회복 +% 가 흡혈에도 곱한다 (2026-09-18)
                     ev.ahp = u.hp;
                     if (over > 0 && Object.values(u.buffs).some(b => b.lsShield)) ev.abar = barrierPut(u, 'war_command', over, t + B.advance_overheal_shield_sec, true);
+                    if (lsOver !== null) ev.abar = barrierSum(u);
                 } else {
                     // 원소 흡혈 = 보호막 조각 `leech` — 양 = 피해 × 흡혈(회복이 아니라 받는 회복 +% 를 안 곱한다) · 시간 = 넘친 회복 보호막과 같다 · 같은 조각에 더하고 시간을 새로 ·
                     //   그 조각은 최대 HP × [balance.csv:lifesteal_shield_cap_pct] 에서 자른다 · rng 0
@@ -4596,9 +4818,8 @@ export function createBattleSystem(data) {
             if (tacOn && !spread && u.side !== target.side && target.hp > 0) tacWedge(u, target);
             if (united) tacOnce(u.side, unity, { a: u.key, d: target.key });
             if (tcv) for (const c of tcv) tacOnce(u.side, c.tac, { a: u.key, d: target.key, el: c.el });
-            // 색욕 T4 ① 드러난 심장(2026-11-14) — 조건(상대 HP 가 높다)을 채운 적에게 치명이 터지면 잠깐 받는 피해 증가
-            if (crit && u.adv?.lust_crit_vuln && target.hp > 0 && !target.summon && t4On(u, target))
-                advWin(target, `m4:lust@${u.key}`, 'dr_pct', -u.adv.lust_crit_vuln, t + B.mastery_t4_lust_sec, { by: u.key, foe: true });
+            // 죄종 T4 맞힌 뒤(R634 · 위 `t4OnHit`) — 연타 표지 · 광분 · 깊은 잠 깨기 · 씹을수록 / 소화 겹 · 낙인 · 매혹 · 도취 · rng 0
+            t4OnHit(u, target, crit, sk);
             // 프렌지 겹 [2026-10-16 · R246] — 적중할 때마다 겹 +1(상한 [balance.csv:frenzy_stack_max]) · 주기는 다음 차례 예약부터 바뀐다. 창이 없으면 아무 일도 없다 · rng 0
             const fz = u.hp > 0 ? stateOf(u, 'frenzy') : null;
             if (fz && (fz[1].n ?? 0) < B.frenzy_stack_max) {
@@ -4697,7 +4918,10 @@ export function createBattleSystem(data) {
         let started = false, ended = false, between = false;
         /** 라운드 종료로 남은 방을 취소한다 — 살아 있는 양 진영 모두 · 마지막 라운드도 같다 · 쿨은 닫힌 시각부터 전체 쿨이고 파티는 다음 라운드로 잇는다(R429 · ~~쿨 절반 환급~~ R403) · rng 0. */
         const closeRoundChannels = () => {
-            for (const u of [...party, ...units.enemies]) if (u.hp > 0 && u.chan) rt.chanClose(u, t);
+            for (const u of [...party, ...units.enemies]) if (u.hp > 0 && u.chan) {
+                rt.chanClose(u, t);
+                effectTracker.sync(u);
+            }
         };
         /** 진 런 · 시간 초과의 사실 — 쓰러진 순서 · 끝난 순간 서 있던 적 · 레벨 차(마지막 라운드 적 중 가장 높은 레벨 − 파티에서 가장 낮은 레벨 · 0 아래면 0) (ADR-0623) */
         const fallNow = () => {
@@ -4743,6 +4967,58 @@ export function createBattleSystem(data) {
         const worn = new Map(partyUnits.map(p => [p.uid, { sig: sigOf(p), combat: p.combat }]));
         /** 라운드 도중인가 — 열었고 아직 안 끝났다(끝났으면 `between` · 닫혔으면 `ended`) */
         const inRound = () => started && !between && !ended;
+        // Read the same live conditions as damage, cooldown, and regeneration.
+        // A comparison made only during a single hit has no lasting unit effect.
+        function addConditions(u, add) {
+            const allies = rt.alliesOf(u);
+            for (const m of u.mcond ?? []) {
+                const foe = TICK_STATS.has(m.stat) && u.lastFoe?.hp > 0 ? u.lastFoe : null;
+                if (condOn(m, u, foe)) add('cond:' + (m.id ?? m.stat), m.id ?? 'mastery', m.stat, m.v, m.cond === 'opening' ? roundAt + m.sec : null, false);
+            }
+            if (u.adv?.alone_front_dr && aloneInFront(u, allies)) add('alone_front', 'common:alone_front_dr', 'dr_pct', u.adv.alone_front_dr, null, false);
+            t4Rows(u, add);   // 죄종 T4 — 깊은 잠 · 미룬 죽음 · 허기 · 홀로 서기 · 호령 · 씹을수록 / 소화 겹 (R634)
+            for (const x of allies) {
+                if (!x.adv || x.hp <= 0) continue;
+                if (x.adv.party_onhit_pct) add('party_onhit@' + x.key, 'common:party_onhit_pct', 'party_onhit_pct', x.adv.party_onhit_pct, null, false);
+                if (x !== u && (x.adv.aura_guard_share || x.buffs.kni_lastbastion)) {
+                    const cover = devotionOf(u);
+                    if (cover?.g === x) add('devotion_cover', cover.s ? 'cls_knight_t4_sworn' : 'kni_lastbastion', 'shared_damage', cover.share, x.buffs.kni_lastbastion?.until, false);
+                }
+            }
+            const tf = tfOf(u);
+            if (tf.nova_ramp && u.advNova > 0) add('nova_ramp', 'mag_nova', 'skill_dmg_pct', tf.nova_ramp * u.advNova, null, false, { n: u.advNova });
+            if (tf.blizzard_ramp && u.advBliz > 1 && (tf.blizzard_ramp_keep || winOf(u, 'mag_blizzard'))) {
+                add('blizzard_ramp', 'mag_blizzard', 'skill_dmg_pct', tf.blizzard_ramp * (u.advBliz - 1), null, false, { n: u.advBliz - 1 });
+            }
+            if (tf.fall_stun_ramp && u.advFallRamp > 0) add('fall_ramp', 'kni_fallingstrike', 'hit_stun_chance', Math.min(1, tf.fall_stun + u.advFallRamp), null, false);
+            const rag = tf.rag_immune || tf.rag_debuff_cut ? winOf(u, 'war_ragnarok') : null;
+            if (rag && tf.rag_immune) add('rag_immune', 'war_ragnarok', 'ail_immune', 1, rag.until, false);
+            else if (rag) add('rag_debuff_cut', 'war_ragnarok', 'ailment_cut', tf.rag_debuff_cut, rag.until, false);
+            const spin = u.chan?.def;
+            if (spin?.id === 'war_whirlwind' && spin.tf?.ww_steady) add('ww_steady', spin.id, 'ww_steady', spin.tf.ww_steady, null, false);
+            if ((tf.descent_unstaggerable || tf.descent_steady) && winOf(u, 'war_divinedescent')) {
+                const stat = tf.descent_unstaggerable ? 'descent_unstaggerable' : 'descent_steady';
+                add(stat, 'war_divinedescent', stat, tf[stat], winOf(u, 'war_divinedescent').until, false);
+            }
+            if ((tf.diamond_unstaggerable || tf.diamond_shake) && winOf(u, 'pri_diamondbody')) {
+                const until = winOf(u, 'pri_diamondbody').until;
+                for (const stat of ['diamond_unstaggerable', 'diamond_shake']) if (tf[stat]) add(stat, 'pri_diamondbody', stat, tf[stat], until, false);
+            }
+            if (u.side !== 'party') return;
+            const c = units.codexRound;
+            if (c?.buff) add('codex:buff', 'codex', 'buff_dur_pct', c.buff, null, false);
+            if (c?.heal) add('codex:heal', 'codex', 'heal_out_pct', c.heal, null, false);
+            if (c?.regen) add('codex:regen', 'codex', 'hp_regen', c.regen, null, false);
+            if (u.curseCut) add('curse:heal', effectsContext.curseSource, 'recv_pct', -u.curseCut, null, true);
+            const taken = curseTaken();
+            if (taken) add('curse:taken', effectsContext.curseSource, 'dr_pct', -taken, null, true);
+        }
+        const effectsContext = { now: () => t, roundStart: () => roundAt, tacticsActive: () => tacOn, tacOf, sideList, otherSide,
+            marks: tacMark, curseStacks, leaderOf, deployed, lastStandUsed, addConditions, curseSource: 'curse:' + (curse?.sin ?? '') };
+        const effectTracker = createEffectTracker(effectsContext, timeline);
+        function syncEffects() {
+            for (const side of [party, units.enemies]) for (const u of side) effectTracker.sync(u);
+        }
         /** 물약 칸 다시 채우기 [2026-10-22 · R315 · INTERFACE §2-6 `restock`] — **다음 라운드를 열 때** 칸을 이 목록으로 갈아 끼운다(`beginRound`).
          *  모양은 `potions` 인자와 같고 길이는 이 런의 칸 수에 맞춘다(넘치면 자르고 모자라면 빈 칸) · 다시 부르면 마지막 것 · 닫힌 런은 무시 · rng 0 */
         function restock(list) {
@@ -4841,6 +5117,7 @@ export function createBattleSystem(data) {
             auraEvents.push(...applied);
             if (inRound()) for (const ev of auraEvents) timeline.push({ t: r1(t), ...ev });
             else auraQueue.push(...auraEvents);
+            if (inRound()) syncEffects();
             measureParty();
             return { locked: false, changed: changed.map(u => u.key) };
         }
@@ -4877,12 +5154,6 @@ export function createBattleSystem(data) {
                 if (curseAt !== null && t + STEP_EPS >= curseAt) { curseCast(); curseAt += curse.intervalSec; }
                 // 조건부 쿨감 [2026-10-05 · 2026-11-12 · R468 죄종 T3 — 나태 라운드 시작 창 · 시기 HP 비교] — 행동 **앞**에서 그 틱의 조건으로 `cdr` 를 되쓴다(시전 순간 `cooldownSec` 이 읽는다). 틱 줄이 없는 유닛은 안 건드린다 · rng 0
                 for (const u of [...party, ...units.enemies]) if (u.mtime) u.cdr = u.cdrBase + timeSum(u, 'cooldown_reduction');
-                // 나태 T4 ② 한가한 시간 [2026-11-14] — 든 영웅의 조건(라운드 초반) 동안 같은 편 전원 쿨감 +값 · 든 유닛이 없으면 아무것도 안 한다 · rng 0
-                for (const side of [party, units.enemies]) {
-                    let sb = 0;
-                    for (const x of side) if (x.hp > 0 && x.adv?.sloth_party_cdr && t4On(x, null)) sb += x.adv.sloth_party_cdr;
-                    for (const x of side) if (sb || x.t4cdr) { x.cdr = (x.mtime ? x.cdrBase + timeSum(x, 'cooldown_reduction') : x.cdrBase) + sb; x.t4cdr = sb; }
-                }
                 // 중독 틱 — 창 만료 **뒤** · 재생 **앞** (2026-09-28 · R178 · INTERFACE §5-2). 앞 유닛의 틱이 쓰러뜨려도 배열은 그대로 돈다
                 for (const u of [...party, ...units.enemies]) if (u.hp > 0) poisonTick(u);
                 // 오오라 피해 틱 — 중독 틱 **뒤** · 재생 **앞** (홀리 파이어 · 2026-10-16 · R249 · INTERFACE §5-2). 창이 없으면 누산만 비운다
@@ -4904,13 +5175,16 @@ export function createBattleSystem(data) {
                     // 도감 Lv2 HP 재생 — 그 종족이 나온 라운드 동안 파티의 초당 재생에 더한다(R314 · `codexRound`) · 없으면 종전 값
                     //   조건부 HP 재생(나태 · 색욕 T3 · 2026-11-12 · R468)도 같은 자리에 더한다 — `regen` 을 되쓰지 않는다(버프 재계산이 덮는다)
                     const rg = (u.side === 'party' && units.codexRound?.regen ? u.regen + units.codexRound.regen : u.regen) + (u.mtime ? timeSum(u, 'hp_regen') : 0);
-                    if (u.hp <= 0 || !(rg > 0) || u.hp >= u.hpMax) continue;
+                    // 가득 차면 쉰다 — 넘친 회복을 보호막으로 받는 유닛(색욕 T3 ③ · R627)만 가득 차도 돈다(그 틱 전체가 넘친 몫)
+                    if (u.hp <= 0 || !(rg > 0) || (u.hp >= u.hpMax && !regenAtFull(u))) continue;
                     // 체력 회복 +%(갑옷 나태 · 2026-09-18)가 재생(바탕값 포함)에 곱한다 — 0 이면 종전과 같은 누산
                     u.regenAcc += (u.recv ? rg * (1 + u.recv) : rg) * TICK;
                     const whole = Math.floor(u.regenAcc);
                     if (whole < 1) continue;
                     u.regenAcc -= whole;
+                    healOver(u, whole);   // 색욕 T3 ③ — 재생의 넘친 몫 (R627)
                     const amt = Math.min(whole, u.hpMax - u.hp);
+                    if (!(amt > 0)) continue;
                     u.hp += amt;
                     timeline.push({ t: r1(t), e: 'regen', u: u.key, amt, dhp: u.hp });
                 }
@@ -4921,21 +5195,23 @@ export function createBattleSystem(data) {
                 if (tacOn) { tacRetreat('party'); tacRetreat('enemy'); }
                 const combatants = [...party, ...units.enemies];
                 const opener = openingTurn && openingActor(combatants);
+                let lastEffectEvent = -1;
                 if (!opener) openingTurn = null; // 첫 행동을 할 유닛이 없으면(쓰러졌다) 평소대로 잇는다
                 for (const u of combatants) {
                     if (u.hp <= 0) continue;
                     if (rules?.skipActor?.(u)) continue;
                     // 기사 돌격의 후열 · 트로이 목마(작전 카드 · R586) — 그 시각까지(그 틱 포함) 게이지 · 칸 충전 · 시전이 선다 = 첫 행동이 그만큼 늦다 · 없으면 `undefined` 라 안 건너뛴다
                     if (u.tacHold + STEP_EPS >= t) continue;
-                    if (u.chan) { chanTick(u); continue; }   // 정신 집중 — 차례 · 칸 충전 대신 방 사이 초 시계 (2026-10-22 · 끊어 치기도 2026-10-30 R392 · 위 `chanTick`)
+                    // 깊은 잠(나태 T4 ② · R634) — 자는 동안 게이지 · 칸 충전 · 시전이 선다(스킬 쿨은 돈다 — 깨자마자 나간다 · `t4Wake`)
+                    if (u.t4Sleep) continue;
                     const waitForTurn = openingTurn && u !== opener;
-                    if (u.noBasic) { chargeTick(u, waitForTurn); continue; }
-                    u.next -= TICK;
-                    // 같은 여유로 판정한다 — `next -= TICK` 의 꼬리(5.0 − 0.1 × 50 > 0)가 틱 하나를 더 먹지 않게 (DEV_PLAN §4 #69)
-                    if (u.next <= STEP_EPS) {
-                        if (waitForTurn) continue;
+                    const start = timeline.length;
+                    if (u.chan) chanTick(u);
+                    else if (u.noBasic) chargeTick(u, waitForTurn);
+                    else {
+                        u.next -= TICK;
+                        if (u.next > STEP_EPS || waitForTurn) continue;
                         u.next = u.period;
-                        const start = timeline.length;
                         rt.act(u, t);
                         if (u.steady) u.steady = false;   // 첫 원정의 버티는 몬스터 — 첫 행동을 했다 (R623 · 마법 무기는 위 `chargeTick`)
                         // 첫 원정의 첫 행동 — 그 행동의 첫 사건(스킬이면 `skill` · 기본 공격이면 그 타격)에 표식 · 재생기의 첫 안내 장면 · 박자의 첫 게이지가 읽는다 (ADR-1496)
@@ -4946,8 +5222,14 @@ export function createBattleSystem(data) {
                             openingTurn = null;
                         }
                     }
+                    if (timeline.length > start) {
+                        // Focus playback can pause between two actors at the same timestamp.
+                        syncEffects();
+                        lastEffectEvent = timeline.length;
+                    }
                 }
                 rules?.afterTick?.(ruleContext());
+                if (rules?.afterTick || lastEffectEvent !== timeline.length) syncEffects();
                 // 지금 값 — 행동 처리 **뒤** · 전멸 · 클리어 판정 **앞** [2026-10-21 · R305 · INTERFACE §2-6 `stat`]. 지난번에 알린 값과 달라진 줄만 싣는다 —
                 //   이벤트를 안 내는 창(무기 옵션 · 겹)과 깎인 방어 · 갈아입기까지 한 자리에서 잡는다. 표시값이라 전투는 안 읽는다 · rng 0
                 for (const u of [...party, ...units.enemies]) {
@@ -5001,7 +5283,7 @@ export function createBattleSystem(data) {
             closeRoundChannels(); finish('retreat');
             return summary(false);
         };
-        return { next, advance, refit, restock, status, abort, result: out, get ended() { return ended; } };
+        return { next, advance, refit, restock, status, abort, effectsOf: effectTracker.rows, result: out, get ended() { return ended; } };
     }
 
     /**

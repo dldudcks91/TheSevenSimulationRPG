@@ -258,7 +258,7 @@ const STRINGS = {
     'hint.trade': { ko: '받을 최하급 재료를 선택한 뒤 다른 재료 또는 골드로 구매합니다. 지불 수단별 가격과 보유량을 확인할 수 있습니다.', en: 'Choose a lowest-grade material to receive, then buy it with another material or gold. Each payment option shows its cost and available stock.', zh: '选择要获得的最低级材料，再用其他材料或金币购买。可查看各支付方式的价格与持有量。' },
     'hint.special': { ko: '특수 상단 기능은 준비 중입니다.', en: 'The special trader is in development.', zh: '行商功能尚未开放。' },
     'hint.help': { ko: '폴더를 고르거나 궁금한 말을 검색해 조작법과 게임 규칙을 찾아봅니다.', en: 'Choose a folder or search a term to find controls and game rules.', zh: '选择文件夹或搜索想了解的词语，查找操作方法与游戏规则。' },
-    'hint.settings': { ko: '그림체와 전투 연출 등 화면 설정을 조절합니다.', en: 'Adjust display preferences such as art style and battle effects.', zh: '调整画风、战斗演出等画面设置。' },
+    'hint.settings': { ko: '전투 로그 등 화면 설정을 조절합니다.', en: 'Adjust display preferences such as the battle log.', zh: '调整战斗日志等画面设置。' },
     'hint.mail': { ko: '도착한 보상을 수령합니다. 받은 첨부물은 표시된 Party의 보유 아이템에 추가됩니다.', en: 'Claim delivered rewards. Attachments are added to the items of the indicated Party.', zh: '领取送达的奖励。领取的附件会加入所示Party的持有物品。' },
     'hint.dismiss': { ko: '선택한 영웅을 로스터에서 해고합니다. 확인 전에 대상 영웅을 다시 살펴보세요.', en: 'Dismiss the selected hero from the roster. Review the chosen hero before confirming.', zh: '将所选英雄从名册中解雇。确认前请再次查看该英雄。' },
     'hint.frozen': { ko: '다른 탭에서 저장한 진행을 보호하기 위해 이 탭의 플레이가 멈췄습니다. 안내에 따라 다시 불러오세요.', en: 'Play in this tab has stopped to protect progress saved by another tab. Follow the instructions to reload.', zh: '为保护其他标签页保存的进度，此标签页的游戏已停止。请按提示重新载入。' },
@@ -775,6 +775,8 @@ const STRINGS = {
     'time.m': { ko: '{m}분', en: '{m}m', zh: '{m}分钟' },
     'time.s': { ko: '{s}초', en: '{s}s', zh: '{s}秒' },
     'time.ms': { ko: '{m}분 {s}초', en: '{m}m {s}s', zh: '{m}分{s}秒' },
+    'time.dh': { ko: '{d}일 {h}시간', en: '{d}d {h}h', zh: '{d}天{h}小时' },   // 연구소 고른 칸 — 칸 레벨 누적 시간 · 남은 시간 (R632 · ADR-1502)
+    'time.d': { ko: '{d}일', en: '{d}d', zh: '{d}天' },
     /* ~~'injury.out'(출정 아웃)~~ 은 2026-09-08 삭제 — 「출정 아웃」 폐기(GAME_DESIGN §9 09-08 · SCREEN_DESIGN §4-3).
        아웃이 런을 넘지 않으므로 화면이 그릴 수 있는 시점에 아웃된 영웅이 없다 */
 
@@ -915,6 +917,12 @@ const STRINGS = {
     'ar.noOpponent': { ko: '상대를 고르면 팀이 나타납니다', en: 'Pick an opponent to reveal their team', zh: '选择对手后将显示其队伍' },
     'ar.noTactic': { ko: '작전 카드 없음', en: 'No tactic cards', zh: '无战术卡' },   // 2026-11-26 R586 — 든 카드가 없을 때   // Party 판의 전술 칸이 빌 때 (ADR-0495)
     'ar.fight': { ko: '결투 시작', en: 'Start duel', zh: '开始决斗' },
+    // 레이팅 결투는 서버가 판정한다 — 못 닿았을 때 · 게임과 서버의 CSV 판이 다를 때 토스트 한 줄 (R625 · ADR-1499 · SCREEN_DESIGN §1 「온라인 데모」)
+    'ar.judgeFail': { ko: '결투 서버에 연결하지 못했습니다. 다시 눌러 주세요.', en: 'Could not reach the duel server. Press again to retry.' },
+    'ar.judgeVersion': { ko: '게임과 서버의 판이 달라 결투할 수 없습니다. 새로고침한 뒤 다시 시도하세요.', en: 'The game and the duel server are on different versions. Reload and try again.' },
+    'ar.judgeBanned': { ko: '이 계정은 결투에 참가할 수 없습니다.', en: 'This account can no longer take part in duels.' },
+    'ar.judgeRate': { ko: '결투 요청이 너무 잦습니다. 잠시 뒤에 다시 시도하세요.', en: 'Too many duel requests. Please try again later.' },
+    'ar.ratingRepeat': { ko: '같은 상대와는 하루에 한 번만 레이팅이 바뀝니다.', en: 'Rating changes only once a day against the same opponent.' },
     'ar.back': { ko: '결투장으로', en: 'Back to Arena', zh: '返回决斗场' },
     'ar.draw': { ko: '무승부', en: 'Draw', zh: '平局' },
     'ar.last': { ko: '지난 결투: {result} · {sec}초', en: 'Last duel: {result} · {sec}s', zh: '上次决斗：{result} · {sec}秒' },
@@ -1031,6 +1039,34 @@ const STRINGS = {
     'dp.seat.copy': { ko: '필사', en: 'Copying' },
     'dp.seat.archive': { ko: '기록관', en: 'Archivist' },
     'dp.seat.temper': { ko: '담금질', en: 'Quenching' },
+    // 칸 레벨 (SCREEN_DESIGN §8 · R626 · ADR-1500) — 고른 줄 맨 아래 소제목 · 칸마다 지금 효과(`labState.seats[].fx` 를 찍는 모양 — +n% · n시간 · 최고 −n · 의뢰 Lv n)
+    'dp.seats.h': { ko: '칸 레벨', en: 'Seat Levels' },
+    'dp.seat.fx.prod': { ko: '생산 +{p}%', en: 'Output +{p}%' },
+    'dp.seat.fx.speed': { ko: '속도 +{p}%', en: 'Speed +{p}%' },
+    'dp.seat.fx.expand': { ko: '오프라인 {h}시간', en: 'Offline {h}h' },
+    'dp.seat.fx.visit': { ko: '속도 +{p}% · 레어 +{q}%', en: 'Speed +{p}% · Rare +{q}%' },
+    'dp.seat.fx.commission': { ko: '의뢰 Lv {n}', en: 'Commission Lv {n}' },
+    'dp.seat.fx.gamble': { ko: '골드 +{p}% · 대박 {q}%', en: 'Gold +{p}% · Jackpot {q}%' },
+    'dp.seat.fx.train': { ko: '속도 +{p}% · 최고 −{n}', en: 'Speed +{p}% · Top −{n}' },
+    'dp.seat.fx.mentor': { ko: '경험치 +{p}%', en: 'XP +{p}%' },
+    'dp.seat.fx.archive': { ko: '도감 경험치 +{p}%', en: 'Codex XP +{p}%' },
+    // 고른 칸 (SCREEN_DESIGN §8 「고른 칸」 · R632 · ADR-1502) — 머리의 하는 일 한 줄(칸마다) · 「레벨별」 표 소제목 · 다음 레벨까지 남은 시간
+    'dp.seat.desc.mine': { ko: '철광석을 시간마다 생산합니다', en: 'Produces ore every hour' },
+    'dp.seat.desc.gather': { ko: '약초를 시간마다 생산합니다', en: 'Produces herbs every hour' },
+    'dp.seat.desc.log': { ko: '목재를 시간마다 생산합니다', en: 'Produces timber every hour' },
+    'dp.seat.desc.expand': { ko: '꺼져 있는 동안 재료를 생산하는 시간을 늘립니다', en: 'Extends how long materials are produced while offline' },
+    'dp.seat.desc.visit': { ko: '앉은 영웅이 시간마다 한 명씩 선술집에 데려옵니다', en: 'The seated hero brings one hero to the tavern every few hours' },
+    'dp.seat.desc.commission': { ko: '의뢰 레벨을 올립니다', en: 'Raises the commission level' },
+    'dp.seat.desc.gamble': { ko: '시간마다 골드를 법니다', en: 'Earns gold every hour' },
+    'dp.seat.desc.train': { ko: '앉은 영웅이 시간마다 경험치를 받습니다', en: 'The seated hero gains XP every hour' },
+    'dp.seat.desc.mentor': { ko: '원정 · 탐험 · 훈련 경험치를 늘립니다', en: 'Increases XP from expeditions, exploration and training' },
+    'dp.seat.desc.study': { ko: '앉은 영웅의 스킬 책을 시간마다 만듭니다', en: 'Makes a skill book of the seated hero at regular intervals' },
+    'dp.seat.desc.copy': { ko: '스킬 조각을 시간마다 생산합니다', en: 'Produces skill shards every hour' },
+    'dp.seat.desc.archive': { ko: '도감 경험치를 늘립니다', en: 'Increases codex XP' },
+    'dp.seat.desc.temper': { ko: '앉은 영웅이 낀 장비에 시간마다 담금질을 붙입니다', en: 'Quenches the seated hero\'s equipped gear at regular intervals' },
+    'dp.seatlv.h': { ko: '레벨별', en: 'By Level' },
+    'dp.seat.fx.commissionCap': { ko: '의뢰 Lv {n}까지', en: 'Commission up to Lv {n}' },   // 「레벨별」 표의 의뢰 칸 — 그 칸 레벨이 여는 상한(수령 수는 안 본다)
+    'dp.seat.left': { ko: '다음 레벨까지 {t}', en: 'Next level in {t}' },
     // 연구소 트리의 행 = 건물(`lab_seat.csv:group`) — 행 카드 이름 · 선술집은 건물 이름과 같다 (ADR-1457)
     'dp.group.res': { ko: '자원', en: 'Resources' },
     'dp.group.tavern': { ko: '선술집', en: 'Tavern' },
@@ -1066,7 +1102,7 @@ const STRINGS = {
     'dp.out.needHero': { ko: '생산하려면 영웅을 등록해야 합니다', en: 'Assign a hero to start production', zh: '派驻英雄后即可开始生产' },   // 영웅이 있어야 도는 줄 — 등록한 영웅이 없을 때 (R574 D16 · ADR-1375)
     'fg.needLab': { ko: '{b} · {node} Lv{n}', en: '{b} · {node} Lv{n}', lock: true, zh: '{b} · {node} Lv{n}' },   // 대장간 탭 잠긴 제작 레벨 — 그 레벨을 여는 연구소 지점 레벨 (R565)
     'dp.out.shard': { ko: '스킬 조각', en: 'Skill Shards', zh: '技能碎片' },   // 도서관 줄 「지금 내는 것」 첫 줄 (R546 · ADR-1273)
-    'dp.out.bookChance': { ko: '스킬북 확률', en: 'Skill book chance', zh: '技能书几率' },   // 조각 하나마다 등록 영웅 스킬 책 (R546)
+    'dp.out.bookChance': { ko: '스킬북 확률', en: 'Skill book chance', zh: '技能书几率' },   // ⚠ 화면이 안 쓴다 — 2026-12-02 R626 D9 책 = 서재 칸 시계(ADR-1500) · 로캘 파일에 남아 키만 둔다 · ~~조각 하나마다 등록 영웅 스킬 책 (R546)~~
     'dp.out.cand': { ko: '후보 스킬', en: 'Candidate skills', zh: '候选技能' },   // 등록 영웅의 고유 · 배운 칸 (R546)
     'dp.out.hero': { ko: '영웅', en: 'Heroes', zh: '英雄' },
     'dp.out.rare': { ko: '레어 확률', en: 'Rare chance', zh: '稀有几率' },
@@ -2458,9 +2494,9 @@ const STRINGS = {
         zh: '画面设置与语言',
     },
     'help.help.settings.body': {
-        ko: "상단 언어 목록에서 원하는 언어를 고르세요.<br><br>설정에서 스킬 이펙트 그림체와 투명도, 기본 공격 이펙트, 피격 반응과 흔들림, 전투 로그 표시 방식을 바꿀 수 있습니다. [튜토리얼 어둡게]는 1장 튜토리얼 안내 위치 주변을 어둡게 표시합니다.",
-        en: "Choose your language from the list at the top.<br><br>In Settings you can change the style and transparency of skill effects, basic attack effects, hit reactions and shake, and the battle log format. [Dim Tutorial Background] darkens the area around the Chapter 1 tutorial highlights.",
-        zh: "在顶部的语言列表中选择语言。<br><br>在设置中可调整技能特效的风格和透明度、普攻特效、受击反应与震动，以及战斗日志的显示方式。【新手教学时调暗背景】会调暗第 1 章新手教学指引高亮位置的周围区域。",
+        ko: "상단 언어 목록에서 원하는 언어를 고르세요.<br><br>설정에서 전투 로그 표시 방식을 바꿀 수 있습니다. [튜토리얼 어둡게]는 1장 튜토리얼 안내 위치 주변을 어둡게 표시합니다.",
+        en: "Choose your language from the list at the top.<br><br>In Settings you can change the battle log format. [Dim Tutorial Background] darkens the area around the Chapter 1 tutorial highlights.",
+        zh: "在顶部的语言列表中选择语言。<br><br>在设置中可调整战斗日志的显示方式。【新手教学时调暗背景】会调暗第 1 章新手教学指引高亮位置的周围区域。",
     },
     'help.help.newgame.title': {
         ko: "새 게임과 첫 영웅",
@@ -3227,7 +3263,7 @@ const STRINGS = {
     'tc.name.poison_arrow': { ko: '독화살', en: 'Poison Arrow', zh: '毒箭' },
     'tc.name.fire_arrow': { ko: '불화살', en: 'Fire Arrow', zh: '火箭' },
     'tc.name.guardian': { ko: '수호자', en: 'Guardian', zh: '守护者' },
-    'tc.desc.guardian': { ko: '전열에 살아 있는 아군 영웅이 리더 한 명뿐이면 아군 후열이 받는 피해가 {p1} 감소한다.', en: 'While your leader is the only living allied hero in the front row, allies in the back row take {p1} less damage.', zh: '我方领袖是前排唯一存活的我方英雄时，我方后排受到的伤害降低 {p1}。' },
+    'tc.desc.guardian': { ko: '전열 1명·후열 2명으로 배치하면 후열 두 영웅이 받는 피해가 {p1} 감소한다.', en: 'Deploy one hero in front and two in back. Both rear heroes take {p1} less damage.', zh: '部署为前排一人、后排两人时，两名后排英雄受到的伤害降低 {p1}。' },
     'tc.name.unity': { ko: '일치단결', en: 'United Front', zh: '众志成城' },
     'tc.desc.unity': { ko: '아군 영웅이 {p2}명 이상 살아 있는 동안 아군 영웅의 직격 피해가 {p1} 증가한다.', en: 'While at least {p2} allied heroes are alive, allied heroes deal {p1} more direct damage.', zh: '至少有 {p2} 名我方英雄存活时，我方英雄的直接伤害提高 {p1}。' },
     'tc.name.dying_curse': { ko: '최후의 저주', en: 'Dying Curse', zh: '临终诅咒' },
@@ -3338,28 +3374,30 @@ const STRINGS = {
     'sk.masteryEffect.extra_shot_chance': { ko: '기본 공격이 {v} 확률로 한 발 더 나갑니다', en: 'Basic attacks have a {v} chance to fire an extra shot', zh: '普通攻击有{v}几率多射一发' },
     'sk.masteryEffect.basic_cd_tick': { ko: '기본 공격마다 스킬 쿨타임이 {v}초 돕니다', en: 'Each basic attack advances skill cooldowns by {v}s', zh: '每次普通攻击使技能冷却推进{v}秒' },
     'sk.masteryEffect.dodge_chance': { ko: '맞을 때 {v} 확률로 피합니다', en: 'Has a {v} chance to dodge a hit', zh: '被攻击时有{v}几率闪避' },
-    // 죄종 마스터리 T4 — 셋 중 하나 · 조건 = 그 죄종 T3 조건 (2026-11-14 · skill_design §3-3 「죄종 T4」)
-    'sk.masteryEffect.wrath_blood': { ko: '공격 스킬이 HP를 조금 쓰고 스킬 데미지가 {v} 증가', en: 'Attack skills spend a little HP and deal {v} more damage', zh: '攻击技能消耗少量生命，技能伤害提高{v}' },
-    'sk.masteryEffect.wrath_party_crit': { ko: 'HP가 낮은 동안 같은 편 전원 치명 확률 {v} 증가', en: 'While your HP is low, all allies gain {v} Critical Chance', zh: '自身生命低时，我方全员暴击率提高{v}' },
-    'sk.masteryEffect.wrath_steady': { ko: 'HP가 낮은 동안 받는 스턴 · 경직 시간 {v} 감소', en: 'While your HP is low, stuns and staggers on you are {v} shorter', zh: '自身生命低时，受到的眩晕、僵直时间缩短{v}' },
-    'sk.masteryEffect.envy_strip': { ko: '나보다 성한 적을 맞히면 {v} 확률로 버프 하나를 지웁니다', en: 'Hitting an enemy healthier than you has a {v} chance to remove one of its buffs', zh: '命中生命比例高于自己的敌人时，有{v}几率移除其一个增益' },
-    'sk.masteryEffect.envy_party_pierce': { ko: '나보다 성한 적을 치는 같은 편 전원 방어력 관통 {v}', en: 'Allies gain {v} Defense Penetration against enemies healthier than you', zh: '我方全员攻击生命比例高于自己的敌人时，防御穿透{v}' },
-    'sk.masteryEffect.envy_return': { ko: '내게 걸린 디버프가 {v} 확률로 건 적에게도 걸립니다', en: 'Debuffs on you have a {v} chance to also afflict their caster', zh: '自身所中的减益有{v}几率同样施加给施放者' },
-    'sk.masteryEffect.greed_mark': { ko: '라운드 시작 때 HP가 가장 많은 적을 정예로 표시하고 그 적에게 데미지 {v} 증가', en: 'Marks the enemy with the most HP as elite each round and deals {v} more damage to it', zh: '回合开始时将生命最多的敌人标记为精英，对其伤害提高{v}' },
-    'sk.masteryEffect.greed_reroll': { ko: '드롭이 없던 처치에서 {v} 확률로 한 번 더 굴립니다', en: 'Kills without a drop have a {v} chance to roll again', zh: '未掉落物品的击杀有{v}几率再随机一次' },
-    'sk.masteryEffect.greed_barrier': { ko: '라운드 시작 때 탐욕 합에 비례한 보호막(최대 HP × {v} × 탐욕 합)', en: 'Gains a shield each round worth max HP × {v} × your Greed total', zh: '回合开始时获得与贪婪总和成比例的护盾（最大生命 × {v} × 贪婪总和）' },
-    'sk.masteryEffect.sloth_heavy': { ko: '공격 · 캐스팅이 느려지는 대신 데미지 {v} 증가', en: 'Attacks and casts are slower but deal {v} more damage', zh: '攻击、施法变慢，但伤害提高{v}' },
-    'sk.masteryEffect.sloth_party_cdr': { ko: '라운드 초반 동안 같은 편 전원 쿨타임 {v} 감소', en: 'Early in each round, all allies gain {v} Cooldown Reduction', zh: '回合前期，我方全员冷却缩短{v}' },
-    'sk.masteryEffect.sloth_defer': { ko: '라운드 초반 동안 받는 피해의 {v}를 나눠 받습니다', en: 'Early in each round, {v} of damage taken is spread over time', zh: '回合前期，受到伤害的{v}分摊到之后承受' },
-    'sk.masteryEffect.glut_cull': { ko: 'HP가 {v} 이하인 일반 몬스터를 바로 쓰러뜨립니다', en: 'Normal monsters at or below {v} HP are slain outright', zh: '直接击倒生命在{v}以下的普通怪物' },
-    'sk.masteryEffect.glut_party_dmg': { ko: '라운드 후반 동안 같은 편 전원 데미지 {v} 증가', en: 'Late in each round, all allies deal {v} more damage', zh: '回合后期，我方全员伤害提高{v}' },
-    'sk.masteryEffect.glut_absorb': { ko: '받는 원소 피해의 {v}를 회복으로 바꿉니다', en: 'Converts {v} of elemental damage taken into healing', zh: '受到元素伤害的{v}转化为治疗' },
-    'sk.masteryEffect.lust_crit_vuln': { ko: 'HP가 높은 적에게 치명이 터지면 그 적이 받는 피해 {v} 증가', en: 'Critical hits on healthy enemies make them take {v} more damage', zh: '对生命高的敌人打出暴击时，该敌人受到的伤害提高{v}' },
-    'sk.masteryEffect.lust_share_heal': { ko: '받은 회복의 {v}가 HP가 가장 낮은 아군에게도 갑니다', en: '{v} of healing you receive also goes to the most wounded ally', zh: '自身受到治疗的{v}也会分给生命最低的友方' },
-    'sk.masteryEffect.lust_charm': { ko: '나를 때린 적이 {v} 확률로 홀려 데미지가 깎입니다', en: 'Attackers have a {v} chance to be beguiled, dealing less damage', zh: '攻击自己的敌人有{v}几率被魅惑，伤害降低' },
-    'sk.masteryEffect.pride_nth': { ko: '나보다 약한 상대에게 몇 번째 공격마다 확정 치명(간격 {v} 단축)', en: 'Every few attacks on weaker foes are certain critical hits (interval −{v})', zh: '对比自己弱的对手每隔数次攻击必定暴击（间隔缩短{v}）' },
-    'sk.masteryEffect.pride_party_haste': { ko: '라운드 시작 때 같은 편 전원 공격 · 캐스팅 속도 {v} 증가', en: 'At the start of each round, all allies gain {v} Attack and Casting Speed', zh: '回合开始时，我方全员攻击、施法速度提高{v}' },
-    'sk.masteryEffect.pride_cap': { ko: '큰 한 방의 넘친 피해를 {v} 덜 받습니다', en: 'Takes {v} less of the excess from very large hits', zh: '受到巨大单次伤害时，溢出部分少受{v}' },
+    // 죄종 마스터리 T4 — 셋 중 하나 · 조건 없음 (2026-12-02 · R634 · skill_design §3-3 「죄종 T4」 · ADR-1510) — {v} = 지금 랭크의 합(랭크 × 랭크당 값) · 고정 몫(초 · 상한 · 받는 피해 몫)은 안 적는다.
+    //   `_max` = 그 칸이 끝 랭크일 때의 문장(전리품 5랭크 = 라운드 끝까지 — `app.js:masteryTipCard`)
+    'sk.masteryEffect.wrath_followup': { ko: '공격 스킬이 치명타를 내면 {v} 확률로 그 스킬이 한 번 더 나갑니다', en: 'Critical hits from attack skills have a {v} chance to cast that skill once more', zh: '攻击技能暴击时，有{v}几率再释放一次该技能' },
+    'sk.masteryEffect.wrath_frenzy': { ko: '치명타를 내면 잠시 주는 피해가 {v} 늘고 받는 피해도 늘어납니다', en: 'Critical hits briefly raise damage dealt by {v}, and damage taken as well', zh: '暴击后短时间内造成的伤害提高{v}，受到的伤害也会提高' },
+    'sk.masteryEffect.wrath_firstblood': { ko: '라운드마다 각 적에게 처음 하는 공격의 데미지 {v} 증가', en: 'Your first attack on each enemy each round deals {v} more damage', zh: '每回合对每个敌人的首次攻击伤害提高{v}' },
+    'sk.masteryEffect.envy_snatch': { ko: '맞힐 때 {v} 확률로 그 적의 데미지 일부를 잠시 빼앗습니다', en: "Hits have a {v} chance to briefly steal part of the enemy's damage", zh: '命中时有{v}几率暂时夺取该敌人的部分伤害' },
+    'sk.masteryEffect.envy_covet': { ko: '맞힐 때 {v} 확률로 그 적의 방어력 · 모든 원소 저항 일부를 잠시 빼앗습니다', en: "Hits have a {v} chance to briefly steal part of the enemy's Defense and All Resistances", zh: '命中时有{v}几率暂时夺取该敌人的部分防御与所有元素抗性' },
+    'sk.masteryEffect.envy_hamstring': { ko: '맞힐 때 {v} 확률로 그 적의 스킬 쿨타임이 늘어납니다', en: "Hits have a {v} chance to lengthen the enemy's skill cooldowns", zh: '命中时有{v}几率延长该敌人的技能冷却' },
+    'sk.masteryEffect.greed_pickpocket': { ko: '몬스터에게 피해를 입힐 때마다 그 몬스터 처치 골드의 {v}만큼 골드를 뜯습니다', en: "Each time you damage a monster, you snatch gold worth {v} of its kill gold", zh: '每次对怪物造成伤害时，夺取相当于其击杀金币{v}的金币' },
+    'sk.masteryEffect.greed_invest': { ko: '몬스터 전투에서 파티 전원의 경험치 획득이 이 영웅의 골드 획득 · 매직아이템 획득확률 합의 {v}만큼 증가', en: "Against monsters, the whole party's Experience Gain increases by {v} of this hero's Gold Find plus Magic Find", zh: '与怪物战斗时，全队经验获取按该英雄金币获取与魔法物品获取率之和的{v}提高' },
+    'sk.masteryEffect.greed_spoils': { ko: '적이 쓰러지면 그 적의 버프를 주워 남은 시간의 {v} 동안 가집니다', en: "When an enemy falls, you take its buffs for {v} of their remaining time", zh: '敌人倒下时，拾取其增益，持续剩余时间的{v}' },
+    'sk.masteryEffect.greed_spoils_max': { ko: '적이 쓰러지면 그 적의 버프를 주워 그 라운드 끝까지 가집니다', en: 'When an enemy falls, you take its buffs until the round ends', zh: '敌人倒下时，拾取其增益，持续到本回合结束' },
+    'sk.masteryEffect.sloth_deferpain': { ko: '맞은 피해의 {v}를 바로 받지 않고 몇 초에 걸쳐 나눠 받습니다', en: '{v} of direct damage taken is spread over a few seconds', zh: '受到的直接伤害的{v}不会立即承受，而是在数秒内分摊' },
+    'sk.masteryEffect.sloth_slumber': { ko: '라운드가 열리면 맞을 때까지 잠들고, 자는 동안 초마다 최종 데미지가 {v}씩 쌓입니다', en: 'Sleeps at the start of each round until hit; each second asleep adds {v} Final Damage', zh: '回合开始时沉睡直到被击中，沉睡期间每秒累积{v}最终伤害' },
+    'sk.masteryEffect.sloth_deferdeath': { ko: '쓰러질 피해를 받으면 HP가 닳는 동안 평소 데미지의 {v}로 더 싸웁니다', en: 'Lethal damage is deferred: you fight on at {v} of your damage while your HP drains away', zh: '受到致命伤害时推迟死亡，在生命流失期间以平时{v}的伤害继续战斗' },
+    'sk.masteryEffect.glut_hunger': { ko: '라운드가 열린 뒤 초마다 데미지 {v} 증가', en: 'Damage increases by {v} for every second of the round', zh: '回合开始后每秒伤害提高{v}' },
+    'sk.masteryEffect.glut_chew': { ko: '같은 적을 맞힐 때마다 그 적에게 주는 데미지가 {v}씩 쌓입니다', en: 'Each hit on the same enemy stacks {v} more damage against it', zh: '每次命中同一敌人，对其造成的伤害叠加提高{v}' },
+    'sk.masteryEffect.glut_digest': { ko: '같은 적에게 맞을 때마다 그 적에게서 받는 피해가 {v}씩 줄어듭니다', en: 'Each hit from the same enemy reduces damage you take from it by {v}', zh: '每次被同一敌人命中，受到其伤害叠加降低{v}' },
+    'sk.masteryEffect.lust_brand': { ko: '내가 맞힌 적에게 낙인을 찍고, 그 적을 때리는 같은 편 모두가 준 피해의 {v}를 흡혈합니다', en: 'Brands an enemy you hit; every ally striking it drains {v} of the damage dealt', zh: '为命中的敌人打上烙印，攻击它的所有友方吸取造成伤害的{v}' },
+    'sk.masteryEffect.lust_charm_side': { ko: '직격으로 맞힌 적을 매혹해, 그 적의 다음 공격이 {v} 확률로 제 편을 때립니다', en: "Direct hits charm the enemy; its next attack has a {v} chance to strike its own side", zh: '直接命中的敌人被魅惑，其下一次攻击有{v}几率打向己方' },
+    'sk.masteryEffect.lust_intoxicate': { ko: '직격으로 맞힌 적에게 도취를 걸어, 그 적에게 새로 걸리는 상태이상 · 디버프 지속시간 {v} 증가', en: 'Direct hits intoxicate the enemy; new ailments and debuffs on it last {v} longer', zh: '使直接命中的敌人陶醉，其新受到的异常状态与减益持续时间提高{v}' },
+    'sk.masteryEffect.pride_laststand': { ko: '같은 편이 모두 쓰러지면 그 라운드 끝까지 데미지 {v} 증가', en: 'When all allies have fallen, damage increases by {v} until the round ends', zh: '友方全部倒下时，直到本回合结束伤害提高{v}' },
+    'sk.masteryEffect.pride_command': { ko: '리더일 때 내가 입히는 최종 데미지 {v} 증가 · 같은 편이 입히는 최종 데미지는 그 절반만큼 감소', en: "As leader, your Final Damage increases by {v}; your allies' Final Damage drops by half that", zh: '担任队长时，自身造成的最终伤害提高{v}，友方造成的最终伤害降低其一半' },
+    'sk.masteryEffect.pride_lookdown': { ko: '지금 HP가 나보다 낮은 적에게 데미지 {v} 증가', en: 'Deals {v} more damage to enemies with less current HP than you', zh: '对当前生命低于自己的敌人伤害提高{v}' },
     'sk.masteryEffect.period_minus_sec': { ko: '공격 속도 {v}초 단축', en: 'Attacks come {v}s sooner', zh: '攻击速度缩短{v}秒' },
     'sk.masteryEffect.crit_damage': { ko: '치명타 피해 {v} 증가', en: 'Crit Damage increases by {v}', zh: '暴击伤害提高{v}' },
     'sk.masteryEffect.crit_rate': { ko: '치명타 확률 {v} 증가', en: 'Crit Chance increases by {v}', zh: '暴击率提高{v}' },
@@ -3386,7 +3424,15 @@ const STRINGS = {
     // 탐욕 T3 — 「탐욕 합에 비례」가 효과의 일부라 한 토막에 같이 든다 (SCREEN_DESIGN §7 · R325)
     'sk.masteryEffect.atk_pct_per_greed': { ko: '이 영웅의 파티 골드 획득 · 드랍률 · 파티 매직아이템 획득확률 합의 {v}만큼 데미지 증가', en: 'Damage increases by {v} of your contributions to Party Gold Find, Item Find and Party Magic Find', zh: '按该英雄贡献的队伍金币获取、掉落率和队伍魔法物品获取率之和的{v}提高伤害' },
     'sk.masteryEffect.hp_pct_per_greed': { ko: '이 영웅의 파티 골드 획득 · 드랍률 · 파티 매직아이템 획득확률 합의 {v}만큼 최대 HP 증가', en: 'Max HP increases by {v} of your contributions to Party Gold Find, Item Find and Party Magic Find', zh: '按该英雄贡献的队伍金币获取、掉落率和队伍魔法物品获取率之和的{v}提高最大生命' },
-    'sk.masteryEffect.cdr_per_greed': { ko: '이 영웅의 파티 골드 획득 · 드랍률 · 파티 매직아이템 획득확률 합의 {v}만큼 쿨타임 감소', en: 'Cooldowns are reduced by {v} of your contributions to Party Gold Find, Item Find and Party Magic Find', zh: '按该英雄贡献的队伍金币获取、掉落率和队伍魔法物品获取率之和的{v}缩短冷却' },
+    // 죄종 T3 새 축 (2026-12-01 · R627 · SCREEN_DESIGN §7 · ADR-1501) — 레벨로 크는 셋({v} = 그 영웅 지금 레벨 값 · 정수) · 장비를 키우는 셋(「장비의 무엇」) · 최대 HP 비례 재생 · 받는 쪽 넘친 회복 보호막
+    'sk.masteryEffect.hp_flat_growth': { ko: '최대 HP {v} 증가', en: 'Max HP increases by {v}', zh: '最大生命提高{v}' },
+    'sk.masteryEffect.dr_flat_growth': { ko: '받는 피해 {v} 감소', en: 'Damage taken is reduced by {v}', zh: '受到的伤害降低{v}' },
+    'sk.masteryEffect.dmg_max_weapon_pct': { ko: '최대 데미지 {v} 증가', en: 'Maximum Damage increases by {v}', zh: '最大伤害提高{v}' },
+    'sk.masteryEffect.hp_regen_maxhp_pct': { ko: '초당 최대 HP의 {v}만큼 HP 재생', en: 'Regenerates {v} of max HP per second', zh: '每秒再生最大生命的{v}' },
+    'sk.masteryEffect.gear_pen_amp_pct': { ko: '장비의 방어력 관통 · 원소 관통 {v} 증가', en: 'Defense and Elemental Penetration from gear increase by {v}', zh: '装备的防御穿透与元素穿透提高{v}' },
+    'sk.masteryEffect.gear_greed_amp_pct': { ko: '장비의 골드 획득 · 드랍률 · 매직아이템 획득확률 · 경험치 획득 {v} 증가', en: 'Gold Find, Item Find, Magic Find and Experience Gain from gear increase by {v}', zh: '装备的金币获取、掉落率、魔法物品获取率与经验获取提高{v}' },
+    'sk.masteryEffect.gear_proc_amp_pct': { ko: '장비의 스킬 발동 확률 {v} 증가', en: 'Skill proc chance from gear increases by {v}', zh: '装备的技能触发几率提高{v}' },
+    'sk.masteryEffect.overheal_shield_pct': { ko: '받은 회복이 넘치면 그 {v}가 보호막으로 남습니다', en: '{v} of overhealing you receive remains as a shield', zh: '自身受到的溢出治疗的{v}转为护盾保留' },
     'sk.masteryEffect.res_all': { ko: '모든 원소 저항 {v} 증가', en: 'All Resistances increase by {v}', zh: '所有元素抗性提高{v}' },
     'sk.masteryEffect.res_max_bonus': { ko: '최대 원소 저항 {v} 증가', en: 'Max Resistances increase by {v}', zh: '最大元素抗性提高{v}' },
     'sk.masteryEffect.res_reduction': { ko: '원소 관통 {v} 증가', en: 'Elemental Penetration increases by {v}', zh: '元素穿透提高{v}' },
@@ -3453,11 +3499,32 @@ const STRINGS = {
     'bk.swap': { ko: '{a} → {b}', en: '{a} → {b}', zh: '{a} → {b}' },   // 습득 줄 윗줄 — 앞 스킬 Lv.n → 새 책(덮어쓰기) (ADR-1308) · 레벨 줄의 지금 → 다음 값 (ADR-1312 · 1317)
     'bk.weaponAny': { ko: '자유', en: 'Any weapon', zh: '不限武器' },
     // 스킬정보 계산 줄 — 설명의 숫자마다 `이름 값 = 식` (§17 · 2026-11-24) · 밑수 이름은 `st.atk` · 능력치 표 · 쿨감은 `sk.cdrShort` 를 쓴다
+    'bk.calc.procChance': { ko: "추가 피해 확률", en: "Bonus damage chance", zh: "额外伤害几率" },
+    'bk.calc.procMult': { ko: "추가 피해 배율", en: "Bonus hit multiplier", zh: "额外伤害倍率" },
+    'bk.calc.shieldPower': { ko: "보호막 배율", en: "Shield multiplier", zh: "护盾倍率" },
+    'bk.calc.absorb': { ko: "보호막 흡수량", en: "Shield absorption", zh: "护盾吸收量" },
+    'bk.calc.magicMid': { ko: "평균 마법 데미지", en: "Average magic damage", zh: "平均魔法伤害" },
+    'bk.calc.resets': { ko: "쿨타임 초기화 횟수", en: "Cooldown resets", zh: "冷却重置次数" },
+    'bk.calc.speedStack': { ko: "중첩당 공격 속도", en: "Attack speed per stack", zh: "每层攻击速度" },
+    'bk.calc.skillDamage': { ko: "스킬 피해 증가", en: "Skill damage increase", zh: "技能伤害提升" },
+    'bk.calc.redirect': { ko: "대신 받는 비율", en: "Damage redirected", zh: "伤害分担比例" },
+    'bk.calc.redirectDr': { ko: "대신 받는 피해 감소", en: "Redirected damage reduction", zh: "分担伤害减免" },
+    'bk.calc.drStack': { ko: "피격당 피해 감소", en: "Reduction per hit taken", zh: "每次受击减伤" },
+    'bk.calc.reflect': { ko: "피해 반사율", en: "Damage reflected", zh: "伤害反射比例" },
+    'bk.calc.ailCut': { ko: "상태이상·디버프 시간 감소", en: "Ailment/debuff duration cut", zh: "异常与减益时长缩减" },
+    'bk.calc.convert': { ko: "물리 피해 전환율", en: "Physical damage converted", zh: "物理伤害转化率" },
+    'bk.calc.convDamage': { ko: "전환 피해 증가", en: "Converted damage increase", zh: "转化伤害提升" },
+    'bk.calc.snipe': { ko: "스나이프 피해 증가", en: "Snipe damage increase", zh: "狙击伤害提升" },
+    'bk.calc.secondary': { ko: "추가 대상 피해 배율", en: "Secondary target multiplier", zh: "次要目标伤害倍率" },
+    'bk.calc.survive': { ko: "생존 시 최대 HP 비율", en: "Max HP when surviving", zh: "保命时的最大生命比例" },
+    'bk.calc.healShare': { ko: "받은 피해의 회복 전환율", en: "Damage taken converted to healing", zh: "所受伤害转化治疗比例" },
+    'bk.calc.noAttr': { ko: "직접 적용 능력치 없음", en: "No direct attribute scaling", zh: "无直接属性加成" },
     'bk.calc.dmg': { ko: '피해', en: 'Hit', zh: '伤害' },   // en 은 밑수 이름(`st.atk` = Damage)과 겹치지 않게 한 타
     'bk.calc.heal': { ko: '회복', en: 'Heal', zh: '治疗' },
     'bk.calc.hp': { ko: 'HP', en: 'HP', zh: 'HP' },
     'bk.calc.cool': { ko: '쿨타임', en: 'CD', zh: '冷却' },   // en 은 짧게 — 계산 줄 이름 칸이 가장 긴 이름에 맞춰 선다 (ADR-1364)
     'bk.calc.tag': { ko: '태그', en: 'Tag', zh: '标签' },
+    'bk.calc.lvUp': { ko: '레벨업', en: 'Lv Up', zh: '升级' },   // 계산 줄 격자 마지막 줄(레벨 줄)의 이름 칸 — en 은 짧게(이름 칸이 가장 긴 이름에 맞춰 선다) (§17 · ADR-1506)
     'bk.calc.weaponDmg': { ko: '무기 데미지', en: 'Weapon Damage', zh: '武器伤害' },   // 계산 줄의 무기 밑수(atk) 이름 — 이 줄만 · 다른 자리의 「데미지」는 `st.atk` (ADR-1432)
     'bk.calc.tagDur': { ko: '지속 +{p}%', en: 'Duration +{p}%', zh: '持续时间 +{p}%' },
     'bk.calc.tagVal': { ko: '효과 +{p}%', en: 'Effect +{p}%', zh: '效果 +{p}%' },   // 스킬정보 줄 오른쪽 위 칩 — 무기가 필요 없는 스킬 (§17 · ADR-1321)
@@ -3476,7 +3543,10 @@ const STRINGS = {
     'bk.upgraded': { ko: '{name} — {skill} Lv.{n}', en: '{name} — {skill} Lv.{n}', zh: '{name}——{skill} Lv.{n}' },   // 같은 책 업그레이드 (R216)
     'bk.crafted': { ko: '{skill} 스킬북 제작 완료', en: 'Crafted a {skill} book', zh: '{skill}技能书制作完成' },
     'bk.salvage': { ko: '분해', en: 'Salvage', zh: '分解' },   // 창고 스킬북 탭 도구 줄(고른 책 1권) · 도서관 보유 스킬북 제목 줄(분해함을 띄운다) (§6 · §17 · ADR-1199 · ADR-1262 · ADR-1304)
-    'bk.salv.gain': { ko: '스킬 조각 +{n}', en: 'Skill Shards +{n}', zh: '技能碎片+{n}' },   // 도서관 분해함 바닥 — 함 안의 책이 주는 조각 합(`game.bookSalvagePreview` · ADR-1304)
+    'bk.salv.gain': { ko: '스킬 조각 +{n}', en: 'Skill Shards +{n}', zh: '技能碎片+{n}' },
+    'bk.cube.drop': { ko: '스킬북을 여기로 끌어오거나 아래에서 선택하세요.', en: 'Drag a skill book here or select one below.', zh: '将技能书拖到这里，或点选下方的书。' },
+    'bk.cube.remove': { ko: '{name} 빼기', en: 'Remove {name}', zh: '移除{name}' },
+    'bk.cube.go': { ko: '{n}권 분해', en: 'Salvage ×{n}', zh: '分解 {n} 本' },
     'bk.cube.done': { ko: '스킬북 {n}권 분해 — 스킬 조각 +{s}', en: { one: 'Salvaged {n} skill book · Skill Shards +{s}', other: 'Salvaged {n} skill books · Skill Shards +{s}' }, zh: '已分解 {n} 本技能书 · 技能碎片 +{s}' },   // 도서관 분해함 [분해하기] (ADR-1304)
     'bk.salvaged': { ko: '{skill} 스킬북 분해 — 스킬 조각 +{n}', en: 'Salvaged a {skill} book — Skill Shard +{n}', zh: '分解{skill}技能书——技能碎片+{n}' },
     // 결과 코드 — `game.learnBook` · `game.craftBook` · `game.salvageBook` · `game.bookState` (INTERFACE §3)
@@ -3691,14 +3761,14 @@ const STRINGS = {
     'cx.lv.speedDown': { ko: '공격 속도 감소', en: 'Attack speed reduction', zh: '攻击速度降低' },
     'cx.lv.takenUp': { ko: '받는 피해 증가', en: 'Damage taken increase', zh: '所受伤害提高' },
     'cx.lv.takenDown': { ko: '받는 피해 감소', en: 'Damage taken reduction', zh: '所受伤害降低' },
-    'cx.lv.barrier': { ko: '보호막 (최대 HP 비율)', en: 'Shield / max HP', zh: '护盾（最大生命比例）' },
+    'cx.lv.barrier': { ko: '보호막', en: 'Shield', zh: '护盾' },
     'cx.lv.elementDamage': { ko: '{e} 추가 피해', en: '{e} bonus damage', zh: '{e}额外伤害' },
     'cx.lv.elementMult': { ko: '{e} 피해 배율', en: '{e} damage multiplier', zh: '{e}伤害倍率' },
     'cx.lv.defIgnore': { ko: '방어력 관통', en: 'Defense Penetration', zh: '防御穿透' },
     'cx.lv.vsBurn': { ko: '화상 대상 데미지 상승', en: 'Damage vs burning foes', zh: '对燃烧目标伤害提高' },
     'cx.lv.ailmentChance': { ko: '{a} 확률', en: '{a} chance', zh: '{a}几率' },
     'cx.lv.ailmentDuration': { ko: '{a} 지속 시간', en: '{a} duration', zh: '{a}持续时间' },
-    'cx.lv.regen': { ko: '초당 회복 (최대 HP 비율)', en: 'HP / sec (% max HP)', zh: '每秒恢复（最大生命比例）' },
+    'cx.lv.regen': { ko: '초당 회복', en: 'HP / sec', zh: '每秒恢复' },
     'cx.lv.cool': { ko: '쿨타임', en: 'Cooldown', zh: '冷却' },   // cool_sec
     'cx.lv.hitsAt': { ko: 'Lv {l} 에 +1번', en: '+1 at Lv {l}', zh: 'Lv {l}时+1次' },   // hits — 단계가 정수가 아니면 한 타가 느는 레벨(러시 · 2026-10-28 R374)
     'cx.note': {
@@ -3889,6 +3959,10 @@ const STRINGS = {
     'bt.stagger': { ko: '경직', en: 'Stagger', zh: '僵直' },
     // 창 뱃지 툴팁 — 스킬 설명이 아니라 `buff` 이벤트의 실제 stat·v 를 짧게 말한다
     'bt.effect.active': { ko: '효과 적용 중', en: 'Effect active', zh: '效果生效中' },
+    'bt.effect.shared_damage': { ko: '이 대상이 받는 직격 피해의 {v}를 아군이 대신 받음', en: 'An ally takes {v} of the direct damage dealt to this unit.', zh: '友方代为承受该单位所受直击伤害的{v}。' },
+    'bt.effect.dot': { ko: '초당 피해 {n}', en: '{n} damage per second', zh: '每秒受到{n}点伤害' },
+    'bt.effect.buff_lock': { ko: '버프를 받을 수 없음', en: 'Cannot receive buffs', zh: '无法获得增益' },
+    'bt.effect.ail_immune': { ko: '상태이상 면역', en: 'Immune to ailments', zh: '免疫异常状态' },
     'bt.effect.atk.up': { ko: '공격력 {v}% 증가', en: 'Attack +{v}%', zh: '攻击力提高{v}%' },
     'bt.effect.atk.down': { ko: '공격력 {v}% 감소', en: 'Attack −{v}%', zh: '攻击力降低{v}%' },
     // 키 이름은 **주기**의 방향이다 — 주기가 늘면(up) 느려져 공격 속도 감소 · 줄면(down) 증가 (ADR-0358)
@@ -3967,6 +4041,15 @@ const STRINGS = {
     'bt.effect.defIgnore': { ko: '방어력 {v}% 무시', en: 'Ignores {v}% Defense', zh: '无视{v}%防御' },
     'bt.effect.shatter': { ko: '결빙된 적을 다시 얼리면 스턴', en: 'Refreezing a frozen enemy stuns it', zh: '再次冻结已冻结的敌人时使其眩晕' },
     'bt.effect.formation': { ko: '전열 · 후열이 뒤바뀜', en: 'Front and back rows swapped', zh: '前排、后排互换' },
+    // 죄종 T4 창 · 표식 · 겹 (2026-12-02 · R634 · ADR-1510) — 칩 이름 · 그림은 출처 노드 ID 의 칸이 든다 · 여기는 둘째 줄(지금 값)
+    'bt.effect.brand': { ko: '이 대상을 때리면 준 피해의 {v}% 흡혈', en: 'Hitting this unit drains {v}% of the damage dealt', zh: '攻击该单位时吸取所造成伤害的{v}%' },
+    'bt.effect.charm': { ko: '다음 공격이 {v}% 확률로 제 편을 때림', en: 'Next attack has a {v}% chance to hit its own side', zh: '下一次攻击有{v}%几率打向己方' },
+    'bt.effect.intoxicate': { ko: '새로 걸리는 상태이상 · 디버프 시간 {v}% 증가', en: 'New ailment and debuff duration +{v}%', zh: '新受到的异常状态、减益时间延长{v}%' },
+    'bt.effect.slumber': { ko: '잠듦 · 초마다 최종 데미지 {v}% 쌓임', en: 'Asleep · Final Damage +{v}% per second', zh: '沉睡 · 每秒累积{v}%最终伤害' },
+    'bt.effect.hunger': { ko: '초마다 데미지 {v}% 증가', en: 'Damage +{v}% per second', zh: '每秒伤害提高{v}%' },
+    'bt.effect.chew': { ko: '씹는 상대에게서 받는 데미지 {v}% 증가', en: 'Takes {v}% more damage from the one chewing it', zh: '受到咀嚼者的伤害提高{v}%' },
+    'bt.effect.deferredDeath': { ko: '죽음을 미룸 · 데미지 {v}%로 싸움 · HP가 초마다 닳음', en: 'Death deferred · Fights at {v}% damage · HP drains every second', zh: '推迟死亡 · 以{v}%伤害战斗 · 生命每秒流失' },
+    'bt.effect.cdPush': { ko: '스킬 쿨타임 {n}초 늘어남', en: 'Skill cooldowns +{n}s', zh: '技能冷却延长{n}秒' },
     'bt.effect.element': { ko: '원소', en: 'elemental', zh: '元素' },
     // 현재 창의 시간 상태 — 이름 오른쪽에 값만 선다
     'bt.effect.permanent': { ko: '상시', en: 'Permanent', zh: '常驻' },

@@ -986,6 +986,16 @@ function codexLevelLabel(def, e, field) {
         a: ailment ? t(`bt.ail.${ailment}`) : '',
     });
 }
+const STATUS_CALC_NAMES = {
+    evade: 'pop.evade', reload: 'bk.calc.resets', frenzy: 'bk.calc.speedStack', berserk: 'bk.calc.skillDamage',
+    devotion: 'bk.calc.redirect', devotion_dr: 'bk.calc.redirectDr', will: 'bk.calc.drStack', reflect_win: 'bk.calc.reflect',
+    ailment_cut: 'bk.calc.ailCut', phys_conv: 'bk.calc.convert', conv_amp: 'bk.calc.convDamage',
+    snipe_amp: 'bk.calc.snipe', chain_splash: 'bk.calc.secondary', endure: 'bk.calc.survive', atone: 'bk.calc.healShare',
+};
+function statusCalcLabel(def, status) {
+    const key = STATUS_CALC_NAMES[status.stat];
+    return key ? t(key) : codexLevelLabel(def, status, 'effect_value');
+}
 /** 레벨 옵션은 전투와 같은 resolve → scaleDef 결과를 읽는다. */
 function codexLevelValue(def, e, field) {
     const status = e.onHit ?? e;
@@ -1177,6 +1187,13 @@ const BASIS_NAME = { atk: () => t('st.atk'), matk: () => statName('atk_magic'), 
 /** 능력치 약어 — `hero_attribute.csv:abbr` */
 const abbrOf = id => D.heroAttributes?.find(a => a.id === id)?.abbr ?? id;
 
+const effectUnit = stat => stat === 'evade' || stat === 'reload' ? UNIT.times : stat === 'transform' ? UNIT.sec : UNIT.pct;
+function effectNumber(stat, value) {
+    if (stat === 'evade') return Math.max(1, Math.round(value));
+    if (stat === 'reload') return Math.floor(value + SYS.skill.EPS);
+    return num(value);
+}
+
 /**
  * 숫자 자리 하나 — **상태 셋** (SCREEN_DESIGN §2 「스킬 설명창 규격」):
  *   기본 `25%` · Alt `25% (20 × LDR)` · 값 없음 `(20 × LDR)%` (뒤 항은 능력치 계수 곱 · 2026-11-30 R622 · ADR-1482).
@@ -1225,7 +1242,8 @@ const amountSlot = (part, R) => slot({
  * 평타 부여(`onhit_element`) = 걸린 효과가 얹는 원소. 평타를 퍼뜨리기만 하는 `attack_splash` 는 제 피해가 없다
  */
 function damageTypeOf(line, atkType) {
-    if (line.effect === 'hit' || line.effect === 'fixed') return line.element ?? atkType ?? 'physical';
+    if (line.effect === 'fixed') return 'fixed';
+    if (line.effect === 'hit') return line.element ?? atkType ?? 'physical';
     const st = line.status ? SYS.skill.statuses[line.status] ?? null : null;
     return st?.stat === 'onhit_element' ? st.element : null;
 }
@@ -1238,7 +1256,7 @@ function damageTypeOf(line, atkType) {
 function amountPhrase(line, part, atkType, R) {
     if (!part) return null;
     const d = amountSlot(part, R);
-    if (line.effect === 'heal' || line.effect === 'mend') return part.value == null ? t('sk.amt.healFx', { f: d }) : t('sk.amt.heal', { v: d });
+    if (['heal', 'mend', 'cleanse'].includes(line.effect)) return part.value == null ? t('sk.amt.healFx', { f: d }) : t('sk.amt.heal', { v: d });
     const type = damageTypeOf(line, atkType);
     const elem = type && type !== 'physical';
     if (part.value == null) return elem ? t('sk.amt.elemFx', { f: d, e: t(`st.atkType.${type}`) }) : t('sk.amt.physicalFx', { f: d });
@@ -1250,15 +1268,16 @@ function amountPhrase(line, part, atkType, R) {
  * 자리는 **틀이 쓸 때만** 만든다(`() =>`) — 안 쓰는 자리가 `R.fx` 를 켜지 않게.
  *   n 쿨(단위 없음 — 틀이 「초마다」를 든다 · 설명창은 쿨감을 곱한 실제 쿨 · 줄 문장은 표기 쿨 — ADR-0703) · d 수량 구절(피해는 종류까지 — ADR-0477 · 벽은 HP 만) · h 타수 · k 감쇠
  *   s · v 거는 걸린 효과의 시간 · 값(`hit` 줄이면 맞은 대상에게 거는 것 — 결빙 · 음수는 절댓값이라 방향은 틀이 든다 · 이베이드는 횟수)
- *   v2 둘째 `apply` 줄의 값(퀵 드로우 · 오버드로우 — 슬롯 식 없이 원값 · 설명창 재료는 첫 줄 `skill.previewOf`) · m 프렌지 겹 상한 · t 오오라 피해 간격 · i 계속 닳기의 방 사이 간격
+ *   v2 둘째 효과 줄의 값(그 줄의 레벨 · 능력치 · 태그 적용) · m 프렌지 겹 상한 · t 오오라 피해 간격 · i 계속 닳기의 방 사이 간격
  *   c · x 확률로 터지는 추가 피해의 확률 · 배수(둘째 문장 `sk.line.proc` 가 쓴다) · p 쓸 때 내는 HP(지금 HP 의 비율 — 원값 · 2026-10-24 R355)
  */
-function descSlots(def, pv, atkType, R) {
+function descSlots(def, pv, ctx, R) {
     const P = pv?.parts ?? {};
     const at = (raw, key, unit) => slot({ raw, part: P[key], unit }, R);
     const e = def.effects[0];
     const st = e.status ? SYS.skill.statuses[e.status] ?? null : null;
-    const st2 = SYS.skill.statuses[def.effects.slice(1).find(x => x.effect === 'apply')?.status] ?? null;
+    const statusValue = p => p?.status ? slot({ raw: Math.abs(p.status.value), part: p.parts.triggerPower ?? p.parts.value,
+        unit: effectUnit(p.status.stat), show: v => effectNumber(p.status.stat, v) }, R) : null;
     return {
         // 설명창(`R.realCool`)은 쓰는 이의 쿨감을 곱한 실제 쿨을 소수점 한 자리로 · 액티브 줄 문장은 표기 쿨 (2026-10-21 · ADR-0703 — ADR-0038 일부 대체)
         //   Alt 면 값 뒤에 회색 식 `(표기 쿨 − 쿨감 n%)` — 실제로 깎인 비율(`coolCut` · 바닥 반영 · ADR-0704) · 쿨감을 아는 자리면 0% 라도 · 모르면(`null`) 식 없음 (ADR-0706)
@@ -1270,13 +1289,13 @@ function descSlots(def, pv, atkType, R) {
             return R.alt ? `${v} <span class="tip-fx">(${num(pv.baseSec)} − ${t('sk.cdrShort')} ${M.pctNum(pv.coolCut)}%)</span>` : v;
         },
         // 소환 — 벽의 HP 는 피해가 아니라 구절 없이 자리만 (skill_design §12-6)
-        d: () => e.effect === 'summon' ? (P.amount ? amountSlot(P.amount, R) : null) : amountPhrase(e, P.amount, atkType, R),
+        d: () => e.effect === 'summon' ? (P.amount ? amountSlot(P.amount, R) : null) : amountPhrase(e, P.amount, ctx.atkType, R),
         h: () => at(e.hits, 'hits', UNIT.times),
         k: () => at(e.decay, 'decay', UNIT.pct),
-        s: () => st ? at(st.dur, 'dur', UNIT.sec) : null,
+        s: () => st ? at(pv.status.dur, 'dur', UNIT.sec) : null,
         // 값의 단위 — 이베이드 · 재장전(라운드당 초기화 상한 · 2026-11-17 — %로 찍혀 「100%번」이었다)은 횟수 · 변신은 맞힐 때마다 늘어나는 초(골드 피버 · 2026-10-29 R380) · 그 밖은 %
-        v: () => st ? at(Math.abs(st.value), 'value', st.stat === 'evade' || st.stat === 'reload' ? UNIT.times : st.stat === 'transform' ? UNIT.sec : UNIT.pct) : null,
-        v2: () => st2 ? slot({ raw: Math.abs(st2.value), unit: UNIT.pct }, R) : null,
+        v: () => statusValue(pv),
+        v2: () => statusValue(SYS.skill.previewOf(def, ctx, def.effects.findIndex((x, i) => i > 0 && x.effect === 'apply'))) ?? UNIT.pct(hl(0)),
         m: () => hl(num(D.balance.frenzy_stack_max)),
         f: () => hl(num(D.balance.swarm_fly_count)),   // 스웜의 파리 수 (2026-10-29 · R380)
         t: () => sec(D.balance.aura_pulse_sec),
@@ -1294,11 +1313,20 @@ function descSlots(def, pv, atkType, R) {
  * 틀의 `{자리}` 를 `descSlots` 가 채운다. 모르는 자리는 그대로 남긴다 — 로드 검사(`skill.js`)가 막으니 화면에 `{` 가 보이면 그쪽이 샌 것이다.
  * @returns {string[]} 첫째가 본 문장 · 둘째는 확률로 터지는 추가 피해(있을 때만 — **완결된 둘째 문장**이라 틀에 잇지 않는다)
  */
-function skillLines(def, pv, atkType, R) {
-    const V = descSlots(def, pv, atkType, R);
-    const line = L(def.desc).replace(/\{(\w+)\}/g, (m, k) => V[k]?.() ?? m);
-    if (!(def.effects[0].procChance > 0)) return [line];
-    return [line, t('sk.line.proc', { c: V.c(), x: V.x() })];
+function skillLines(def, pv, ctx, R) {
+    const V = descSlots(def, pv, ctx, R);
+    const template = L(def.desc);
+    const lines = [template.replace(/\{(\w+)\}/g, (m, k) => V[k]?.() ?? m)];
+    if (def.effects[0].procChance > 0) lines.push(t('sk.line.proc', { c: V.c(), x: V.x() }));
+    if (pv.parts.triggerPower && !template.includes('{v}'))
+        lines.push(`${t(pv.parts.triggerPower.shield ? 'bk.calc.shieldPower' : 'cx.lv.mult')} ${V.v()}`);
+    const second = def.effects.findIndex((x, i) => i > 0 && x.effect === 'apply');
+    if (second > 0 && !template.includes('{v2}')) {
+        const p = SYS.skill.previewOf(def, ctx, second);
+        if (p.parts.value || def.effects[second].levelField === 'effect_value')
+            lines.push(`${statusCalcLabel(def, p.status)} ${V.v2()}`);
+    }
+    return lines;
 }
 
 /* ───────── Alt 계산식 — 누르는 동안만 (SCREEN_DESIGN §2 「스킬 설명창 규격」 · ADR-0089) ─────────
@@ -1504,11 +1532,11 @@ function addTouchBar(node, ev) {
  * @returns {string} 틀이 없는 스킬이면 빈 문자열
  */
 /** 설명창 · 액티브 줄이 읽는 정의 — **스킬 레벨을 얹은 것**이다(`s.up` · `skill.resolve` · 2026-10-06 · R216 · ADR-0529). 행이 지워진 옛 세이브는 null */
-const defOf = s => SYS.skill?.resolve?.({ id: s?.id, up: s?.up ?? 0 }) ?? null;
+const defOf = s => SYS.skill?.resolve?.(s) ?? null;
 export function skillLineHtml(s, ctx = {}, sep = '<br>') {
     const def = defOf(s);
     if (!def) return '';
-    return (skillLines(def, SYS.skill.previewOf(def, ctx), ctx.atkType, { alt: false, fx: false }) ?? []).join(sep);
+    return (skillLines(def, SYS.skill.previewOf(def, ctx), ctx, { alt: false, fx: false }) ?? []).join(sep);
 }
 
 /**
@@ -1516,7 +1544,7 @@ export function skillLineHtml(s, ctx = {}, sep = '<br>') {
  *   칸은 줄마다 맞춰 선다(부르는 자리의 격자) · 등호는 없다 · 식의 인수는 **수 + 그 출처** — `데미지 10~16 × 300% × 1.33 [STR 13]`(능력치 칩 · ADR-1361) · 태그 몫 `× 1.13 태그`.
  *   쿨타임 = 실제 쿨 · 식은 **실제로 깎였을 때만** `표기 쿨 − 쿨감 n%`(바닥 반영 · `coolCut`) · 걸린 효과의 태그 몫 = `지속 +n% · 효과 +n%`.
  *   값 · 중간 값은 전부 `skill.previewOf` 가 낸다 — 여기서는 곱하지 않고 찍기만 한다(INTERFACE §2-8). 모르는 값의 줄은 안 선다.
- *   지속 · 효과 값 · 감쇠 · 확률 칸의 능력치 몫(스킬 효과 계수 · 2026-11-30 R622)은 이 줄에 아직 안 선다 — 설명창 Alt 식(`slot`)만 든다 · 줄을 더할지는 SCREEN_DESIGN §17 먼저
+ *   첫 줄은 피해 · 회복 · HP 자리, 쿨타임은 둘째 줄이다. 능력치가 바꾸는 상태 효과와 지속 시간은 뒤에 이어진다.
  * @returns {string[]} 줄 html(칸 셋 `.calc-k` · `.calc-v` · `.calc-f`) — 스킬이 없거나 낼 줄이 없으면 빈 배열
  */
 export function skillCalcLines(s, ctx = {}) {
@@ -1527,25 +1555,60 @@ export function skillCalcLines(s, ctx = {}) {
     const out = [];
     const row = (label, value, expr = '') => `<span class="calc-k">${label}</span><span class="calc-v">${value}</span><span class="calc-f">${expr}</span>`;
     const b = v => `<b>${v}</b>`;
+    const attrChip = x => {
+        const abbr = abbrOf(x.attr);
+        const tip = x.v == null || x.mult == null ? '' : ` data-calc-tip="${abbr} ${x.v} · × ${x.mult.toFixed(2)}"`;
+        return `<i class="tip-chip attr"${tip}>${abbr}</i>`;
+    };
     const a = pv.parts?.amount;
-    if (a?.value && a.base) {
+    if (a) {
         const eff = def.effects[0].effect;
-        const label = t(eff === 'summon' ? 'bk.calc.hp' : eff === 'heal' || eff === 'mend' ? 'bk.calc.heal' : 'bk.calc.dmg');
+        const label = t(eff === 'summon' ? 'bk.calc.hp' : ['heal', 'mend', 'cleanse'].includes(eff) ? 'bk.calc.heal' : 'bk.calc.dmg');
         // 밑수 이름 — 무기 밑수(atk)는 이 줄만 「무기 데미지」 · 나머지는 설명창 Alt 식과 같은 이름 (ADR-1432)
         const basisName = a.basis === 'atk' ? t('bk.calc.weaponDmg') : BASIS_NAME[a.basis]?.() ?? a.basis;
         // 배율 % 는 파랑(`.calc-mult` — 레벨 줄의 「피해 배율 a → b」와 같은 색 · ADR-1432)
-        const expr = [`${basisName} ${b(rangeText(a.base))}`, `× <b class="calc-mult">${num(M.pctNum(a.pct))}%</b>`]
+        const expr = [a.base ? `${basisName} ${b(rangeText(a.base))}` : basisName, `× <b class="calc-mult">${num(M.pctNum(a.pct))}%</b>`]
+            .concat(a.healMult !== 1 ? [`× ${b(a.healMult.toFixed(2))}<i class="calc-src">${t('bk.calc.heal')}</i>`] : [])
             .concat(a.tagMult !== 1 ? [`× ${b(a.tagMult.toFixed(2))}<i class="calc-src">${t('bk.calc.tag')}</i>`] : [])
             // 능력치 항 = `× [약어]` — 능력치 값 · 계수는 칩에 올리면 한 줄 툴팁(`data-calc-tip` · 부르는 자리가 건다 — `data-tip` 은 `bindTipNode` 의 표지라 안 쓴다 · ADR-1432 · 칩은 설명창의 능력치 칩 · ADR-1361)
-            .concat(a.attrs.filter(x => x.mult != null).map(x => `× <i class="tip-chip attr" data-calc-tip="${abbrOf(x.attr)} ${x.v} · × ${x.mult.toFixed(2)}">${abbrOf(x.attr)}</i>`))
+            .concat(a.attrs.map(x => `× ${attrChip(x)}`))
             .join(' ');
-        out.push(row(label, rangeText(a.value), expr));
+        out.push(row(label, a.value ? rangeText(a.value) : '—', expr));
     }
+    const effects = [], durations = new Set();
+    for (const [i, line] of def.effects.entries()) {
+        const p = i === 0 ? pv : SYS.skill.previewOf(def, ctx, i);
+        for (const key of ['procChance', 'procMult', 'decay', 'hits', 'value', 'dur']) {
+            const part = key === 'value' ? p.parts.triggerPower ?? p.parts.value : p.parts[key];
+            if (!part || !part.raw) continue;
+            const isDuration = key === 'dur';
+            const unit = isDuration ? UNIT.sec : key === 'hits' ? UNIT.times : key === 'value' ? effectUnit(p.status.stat) : UNIT.pct;
+            const stat = p.status?.stat;
+            const label = part === p.parts.triggerPower ? t(part.shield ? 'bk.calc.shieldPower' : 'cx.lv.mult')
+                : key === 'value' ? statusCalcLabel(def, p.status)
+                : key === 'decay' ? codexLevelLabel(def, line, 'decay_pct')
+                : t({ dur: 'cx.lv.dur', hits: 'cx.lv.hits', procChance: 'bk.calc.procChance', procMult: 'bk.calc.procMult' }[key]);
+            const number = v => unit(num(unit === UNIT.pct ? M.pctNum(Math.abs(v)) : Math.abs(v)));
+            const value = part.value == null ? '—' : unit === UNIT.times ? unit(effectNumber(stat, part.value)) : number(part.value);
+            const expr = [b(number(part.raw)), ...part.attrs.map(x =>
+                `× ${x.mult == null ? '' : b(x.mult.toFixed(2)) + ' '}${attrChip(x)}`)];
+            if (part.tagMult !== 1) expr.push(`× ${b(part.tagMult.toFixed(2))}<i class="calc-src">${t('bk.calc.tag')}</i>`);
+            const html = row(label, value, expr.join(' '));
+            if (isDuration) durations.add(html);
+            else effects.push(html);
+            if (part.absorb != null) effects.push(row(t('bk.calc.absorb'), part.absorb,
+                `${t('bk.calc.magicMid')} ${b(num(part.magicMid))} × ${b(number(part.value))}`));
+        }
+    }
+    effects.push(...durations);
+    if (!SYS.skill.liveAttrs(def).length) effects.push(row(t('bk.calc.noAttr'), ''));
+    if (!out.length && def.cool > 0) out.push(row('&nbsp;', ''));
     // 쿨타임 — 실제 쿨 · 실제로 깎였을 때만 식(쿨감 0 이면 문장의 쿨과 같아 식이 잡음이다) · 쿨감을 모르면 값만
     if (def.cool > 0) {
         const cut = pv.coolCut > 0 ? `${t('time.s', { s: num(pv.baseSec) })} − ${t('sk.cdrShort')} ${b(`${M.pctNum(pv.coolCut, 1)}%`)}` : '';
         out.push(row(t('bk.calc.cool'), t('time.s', { s: num(pv.coolSec ?? def.cool) }), cut));
     }
+    out.push(...effects);
     // 걸린 효과에 곱한 태그 몫 — 문장의 시간 · 값은 이미 탔다
     const tg = [pv.tags?.duration ? t('bk.calc.tagDur', { p: b(M.pctNum(pv.tags.duration)) }) : null, pv.tags?.value ? t('bk.calc.tagVal', { p: b(M.pctNum(pv.tags.value)) }) : null].filter(Boolean);
     if (tg.length) out.push(row(t('bk.calc.tag'), '', tg.join(' · ')));
@@ -1624,7 +1687,7 @@ function skillBodyHtml(s, ctx) {
     const need = needWeaponChip(def, ctx.off);
     // 정의를 못 찾으면(행이 지워진 옛 세이브) 이름만 낸다 — 던지지 않는다
     const R = { alt: altHeld, fx: false, realCool: true };
-    const lines = def ? skillLines(def, SYS.skill.previewOf(def, ctx), ctx.atkType, R) : null;
+    const lines = def ? skillLines(def, SYS.skill.previewOf(def, ctx), ctx, R) : null;
     return `
         ${skillNameHtml(s, attrs, need)}
         ${chips.length ? `<div class="tip-chips">${chips.join('')}</div>` : ''}

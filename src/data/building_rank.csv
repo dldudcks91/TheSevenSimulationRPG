@@ -4,6 +4,8 @@ forge,2,stage:1051,gold:3000|iron_ore:30|timber:30,proposed
 forge,3,stage:2051,gold:6000|iron_ore:60|timber:60,proposed
 forge,4,stage:3051,gold:12000|iron_ore:90|timber:90,proposed
 forge,5,stage:4051,gold:24000|iron_ore:120|timber:120,proposed
+forge,6,chapter:2:nightmare,gold:48000|iron_ore:150|timber:150,proposed
+forge,7,chapter:2:hell,gold:96000|iron_ore:180|timber:180,proposed
 resource,1,-,-,proposed
 resource,2,stage:1051,gold:3000|iron_ore:30|timber:30,proposed
 resource,3,stage:2051,gold:6000|iron_ore:60|timber:60,proposed

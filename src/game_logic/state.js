@@ -61,6 +61,7 @@
  *   progress: {cleared: [stageId], clearedIn: {단: [stageId]}},   // ~~peakTotal 합산 레벨 도달 최고치(v37)~~ 는 2026-11-24 걷었다(R571 · 로드가 지운다 · 버전 무변경) · ~~levelUp = 스테이지별 올린 양~~(R87) — **2026-09-29 위험도 폐지로 삭제** · 로드가 지운다 · cleared = 첫 단(노말) · clearedIn = 나머지 단 (2026-10-10 · R236 · 버전 무변경)
  *   difficulty: 단 id            — **고른 난이도** (2026-10-10 · R236 · 없으면 첫 단) · 부대 자리 · 리포트의 `difficulty` = 그 런의 단 (몬스터 레벨 = `stage.csv:dlvl` + 단의 더하기 · 만렙에서 자른다)
  *   codexExp: {monsterId: n}     — **도감 레벨의 출처** — 누적 도감 경험치 · 처치 하나 = 그 런 단의 `codex_exp` (monster_design §8 · 2026-10-10 · R239 — ~~codexKills 누적 처치 수~~ 09-21)
+ *   codexSeen: [monsterId]       — **본 몬스터** — 전장에 선 몬스터(원정 · 탐험 · 시련의 탑 · 걸음마다) · 도감 카드를 연다(`codexKnown`) · 없으면 [] (2026-12-02 · R633 · 버전 무변경)
  *   ~~skillCodexExp~~ — 2026-10-20 걷었다(R293 · 스킬 도감 = 레벨 없는 목록 — monster_design §8-1) · 로드가 지운다
  *   bossDown: {"단|stageId": ms} — **챕터보스가 죽은 실제 시각** (2026-10-10 · R240 · 버전 무변경) — 돌아오는 시각 = 값 + `boss_respawn_sec` 초 · 그동안 그 칸 × 단으로는 어느 부대도 못 나간다 (base_expedition_design §1-2)
  *   counters: {hero, item, battle, tavern, upgrade, visit, make, gamble, commission, shop, tacticEquip, tacticEnchant, tacticDrop, tacticSynth, labTemper},   // labTemper = 연구소 대장간 줄 담금질 회차(R612 · 선증가 · 없으면 0 · make 는 더 안 오른다) · tacticEquip · tacticEnchant · tacticDrop · tacticSynth = 작전 카드 장착 · 인챈트 · 드랍 · 합성(R611 · 버전 무변경) 굴림 회차(v52 · R586 · 선증가 · ~~tactic 옛 리롤 회차~~) · visit = 수색 번호(시간으로 온 영웅마다 +1 · 2026-10-19 · ~~search~~ 수색 회차는 로드가 지운다) · shop =상단 목록 번호(교체마다 +1 · 2026-10-16 · 없으면 0) · upgrade = 강화 굴림 회차(R253 · 2026-10-14 다시 오른다 — R95(2026-09-15)부터 그때까지는 자리만 있었다 · 옛 값에서 이어 센다) · make = 제작 회차(R96 · 없으면 0) · gamble = 도박장 판 수(R149 · 없으면 0) · commission = 굴린 의뢰 카드 수(R153 · 없으면 0) · mg = 자원 미니게임 판 수(2026-10-06 · 없으면 0 · 짝 필드 `mgPlay = {no, post, done}`(v42 `tier` 걷음) — 옛 세이브의 `hour` · `n` 은 안 읽는다 · 옛 관전 창 미니게임의 `dwatch` · `dwBoost` 는 안 읽는다)
@@ -112,7 +113,7 @@ import { TARGETS as CN_TARGETS } from './construction.js';
 // 의뢰 어휘 — 로드가 모르는 어휘의 카드를 거르는 데만 쓴다(같은 취급 · R153)
 import { AXES as CM_AXES } from './commission.js';
 
-export const SAVE_VERSION = 58;
+export const SAVE_VERSION = 59;
 
 /**
  * @param {object} deps
@@ -120,6 +121,7 @@ export const SAVE_VERSION = 58;
  *   monsters(byId) / codex {levels:[exp_total...](codex_level.csv 레벨순 — 누적 도감 경험치 문턱), steps:[{reward, value}](같은 표 — 레벨 n 이 속한 구간 · 같은 reward 가 이어진 행 = 한 구간 · 2026-10-18 R286 · 2026-11-18 R539), gradeMult:{grade: n}(spawn_grade.csv:codex_exp_mult — 처치 하나의 도감 경험치에 곱하는 등급 배율 · 없는 등급은 1 · R539), options:[{monsterId, stat, value, farm, farmValue, fight, fightValue}](codex_option.csv — Lv4 몬스터다운 전투 옵션 + Lv1 · Lv2 칸 · 2026-10-22 R314), races:{typeId: {ko, en}}(monster_type.csv — 종족 이름 · R314 · 2026-11-14 R494 부류 → 종족)}
  *   sins [죄종 id...] — 탐험 이야기의 `sin` 컬럼 검증에만 쓴다 (~~수색 이야기 · 만남 · 답~~ 표는 2026-10-19 수색과 함께 삭제)
  *   labSeats [{seat, group, line, ord, kind}] (lab_seat.csv — 연구소 칸 · 행 순서 · `kind` = 하는 일 `SEAT_KINDS` · 2026-11-30 · R615)
+ *   labSeatLevels [{level, sec}] (lab_seat_level.csv — 칸 레벨 n 한 칸에 드는 초 · 레벨 1 부터 빈틈없이 · 끝 = 마지막 행 · 2026-12-02 · R626)
  *   makeRecipes {part: {ore, timber, dust}} (make_recipe.csv) · labMaterials [{post, id, ko, en, yieldPerHour}] (lab_material.csv — 연구소 「자원」 줄의 재료 셋 = **하급** · 생산 · 제작 · 도박장 · 처치 재료가 같은 id 를 쓴다 · 2026-10-25 R356)
  *   materialSynth [{id, from, need, gold, ko, en}] (material_synth.csv — 위 단계 재료와 그 합성 · `from` 사슬이 줄 · 단계를 정한다 · 2026-10-27 R359)
  *   potions [{id, kind, tier, ko, en, heal, craftGold, startOwned}] (potion.csv 행 순서) — 물약 단계 표 · startOwned = 시작 개수 (battle_design §7-1 · item_design §7-4 · R103 · R124) · 만들 수 있는 단계는 대장간 랭크가 연다(R137)
@@ -127,7 +129,7 @@ export const SAVE_VERSION = 58;
  *   gamble — 도박장 슬롯(`gamble.js` · 표 넷을 든다 · 한 판을 굴린다 · INTERFACE §2-15 · R149)
  *   commission — 의뢰(`commission.js` · 표 넷을 든다 · 카드 한 장을 굴리고 처치 · 드롭을 대조한다 · INTERFACE §2-16 · R153)
  *   endlessFloors [{floor, stage_id, round_type, monster_level, difficulty_id}] (endless_floor.csv 원시 행) — 무한의 탑 층 · 한 줄 = 한 층 · 검증은 생성 때 (2026-11-19 · R554)
- *   openAll — `() → bool` 선택 · **개발 장치**(관리자 모드) — 켜져 있으면 「무엇이 열렸나」가 모든 건물을 최대 랭크로 친다(`openRanks`) · 스테이지도 `chapter_open_max` 장까지 전부 열린다(`stageUnlocked` · INTERFACE §2-7 · 그 뒤의 장은 켜도 잠긴다 · R227)
+ *   openAll — `() → bool` 선택 · **개발 장치**(관리자 모드) — 켜져 있으면 「무엇이 열렸나」가 모든 건물을 최대 랭크로 친다(`openRanks`) · 스테이지도 `chapter_open_max` 장까지 전부 열린다(`stageUnlocked` · INTERFACE §2-7 · 그 뒤의 장은 켜도 잠긴다 · R227) · 도감 몬스터 카드도 전부 열린다(`codexKnown` · R633 — `codexSeen` 은 안 쓴다)
  */
 export function createGameSystem(deps) {
     const { hero: H, item: I, battle: BT, skill: SK, tactic: TC, construction: CN, gamble: GB, commission: CM, balance: B } = deps;
@@ -360,9 +362,11 @@ export function createGameSystem(deps) {
             resourceProduction: [],   // 재료별 생산 시계 [{post, at, carry}] — carry는 다음 1개의 소수 진행도
             labNodes: {},    // 연구소 지점 레벨 {'줄:지점': lv} — 보관만(R618 D15 · 새로 쓰는 코드 없음 · 옛 세이브의 값만 남는다) (2026-10-21 · R298 · ~~labLevels~~ R288)
             labReg: {},      // 연구소 칸 등록 {uid: 칸} — 한 영웅은 한 칸 · 한 칸에 한 영웅 (2026-10-21 · v57 칸 2026-11-30 · R615)
+            labSeatMs: {},   // 연구소 칸에 앉아 있던 누적 시간 {칸: ms} — 칸 레벨 · 레벨은 칸에 남는다 (v59 · 2026-12-02 · R626)
+            labSeatAt: null, // 칸 시간을 마지막으로 센 시각 — 첫 연구소 정산이 세운다 (v59 · R626)
             mainMission: { met: [], got: [], ev: [] },   // 메인미션 — 채운 줄 · 받은 줄 · 사건 (2026-11-17 · R524 · main_mission_design.md)
             labSince: {},    // 등록한 시각 {uid: ms} — 수색 · 대장간 줄 시계의 시작 (R298 · R612)
-            labClock: { gamble: null, train: null, lib: null },   // 연구소 생산 시계 — 줄이 열린 첫 정산에서 선다
+            labClock: { gamble: null, train: null, lib: null, study: {} },   // 연구소 생산 시계 — 줄이 열린 첫 정산에서 선다 · study = 서재 칸마다 (R626)
             labForge: newForge(),   // 연구소 대장간 줄 — 등록 영웅마다 담금질 시계 (v51 · R574 · R612)
             potions: startStock(),     // 물약 재고 — 새 게임은 `potion.csv:start_owned` 개수를 갖고 시작한다 (R103 · 개수 R124)
             books: {},       // 스킬북 재고 {skillId: n} — 처치 · 탐험 동굴 · 연구소 도서관 줄 · 상단 · 영웅별 첫 책 보상 (~~스킬 도안~~ 2026-11-15 · R504)
@@ -374,6 +378,7 @@ export function createGameSystem(deps) {
             progress: { cleared: [], clearedIn: {} },
             difficulty: BASE_DIFF,   // 고른 난이도 단 — 원정 탭이 고른다(`selectDifficulty`) · 부대는 나간 단을 제 자리에 든다 (2026-10-10 · R236)
             codexExp: {},   // 몬스터별 누적 도감 경험치 (2026-10-10 · R239)
+            codexSeen: [],   // 본 몬스터 — 도감 카드를 연다 (2026-12-02 · R633)
             bossDown: {},   // 죽어 있는 챕터보스 {"단|칸": 죽은 실제 시각} — 런이 끝난 순간 `noteRunEnd` 가 적는다 (2026-10-10 · R240)
             counters: { hero: 0, item: 0, battle: 0, tavern: 0, upgrade: 0, visit: 0, make: 0, gamble: 0, commission: 0, explore: 0, join: 0, shop: 0, lab: 0, mail: 0, box: 0, temper: 0, tacticEquip: 0, tacticEnchant: 0, tacticDrop: 0, tacticSynth: 0, exploreTicket: 0, labTemper: 0 },
             stageDecks: {},   // 칸 × 난이도 × 라운드의 판 장부 — 이겨야 소진한다(v44).
@@ -825,6 +830,18 @@ export function createGameSystem(deps) {
         return s;
     }
 
+    /**
+     * v58 → v59 [2026-12-02 · R626 · PLAN_lab_seat_levels D11 · INTERFACE §4] — 연구소 칸 레벨(앉아 있던 누적 시간 `labSeatMs` · `labSeatAt`).
+     *   **모든 칸 Lv0 에서 시작한다** — 옛 연구 지점 레벨(`labNodes`)은 칸 레벨로 옮기지 않는다(보관만 그대로) ·
+     *   `labSeatAt = savedAt` — 저장한 뒤 꺼져 있던 시간도 그때 앉아 있던 칸의 시간이다(D3 「전부 센다」) · rng 0
+     */
+    function upgradeV58(s) {
+        s.labSeatMs = {};
+        s.labSeatAt = Number.isFinite(s.savedAt) ? s.savedAt : null;
+        s.version = 59;
+        return s;
+    }
+
     /** v38 이후를 연다. 옛 버전은 한 단계씩 올린다. */
     function deserialize(obj) {
         if (!obj || typeof obj !== 'object') throw new Error('save: not an object');
@@ -851,6 +868,7 @@ export function createGameSystem(deps) {
         if (src.version === 55) src = upgradeV55(src === obj ? clone(obj) : src);
         if (src.version === 56) src = upgradeV56(src === obj ? clone(obj) : src);
         if (src.version === 57) src = upgradeV57(src === obj ? clone(obj) : src);
+        if (src.version === 58) src = upgradeV58(src === obj ? clone(obj) : src);
         if (src.version !== SAVE_VERSION)
             throw new Error(`save: version ${obj.version} (expected ${SAVE_VERSION})`);
         if (DIFFS.some(d => Number.isFinite(d.lastChapter))) {
@@ -939,6 +957,8 @@ export function createGameSystem(deps) {
         delete s.codexCards;
         // 처치 수 → 도감 경험치 [2026-10-10 · R239 · 버전 무변경] — 난이도 단(R236) 전의 처치는 전부 노말(처치 하나 = 하나)이라 1:1 로 옮긴다 · 둘 다 있으면 `codexExp` (INTERFACE §4)
         s.codexExp = s.codexExp ?? s.codexKills ?? {}; delete s.codexKills;
+        // 본 몬스터 [2026-12-02 · R633 · 버전 무변경] — 없으면 [] 이 정확한 초기 상태(잡은 몬스터는 `codexExp` 로 열린다) · 정수가 아니거나 표에 없는 id · 겹친 id 를 지운다
+        s.codexSeen = [...new Set((Array.isArray(s.codexSeen) ? s.codexSeen : []).filter(id => Number.isInteger(id) && deps.monsters[id]))];
         // 스킬 도감 경험치는 걷혔다 [2026-10-20 · R293 · 버전 무변경] — 스킬 도감이 레벨 없는 목록이 됐다. **이미 연 도안을 도안으로 보상하지 않는다**
         //   (옛 세이브는 나중에 완전 초기화 — 사용자 2026-10-21) · 필드만 지운다 (INTERFACE §4)
         delete s.skillCodexExp;
@@ -1179,6 +1199,12 @@ export function createGameSystem(deps) {
         s.labClock.lib = lClk && Number.isFinite(lClk.at) ? { at: lClk.at,
             carry: Number.isFinite(lClk.carry) && lClk.carry >= 0 && lClk.carry < 1 ? lClk.carry : 0,
             rolls: Number.isSafeInteger(lClk.rolls) && lClk.rolls >= 0 ? lClk.rolls : 0 } : null;
+        // 서재 칸 시계 (2026-12-02 · R626 · 버전 무변경) — 칸마다 `{uid, at, carry}` · 표에 없는 칸 · 모양이 틀린 시계는 지운다(다음 정산이 앉은 영웅으로 다시 세운다)
+        const stIn = clkIn.study && typeof clkIn.study === 'object' ? clkIn.study : {};
+        s.labClock.study = {};
+        for (const [seat, c] of Object.entries(stIn))
+            if (seatRow(seat)?.kind === 'study' && c && typeof c.uid === 'string' && Number.isFinite(c.at))
+                s.labClock.study[seat] = { uid: c.uid, at: c.at, carry: Number.isFinite(c.carry) && c.carry >= 0 && c.carry < 1 ? c.carry : 0 };
         // 재료별 생산 시계 (2026-10-16 · v42 — 단계가 없어 재료마다 하나 · R356). `resourceProduction` 이 없던 세이브는 옛 자리의 ms 진행도(`carry`)를
         //   진행도로 환산해 보존한다 — 옛 속도의 영웅 몫은 이제 없어 표 수량으로 잰다(1개 미만의 소수라 차이가 그 안에서 끝난다)
         const legacyProduction = !Array.isArray(s.resourceProduction);
@@ -1211,6 +1237,11 @@ export function createGameSystem(deps) {
             s.labReg[uid] = seat;
             s.labSince[uid] = Number.isFinite(sinceIn[uid]) ? sinceIn[uid] : s.savedAt;
         }
+        // 연구소 칸 레벨 (v59 · 2026-12-02 · R626 · 버전 무관 정리) — 표에 없는 칸 · 0 이하 · 수가 아닌 값을 지우고 끝 레벨의 누적에서 자른다 · `labSeatAt` 이 유한하지 않으면 null
+        const seatMsIn = s.labSeatMs && typeof s.labSeatMs === 'object' ? s.labSeatMs : {};
+        s.labSeatMs = {};
+        for (const [seat, v] of Object.entries(seatMsIn)) if (seatRow(seat) && Number.isFinite(v) && v > 0) s.labSeatMs[seat] = Math.min(v, SEAT_MS_CAP);
+        s.labSeatAt = Number.isFinite(s.labSeatAt) ? s.labSeatAt : null;
         // 연구소 대장간 줄 (v51 · R574 · 2026-11-29 · R612 버전 무변경 · INTERFACE §4) — 등록을 맞춘 **뒤에** 본다(시계는 등록한 영웅만) · 가방 · 창고를 맞춘 뒤라 주인 겹침을 본다 ·
         //   옛 칸 장비는 여기서 창고 끝으로 간다(잃지 않는다)
         s.labForge = fitForge(s, s.labForge);
@@ -1341,6 +1372,13 @@ export function createGameSystem(deps) {
      *   경험치는 막는 동안에도 쌓인다(`codexExp` 는 그대로) — 랭크를 지으면 곧바로 오른다 · 사다리 · Lv4 옵션 · 화면이 모두 이것을 쓴다 · rng 0
      */
     const codexLevelOf = (state, id) => Math.min(codexLevel(state.codexExp?.[id] ?? 0), limitsOf(state).codexLevel);
+    /** 도감이 그 몬스터 카드를 여나 — 본 몬스터(`codexSeen`)이거나 도감 경험치가 있다(잡은 몬스터는 본 몬스터다) · **관리자 모드(`openAll`)면 전부** [2026-12-02 · R633 · ADR-1504] · 상태 불변 · rng 0 */
+    const codexKnown = (state, id) => openAll() || (state.codexSeen ?? []).includes(Number(id)) || (state.codexExp?.[id] ?? 0) > 0;
+    /** 전투 결과의 `seen`(전장에 선 몬스터)을 본 몬스터에 더한다 — 걸음마다 부른다(연 라운드가 곧바로 든다 · 철수해도 남는다) · 도서관과 무관 · 겹치지 않는다 (R633 · rng 0) */
+    function noteSeen(state, result) {
+        const seen = (state.codexSeen ??= []);
+        for (const id of result?.seen ?? []) if (!seen.includes(Number(id))) seen.push(Number(id));
+    }
 
     /*
      * 도감 사다리 — 구간 셋 [2026-10-18 · R286 · 2026-10-22 · R314 — 파밍 · 전투는 그 종족 전체 · **2026-11-18 · R539 — 레벨 1 ~ 60 · 구간 셋** · monster_design §8 · §8-2].
@@ -3654,7 +3692,8 @@ export function createGameSystem(deps) {
     const seatsOfKind = kind => LAB_SEATS.filter(x => x.kind === kind).sort(byOrd);
     /** 지점 id — 무엇을 미는가는 코드가 안다(값 · 비용 · 시간은 표 — INTERFACE §5-3) · 재료 지점 셋 = 그 재료의 생산 배수 · ~~`make` 대장간 줄 레어 가중치 · `potion` 물약 단계~~(R576 · R566 — 2026-11-29 · R612 걷음) */
     const LAB_NODE_IDS = [...MAT_POSTS, 'offline', 'burst', 'interval',   // ~~relief 비상 보급~~ 2026-11-30 · R618 D17 걷음
- 'quality', 'commission', 'waiting', 'speed', 'range', 'income', 'upgrade', 'enchant', 'salvage'];   // 강화 = 강화 상한 (R566) · 인챈트 = 값 굴림 바닥 · 분해 = 분해량 배수 (R576) · 의뢰 = 의뢰 레벨 (R592)
+ 'quality', 'commission', 'waiting', 'speed', 'range', 'income', 'upgrade', 'enchant', 'salvage',   // 강화 = 강화 상한 (R566) · 인챈트 = 값 굴림 바닥 · 분해 = 분해량 배수 (R576) · 의뢰 = 의뢰 레벨 (R592)
+        'mentor', 'archive', 'study', 'temper'];   // 교관 · 기록관 · 서재 · 담금질 칸 (2026-12-02 · R626 — 도서관 `burst` 행은 걷었다 · 책 = 서재 시계)
     const LAB_NODES = deps.labNodes ?? [];
     for (const n of LAB_NODES) {
         if (!LAB_LINES.includes(n.line) || !LAB_NODE_IDS.includes(n.node)) throw new Error(`state: lab_node.csv — 모르는 줄 · 지점 '${n.line}:${n.node}' (INTERFACE §5-3)`);
@@ -3666,21 +3705,103 @@ export function createGameSystem(deps) {
     const labNodeRow = (line, node) => LAB_NODES.find(n => n.line === line && n.node === node) ?? null;
     const labLineNodes = line => LAB_NODES.filter(n => n.line === line).sort((a, b) => a.ord - b.ord);
     const labNodeKey = (line, node) => `${line}:${node}`;
-    /** 지점 레벨 — **늘 0** [2026-11-30 · R618 · PLAN_lab_seats D14 — 연구를 걷어 지점 레벨이 오르지 않는다 · 지점 효과는 모두 레벨 0 의 값].
-     *  **지점 레벨을 읽는 곳은 여기 하나다** — 칸 레벨이 정해지면 여기서 칸 레벨을 읽는다(R618) · 세이브의 `labNodes['줄:지점']` 은 보관만 한다(D15 — 칸 레벨 이관 재료 · 읽지 않는다) */
-    const labLv = (state, line, node) => 0;
+    /* ── 칸 레벨 [신설 2026-12-02 · R626 · PLAN_lab_seat_levels D1 ~ D6 · INTERFACE §4 v59 · §5-3 `NODE_SEAT`] ──
+       칸에 앉아 있던 누적 시간(`labSeatMs[칸]`)이 칸 레벨 0 ~ 끝을 올린다 — 레벨 n 한 칸 = `lab_seat_level.csv` 그 행의 `sec` 초 · 끝 = 마지막 행
+       (사용자 12-02 「40레벨기준 한달로하고 50레벨은 1년으로」 · ~~n^`lab_seat_lv_pow` × `lab_seat_lv_sec` · 끝 `lab_seat_lv_max`~~) · **레벨은 칸에 남는다**(영웅을 빼도 · 바꿔 앉혀도 — 11-30 「모든 레벨은 슬롯에 남는거야」) ·
+       시간은 `labSettle` 끝에서 센다(`seatLvSettle` — 생산은 옛 레벨로 · 꺼져 있던 시간도 상한 없이 · D3) */
+    const SEAT_LV_ROWS = deps.labSeatLevels ?? [];
+    if (!SEAT_LV_ROWS.length) throw new Error('state: lab_seat_level.csv — 행이 없다 (R626)');
+    SEAT_LV_ROWS.forEach((r, i) => {
+        if (r.level !== i + 1) throw new Error(`state: lab_seat_level.csv ${i + 2}행 level '${r.level}' — 1 부터 빈틈없이 오른다 (R626)`);
+        if (!(Number.isInteger(r.sec) && r.sec >= 1)) throw new Error(`state: lab_seat_level.csv Lv${r.level} sec '${r.sec}' — 1 이상 정수(초)다 (R626)`);
+    });
+    const SEAT_LV_MAX = SEAT_LV_ROWS.length;
+    /** 레벨 n 에 닿는 누적 ms — `[0, 레벨 1 …, 끝]` */
+    const SEAT_LV_CUM_MS = (() => {
+        const out = [0];
+        for (let n = 1, s = 0; n <= SEAT_LV_MAX; n++) { s += SEAT_LV_ROWS[n - 1].sec * 1000; out.push(s); }
+        return out;
+    })();
+    const SEAT_MS_CAP = SEAT_LV_CUM_MS[SEAT_LV_MAX];
+    const seatMsOf = (state, seat) => { const v = state.labSeatMs?.[seat]; return Number.isFinite(v) && v > 0 ? Math.min(v, SEAT_MS_CAP) : 0; };
+    /** 누적 ms → 레벨 (끝에서 멈춘다) */
+    function lvOfMs(ms) { let lv = 0; while (lv < SEAT_LV_MAX && SEAT_LV_CUM_MS[lv + 1] <= ms) lv++; return lv; }
+    const seatLvOf = (state, seat) => lvOfMs(seatMsOf(state, seat));
+    /**
+     * 지점 → 그 지점을 받는 칸의 일 [2026-12-02 · R626 · INTERFACE §5-3] — 무엇을 받는가는 코드가 안다(`SEAT_KINDS` 와 같은 이유) ·
+     *   **표에 없는 지점 = 칸 없음 = 레벨 0** — `visit:waiting` · `forge:upgrade` · `enchant` · `salvage`(대기소 · 강화 상한 = 건설로 · 인챈트 · 분해 = 보류 — 사용자 12-01)
+     */
+    const NODE_SEAT = {
+        'res:mine': 'mine', 'res:gather': 'gather', 'res:log': 'log', 'res:offline': 'expand',
+        'visit:interval': 'visit', 'visit:quality': 'visit', 'visit:commission': 'commission',
+        'train:speed': 'train', 'train:range': 'train', 'train:mentor': 'mentor',
+        'gamble:income': 'gamble', 'gamble:burst': 'gamble',
+        'lib:interval': 'copy', 'lib:study': 'study', 'lib:archive': 'archive', 'forge:temper': 'temper',
+    };
+    for (const [k, kind] of Object.entries(NODE_SEAT))
+        if (SEAT_KINDS[kind] !== k.split(':')[0]) throw new Error(`state: NODE_SEAT '${k}' → '${kind}' — 그 일의 줄이 아니다 (R626)`);
+    /** 지점 레벨 — **그 지점을 받는 칸의 레벨**(`NODE_SEAT` · `max_lv` 에서 자른다 · 2026-12-02 · R626 — ~~늘 0 · R618 D14~~) · `seat` = 같은 일의 칸이 여럿일 때 그 칸(안 주면 첫 칸 · 일이 다른 칸이면 0) ·
+     *  **의뢰 지점 = 의뢰 레벨**(`commissionLevel` — 칸 레벨 고비 + 누적 수령 수 · D7). **지점 레벨을 읽는 곳은 여기 하나다** · 세이브의 `labNodes` 는 보관만(D15) */
+    const labLv = (state, line, node, seat = null) => {
+        const key = labNodeKey(line, node), kind = NODE_SEAT[key];
+        if (!kind) return 0;
+        if (key === 'visit:commission') return commissionLevel(state);
+        const sid = seat ?? seatsOfKind(kind)[0]?.seat ?? null;
+        if (!sid || seatRow(sid)?.kind !== kind) return 0;
+        return Math.min(labNodeRow(line, node)?.max ?? 0, seatLvOf(state, sid));
+    };
     /** 지점 값 — base + 레벨 × per_lv · 오프라인 시간의 기본값은 공통 생산 상한이다 (lab_node.csv). */
     const nodeValue = (r, lv) => {
         if (r.node === 'offline') return B.dispatch_offline_cap_hours + lv * r.perLv;
         if (r.node === 'upgrade') return B.equip_upgrade_max + lv * r.perLv;   // 강화 상한 그대로 (R566)
-        if (r.node === 'range') return Math.max(0, r.base - lv * r.perLv);
+        if (r.node === 'range') return Math.max(0, r.base - Math.floor(lv * r.perLv + 1e-9));   // 고비 레벨마다 거리 −1 (R626 D8)
         const level = r.line === VISIT_KEY && r.node === 'waiting' ? Math.min(lv, B.visit_filter_lv - 1) : lv;
         return r.base + level * r.perLv;
     };
     // ~~labNodeOpens 그 레벨이 여는 기능(R534)~~ — 2026-11-30 · R618 걷음(레벨 목록이 없다 · 거르기는 `visitFilterOpen` 이 `labLv` 로 본다)
     if (!(Number.isInteger(B.visit_filter_lv) && B.visit_filter_lv >= 1)) throw new Error(`state: balance.csv 의 visit_filter_lv 는 1 이상의 정수다 (${B.visit_filter_lv})`);
     /** 그 줄의 지점 값 — 그 줄에 그 지점이 없으면 `dflt` */
-    const labVal = (state, line, node, dflt) => { const r = labNodeRow(line, node); return r ? nodeValue(r, labLv(state, line, node)) : dflt; };
+    const labVal = (state, line, node, dflt, seat = null) => { const r = labNodeRow(line, node); return r ? nodeValue(r, labLv(state, line, node, seat)) : dflt; };
+    /** 앉아 있을 때만 일하는 칸의 값 — 그 일의 칸에 영웅이 없으면 `dflt`(교관 · 기록관 — R626 D6) */
+    const seatedVal = (state, line, node, dflt) => { const kind = NODE_SEAT[labNodeKey(line, node)]; return kind && kindUids(state, kind).length ? labVal(state, line, node, dflt) : dflt; };
+    /** 교관 칸 몫 — 팀 전투(원정 · 탐험) · 훈련 경험치 × (1 + 이 값) · 앉아 있을 때만 (R626 D10) */
+    const mentorPct = state => Math.max(0, seatedVal(state, TRAIN_KEY, 'mentor', 0));
+    /** 기록관 칸 배수 — 도감 경험치 × 이 값 · 앉아 있을 때만 (R626 D10) */
+    const archiveMult = state => 1 + Math.max(0, seatedVal(state, LIB_KEY, 'archive', 0));
+    /** 도감 경험치 한 몫 × 기록관 배수 — 배수 1 이면 그 값 그대로(옛 결과와 같다) · 아니면 반올림 (R626) */
+    const codexGain = (mult, v) => (mult === 1 ? v : Math.round(v * mult));
+    /**
+     * 칸 시간 정산 — in-place · rng 0 · `labSeatAt` → `now` 를 **그때 앉아 있고 줄이 열린 칸**에 더한다(끝 레벨의 누적에서 자른다 · 꺼져 있던 시간도 상한 없이 — D3) ·
+     *   `labSeatAt` 이 없으면 세우기만 한다 · 반환 = 레벨이 오른 칸 `[{seat, from, to}]` (2026-12-02 · R626)
+     */
+    function seatLvSettle(state, now) {
+        const ups = [];
+        if (!Number.isFinite(now)) return ups;
+        const at = state.labSeatAt;
+        state.labSeatAt = Number.isFinite(at) ? Math.max(at, now) : now;
+        if (!Number.isFinite(at) || !(now > at)) return ups;
+        const ms = (state.labSeatMs ??= {});
+        for (const x of LAB_SEATS) {
+            if (!seatUid(state, x.seat) || !labLineOpen(state, x.line)) continue;
+            const before = seatMsOf(state, x.seat);
+            if (before >= SEAT_MS_CAP) continue;
+            const after = Math.min(SEAT_MS_CAP, before + (now - at));
+            ms[x.seat] = after;
+            const from = lvOfMs(before), to = lvOfMs(after);
+            if (to > from) ups.push({ seat: x.seat, from, to });
+        }
+        return ups;
+    }
+    /** 칸 레벨 한 덩어리(화면) — 상태 불변 · 정산 뒤 흐른 시간도 앉아 있으면 더해 보인다 · `{lv, max, frac, remainMs, ms}` (R626 · INTERFACE §2-7 `labState`) */
+    function seatLvView(state, x, now) {
+        const live = !!seatUid(state, x.seat) && labLineOpen(state, x.line);
+        const at = state.labSeatAt;
+        let ms = seatMsOf(state, x.seat);
+        if (live && Number.isFinite(at) && Number.isFinite(now) && now > at) ms = Math.min(SEAT_MS_CAP, ms + (now - at));
+        const lv = lvOfMs(ms), top = lv >= SEAT_LV_MAX;
+        const lo = SEAT_LV_CUM_MS[lv], hi = top ? lo : SEAT_LV_CUM_MS[lv + 1];
+        return { lv, max: SEAT_LV_MAX, frac: top ? 1 : Math.min(1, Math.max(0, (ms - lo) / (hi - lo))), remainMs: live && !top ? hi - ms : null, ms };
+    }
     /** 연구소 랭크 — 연구소의 더하기 `resource_tier` 가 랭크마다 1 이라 랭크와 같다 (INTERFACE §2-7 `limitsOf`) ·
      *  하는 일 = 줄이 열리는 문(지점의 `unlock_rank`) · 인원 상한은 `limitsOf.labHeroes` (2026-11-30 · R618 — ~~지점 레벨 상한 `labNodeCap` · 레벨을 여는 랭크 `labLvRank`(R455 · R571)~~ 걷음) */
     const labRank = state => limitsOf(state).resourceTiers;
@@ -3803,7 +3924,7 @@ export function createGameSystem(deps) {
         // 대박 = 「대박」 지점만(R612 — ~~+ 운 효과~~ · 운은 손님 잭팟 −로 갔다 · 장치는 아직 · PLAN_lab_stats §2-3)
         return { perHour, burst: Math.min(1, Math.max(0, labVal(state, GAMBLE_KEY, 'burst', 0))) };
     }
-    const labClockOf = state => (state.labClock ??= { gamble: null, train: null, lib: null });
+    const labClockOf = state => (state.labClock ??= { gamble: null, train: null, lib: null, study: {} });
     /** `now` 까지 정산 — 들어온 골드 · in-place. 닫혀 있으면 시계를 지우고 · 처음 열린 정산은 시계만 세운다 */
     function gambleSettle(state, now, until = Infinity) {
         const clk = labClockOf(state);
@@ -3821,7 +3942,7 @@ export function createGameSystem(deps) {
     /* ── 훈련 줄 — 훈련 칸에 앉은 영웅이 경험치를 받는다 [신설 2026-10-21 사용자 「훈련은 거기에 투입된 영웅들이 기본적으로 받는거임」 · R298 · 칸 2026-11-30 · R615 D7] ──
        시간당 XP = 지금 레벨의 필요 XP × `[balance.csv:train_level_per_hour]`(R615 D9 — ~~× 통솔 단계 속도~~ 꺼 둠) + 「속도」의 고정 XP · **상한 = 로스터 최고 레벨 − 「범위」 거리**
        (레벨을 앞에서 끌어올리는 것은 원정이다) · 등록은 겸직이라 원정에 나간 영웅도 받는다 · 소수 경험치는 `labClock.train.carry` 에 남는다 */
-    const trainCap = state => Math.max(0, ...state.heroes.map(h => h.level)) - labVal(state, TRAIN_KEY, 'range', 0);
+    const trainCap = (state, seat = null) => Math.max(0, ...state.heroes.map(h => h.level)) - labVal(state, TRAIN_KEY, 'range', 0, seat);   // 칸마다 제 레벨의 「범위」 (R626)
     /** 훈련이 그 영웅에게 채울 다음 목표 — 레벨이면 그 레벨의 필요 XP(상한 `cap` 아래만) · 만렙이면 다음 별의 XP · 더 오를 게 없으면 `null` */
     const trainNeed = (h, cap) => h.level >= B.hero_level_cap ? H.starXpNeeded(h.stars ?? 0)
         : h.level < cap ? H.xpNeeded(h.level) : null;
@@ -3836,10 +3957,12 @@ export function createGameSystem(deps) {
         const carry = {};
         const ups = [];
         if (hours > 0) {
-            const mult = B.train_level_per_hour;   // ~~× 통솔 단계 속도~~(R612) — 2026-11-30 · R615 D9 꺼 둠
-            const bonusXp = labVal(state, TRAIN_KEY, 'speed', 0);
-            const cap = trainCap(state);
-            for (const uid of kindUids(state, 'train')) {   // 훈련 칸 영웅마다 — 교관 칸은 자리만 (R615 D7 · D8)
+            // 속도 = 필요 XP × train_level_per_hour × 그 칸 「속도」 배수 × (1 + 교관) (2026-12-02 · R626 D8 · D10 — ~~+ 「속도」 고정 XP~~ · ~~× 통솔 단계 속도~~ R615 D9 꺼 둠)
+            const mult = B.train_level_per_hour * (1 + mentorPct(state));
+            for (const uid of kindUids(state, 'train')) {   // 훈련 칸 영웅마다 — 칸마다 제 레벨 (R626)
+                const seat = labSeatOf(state, uid);
+                const speed = labVal(state, TRAIN_KEY, 'speed', 1, seat);
+                const cap = trainCap(state, seat);
                 const h = heroById(state, uid);
                 const from = h.level;
                 let left = hours, x = clk.train.carry[uid] ?? 0;
@@ -3848,7 +3971,7 @@ export function createGameSystem(deps) {
                     //   기본 XP는 만렙 행의 필요 경험치로 계산한다. 범위 상한(`cap`)은 레벨에만 건다. 별이 다 차면 멈춘다.
                     const need = trainNeed(h, cap);
                     if (need === null) break;
-                    const rate = H.xpNeeded(h.level) * mult + bonusXp;
+                    const rate = H.xpNeeded(h.level) * mult * speed;
                     if (!(rate > 0)) break;
                     const t = Math.max(0, need - h.xp - x) / rate;
                     if (t <= left) { H.grantXp(h, need - h.xp, null); x = 0; left -= t; continue; }
@@ -3871,43 +3994,61 @@ export function createGameSystem(deps) {
 
     /* ── 도서관 줄 — 시간마다 스킬 조각 [2026-11-18 · R546 · base_expedition §2-1 — ~~등록 영웅마다 그 영웅 스킬 책~~ R399 · R504 · 칸 2026-11-30 · R615 D7] ──
        **줄 시계 하나**(도박장과 같은 모양) — **필사 칸**에 앉아 있으면 시간당 `labVal(lib, interval) ÷ [balance.csv:lab_shard_hours]` 개(R615 D9 — ~~× 매력 단계 속도~~ 꺼 둠) ·
-       **조각 하나마다** 회차 하나로 「대박」 지점 확률 1회(R615 D9 — ~~+ 지능 단계~~) → 맞으면 후보가 있는 **서재 칸 영웅** 하나 → 그 영웅 후보(고유 · 배운 칸의 직업 스킬 —
-       상한에 닿은 스킬도) 하나의 책 · 서재 명단이 비었거나 확률 0 이면 회차만 오른다(rng 를 안 연다).
-       회차는 조각 수만 따라가 한 번에 정산해도 나눠 정산해도 같은 책이 나온다(명단이 그대로면) */
+       ~~**조각 하나마다** 회차 하나로 「대박」 지점 확률 1회 → 서재 칸 영웅 하나의 책~~ — **2026-12-02 · R626 D9: 책은 서재 칸마다 자기 시계가 낸다**(`studySettle`) ·
+       간격 `[balance.csv:lab_study_hours]` ÷ 그 칸 「서재」 지점 배수 · 앉은 영웅 본인 후보(고유 · 배운 칸의 직업 스킬 — 상한에 닿은 스킬도) 하나 ·
+       책 하나마다 `counters.labStudy` 선증가 → `seed ^ 0xB10E` 1회 · 후보가 없으면 회차를 안 올리고 rng 를 안 연다(시계는 돈다) · `labClock.lib.rolls` 는 더 안 오른다 */
     const libSkills = h => [...new Set([h.innate, h.bookSkill].filter(id => SK?.defs?.[id]?.ownerKind === 'job' && bookable(id)))];
-    /** 책 후보 — 서재 칸 영웅 중 후보 스킬이 있는 영웅만 · 서재 칸 순 (R615 D7 — ~~등록 순~~) */
+    /** 책 후보 — 서재 칸 영웅 중 후보 스킬이 있는 영웅만 · 서재 칸 순 (R615 D7 — ~~등록 순~~ · 화면의 후보 목록) */
     const libPool = state => kindUids(state, 'study').map(uid => heroById(state, uid)).filter(Boolean)
         .map(h => ({ uid: h.uid, skills: libSkills(h) })).filter(p => p.skills.length);
     function libRate(state) {
-        // 필사 칸이 비면 안 돈다 — 앉아 있으면 인원 몫 없이 지금 값 그대로(R574 D16 · R615 D7 — ~~줄에 등록 영웅이 있으면~~)
+        // 필사 칸이 비면 안 돈다 — 앉아 있으면 인원 몫 없이 필사 칸 레벨의 「간격」 배수(R574 D16 · R615 D7 · R626)
         const staffed = kindUids(state, 'copy').length > 0;
         const perHour = staffed && B.lab_shard_hours > 0 ? labVal(state, LIB_KEY, 'interval', 1) / B.lab_shard_hours : 0;
-        // 책 확률 = 「대박」 지점(R615 D9 — ~~+ 지능 단계 몫 `effects.book`~~ 꺼 둠)
-        return { perHour, chance: Math.min(1, Math.max(0, labVal(state, LIB_KEY, 'burst', 0))) };
+        return { perHour };   // ~~chance 책 확률~~ — R626 D9 서재 시계로
+    }
+    /** 서재 칸 하나의 시간당 책 — 앉아 있으면 그 칸 「서재」 배수 ÷ `lab_study_hours` · 비었으면 0 (R626 D9) */
+    const studyRate = (state, seat) => ({ perHour: seatUid(state, seat) && B.lab_study_hours > 0 ? labVal(state, LIB_KEY, 'study', 1, seat) / B.lab_study_hours : 0 });
+    /** 서재 칸마다 `now` 까지 — 책은 `addBook` · `out.books` 에 더한다 · in-place · 빈 칸 · 사람이 바뀐 칸의 시계는 지우고 새로 세운다(등록 시각부터) (R626 D9) */
+    function studySettle(state, now, until, out) {
+        const clk = labClockOf(state);
+        const cur = clk.study && typeof clk.study === 'object' ? clk.study : {}, next = {};
+        for (const x of seatsOfKind('study')) {
+            const uid = seatUid(state, x.seat);
+            if (!uid) continue;
+            const old = cur[x.seat];
+            if (!old || old.uid !== uid || !Number.isFinite(old.at)) {
+                const since = state.labSince?.[uid];
+                next[x.seat] = { uid, at: Number.isFinite(since) ? Math.min(since, now) : now, carry: 0 };
+                if (!(next[x.seat].at < now)) continue;
+            }
+            const c = next[x.seat] ?? old, r = studyRate(state, x.seat);
+            const sum = r.perHour > 0 ? productionAmount(c, r, now, until) : c.carry;
+            const made = Math.floor(sum + 1e-9);
+            const h = heroById(state, uid), skills = h ? libSkills(h) : [];
+            for (let i = 0; i < made && skills.length; i++) {
+                state.counters.labStudy = (state.counters.labStudy ?? 0) + 1;
+                const rng = makeRng(seedOf(state, 0xB10E, state.counters.labStudy));
+                const id = skills[Math.floor(rng() * skills.length)];
+                addBook(state, id);
+                out.books[id] = (out.books[id] ?? 0) + 1;
+            }
+            next[x.seat] = { uid, at: Math.max(c.at, Math.min(now, until)), carry: Math.max(0, sum - made) };
+        }
+        clk.study = next;
     }
     /** `now` 까지 정산 — `{shards, books: {skillId: n}}` · in-place(조각은 `state.skillShards` · 책은 `addBook`). 닫혀 있으면 시계를 지우고 · 처음 열린 정산은 시계만 세운다 */
     function libSettle(state, now, until = Infinity) {
         const clk = labClockOf(state), out = { shards: 0, books: {} };
-        if (!labLineOpen(state, LIB_KEY)) { clk.lib = null; return out; }
+        if (!labLineOpen(state, LIB_KEY)) { clk.lib = null; clk.study = {}; return out; }
+        studySettle(state, now, until, out);   // 서재 — 칸마다 시계 (R626 D9)
         if (!clk.lib) { clk.lib = { at: now, carry: 0, rolls: 0 }; return out; }
         const old = clk.lib, r = libRate(state);
         const sum = r.perHour > 0 ? productionAmount(old, r, now, until) : old.carry;
         const made = Math.floor(sum + 1e-9);
-        const pool = made > 0 && r.chance > 0 ? libPool(state) : [];
-        let rolls = old.rolls;
-        for (let i = 0; i < made; i++) {
-            const serial = rolls++;
-            if (!pool.length) continue;
-            const rng = makeRng(seedOf(state, 0xB10E, serial));
-            if (!(rng() < r.chance)) continue;
-            const p = pool[Math.floor(rng() * pool.length)];
-            const id = p.skills[Math.floor(rng() * p.skills.length)];
-            addBook(state, id);
-            out.books[id] = (out.books[id] ?? 0) + 1;
-        }
         if (made > 0) state.skillShards = (state.skillShards ?? 0) + made;
         out.shards = made;
-        clk.lib = { at: Math.max(old.at, now), carry: Math.max(0, sum - made), rolls };
+        clk.lib = { at: Math.max(old.at, now), carry: Math.max(0, sum - made), rolls: old.rolls ?? 0 };
         return out;
     }
 
@@ -3925,7 +4066,8 @@ export function createGameSystem(deps) {
      *   `forge.tempers` = 대장간 줄이 붙인 담금질 `[{uid, item, act, v, up}]` (R612 — ~~만든 장비 · 물약~~ R574)
      */
     function labSettle(state, now) {
-        if (!Number.isFinite(now)) return { gained: {}, gold: 0, shards: 0, xp: [], books: {}, forge: { tempers: [] } };
+        if (!Number.isFinite(now)) return { gained: {}, gold: 0, shards: 0, xp: [], books: {}, forge: { tempers: [] }, seatUps: [], rerolled: 0 };
+        const cmBefore = commissionLevel(state);   // 의뢰 레벨 — 칸 레벨이 오른 뒤 비교한다 (R626 D7)
         const d = settleProduction(state, now);
         const gold = gambleSettle(state, now);
         const { xp, books } = trainSettle(state, now);
@@ -3935,7 +4077,10 @@ export function createGameSystem(deps) {
         visitSettle(state, now);
         // 대장간 줄 — 담금질 칸 영웅이 낀 장비에 담금질 (2026-11-29 · R612 — 꺼진 동안 시간 상한 없음 · ~~장비 칸 · 물약 재고~~ R574)
         const forge = forgeSettle(state, now);
-        return { gained: d.gained, gold, shards: lib.shards, xp, books, forge };
+        // 칸 레벨 — 위를 옛 레벨로 정산한 **뒤** 앉아 있던 시간을 더한다(소급하지 않는다 · 2026-12-02 · R626 D1 · D3) · 의뢰 레벨이 올랐으면 안 받은 카드를 다시 굴린다(D7)
+        const seatUps = seatLvSettle(state, now);
+        const rerolled = commissionRelevel(state, cmBefore);
+        return { gained: d.gained, gold, shards: lib.shards, xp, books, forge, seatUps, rerolled };
     }
     /** 세이브를 연 첫 정산에서 보관한 생산분만 알림에 남긴다 (ADR-1296) · 대장간 줄이 붙인 담금질 수 `tempers` 도 든다 (2026-11-29 · R612 — ~~장비 `gear` · 물약 `potions`~~ R574). */
     function labResume(state, now) {
@@ -3964,18 +4109,37 @@ export function createGameSystem(deps) {
             };
             if (line === GAMBLE_KEY) out.perHour = open ? gambleRate(state).perHour * B.gamble_gold_unit : 0;
             if (line === TRAIN_KEY) out.cap = trainCap(state);
-            if (line === LIB_KEY) {   // 도서관 = 조각 시계 하나 · 책 확률 · 등록 영웅의 후보 스킬(중복 없이 · 등록 순) (R546)
+            if (line === LIB_KEY) {   // 도서관 = 필사 조각 시계 하나 · 서재 칸 영웅의 후보 스킬(중복 없이 · 서재 칸 순) (R546 · ~~chance 책 확률~~ R626 — 서재 시계)
                 const c = state.labClock?.lib;
                 const r = libRate(state);
                 const amount = open && c ? productionAmount(c, r, now) : 0;
-                out.production = { perHour: open ? r.perHour : 0, frac: Math.max(0, amount - Math.floor(amount + 1e-9)), chance: r.chance,
+                out.production = { perHour: open ? r.perHour : 0, frac: Math.max(0, amount - Math.floor(amount + 1e-9)),
                     skills: [...new Set(libPool(state).flatMap(p => p.skills))] };
             }
             return out;
         });
-        const seats = LAB_SEATS.map(x => ({ ...x, uid: seatUid(state, x.seat), open: labLineOpen(state, x.line) }));
+        // 칸 — 칸 레벨 · 그 칸이 받는 지점의 값(그 칸 레벨 · 의뢰 = 의뢰 레벨) (2026-12-02 · R626 · INTERFACE §2-7)
+        const seats = LAB_SEATS.map(x => {
+            const v = seatLvView(state, x, now);
+            return { ...x, uid: seatUid(state, x.seat), open: labLineOpen(state, x.line), lv: v.lv, max: v.max, frac: v.frac, remainMs: v.remainMs, fx: seatFxAt(state, x, v.lv) };
+        });
         return { rank: labRank(state), resourceOfflineHours: resourceOfflineHours(state), lines,
             seats, heroCap: labHeroCap(state), seated: labSeated(state) };
+    }
+    /** 칸 레벨 `lv` 일 때 그 칸이 받는 지점 값 `[{node, value}]` — `lab_node.csv` 순 · `max_lv` 에서 자른다 · 의뢰 = 의뢰 레벨(R626 · `labState` · `labSeatLevels` 가 같이 쓴다) */
+    function seatFxAt(state, x, lv) {
+        return LAB_NODES.filter(n => NODE_SEAT[labNodeKey(n.line, n.node)] === x.kind).sort((a, b) => a.ord - b.ord)
+            .map(n => ({ node: n.node, value: n.node === 'commission' ? commissionLevelAt(state, lv) : nodeValue(n, Math.min(n.max, lv)) }));
+    }
+    /** 칸 하나의 레벨별 표 — 레벨 0 ~ 끝마다 누적 앉은 시간 · 그 레벨의 효과 · 상태 불변 · rng 0 (2026-12-02 · R632 · INTERFACE §2-7 · SCREEN_DESIGN §8 「고른 칸」) ·
+     *  **의뢰 칸은 그 칸 레벨이 여는 의뢰 레벨 상한**(`commission_level.csv:seat_lv` 고비만 — 누적 수령 수는 안 본다 · 실제 의뢰 레벨은 `labState` 의 `fx`) —
+     *  수령 수까지 보면 아직 의뢰를 안 받은 판에선 모든 행이 0 이라 「레벨이 무엇을 여는가」가 안 읽힌다 */
+    function labSeatLevels(state, seat) {
+        const x = seatRow(seat);
+        if (!x) return null;
+        const fxAt = lv => (x.kind === 'commission' ? seatFxAt(state, x, lv).map(f => (f.node === 'commission' ? { node: f.node, value: commissionCapAt(lv) } : f)) : seatFxAt(state, x, lv));
+        return { seat: x.seat, kind: x.kind, max: SEAT_LV_MAX,
+            rows: SEAT_LV_CUM_MS.map((ms, lv) => ({ lv, ms, fx: fxAt(lv) })) };
     }
 
     /* ── 연구소 「대장간」 줄 — 담금질 [신설 2026-11-24 · R574 · **2026-11-29 · R612 · PLAN_lab_stats §1-3 · D4 ~ D7** · base_expedition §2-1 · INTERFACE §2-7] ──
@@ -3990,7 +4154,7 @@ export function createGameSystem(deps) {
     function newForge() { return { clocks: {} }; }
     const forgeOf = state => (state.labForge ??= newForge());
     /** 시계 하나의 간격(ms) — 담금질 시간(2026-11-30 · R615 D9 — ~~÷ 대장간 줄 속도(힘 단계 · R612)~~ 꺼 둠) · `state` 는 옛 자리 그대로 받는다 */
-    const forgeStepMs = state => Math.max(0, B.lab_forge_temper_hours) * DISPATCH_HOUR_MS;
+    const forgeStepMs = state => Math.max(0, B.lab_forge_temper_hours) * DISPATCH_HOUR_MS / labVal(state, FORGE_KEY, 'temper', 1);   // ÷ 담금질 칸 레벨의 속도 배수 (2026-12-02 · R626 D10)
     /** 그 장비의 다음 도전에 뜻 있는 담금질(`temper_action.csv` 순) — 막기는 강등 · 파괴가 있을 때만(`riskless` · R530) · 달구기는 본 확률이 1 아래일 때만 */
     function temperUseful(state, it) {
         const base = I.upgradeChance(it, limitsOf(state).upgrade), safe = riskless(state, it);
@@ -4444,6 +4608,14 @@ export function createGameSystem(deps) {
      *   관전의 영웅 세부 옵션 바탕 · 스킬 설명창 쿨감이 읽는다. 런이 없거나 그 런에 없는 영웅이면 `heroCombat` 그대로 · 아무것도 안 바꾼다 · rng 0
      */
     const runCombat = (state, run, h) => (run?.party?.includes(h.uid) ? runUnits(state, run).find(p => p.uid === h.uid)?.combat : null) ?? heroCombat(state, h);
+    /**
+     * 투자(탐욕 T4 ② · 2026-12-02 · R634 · PLAN_sin_t4 §8 D2) — 몬스터 전투(원정 · 탐험)에서 파티 전원이 더 받는 경험치 몫 = 그 경험치를 받는 영웅(`uids` — 그 순간 산 영웅) 중
+     *   칸을 든 영웅마다 `advance_fx.greed_invest`(hero.computeCombat — (제 몫 골드 획득 + 매직 찬스) × 값 · 탐욕 T3 합 상한)의 합 · 여럿이면 더한다 · 없으면 0 · rng 0
+     */
+    const investPct = (state, run, uids) => uids.reduce((s, uid) => {
+        const h = heroById(state, uid);
+        return s + (h ? runCombat(state, run, h).advance_fx?.greed_invest ?? 0 : 0);
+    }, 0);
 
     /**
      * 도는 원정의 옵션 줄 [신설 2026-09-21 · R130 · 개정 2026-11-25 · R586 — 작전 카드] — 출발 때 굳힌 줄마다 **지금 그 원정 인원 · 장비로** 잰 것.
@@ -4582,12 +4754,12 @@ export function createGameSystem(deps) {
             // ~~처치가 뱉는 가루~~ 는 2026-09-09 삭제 — 가루의 공급원은 **분해** 하나다(`salvage` · item_design §5-3)
             // 도감 레벨의 출처 — 이긴 라운드의 처치 × 그 런 단의 도감 경험치 × 처치 순간 등급의 배율 (monster_design §8 · 2026-10-10 처치 수 → 도감 경험치 · R239 · 등급 배율 2026-11-18 R539)
             //   등급별 처치(`killGrades`)가 없는 결과는 처치 수 × 단 몫(배율 1) · 도서관(도감 — r1)을 짓기 전엔 안 쌓인다(2026-11-27 · R603)
-            const cxDiff = run.difficulty ?? BASE_DIFF;
+            const cxDiff = run.difficulty ?? BASE_DIFF, cxMult = archiveMult(state);   // 기록관 칸 — 앉아 있으면 도감 경험치 × (1 + 값) (2026-12-02 · R626 D10)
             if (!hasFeature(state, 'codex')) { /* 도감 전 */ }
             else if (s.killGrades) {
                 for (const [id, byGrade] of Object.entries(s.killGrades))
-                    for (const [g, n] of Object.entries(byGrade)) state.codexExp[id] = (state.codexExp[id] ?? 0) + n * codexKillExp(cxDiff, g);
-            } else for (const [id, n] of Object.entries(s.kills)) state.codexExp[id] = (state.codexExp[id] ?? 0) + n * codexExpOf(cxDiff);
+                    for (const [g, n] of Object.entries(byGrade)) state.codexExp[id] = (state.codexExp[id] ?? 0) + codexGain(cxMult, n * codexKillExp(cxDiff, g));
+            } else for (const [id, n] of Object.entries(s.kills)) state.codexExp[id] = (state.codexExp[id] ?? 0) + codexGain(cxMult, n * codexExpOf(cxDiff));
             const gained = [];   // 들어온 드롭 — 의뢰 「수집」이 센다(알아서 분해로 녹은 것은 든다 · 넘쳐 분해된 것은 안 든다 — 칸에 못 들어왔다 · R153 · 2026-10-14)
             // 드롭은 **나간 부대의 인벤토리**로 — 차면 그 부대의 몫만 분해된다 (v40 · ADR-0521 · 2026-10-14 ADR-0625)
             const bag = bagOf(state, run.preset) ?? state.bags[0];
@@ -4628,13 +4800,15 @@ export function createGameSystem(deps) {
             //   **경험치 획득 +%**(방어구 공통옵션)는 **낀 영웅 본인 몫**만 늘린다 [2026-09-18 사용자 확정 · item_design §1 「갑옷 옵션」] —
             //   그 순간 입은 장비로 잰다(`heroCombat` 의 옵션 묶음). 0 이면 종전과 같은 값 · rng 0
             const xpBase = s.xp * B.xp_rate;
+            const invest = investPct(state, run, s.alive);   // 투자(탐욕 T4 ②) — 파티 전원 같은 몫 · 같은 괄호 (R634 · 0 이면 종전 값)
             for (const uid of s.alive) {
                 const h = heroById(state, uid);
                 if (!h) continue;
                 // 폭식의 신단 — 그 런이 입은 신단의 경험치 몫을 같은 괄호에 더한다 (2026-09-29 · base_expedition_design §1-2)
                 //   경험치 획득 +% 는 **그 런의 전투 능력치**로 잰다(`runCombat` — 출발 때 켜진 전술의 탐욕 「경험치 획득」이 여기 든다 · 2026-11-11 · R441) ·
                 //   신단의 경험치는 전술 채널에 안 섞이므로(`withShrine`) 아래에서 한 번만 더한다
-                const gain = (runCombat(state, run, h).option_fx?.xpGain ?? 0) + shrineFx(run.fixed?.shrine, 'xp_gain_pct');
+                //   교관 칸 — 앉아 있으면 그 몫을 같은 괄호에 더한다(2026-12-02 · R626 D10 · 0 이면 종전과 같은 값)
+                const gain = (runCombat(state, run, h).option_fx?.xpGain ?? 0) + shrineFx(run.fixed?.shrine, 'xp_gain_pct') + mentorPct(state) + invest;
                 // 레벨 차 감쇠 [2026-09-30 사용자 「레벨차이가 나면 얻는 경험치가 줄도록」 · hero_design §5] — **영웅마다 따로** · 정산 순간의 레벨로 잰다
                 const base = xpBase - xpGapCut(s.xpByLevel, h.level) * B.xp_rate;
                 const xp = Math.round(gain ? base * (1 + gain) : base);
@@ -4694,6 +4868,7 @@ export function createGameSystem(deps) {
         if (!liveRun(state, run)) return { ok: false, err: 'done' };
         run.battle.refit(runUnits(state, run));
         const s = run.battle.advance(Infinity);
+        noteSeen(state, run.result);   // 도감의 본 몬스터 — 이 걸음에 선 적 (R633)
         const done = settleRound(state, run, s);
         return { ok: true, round: s, done };
     }
@@ -4717,6 +4892,7 @@ export function createGameSystem(deps) {
             done = settleRound(state, run, s);
             if (done) break;
         }
+        noteSeen(state, run.result);   // 도감의 본 몬스터 — 이 걸음에 연 라운드까지(안 끝난 라운드도 · R633)
         return { ok: true, rounds, done };
     }
 
@@ -5348,8 +5524,30 @@ export function createGameSystem(deps) {
     const ownBoard = state => (state.commissions ??= { cards: [], fame: 0, sins: {} }).cards;
     /** 누적 수령 수 — 의뢰 연구의 문턱 · 1장 미션 (이름은 옛 명성 경험치 · R375 · R592) */
     const fameXp = state => state.commissions?.fame ?? 0;
-    /** 의뢰 레벨 = 연구소 수색 줄 「의뢰」 지점 레벨 — 표에 그 지점이 없으면 0 (R592) */
-    const commissionLevel = state => (labNodeRow(VISIT_KEY, 'commission') ? labLv(state, VISIT_KEY, 'commission') : 0);
+    /** 의뢰 레벨 — 의뢰 칸 레벨 `seatLv` 이 `commission_level.csv:seat_lv` 에 닿고 누적 수령 수가 `claims_total` 에 닿은 가장 높은 레벨(아래부터 · 막히면 멈춘다) ·
+     *  표에 의뢰 지점 · 의뢰 칸이 없으면 0 (2026-12-02 · R626 · PLAN_lab_seat_levels D7 — ~~지점 레벨 = 연구 · 문턱은 연구 시작 조건~~ R592 · R618) */
+    function commissionLevelAt(state, seatLv) {
+        if (!CM || !labNodeRow(VISIT_KEY, 'commission')) return 0;
+        let lv = 0;
+        for (const f of CM.fame.slice(1)) { if (seatLv >= f.seatLv && fameXp(state) >= f.total) lv = f.level; else break; }
+        return lv;
+    }
+    /** 의뢰 칸 레벨 `seatLv` 이 여는 의뢰 레벨 상한 — `seat_lv` 고비만(누적 수령 수는 안 본다 · 아래부터 · 막히면 멈춘다) · 고른 칸 「레벨별」 표(`labSeatLevels` · R632) */
+    function commissionCapAt(seatLv) {
+        if (!CM || !labNodeRow(VISIT_KEY, 'commission')) return 0;
+        let lv = 0;
+        for (const f of CM.fame.slice(1)) { if (seatLv >= f.seatLv) lv = f.level; else break; }
+        return lv;
+    }
+    const commissionSeat = () => seatsOfKind('commission')[0]?.seat ?? null;
+    const commissionLevel = state => { const s = commissionSeat(); return s ? commissionLevelAt(state, seatLvOf(state, s)) : 0; };
+    /** 의뢰 레벨이 `before` 보다 올랐으면 **안 받은 카드를 지우고 다시 채운다**(받은 카드는 그대로 · 2026-12-02 · R626 D7 — R592 「연구가 끝나면 다시 굴림」을 잇는다) · 다시 굴린 장 수 */
+    function commissionRelevel(state, before) {
+        if (!(commissionLevel(state) > before) || !hasFeature(state, 'commission_board') || !state.commissions) return 0;
+        state.commissions.cards = boardOf(state).filter(isTaken);
+        const r = commissionFill(state);
+        return r.ok ? r.rolled : 0;
+    }
     /** 장소 키 — `"장-장소"`(칸 I ~ III 를 묶는다 · 의뢰 「한 장소」 · R457) */
     const placeKey = st => `${st.chapter}-${st.stage_num}`;
 
@@ -5405,7 +5603,7 @@ export function createGameSystem(deps) {
         const feats = new Set(ctx.features);
         const needsOf = sin => [...new Set(CM.templates.filter(t => t.sin === sin && t.requires && !feats.has(t.requires)).map(t => t.requires))];
         return {
-            open, slots, taken, fame: { ...CM.fameOf(commissionLevel(state)), claims: fameXp(state) },   // 의뢰 레벨 · 누적 수령 수 (R592)
+            open, slots, taken, fame: { ...CM.fameOf(commissionLevel(state)), claims: fameXp(state), seat: commissionSeat() ? seatLvOf(state, commissionSeat()) : 0 },   // 의뢰 레벨 · 누적 수령 수 (R592) · 의뢰 칸 레벨 (R626)
             sins: CM.sins.map(s => ({ id: s.id, chapter: s.chapter, n: counts[s.id] ?? 0, open: opened.has(s.id), needs: needsOf(s.id) })),
             cards: list.map(c => {
                 const t = isTaken(c);
@@ -5450,19 +5648,21 @@ export function createGameSystem(deps) {
     // ~~commissionReroll — 「의뢰」 연구가 끝나 의뢰 레벨이 오르면 안 받은 카드를 다시 굴린다(R592 · R400)~~ — 2026-11-30 · R618 걷음(연구가 없다 · 의뢰 레벨 0 · D14)
 
     /** 수령 — 거절 순서 `missing` → `notDone`. 골드를 주고 **누적 수령 수 +1** 뒤에 그 자리를 새로 굴린다 ·
-     *  수령은 의뢰 레벨을 안 바꾼다(레벨 = 연구 · R592 — ~~명성 레벨업 · 다시 굴리기~~ R375 · R400) ·
+     *  **누적 수령 수가 문턱을 넘어 의뢰 레벨이 오르면 안 받은 카드를 다시 굴린다**(2026-12-02 · R626 D7 — 칸 레벨 고비는 이미 닿아 있을 때 · `rerolled`) ·
      *  **`unbuilt` 로 안 막는다**(받아 둔 것은 끝까지 간다 · 닫힌 게시판은 다시 굴리지 않는다) */
     function commissionClaim(state, no) {
         const c = boardOf(state).find(x => x.no === no && isTaken(x));
         if (!c) return { ok: false, err: 'missing' };
         if (c.have < c.need) return { ok: false, err: 'notDone' };
+        const lvBefore = commissionLevel(state);
         state.resources.gold += c.gold;
         ownBoard(state);
         state.commissions.fame = fameXp(state) + 1;
         // 도감 죄종 칸 — 그 죄종의 수령 횟수 +1 · 등급 무관 (R457 · base_expedition_design §1-3 「도감의 죄종 칸」)
         if (c.sin) (state.commissions.sins ??= {})[c.sin] = (state.commissions.sins[c.sin] ?? 0) + 1;
         vacate(state, c);
-        return { ok: true, gold: c.gold, card: { ...c } };
+        const rerolled = commissionRelevel(state, lvBefore);
+        return { ok: true, gold: c.gold, card: { ...c }, rerolled };
     }
 
     /** 포기 — **벌이 없다**(진행도만 버린다) · 그 자리를 새로 굴린다. ⚠ 받고 곧바로 포기하면 무료 리롤이다(GAME_DESIGN §10 「의뢰 세부」 ②) */
@@ -5591,17 +5791,19 @@ export function createGameSystem(deps) {
     const JOIN_SRC = ['visit', 'caravan', 'tavern'];   // tavern = 명단에서 보관(2026-10-27 — 2026-11-16 R519 보관 삭제 · 옛 세이브에만 남는다)
     /** 시계 하나의 간격(ms) — `visit_hours` ÷ 「간격」 지점 배수 (2026-10-21 · R298 · 시계가 영웅마다 하나 — 2026-11-14 사용자 「4시간으로 각자해보자」 · R492 ·
      *  ~~× 수색 줄 속도(통솔 단계 · R612)~~ 2026-11-30 · R615 D9 꺼 둠 · ~~그 영웅의 힘 덤~~ · `uid` · `at` 은 옛 자리라 안 읽는다) */
-    const visitStepMs = state => Math.max(0, B.visit_hours ?? 0) * 3600000 / labVal(state, VISIT_KEY, 'interval', 1);
+    const visitStepMs = (state, uid = null) => Math.max(0, B.visit_hours ?? 0) * 3600000 / labVal(state, VISIT_KEY, 'interval', 1, visitSeatId(state, uid));   // 그 영웅이 앉은 수색 칸의 레벨 (R626 · `uid` 없으면 첫 칸)
+    /** 그 영웅이 앉은 수색 칸 id — 없으면 null(첫 칸 값) (2026-12-02 · R626) */
+    const visitSeatId = (state, uid) => (uid != null ? labSeatOf(state, uid) : null);
     /** 「간격」 지점 레벨 — 0 이어도 줄이 열렸으면 돈다(2026-11-14) */
     const visitLevelOf = state => labLv(state, VISIT_KEY, 'interval');
     /* 수색의 세 등급 — **낮은 것부터** · `hero_tier.csv` 의 굴림 가능한 행(성장 고블린은 `visitRoll` 의 따로 판정 — R525) [2026-11-17 사용자 「수색도 일반 데려올 수 있게」 · R534].
        어휘가 코드에 있는 이유는 **어느 쪽이 위인가를 코드가 알아야** 하기 때문이다 — 등급 굴림 · 거르기 최저 등급 (INTERFACE §5-3) */
     const VISIT_TIERS = ['normal', 'magic', 'rare'];
     /** 레어 확률(비율) — 기준 + 「품질」 지점 · 1 에서 자른다 (2026-10-21 · R298 — ~~줄 레벨 × visit_rare_per_level_pct~~ · ~~+ 매력 단계 몫(R612)~~ 2026-11-30 · R615 D9 꺼 둠) */
-    const visitRarePct = state => Math.min(1, B.visit_rare_base_pct + labVal(state, VISIT_KEY, 'quality', 0));
-    /** 세 등급 확률 — 레어 = 위 · 매직 = `visit_magic_pct`(남은 몫에서 자른다) · 일반 = 나머지 — 품질이 레어를 올리면 일반이 준다 (R534) */
-    function visitTierPcts(state, at) {
-        const rare = visitRarePct(state, at), magic = Math.max(0, Math.min(B.visit_magic_pct, 1 - rare));
+    const visitRarePct = (state, at, uid = null) => Math.min(1, B.visit_rare_base_pct + labVal(state, VISIT_KEY, 'quality', 0, visitSeatId(state, uid)));   // 그 영웅의 수색 칸 레벨 (R626)
+    /** 세 등급 확률 — 레어 = 위 · 매직 = `visit_magic_pct`(남은 몫에서 자른다) · 일반 = 나머지 — 품질이 레어를 올리면 일반이 준다 (R534) · `uid` = 굴리는 수색 영웅(그 칸 레벨 · R626) */
+    function visitTierPcts(state, at, uid = null) {
+        const rare = visitRarePct(state, at, uid), magic = Math.max(0, Math.min(B.visit_magic_pct, 1 - rare));
         return { rare, magic, normal: Math.max(0, 1 - rare - magic) };
     }
     /** 거르기 — 「대기소」 레벨 `visit_filter_lv` 가 연다 · 데려올 최저 등급(열리기 전엔 'normal' = 거르지 않음) · 고블린은 안 거른다 (R534) */
@@ -5671,7 +5873,7 @@ export function createGameSystem(deps) {
      *   판정을 따로 둔 스트림이라 고블린이 아닌 사람은 판정 전과 같다.
      *   이름은 내 영웅 · 칸에 이미 선 사람 · 밖에서 기다리는 사람(2026-11-16)과 겹치지 않게 고친다
      */
-    function visitRoll(state, no, at) {
+    function visitRoll(state, no, at, uid = null) {
         if (!(B.visit_goblin_pct >= 0)) throw new Error(`state: balance.csv 의 visit_goblin_pct 가 없거나 음수다 (${B.visit_goblin_pct})`);
         if (!growthAround(state)) {
             const g = makeRng(seedOf(state, 0x60B2, no));
@@ -5680,7 +5882,7 @@ export function createGameSystem(deps) {
         if (!(B.visit_magic_pct >= 0)) throw new Error(`state: balance.csv 의 visit_magic_pct 가 없거나 음수다 (${B.visit_magic_pct})`);
         const rng = makeRng(seedOf(state, 0x5EA7, no));
         // 등급 1회 — 레어 · 매직 · 나머지 일반 (R534 — 횟수는 그대로)
-        const u = rng(), P = visitTierPcts(state, at);
+        const u = rng(), P = visitTierPcts(state, at, uid);
         const tier = u < P.rare ? 'rare' : u < P.rare + P.magic ? 'magic' : 'normal';
         const taken = [...state.heroes.map(h => h.name), ...(state.joins ?? []).map(j => j.hero?.name).filter(Boolean),
             ...Object.values(state.visitHeroes ?? {}).map(c => c.hero?.name).filter(Boolean)];
@@ -5752,7 +5954,7 @@ export function createGameSystem(deps) {
             const c = state.visitHeroes[key];
             if (seatFull(state, c.seat)) {   // 그 줄이 찼다 — 그 순간 찾은 영웅을 굴려 들고 대기한다(돌아온 순서 · 동률 등록 순서 · 다른 줄이 비어도 안 든다 — R519)
                 state.counters.visit = (state.counters.visit ?? 0) + 1;
-                const found = visitRoll(state, state.counters.visit, c.nextAt);
+                const found = visitRoll(state, state.counters.visit, c.nextAt, key);
                 // 거른 사람이면 버리고 다시 나선다 — 그 줄이 찼으니 쉰다 (R534 · R532)
                 if (visitFiltered(state, found)) { state.visitHeroes = { ...state.visitHeroes, [key]: visitNext(state, key, c, c.nextAt) }; skipped.push(key); continue; }
                 state.visitHeroes = { ...state.visitHeroes, [key]: { ...c, held: true, hero: found } };
@@ -5765,7 +5967,7 @@ export function createGameSystem(deps) {
             let hero = c.held ? c.hero : null;   // 기다리던 영웅 = 들고 선 그 사람(다시 안 굴린다 · 거르지도 않는다)
             if (!hero) {
                 state.counters.visit = (state.counters.visit ?? 0) + 1;
-                hero = visitRoll(state, state.counters.visit, at);
+                hero = visitRoll(state, state.counters.visit, at, key);
                 // 거르기 — 최저 등급보다 낮으면 버리고 그 시각에 바로 다시 나선다 (2026-11-17 사용자 「거르면 바로 나가는거지」 · R534)
                 if (visitFiltered(state, hero)) { state.visitHeroes = { ...state.visitHeroes, [key]: visitNext(state, key, c, at) }; skipped.push(key); continue; }
             }
@@ -6308,10 +6510,11 @@ export function createGameSystem(deps) {
         if (s.cleared) {
             // 경험치 — 그 순간 살아 있는 영웅마다 · 낀 장비의 경험치 획득 +% · 레벨 차 감쇠(원정과 같은 식) — 지급은 판 끝 (D1)
             const xp = {}, xpBase = s.xp * B.xp_rate;
+            const invest = investPct(state, h, s.alive);   // 투자(탐욕 T4 ②) — 원정과 같은 몫 (R634)
             for (const uid of s.alive) {
                 const hh = heroById(state, uid);
                 if (!hh) continue;
-                const gain = runCombat(state, h, hh).option_fx?.xpGain ?? 0;
+                const gain = (runCombat(state, h, hh).option_fx?.xpGain ?? 0) + invest;
                 const base = xpBase - xpGapCut(s.xpByLevel, hh.level) * B.xp_rate;
                 xp[uid] = Math.round(gain ? base * (1 + gain) : base);
                 R.xp[uid] = (R.xp[uid] ?? 0) + xp[uid];
@@ -6348,6 +6551,7 @@ export function createGameSystem(deps) {
             done = exSettleRound(state, h, s);
             if (done) break;
         }
+        noteSeen(state, h.result);   // 도감의 본 몬스터 — 습격의 적 영웅은 결과가 안 센다 (R633)
         return { ok: true, rounds, done };
     }
     /**
@@ -6360,12 +6564,13 @@ export function createGameSystem(deps) {
         for (const [id, k] of Object.entries(P.potions)) spendPotion(state, id, k);
         const rng = makeRng(deriveSeed(seedOf(state, EX_LOOT_SALT, x.no), h.explore.step));
         const codexOn = hasFeature(state, 'codex');   // 도서관(도감 — r1)을 짓기 전엔 도감 경험치가 안 쌓인다(2026-11-27 · R603)
+        const cxMult = archiveMult(state);   // 기록관 칸 (2026-12-02 · R626 D10)
         for (const r of P.rounds) {
             if (!codexOn) { /* 도감 전 */ }
             else if (Object.keys(r.killGrades).length) {
                 for (const [id, byGrade] of Object.entries(r.killGrades))
-                    for (const [gr, n] of Object.entries(byGrade)) state.codexExp[id] = (state.codexExp[id] ?? 0) + n * codexKillExp(x.diff, gr);
-            } else for (const [id, n] of Object.entries(r.kills)) state.codexExp[id] = (state.codexExp[id] ?? 0) + n * codexExpOf(x.diff);
+                    for (const [gr, n] of Object.entries(byGrade)) state.codexExp[id] = (state.codexExp[id] ?? 0) + codexGain(cxMult, n * codexKillExp(x.diff, gr));
+            } else for (const [id, n] of Object.entries(r.kills)) state.codexExp[id] = (state.codexExp[id] ?? 0) + codexGain(cxMult, n * codexExpOf(x.diff));
             if (h.stageId != null) commissionCount(state, h.stageId, r.killGrades, []);
             if (!h.won) continue;
             bank.gold += r.gold;
@@ -6381,10 +6586,11 @@ export function createGameSystem(deps) {
             const kill = BT.killRewardOf('elite', h.level), n = (h.enemies ?? []).length;
             const alive = P.rounds.at(-1)?.alive ?? [];
             const byLevel = { [h.level]: kill.xp * n };
+            const invest = investPct(state, h, alive);   // 투자(탐욕 T4 ②) — 탐험 습격도 몬스터 몫 경험치다 (R634)
             for (const uid of alive) {
                 const hh = heroById(state, uid);
                 if (!hh) continue;
-                const gain = runCombat(state, h, hh).option_fx?.xpGain ?? 0;
+                const gain = (runCombat(state, h, hh).option_fx?.xpGain ?? 0) + invest;
                 const base = kill.xp * n * B.xp_rate - xpGapCut(byLevel, hh.level) * B.xp_rate;
                 const xp = Math.round(gain ? base * (1 + gain) : base);
                 bank.xp[uid] = (bank.xp[uid] ?? 0) + xp;
@@ -6469,7 +6675,7 @@ export function createGameSystem(deps) {
             got.gold = Math.round(x.bank.gold * m);
             state.resources.gold += got.gold;
             for (const uid of x.squad.party) {
-                const h = heroById(state, uid), xp = Math.round((x.bank.xp[uid] ?? 0) * m);
+                const h = heroById(state, uid), xp = Math.round((x.bank.xp[uid] ?? 0) * m * (1 + mentorPct(state)));   // × 교관 칸(R626 D10 · 0 이면 종전 값)
                 if (!h || !(xp > 0)) continue;
                 got.xp[uid] = xp;
                 const lu = H.grantXp(h, xp, rng);
@@ -7529,17 +7735,63 @@ export function createGameSystem(deps) {
 
     /** 한 판의 결과를 적는다 — 부르는 쪽이 **싸운 순간에** 부른다(관전 전 · 창을 닫아 지는 판을 피하지 못하게) · in-place */
     const arenaStakes = (state, opp) => ratingStakes(arenaState(state).rating, opp);
-    function recordRating(state, key, opp, outcome) {
+    /** 레이팅 계산만 — 받은 `stats` 는 안 바꾸고 새 사본을 낸다. **서버가 이것으로 적는다**(브라우저와 같은 식 · 2026-12-01 · R625 · INTERFACE §2-7) · rng 0 */
+    function ratingAfter(stats, opp, outcome) {
         if (!Object.hasOwn(ARENA_SCORE, outcome)) return { ok: false, err: 'outcome' };
         if (!Number.isFinite(opp)) return { ok: false, err: 'opp' };
-        const a = { ...freshArena(), ...state[key] }, before = a.rating, delta = ratingStakes(before, opp)[outcome];
+        const a = { ...freshArena(), ...(stats ?? {}) }, before = a.rating, delta = ratingStakes(before, opp)[outcome];
         a.rating = before + delta;
         a.peak = Math.max(a.peak, a.rating);
         a[outcome] += 1;
-        state[key] = a;
-        return { ok: true, before, after: a.rating, delta };
+        return { ok: true, stats: a, before, after: a.rating, delta };
     }
+    function recordRating(state, key, opp, outcome) {
+        const r = ratingAfter(state[key], opp, outcome);
+        if (!r.ok) return r;
+        state[key] = r.stats;
+        return { ok: true, before: r.before, after: r.after, delta: r.delta };
+    }
+    /** 화면은 2026-12-01 부터 안 부른다 — 레이팅 결투는 서버가 판정하고 적는다(R625 · 세이브는 `setRatingCopy` 로 사본을 받는다) · 단정이 쓴다 */
     const arenaRecord = (state, opp, outcome) => recordRating(state, 'arena', opp, outcome);
+
+    /** 서버 레이팅을 세이브에 받는다 — `key` = 'arena' · 'tagLeague' · `stats` 다섯 칸을 로드(`deserialize`)와 같은 규칙으로 맞춰 덮는다 · `null` = 서버에 문서가 없다 → 시작값
+     *  (사용자 12-01 「모두 시작값으로」 — 옛 로컬 값은 안 이어진다 · R625) · in-place · rng 0 */
+    function setRatingCopy(state, key, stats) {
+        if (key !== 'arena' && key !== 'tagLeague') return { ok: false, err: 'invalid' };
+        if (stats !== null && (typeof stats !== 'object' || Array.isArray(stats))) return { ok: false, err: 'invalid' };
+        const count = n => (Number.isInteger(n) && n >= 0 ? n : 0);
+        const a = stats ?? {};
+        const rating = Number.isFinite(a.rating) ? a.rating : B.arena_elo_start;
+        state[key] = { rating, peak: Math.max(rating, Number.isFinite(a.peak) ? a.peak : rating), win: count(a.win), draw: count(a.draw), loss: count(a.loss) };
+        return { ok: true };
+    }
+
+    /** 도감 옵션 레벨 묶음이 맞나 — 표에 있는 옵션 · 1 ~ 끝 레벨 정수 (`importTag` 와 같은 검사) */
+    const validCodexLevels = levels => !!levels && typeof levels === 'object' && !Array.isArray(levels) &&
+        Object.entries(levels).every(([id, lv]) => Object.hasOwn(CODEX.options, id) && Number.isInteger(lv) && lv >= 1 && lv <= codexMaxLevel());
+    const validSeed = seed => Number.isInteger(seed) && seed >= 0 && seed <= 0xFFFFFFFF;
+    const DUEL_OUTCOME = result => (result.reason === 'timeout' ? 'draw' : result.won ? 'win' : 'loss');
+
+    /** 결투장 공격 때 서버에 보내는 내 팀 — 편성 `no` 파티의 팀 코드 + 내 도감 옵션 레벨 · 3명이 아니면 null (R625 · INTERFACE §2-7) · 상태 불변 · rng 0 */
+    function arenaPayload(state, no = state.preset) {
+        const heroes = partyOf(state, no).map(uid => heroById(state, uid)).filter(Boolean);
+        if (heroes.length !== arenaSys().teamSize) return null;
+        return { team: arenaSys().exportTeam(heroes, state.items, formationState(state, no).byUid, arenaExport(state, no)), codex: codexOptionLevels(state) };
+    }
+
+    /** 결투장 한 판의 판정 — **서버와 브라우저가 같은 함수를 돈다**(R625 · INTERFACE §2-7). 내 팀도 팀 코드를 거쳐 세운다(서버는 팀 코드밖에 모른다) ·
+     *  내 쪽 uid 앞머리 'mine'(상대 `ghost-…` 와 안 겹친다) · 고스트는 도감 없음 · 상태 없음 · rng = `seed` 하나 */
+    function arenaJudge(mine, theirs, seed) {
+        if (!validSeed(seed)) return { ok: false, err: 'seed' };
+        if (!mine || typeof mine !== 'object' || !validCodexLevels(mine.codex ?? {})) return { ok: false, err: 'mine' };
+        const arena = arenaSys();
+        const me = arena.importTeam(mine.team, codexOptionsFromLevels(mine.codex ?? {}), 'mine');
+        if (!me.ok) return { ok: false, err: 'mine', problems: me.problems };
+        const opp = arena.importTeam(theirs);
+        if (!opp.ok) return { ok: false, err: 'theirs', problems: opp.problems };
+        const result = arena.fight(me.team, opp.team, makeRng(seed), me.loadout, opp.loadout);
+        return { ok: true, outcome: DUEL_OUTCOME(result), result, team: me.team, opponent: opp.team, loadout: me.loadout, oppLoadout: opp.loadout };
+    }
 
     function validTagOrder(order) {
         return Array.isArray(order) && order.length === 3 && [1, 2, 3].every(no => order.includes(no));
@@ -7554,24 +7806,24 @@ export function createGameSystem(deps) {
         state.tagDefense = order.slice();
         return true;
     }
-    function tagExport(state) {
-        const order = state.tagDefense;
+    /** 콜로세움 파티 셋 — `order` 기본 = 방어 순서(`tagDefense`) · 공격은 고른 공격 순서를 넘긴다(R625 · INTERFACE §2-7) */
+    function tagExport(state, order = state.tagDefense) {
         if (!tagReady(state, order)) return null;
         return { v: 1, codex: codexOptionLevels(state), parties: order.map(no => {
             const ids = partyOf(state, no), heroes = ids.map(uid => heroById(state, uid));
             return { no, ids, code: arenaSys().exportTeam(heroes, state.items, formationState(state, no).byUid, arenaExport(state, no)) };
         }) };
     }
-    function importTag(payload) {
+    /** `prefix` = 들인 영웅 uid 앞머리(`arena.importTeam` · 기본 'ghost' — 판정의 내 쪽은 'mine' · R625) */
+    function importTag(payload, prefix = 'ghost') {
         const groups = payload?.parties, levels = payload?.codex;
         if (payload?.v !== 1 || !Array.isArray(groups) || !validTagOrder(groups.map(g => g?.no))) return null;
-        if (!levels || typeof levels !== 'object' || Array.isArray(levels) ||
-            Object.entries(levels).some(([id, lv]) => !Object.hasOwn(CODEX.options, id) || !Number.isInteger(lv) || lv < 1 || lv > codexMaxLevel())) return null;
+        if (!validCodexLevels(levels)) return null;
         if (groups.some(g => !Array.isArray(g.ids) || g.ids.length !== 3 || g.ids.some(uid => typeof uid !== 'string' || !uid))) return null;
         if (new Set(groups.flatMap(g => g.ids)).size !== 9) return null;
         const codex = codexOptionsFromLevels(levels), parties = [];
         for (const group of groups) {
-            const row = arenaSys().importTeam(group.code, codex);
+            const row = arenaSys().importTeam(group.code, codex, prefix);
             if (!row.ok) return null;
             parties.push({ no: group.no, team: row.team, loadout: row.loadout });
         }
@@ -7588,6 +7840,17 @@ export function createGameSystem(deps) {
         const series = arena.fightTagSeries(parties, opponent.parties, rng);
         series.rating = recordRating(state, 'tagLeague', opponent.rating, series.outcome);
         return series;
+    }
+    /** 콜로세움 한 판(최대 세 세트)의 판정 — 두 쪽 다 `importTag`(내 쪽 uid 앞머리 'mine') → `fightTagSeries` · **서버와 브라우저가 같은 함수를 돈다**
+     *  (R625 · INTERFACE §2-7 — 옛 `tagFight` 는 화면이 안 부른다) · 상태 없음 · rng = `seed` 하나 */
+    function tagJudge(mine, theirs, seed) {
+        if (!validSeed(seed)) return { ok: false, err: 'seed' };
+        const me = importTag(mine, 'mine');
+        if (!me) return { ok: false, err: 'mine' };
+        const opp = importTag(theirs);
+        if (!opp) return { ok: false, err: 'theirs' };
+        const series = arenaSys().fightTagSeries(me, opp, makeRng(seed));
+        return { ok: true, outcome: series.outcome, series };
     }
 
     const colosseumState = state => {
@@ -7661,7 +7924,8 @@ export function createGameSystem(deps) {
 
     /**
      * 한 층 단판 — 몬스터는 mode 'endless'와 파티 유닛, 라이벌은 mode 'arena'와 양쪽 영웅 스냅샷. **보상을 정산하지 않는다**(경험치 · 골드 · 드롭 · 책 · 도감 처치 · 함께 잡은 수 ·
-     *   의뢰 · 메인미션 — 결과의 보상 칸은 읽지 않고 버린다) · 물약 재고도 안 준다 · 오른 층은 부르는 쪽이 `endlessRecord` 로 적는다 (endless_tower_design §0)
+     *   의뢰 · 메인미션 — 결과의 보상 칸은 읽지 않고 버린다) · 물약 재고도 안 준다 · 오른 층은 부르는 쪽이 `endlessRecord` 로 적는다 (endless_tower_design §0) ·
+     *   **도감의 본 몬스터만 적는다**(`codexSeen` — 보상이 아니라 사실 · 2026-12-02 · R633)
      */
     function endlessFight(state, floor, rng, no = state.preset) {
         const F = ENDLESS.find(f => f.no === floor);
@@ -7680,6 +7944,7 @@ export function createGameSystem(deps) {
         }
         const { run, units } = endlessRun(state, F, rng, no);
         while (run.next()?.ended === false);
+        noteSeen(state, run.result);   // 도감의 본 몬스터 — 보상은 아니라 탑도 센다(층 미리보기는 안 센다 · R633 · ADR-1504)
         return { ok: true, result: { ...run.result, mode: 'endless' }, units };
     }
 
@@ -7723,8 +7988,8 @@ export function createGameSystem(deps) {
                 return {
                     id: n.id, treeKind: n.treeKind, ownerId: n.ownerId, tier: n.tier, stat: n.stat, name: n.name,
                     value: n.value, rank, maxRank: n.maxRank, unlockLevel: n.unlockLevel, unlocked,
-                    // 랭크가 한계를 넓히는 칸(분노 · 폭식 T3 · R343)은 값이 랭크와 상관없이 하나다 — 찍었으면 값 그대로
-                    total: Number((H.masteryWiden(n.cond, 1) ? (rank > 0 ? n.value : 0) : n.value * rank).toFixed(3)),
+                    // 칸 값은 `masteryRankValue` 하나 — 죄종 T3 는 5랭크가 두 배(2026-12-01 R627) · 랭크가 한계를 넓히는 칸(조건부 · R343)은 찍었으면 값 그대로
+                    total: Number(H.masteryRankValue(n, rank).toFixed(4)),   // 넷째 자리 — 색욕 ① 0.72%(0.0072)가 잘리지 않게
                     row, rowUsed: rows[row].used, rowCap,
                     // 셋 중 하나(4단 · R437) — 다른 칸에 찍었으면 잠긴 칸(`picked` = 다른 칸이 골라졌다)
                     picked: H.masteryPickOneBlocked(h, n),
@@ -7803,7 +8068,7 @@ export function createGameSystem(deps) {
         newGame, serialize, deserialize, canLoad, addExpTime,
         heroById, heroItems, heroCombat, heroCombatIf, heroCombatWith, upgradeState, upgradeItem, temperItem, enchantState, enchantItem, enchantPick, potionState,
         forgeLabState, forgeSettle,   // 연구소 대장간 줄 = 담금질 (2026-11-29 · R612 — ~~forgeSetTarget · forgeTake · forgeSalvage~~ · R574 — ~~makeLevels · makeState · makeItem · makePotion~~ 버튼 제작 퇴역)
-        codexLevel, codexNext, codexMaxLevel, codexLevelOf, codexSteps, codexSegments, codexShare, codexCapOf, codexSegmentNo, codexOptionOf, codexLineOf, codexLadder, codexOptions, codexExpOf, codexKillExp,
+        codexLevel, codexNext, codexMaxLevel, codexLevelOf, codexKnown, codexSteps, codexSegments, codexShare, codexCapOf, codexSegmentNo, codexOptionOf, codexLineOf, codexLadder, codexOptions, codexExpOf, codexKillExp,
         skillCapMax,   // 책 업그레이드 상한 — 끝 하나 (2026-10-20 · R293 · ~~스킬 도감~~)
         equipTarget, equip, unequip, autoEquip, salvage, salvagePreview, setItemLock, openBox, boxRarities, claimMail, claimAllMail, salvageView, setSalvageCell, setSalvageBase, setSalvageWord, setSalvageLevel, saveSalvageSlot, loadSalvageSlot, autoSalvagePreview, applyAutoSalvage, sortStorage, moveToStash, moveToBag, moveSpot, holderOf, bagOf,
         toggleParty, setLeader, formationState, setFormation, placeFormation, rankOf,
@@ -7820,7 +8085,7 @@ export function createGameSystem(deps) {
         // 탐험 판 (2026-11-26 · R590 · INTERFACE §2-7 「탐험 판」 — ~~exploreTake · exploreDrop~~ 옛 시간제)
         exploreState, exploreRefresh, exploreErr, exploreSend, exploreAdvance, exploreFight, exploreFightEnd, exploreRecall, exploreFinish, exploreSeen,
         exploreAddTickets, exploreTicketKey: ticketKey, exploreTicketParse: ticketParse, explorePlanOf, exploreJump,
-        dispatchSettle, dispatchProgress, labState, labSettle, labResume, labRegOf, labSeatOf, labRegList, labRegister, labUnregister, labRegLoss, materialsState,
+        dispatchSettle, dispatchProgress, labState, labSeatLevels, labSettle, labResume, labRegOf, labSeatOf, labRegList, labRegister, labUnregister, labRegLoss, materialsState,
         materialLadder, synthState, synthesize,   // 재료 단계 · 대장간 합성 (2026-10-27 · R359)
         mgRound, mgJudge, mgClaim,
         advanceState, advanceStart, advanceSettle, advanceLearn, advanceForget, advanceLevelUp, advanceRank, spendStar,
@@ -7828,6 +8093,7 @@ export function createGameSystem(deps) {
         masteryState, learnMastery, unlearnMastery, resetMastery,
         tacticState, tacticBonus, arenaLoadout, arenaExport, arenaState, arenaStakes, arenaRecord, colosseumState, colosseumRecord, arenaDefense, setArenaDefense, weaponGroupOf,
         tagReady, setTagDefense, tagExport, importTag, tagFight,
+        ratingAfter, setRatingCopy, arenaPayload, arenaJudge, tagJudge,   // 결투 서버 판정 — 서버 함수와 브라우저가 같이 부른다 (2026-12-01 · R625 · INTERFACE §2-7)
         tacticRules, equipTactic, enchantTactic, synthTactic,   // 작전 카드 — 규칙 · 장착 · 카드 인챈트 · 합성(R611 — 옛 분해 대체) (2026-11-25 · R586 · ~~rerollTactic · toggleTacticLock~~)
         equipUsedTactic, discardUsedTactic,                          // 사용한 카드 — 장착 · 버리기 (2026-11-26 · R589 · 버리기 R611 — 옛 분해 대체)
         constructionState, construct, hasFeature, needOf,

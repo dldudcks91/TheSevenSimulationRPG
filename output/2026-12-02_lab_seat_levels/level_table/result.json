@@ -1,0 +1,1128 @@
+{
+ "labseat_visit_ko_d2min.png": {
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "수색 1 Lv 40 속도 +80% · 레어 +12% 0%",
+   "수색 2 Lv 0 속도 +0% · 레어 +0% 0%",
+   "수색 3 Lv 0 속도 +0% · 레어 +0% 0%",
+   "의뢰 Lv 11 의뢰 Lv 0 72%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   667,
+   667
+  ]
+ },
+ "labseat_res_ko_d2min.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "채광 Lv 40 생산 +400% 0%",
+   "채집 Lv 11 생산 +110% 72%",
+   "벌목 Lv 0 생산 +0% 0%",
+   "증축 Lv 0 오프라인 4시간 0%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   667,
+   667
+  ]
+ },
+ "labseat_lib_ko_d2min.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "서재 1 Lv 22 속도 +44% 26%",
+   "서재 2 Lv 0 속도 +0% 0%",
+   "서재 3 Lv 0 속도 +0% 0%",
+   "필사 Lv 0 속도 +0% 0%",
+   "기록관 Lv 0 도감 경험치 +0% 0%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   667,
+   667
+  ]
+ },
+ "labseat_train_ko_d2min.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "훈련 1 Lv 22 속도 +44% · 최고 −2 26%",
+   "훈련 2 Lv 0 속도 +0% · 최고 −4 0%",
+   "훈련 3 Lv 0 속도 +0% · 최고 −4 0%",
+   "교관 Lv 0 경험치 +0% 0%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   667,
+   667
+  ]
+ },
+ "labseat_visit_ko_now.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "수색 1 Lv 40 속도 +80% · 레어 +12% 0%",
+   "수색 2 Lv 0 속도 +0% · 레어 +0% 0%",
+   "수색 3 Lv 0 속도 +0% · 레어 +0% 0%",
+   "의뢰 Lv 11 의뢰 Lv 0 72%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   654,
+   654
+  ]
+ },
+ "labseat_res_ko_now.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "채광 Lv 40 생산 +400% 0%",
+   "채집 Lv 11 생산 +110% 72%",
+   "벌목 Lv 0 생산 +0% 0%",
+   "증축 Lv 0 오프라인 4시간 0%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   654,
+   654
+  ]
+ },
+ "labseat_lib_ko_now.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "서재 1 Lv 22 속도 +44% 26%",
+   "서재 2 Lv 0 속도 +0% 0%",
+   "서재 3 Lv 0 속도 +0% 0%",
+   "필사 Lv 0 속도 +0% 0%",
+   "기록관 Lv 0 도감 경험치 +0% 0%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   654,
+   654
+  ]
+ },
+ "labseat_train_ko_now.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "훈련 1 Lv 22 속도 +44% · 최고 −2 26%",
+   "훈련 2 Lv 0 속도 +0% · 최고 −4 0%",
+   "훈련 3 Lv 0 속도 +0% · 최고 −4 0%",
+   "교관 Lv 0 경험치 +0% 0%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   654,
+   654
+  ]
+ },
+ "labseat_visit_en_d2min.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "Search 1 Lv 40 Speed +80% · Rare +12% 0%",
+   "Search 2 Lv 0 Speed +0% · Rare +0% 0%",
+   "Search 3 Lv 0 Speed +0% · Rare +0% 0%",
+   "Commissions Lv 11 Commission Lv 0 72%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   667,
+   667
+  ]
+ },
+ "labseat_res_en_d2min.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "Mining Lv 40 Output +400% 0%",
+   "Gathering Lv 11 Output +110% 72%",
+   "Logging Lv 0 Output +0% 0%",
+   "Expansion Lv 0 Offline 4h 0%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   667,
+   667
+  ]
+ },
+ "labseat_lib_en_d2min.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "Study 1 Lv 22 Speed +44% 26%",
+   "Study 2 Lv 0 Speed +0% 0%",
+   "Study 3 Lv 0 Speed +0% 0%",
+   "Copying Lv 0 Speed +0% 0%",
+   "Archivist Lv 0 Codex XP +0% 0%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   667,
+   667
+  ]
+ },
+ "labseat_train_en_d2min.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "Training 1 Lv 22 Speed +44% · Top −2 26%",
+   "Training 2 Lv 0 Speed +0% · Top −4 0%",
+   "Training 3 Lv 0 Speed +0% · Top −4 0%",
+   "Instructor Lv 0 XP +0% 0%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   667,
+   667
+  ]
+ },
+ "labseat_visit_en_now.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "Search 1 Lv 40 Speed +80% · Rare +12% 0%",
+   "Search 2 Lv 0 Speed +0% · Rare +0% 0%",
+   "Search 3 Lv 0 Speed +0% · Rare +0% 0%",
+   "Commissions Lv 11 Commission Lv 0 72%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   654,
+   654
+  ]
+ },
+ "labseat_res_en_now.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "Mining Lv 40 Output +400% 0%",
+   "Gathering Lv 11 Output +110% 72%",
+   "Logging Lv 0 Output +0% 0%",
+   "Expansion Lv 0 Offline 4h 0%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   654,
+   654
+  ]
+ },
+ "labseat_lib_en_now.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "Study 1 Lv 22 Speed +44% 26%",
+   "Study 2 Lv 0 Speed +0% 0%",
+   "Study 3 Lv 0 Speed +0% 0%",
+   "Copying Lv 0 Speed +0% 0%",
+   "Archivist Lv 0 Codex XP +0% 0%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   654,
+   654
+  ]
+ },
+ "labseat_train_en_now.png": {
+  "errors": [],
+  "badges": [
+   [
+    "res_mine",
+    "Lv.40"
+   ],
+   [
+    "res_gather",
+    "Lv.11"
+   ],
+   [
+    "visit_1",
+    "Lv.40"
+   ],
+   [
+    "visit_commission",
+    "Lv.11"
+   ],
+   [
+    "train_1",
+    "Lv.22"
+   ],
+   [
+    "lib_study_1",
+    "Lv.22"
+   ]
+  ],
+  "rows": [
+   "Training 1 Lv 22 Speed +44% · Top −2 26%",
+   "Training 2 Lv 0 Speed +0% · Top −4 0%",
+   "Training 3 Lv 0 Speed +0% · Top −4 0%",
+   "Instructor Lv 0 XP +0% 0%"
+  ],
+  "mark_offsets_lr": [
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ],
+   [
+    2,
+    49
+   ]
+  ],
+  "lv_offsets": [
+   [
+    4,
+    3,
+    22
+   ],
+   [
+    4,
+    3,
+    18
+   ],
+   [
+    4,
+    3,
+    22
+   ]
+  ],
+  "side_scroll": [
+   654,
+   654
+  ]
+ }
+}

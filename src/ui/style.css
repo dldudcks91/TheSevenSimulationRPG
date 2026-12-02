@@ -165,12 +165,6 @@
     --toggle-bg: #14301c;
     --toggle-line: #2a6a3a;
     --toggle-fg: #a0f0b0;
-    /* 작은 버튼의 높낮이 [2026-11-17 · SCREEN_DESIGN §2 「고른 버튼」 · ADR-1228] — 솟은 버튼(겹치는 흰 그라데이션 · 윗변 안쪽 밝은 선) · 눌린 버튼(위가 검은 홈) */
-    --btn-raise-hi: rgba(255, 255, 255, .09);
-    --btn-raise-line: rgba(255, 255, 255, .10);
-    --btn-press-top: #000000;
-    --btn-press-bottom: #1e1e1e;
-    --btn-press-line: rgba(255, 255, 255, .10);
 
     /* 전직 스킬 그림 칸의 바탕 [2026-09-22 · ADR-0301 · ⚠ 시험 적용] — 스킬 그림이 전부 색 없는 흰 실루엣이라
        기본 ↔ 전직 닮은 쌍(파이어볼 ↔ 메테오)을 가른다. 어두운 바탕 색 중 비어 있던 보라 · 검정 위에서 겨우 보이는 세기 */
@@ -775,10 +769,6 @@ html, body { height: 100%; overflow: hidden; }
 /* 안 지은 건물이 잠근 자리 — 흐리지만 **눌린다**(누르면 지을 건물을 말한다 · disabled 가 아니다) · 탭 바의 흐린 탭은 이름만 흐린다(`.nav-lbl` · 위 `.nav` 규칙) (SCREEN_DESIGN §1 · §13 · R137) */
 .btn.dim { opacity: .45; }
 .btn.sm { padding: 3px 8px; font-size: var(--fs-sm); }
-/* 작은 버튼은 살짝 솟는다 [2026-11-17 · SCREEN_DESIGN §2 「고른 버튼」 · ADR-1228] — 제 바탕색 위에 **겹치는** 그라데이션이라 위험 · 토글 등 색 버튼도 제 색 그대로 솟는다
-   (`background` 단축으로 그림을 지우는 자리 규칙은 평평하게 남는다 — 그 자리 규격이 이긴다) · 고른 버튼은 아래 `.btn.sm.on` 이 눌러 넣는다 · 큰 버튼은 평평 ·
-   ⚠ 기본 겉모양(`data-skin` 없음)에만 건다 — 겉모양 비교(§10-5)의 돌 버튼(`D2 Min` 의 `background` 그림)을 덮지 않게. `:where` 라 우선순위는 `.btn.sm` 그대로다 */
-:where(:root:not([data-skin])) .btn.sm { background-image: linear-gradient(to bottom, var(--btn-raise-hi), transparent); box-shadow: inset 0 1px 0 var(--btn-raise-line), 0 1px 0 #000; }
 
 /* 기본은 **무채색**이다 (2026-09-03 사용자 지시) — 영웅의 죄종 칩에서 색을 걷었기 때문(SCREEN_DESIGN §5).
    챕터 줄 · 리포트의 정예 죄종은 여전히 인라인으로 죄종 색을 덮는다 — 그쪽은 「어느 죄종의 것인가」라는 다른 축이다 */
@@ -1904,14 +1894,8 @@ img[src*="/art/faces/"] { background: url('../assets/art/faces/backdrop.webp') c
 /* 고른 · 켜진 작은 버튼 — 어디서나 강조색 테두리 · 흰 글씨 [2026-11-17 사용자 지시 · SCREEN_DESIGN §2 「고른 버튼」 · ADR-1226 · ADR-1227]
    (~~테두리 · 바탕이 한 단 밝아질 뿐~~ — 올린 모양과 거의 같아 안 보였다 · 도감 세그먼트 `.cx-tabs .btn.on`(2026-09-21)을 공용으로 올렸다).
    바탕은 무채색 그대로 — 빨강 바탕은 되돌릴 수 없는 행동 버튼(`.btn.danger`)의 몫이다(ADR-1227 · ADR-1464 — ~~옅은 강조색 바탕~~ ADR-1226) ·
-   굵기는 안 바꾼다(칸 폭이 흔들린다) · 켜기/끄기 초록(`.btn.toggle.on`)은 뒤에 선언돼 제 색을 지킨다 · 챕터 세그먼트는 인라인 죄종 색이 덮는다 ·
-   **눌려 들어간다**(ADR-1228) — 위가 검고 아래로 살짝 밝아지는 홈 · 안쪽 위 그림자 · 버튼째 1px 내려앉는다(글자만 내리는 여백 조정은 버튼마다 여백이 달라 안 맞는다 · `transform` 이라 배치는 안 흔들린다) */
+   굵기는 안 바꾼다(칸 폭이 흔들린다) · 켜기/끄기 초록(`.btn.toggle.on`)은 뒤에 선언돼 제 색을 지킨다 · 챕터 세그먼트는 인라인 죄종 색이 덮는다 */
 .btn.sm.on { color: var(--text-primary); border-color: var(--color-info); background: var(--surface-6); }   /* 고른 색 = 하늘색 하나 — 빨강은 레전더리 등급 색과 겹친다 [2026-11-23 사용자 지시 · ADR-1323] */
-:where(:root:not([data-skin])) .btn.sm.on {
-    background: linear-gradient(to bottom, var(--btn-press-top) 0%, var(--btn-press-top) 35%, var(--btn-press-bottom) 100%);
-    box-shadow: inset 0 3px 4px #000, inset 0 -1px 0 var(--btn-press-line);
-    transform: translateY(1px);
-}
 
 /* ── 배치 둘 [2026-09-03 사용자 지시] — 컨트롤의 버튼 하나가 오간다 (SCREEN_DESIGN §4-2)
    기본(클래스 없음) = **넓게**: 아레나 판 전폭(ADR-0095) · 로그/누적은 창
@@ -2210,7 +2194,7 @@ img[src*="/art/faces/"] { background: url('../assets/art/faces/backdrop.webp') c
 /* `:root` 를 붙여 한 단 높인다 — 뒤에 선언된 `.inv-cell.filled` · `.inv-cell.box`(겹칠 상자 칸) · **D2 Min 스킨의 빈 칸 `border-color: transparent`**(같은 단이라 뒤의 것이 이겨
    테두리가 안 보였다)에 안 진다. D2 Min 의 회색 선은 CSS 테두리가 아니라 칸 그림(`--sk-slot`) 안에 있어 그림을 걷는다 — 바탕색은 남고 그 자리를 하늘색이 차지한다 */
 :root .inv-cells > .inv-cell.drop-on { border: 3px solid transparent; --wf-x: 3px; box-shadow: none; background-image: none; }   /* 하늘색 선은 테두리 자리의 낡은 네모 (ADR-1452) */
-/* D2 Min · 키트 — 칸 그림의 회색 선은 가장자리에서 3 ~ 5px 안쪽이라, 하늘색도 그 자리(안쪽 2 ~ 5px)에 선다 · 옆 칸의 회색 네모와 크기가 맞는다 */
+/* D2 Min — 칸 그림의 회색 선은 가장자리에서 3 ~ 5px 안쪽이라, 하늘색도 그 자리(안쪽 2 ~ 5px)에 선다 · 옆 칸의 회색 네모와 크기가 맞는다 */
 :root[data-skin="d2min"] .inv-cells > .inv-cell.drop-on { border-color: transparent; --wf-x: 1px; }   /* 칸 끝 안쪽 2px 에 3px */
 .panel.bag.drop-on { outline: 2px solid var(--color-info); outline-offset: -2px; }
 /* 칸 이름 — 「창고」 / 「인벤토리」. 도구 줄 맨 왼쪽에 서고 나머지(부대 버튼 · [분해] · [정렬])가 그 오른쪽이다.
@@ -2504,10 +2488,13 @@ img[src*="/art/faces/"] { background: url('../assets/art/faces/backdrop.webp') c
    적의 줄은 VS 쪽 여백에 얹힌다(옛 판은 위 진영만 카드 위 · 오른쪽 정렬이었다) */
 .buff-row {
     position: absolute; left: 0; right: 0; top: 100%; margin-top: 3px;
-    display: flex; flex-direction: row; align-items: center; gap: 3px; height: 26px; overflow: hidden;
+    display: flex; flex-wrap: wrap; align-content: flex-start; gap: 2px;
+    max-height: 50px; overflow-y: auto; scrollbar-width: thin; z-index: 2;
 }
+.buff-row:has(> :nth-child(9)) .buff-chip { width: 19px; height: 19px; }
+.buff-count { position: absolute; right: 0; bottom: 0; background: var(--bg-input); color: var(--text-primary); font: bold 10px/1 sans-serif; }
 .buff-chip {
-    flex: 0 0 auto; width: 24px; height: 24px;
+    position: relative; flex: 0 0 auto; width: 24px; height: 24px;
     display: inline-flex; align-items: center; justify-content: center;
     font-size: var(--fs-xs); line-height: 1; background: var(--bg-input); border: 1px solid;
 }
@@ -3601,7 +3588,7 @@ img[src*="/art/faces/"] { background: url('../assets/art/faces/backdrop.webp') c
    고른 탭 윗변의 강조색은 출발 칸 버튼의 고른 칸(`.cp-btn.on`)과 같은 「고른 것」 표시다 — 단마다 색을 주지 않는다(ADR-0586).
    조건 글자는 잠긴 장소 줄 이유와 같은 `.zone-lock` 이고 탭 바로 옆에 선다.
    **대장간 작업 탭(`.fg-tabs` · `.fg-tab`)도 같은 폴더 탭이다** [2026-10-30 사용자 「폴더에서 선택하듯이」 · §8-2 · ADR-0963] — 틈 `.fg-gap` · 남은 자리 `.fg-fill` · 패널 `.fg-panel`(윗변이 없다).
-   `D2 Min` 은 둘이 갈린다 — 난이도는 단계 화살표 · 대장간은 편성 고르개와 같은 돌 폴더 탭(아래 겉모양 비교 절) */
+   `D2 Min` 은 둘이 갈린다 — 난이도는 단계 화살표 · 대장간은 편성 고르개와 같은 돌 폴더 탭(아래 겉모양 절) */
 .diff-tabs, .fg-tabs { display: flex; align-items: flex-end; }
 .diff-tabs .dt-gap, .fg-tabs .fg-gap { flex: 0 0 4px; align-self: stretch; border-bottom: 1px solid var(--border-primary); }
 .diff-tabs .dt-gap:first-child, .fg-tabs .fg-gap:first-child { flex-basis: 16px; }
@@ -5290,7 +5277,7 @@ html[lang="en"] .ng-role { line-height: 1.2; }
    아이콘이 칸 가운데라 그림이 모서리까지 번진다 — 글자를 **검은 테두리로 둘러** 그림 위에서도 읽게 한다.
    칸 배경색 그림자로는 모자랐다: 밝은 그림 위에서 글자가 묻혔다(2026-09-18 실측).
    **스킬 레벨 `.sk-lv` 도 같은 규칙**이다 — 스킬 그림 오른쪽 아래 (설명창 · 액티브 줄 · 전직 판 · 도서관 · ADR-0576) (~~연구소 트리 노드 `.dp-lv-tag`~~ — 지점 노드와 함께 걷었다 · ADR-1478) */
-.inv-lv, .pd-lv, .sk-lv {
+.inv-lv, .pd-lv, .sk-lv, .dp-seat-lv {   /* 연구소 칸 레벨도 같은 배지 (SCREEN_DESIGN §8 · R626 · ADR-1500) */
     position: absolute; right: 3px; bottom: 2px;
     font-size: var(--fs-2xs); line-height: 1; color: var(--text-secondary);
     text-shadow: 0 1px 1px #000, 0 -1px 1px #000, 1px 0 1px #000, -1px 0 1px #000, 0 0 3px #000;
@@ -5511,12 +5498,25 @@ html[lang="en"] .ng-role { line-height: 1.2; }
    ~~등록 창(`.lr-*` — ADR-1154 · 1159 · 1162 · 1173) · 그 아래 대장간 줄 판(`.lf-*` — ADR-1446)~~ 은 2026-11-30 창째 걷었다 (ADR-1456) */
 .dp-seat { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .dp-seat.filled { cursor: grab; }
+.dp-seat.pick { --wf-x: 0px; }   /* 고른 칸 낡은 네모는 칸 안쪽에 — 열 카드(`.dp-card.pick` 5px)에서 물려받은 바깥 자리는 칸의 `overflow: hidden` 에 잘린다 (ADR-1502) */
 /* 빈 칸 = 그 칸이 하는 일의 그림(회색 실루엣 · 지점 그림을 빌린다 · `mock.js:LAB_SEAT_ICON`) — 잠긴 지점 그림처럼 옅게 · 올리면 조금 진하게 */
-.dp-seat-art { width: 72%; height: 72%; object-fit: contain; opacity: .45; pointer-events: none; }
+.dp-seat-art { width: 46%; height: 46%; object-fit: contain; opacity: .45; pointer-events: none; }   /* 46% — 빈 칸이 얼굴만큼 무겁게 읽히지 않게 (ADR-1503 — ~~72%~~) */
 .dp-seat.empty:not(.locked):hover .dp-seat-art { opacity: .75; }
-/* 앉은 칸 — 얼굴 + 오른쪽 아래 칸 그림 작은 표식(스킬 · 아이템 칸의 오른쪽 아래 배지와 같은 구석 · 그림자로 얼굴 위에서 읽힌다) */
+/* 앉은 칸 — 얼굴 + 왼쪽 아래 칸 그림 작은 표식(그림자로 얼굴 위에서 읽힌다) · 오른쪽 아래는 칸 레벨 `Lv.n` 배지(`.dp-seat-lv` — 위 `.sk-lv` 와 한 규칙 · ADR-1500 — ~~표식 오른쪽 아래~~ ADR-1457) */
 .dp-seat .hero-face, .dp-seat-mark { pointer-events: none; }
-.dp-seat-mark { position: absolute; right: 1px; bottom: 1px; width: 40%; height: 40%; object-fit: contain; filter: drop-shadow(0 0 1px rgb(var(--shadow-rgb))) drop-shadow(0 0 2px rgb(var(--shadow-rgb))); }
+.dp-seat-lv { z-index: 1; font-size: calc(var(--fs-2xs) + 1px); }
+.dp-seat-lvn { color: var(--text-muted); font-size: var(--fs-xs); }   /* 고른 줄 「칸 레벨」 줄 — 이름 뒤 `Lv n` */
+/* 고른 칸 (SCREEN_DESIGN §8 「고른 칸」 · ADR-1502) — 머리 그림 = 칸 그림 네모(줄 머리 그림과 같은 테 · 실루엣은 칸에 올렸을 때의 진하기) ·
+   앉은 영웅 = 재료 줄 모양의 그림 자리에 얼굴 · 「레벨별」 표 = 레벨 | 효과 | 누적 앉은 시간 · 지금 행은 밝게 굵게 */
+.dp-side-orb.dp-seat-orb { width: 80px; height: 80px; border-radius: 2px; background: var(--bg-input); }
+.dp-side-orb.dp-seat-orb img { width: 56%; height: 56%; opacity: .75; }
+.dp-tier > .dp-seat-face { grid-row: 1 / span 2; width: 28px; height: 28px; }
+.dp-seat-face .hero-face { width: 100%; height: 100%; }
+.dp-lvt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; row-gap: 8px; font-size: var(--fs-sm); color: var(--text-secondary); }
+.dp-lvt-r { display: contents; }
+.dp-lvt-r > span:last-child { text-align: right; color: var(--text-muted); }
+.dp-lvt-r.cur > span { color: var(--text-primary); font-weight: bold; }
+.dp-seat-mark { position: absolute; left: 1px; bottom: 1px; width: 30%; height: 30%; object-fit: contain;   /* 30% (ADR-1503 — ~~40%~~) */ filter: drop-shadow(0 0 1px rgb(var(--shadow-rgb))) drop-shadow(0 0 2px rgb(var(--shadow-rgb))); }
 /* 잠긴 칸 — 그 칸의 줄이 닫혔다 · 자물쇠만(여는 조건은 `title` · 놓으면 플래시) */
 .dp-seat .lock-ico { display: flex; color: var(--text-muted); }
 .dp-seat .lock-ico svg { width: 22px; height: 22px; }
@@ -5529,15 +5529,18 @@ html[lang="en"] .ng-role { line-height: 1.2; }
    고른 표시는 머리(부지의 고른 표시)에만 선다. 머리 90 + 틈 10 + 칸 다섯(92 × 5 + 6 × 4)이 1600×800 격자(595)에 스크롤 없이 든다 · 일곱 열이면 열 폭 약 113.
    격자 → 가로 줄(flex) — 카드의 격자 행 번호(`grid-row` · 모바일이 그 번호로 행을 묶는다)는 flex 에서 안 먹는다. 모바일은 위 행 규칙 그대로(`mobile-pages.css`).
    열 폭 130 · 사이 20 · 열 묶음은 판 가운데 — 머리가 칸보다 너무 넓으면 칸 줄 사이가 머리 사이보다 멀어 열이 흩어져 보인다 · 열이 늘어 판이 모자라면 열이 같이 좁아진다(일곱 열 약 102) */
-:root:not([data-mobile]) .dp-tree-grid { --dp-seat: 92px; display: flex; align-items: stretch; justify-content: center; gap: 20px; padding: 4px; }
-:root:not([data-mobile]) .dp-tree-line { flex: 0 1 130px; min-width: 0; padding: 0; }
+/* 열 폭 = 칸 폭 · 머리 아래 틈 = 칸 사이 6 — 머리와 칸이 한 기둥으로 읽힌다 · 열 사이 34 (2026-12-02 · ADR-1503 — ~~열 폭 130 · 열 사이 20 · 머리 아래 10~~ ADR-1493) */
+:root:not([data-mobile]) .dp-tree-grid { --dp-seat: 92px; display: flex; align-items: stretch; justify-content: center; gap: 34px; padding: 4px; }
+:root:not([data-mobile]) .dp-tree-line { flex: 0 1 var(--dp-seat); min-width: 0; padding: 0; }
 :root:not([data-mobile]) .dp-card,
 :root:not([data-mobile]) .dp-card:hover,
 :root:not([data-mobile]) .dp-card.on { justify-content: flex-start; padding: 0; background: none; border: 0; box-shadow: none; cursor: default; }
 :root:not([data-mobile]) .dp-card.pick::after { display: none; }   /* 고른 표시는 머리(`.cn-lot.pick`)가 든다 */
-:root:not([data-mobile]) .dp-card-h { flex-direction: column; align-items: center; gap: 10px; min-height: 0; }
-:root:not([data-mobile]) .dp-card-lot { flex: none; align-self: stretch; height: 90px; }
-:root:not([data-mobile]) .dp-card-lot .dp-card-n { min-width: 0; max-width: 100%; font-size: var(--fs-sm); font-weight: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 부지 이름과 같은 글씨 — 옛 행 이름(`--fs-md` 굵게 · 최소 폭)을 끈다 */
+:root:not([data-mobile]) .dp-card-h { flex-direction: column; align-items: center; gap: 6px; min-height: 0; }
+/* 머리 = 그림(칸 폭 × 69 — 그림 4 : 3 그대로) → 이름 소제목(`.sub-h` 모양 그대로 — 글씨 · 굵기 · 밑줄 · 밑줄은 열 폭) → 칸 (ADR-1505 — ~~그림 90 높이 · 이름은 그림 안 어두운 띠~~ ADR-1493) */
+:root:not([data-mobile]) .dp-card-lot { flex: none; align-self: stretch; height: 69px; }
+:root:not([data-mobile]) .dp-col-name { align-self: stretch; min-width: 0; margin: 0; text-align: center; line-height: 1.2; }   /* 옛 행 이름의 최소 폭(6.5em)을 끈다 — 열 폭 안에 든다 · 줄 높이 1.2 — 다섯 칸 열이 1600×800 격자(595)에 스크롤 없이 든다 */
+.dp-col-name.muted { color: var(--text-muted); }
 :root:not([data-mobile]) .dp-card-lv { text-align: center; }
 :root:not([data-mobile]) .dp-reg-row { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 6px; }
 :root:not([data-mobile]) .dp-reg-face { width: var(--dp-seat); height: var(--dp-seat); }
@@ -6464,7 +6467,7 @@ html[lang="en"] .ng-role { line-height: 1.2; }
     grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-auto-rows: minmax(34px, auto); align-items: center; row-gap: 4px;
     padding: 8px 10px; border: 1px solid var(--border-secondary); border-radius: 4px; background: var(--bg-card);
 }
-/* 카드 — 행의 왼쪽 세로를 다 차지한다(줄 둘의 높이) · 테두리는 네 변 기본 1px(등급은 그림의 원형 줄 색 · ADR-1473) · 누르면 그 갈래의 가방 창 (ADR-1384) */
+/* 카드 — 행의 왼쪽 세로를 다 차지한다(줄 둘의 높이) · 테두리는 네 변 기본 1px · 카드가 든 칸은 아래 스킬 칸 틀(등급은 그림에 안 선다 · ADR-1511) · 누르면 그 갈래의 가방 창 (ADR-1384) */
 .tc-card {
     grid-column: 1; grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; align-items: stretch; gap: 3px;
     min-height: 76px; padding: 5px 8px; text-align: left; font: inherit; color: var(--text-primary); cursor: pointer;
@@ -6481,29 +6484,15 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .tc-id { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); min-width: 0; }
 .tc-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tc-lock { font-size: calc(var(--fs-xs) + 1px); color: var(--text-muted); overflow-wrap: anywhere; }
-/* 카드 그림 ⚠임시 = 그 카드의 죄종 그림 (§15) — 카드 · 가방 창 · 툴팁 · 출정 창이 같은 칸 */
+/* 카드 툴팁과 가방의 정사각형 칸에도 3:2 원화 전체를 표시한다. */
 .tc-ico { width: 24px; height: 24px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
 .tc-ico img { width: 100%; height: 100%; object-fit: contain; }
-/* 카드 그림 = 원화 그대로 — 배지 배경에 등급 색을 안 입힌다(ADR-1450) · 그림 없는 카드는 회색 원판 위 공통 전술 문양 */
-.tc-badge { position: relative; display: block; isolation: isolate; width: 100%; height: 100%; }
-.tc-badge > img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.tc-badge-generic::after {
-    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(ellipse at 48% 32%, #555659 8%, #38383e 100%);
-    -webkit-mask: radial-gradient(circle closest-side, #000 86%, transparent 88%) center / contain no-repeat;
-    mask: radial-gradient(circle closest-side, #000 86%, transparent 88%) center / contain no-repeat;
-}
+.tc-badge { position: relative; display: block; isolation: isolate; width: 100%; height: 100%; overflow: hidden; }
+.tc-badge > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
 .tc-badge-generic > img { transform: scale(.78); }
-/* ⚠시험 2026-11-30 — 사용자 「그림을 원에서 빼고 그냥 네모박스에 다 나오도록 한번 해볼래」 · 확정 전(SCREEN_DESIGN · ADR 미반영).
-   카드 그림이 칸을 채운다 — 그림은 네모 장면(2026-12-01 · 머리 · 동작은 세로 20 ~ 80% 띠 안)이라 칸 비율대로 가운데를 잘라 채운다(cover — 96×64 출정 칸은 위아래 1/6씩) ·
-   그림 없는 카드는 회색 원판 없이 문양만 · 칸 안쪽 여백 걷음 */
-.tc-badge { overflow: hidden; }
-.tc-badge > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.tc-badge-generic::after { display: none; }
-.tc-badge-generic > img { object-fit: contain; transform: scale(.78); }
 .inv-cell.tc-drop .inv-icon { position: absolute; width: auto; height: auto; }
 .tc-drop .inv-icon .tc-badge { width: 100%; height: 100%; }
-/* ⚠시험 — 테두리 = 스킬 칸처럼 [사용자 「테두리 스킬처럼 넣어볼래?」] — 그림이 칸 끝에서 스킬 칸 그림과 같은 거리 안쪽에 앉는다.
+/* 테두리 = 스킬 칸처럼 [사용자 「테두리 스킬처럼 넣어볼래?」 · §15 「카드 그림」 · ADR-1511] — 그림이 칸 끝에서 스킬 칸 그림과 같은 거리 안쪽에 앉는다.
    Now = 4px(스킬 칸 테두리 1 + 여백 3) · D2 Min = 파인 칸 그림(9-slice 6px — 큰 칸에서도 선이 안 번진다) 안쪽 7px(테두리 1 + 여백 6) */
 .tc-card.art { padding: 3px; overflow: hidden; }
 .inv-cell.tc-drop .inv-icon { inset: 2px; }   /* 칸 테두리 2 + 2 = 4px */
@@ -6777,7 +6766,7 @@ html[lang="en"] .ng-role { line-height: 1.2; }
     height: calc(3 * 1.45em); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }   /* 늘 세 줄 — 넘는 설명은 셋째 줄 끝 「…」 · 올리면 설명창이 전체를 든다(칸 줄 높이 고정 · ADR-1357 — ~~넘으면 그 줄만 늘어난다~~ ADR-1342) */
 /* 계산 줄 (§17 · 2026-11-24) — 설명의 숫자마다 한 줄 `이름 값 = 식` · 설명보다 한 단 흐린 작은 글 · 이름은 굵게 · 능력치 계수 `(×1.03)` 는 더 흐리다 · 위에 가는 점선 */
 .lib-slot-calc {
-    min-height: calc(2 * 1.4em + 2px + 5px + 1px);   /* 두 줄 자리는 비어도 선다 (ADR-1357) */
+    min-height: calc(3 * 1.4em + 2 * 2px + 5px + 1px);   /* 세 줄 자리(계산 둘 + 레벨 하나)는 비어도 선다 — 영웅마다 칸 줄 높이가 같다 (ADR-1357 · ADR-1506) */
     display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: 6px; row-gap: 2px; align-items: baseline; align-content: start;
     padding-top: 5px; border-top: 1px dashed var(--border-dark);
     font-size: var(--fs-xs); line-height: 1.4; color: var(--text-muted); font-variant-numeric: tabular-nums;
@@ -6791,7 +6780,8 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .lib-slot-calc .calc-f b.calc-mult { color: var(--color-info); }   /* 배율 % — 레벨 줄의 「피해 배율 a → b」와 같은 파랑 (ADR-1432) */
 /* 인수의 출처 — 능력치 칩(설명창과 같은 칩 · ADR-1361) · 태그 몫은 흐린 글 · 수 바로 뒤에 붙는다 */
 .lib-slot-calc .tip-chip { margin-left: 3px; padding: 0 4px; line-height: 1.2; white-space: nowrap; }.lib-slot-calc .calc-src { margin-left: 3px; font-style: normal; color: var(--text-muted); }
-.lib-slot-lv { min-height: 1.45em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: var(--fs-xs); color: var(--text-secondary); }   /* 계산 줄 두 줄 · 레벨 줄 한 줄 자리는 비어도 선다 — 영웅마다 칸 줄 높이가 같다 (ADR-1357) */
+/* 레벨 줄 = 계산 줄 격자의 마지막 줄 — 이름 칸 「레벨업」(`.calc-k`) · 내용은 값 칸부터 줄 끝까지 펴고 넘치면 그 안에서 접힌다(위 줄의 칸 폭을 안 바꾼다 · ADR-1506) */
+.lib-slot-calc .calc-lvx { grid-column: 2 / -1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; color: var(--text-secondary); }
 .lib-slot-lv-h { color: var(--text-secondary); font-variant-numeric: tabular-nums; }   /* 머리 `Lv.a → Lv.b` · 상한 `Lv.n · 최대 레벨` (ADR-1317) */
 .lib-slot-step b { font-weight: normal; color: var(--color-info); font-variant-numeric: tabular-nums; }
 .lib-slot-foot { margin-top: auto; display: flex; align-items: center; gap: 10px; padding-top: 6px; border-top: 1px solid var(--border-dark); }
@@ -6874,18 +6864,29 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .lib-books > .lib-room { grid-area: 2 / 2; min-width: 0; display: flex; flex-direction: column; }
 .lib-sec { display: flex; flex-direction: column; min-height: 0; }
 .lib-sec > .sub-h { flex: none; margin: 0 0 8px; }
-/* 분해 탭 바닥의 함 줄 (§17 · ADR-1326 — ~~보유 영역 위에 뜨는 창~~ ADR-1304) — 가는 선 위 · 본문 스크롤 밖이라 늘 선다 ·
-   왼쪽 함 칸 40px × 20 한 줄(app.js `BOOK_CUBE_COLS`) | 오른쪽 끝 세로 열(얻는 조각 위 · 버튼 아래) · 칸 · 버튼은 장비 분해함(`.salv-cube` · ADR-0673)과 같다 */
-.lib-sec > .bk-cube { flex: none; display: flex; align-items: stretch; justify-content: space-between; gap: 14px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-dark); }
-.salv-grid.bk-cube-grid { grid-template-columns: repeat(20, 40px); }
-.bk-cube-foot { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; gap: 8px; }
+/* 책 목록 위의 분해함은 제작 줄과 같은 바탕을 쓴다. 종류가 많아지면 함과 재고가 따로 스크롤된다. */
+.bk-buy.bk-cube { gap: 12px; align-items: center; }
+.bk-cube.drop-on { outline: 2px solid var(--color-info); outline-offset: -2px; }
+.bk-cube-list { flex: 1; min-width: 0; max-height: 100px; overflow-y: auto; }
+.bk-cube-row, .bk-cube-empty { display: flex; gap: 8px; align-items: center; min-height: 44px; }
+.bk-cube-row + .bk-cube-row { margin-top: 4px; }
+.bk-cube .bk-buy-ico { flex: none; width: 40px; }
+.bk-cube-empty { color: var(--text-secondary); }
+.bk-cube-empty .bk-buy-ico { background: #0b0b0b; border-style: dashed; }
+.bk-cube-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-cube-total { color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bk-cube button { touch-action: manipulation; }
+.bk-cube .fg-sy-n:invalid { border-color: var(--color-error); }
+.bk-cube .fg-sy-n { appearance: textfield; }
+.bk-cube .fg-sy-n::-webkit-inner-spin-button { appearance: none; }
+.bk-cube-remove { min-width: 28px; }
+.bk-cube-foot { display: grid; gap: 4px; justify-items: end; }
 .bk-cube-btns { display: flex; gap: 6px; }
-.bk-cube-grid .inv-icon { width: 74%; height: 74%; }
-.bk-cube-grid .inv-icon img { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: var(--face-render); }
 .bk-cube-foot > .bk-cube-gain { font-size: var(--fs-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* 분해 탭의 칸 — 파선 테두리(「지금 누르면 고르기가 아니다」 — 장비 보관 칸 `.inv-cells.picking` 과 같다) · 통째로 오른 칸은 흐리다(`.gone`) */
-.bk-grid.picking .inv-cell.filled { border-style: dashed; cursor: pointer; }
-.bk-grid.picking .inv-cell.gone { cursor: pointer; }
+.bk-own-grid.picking { min-height: 54px; overflow-y: auto; align-content: start; }
+.bk-grid.picking .inv-cell.filled { min-width: 0; padding: 0; color: inherit; font: inherit; border-style: dashed; cursor: grab; touch-action: none; }
+.bk-grid.picking .inv-cell:disabled, .bk-grid.picking .inv-cell.drag { opacity: .45; }
+.bk-grid.picking .inv-cell:disabled { cursor: default; }
 /* 전직의 방 창 갈래 카드 (§17 · R16) — 지금 가진 스킬 카드 셋(`.tr-adv-cur` — 스킬정보 패널) · 갈래 줄 셋 · 막대(전직하는 중 — 창 바닥) */
 .tr-adv-main { flex: 1 0 auto; display: flex; flex-direction: column; }
 .tr-adv-cur { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
@@ -7564,8 +7565,8 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .lab-log-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); }
 .lab-log { grid-template-columns: repeat(auto-fill, 52px); gap: 6px; align-content: start; }
 
-/* ───────── 겉모양 비교 — D2 Min (임시 · 2026-10-26 사용자 지시 · SCREEN_DESIGN §10-5 · ADR-0791) ─────────
-   `⚙` 설정 탭 마지막 줄 `Skin` 이 `<html data-skin="d2min">` 을 걸면 화면을 **컨셉 17번(「최소화한 디아블로 2」)의 부품**으로 입힌다 —
+/* ───────── 겉모양 — D2 Min (2026-10-26 사용자 지시 · 하나뿐인 겉모양 2026-12-02 · SCREEN_DESIGN §10-5 · ADR-0791 · ADR-1507) ─────────
+   `index.html` 의 `<html data-skin="d2min">` 이 화면을 **컨셉 17번(「최소화한 디아블로 2」)의 부품**으로 입힌다 —
    부품 다섯 장은 그 그림에서 잘라 낸 것이다(`src/assets/art/skins/source/cut_d2min_parts.py`):
      frame  = 패널 둘레의 두 겹 돌 테두리(9-slice · slice 11) · btn = 버튼의 밝은 턱(9-slice · slice 4) · slot = 파인 칸 한 칸
      chrome = 밝은 돌 결(상단바 · 제목 띠 · 버튼 · 고른 탭) · fill = 어두운 돌 결(패널 · 탭 열 · 카드)
@@ -7574,7 +7575,7 @@ html[lang="en"] .ng-role { line-height: 1.2; }
    게임 화면 메인의 여백(사방 4px — 판이 상단바 · 탭 열 틀과 한 장 끝에 맞붙는다 · ADR-0792 · 0793) · 판과 판 사이(모두 8px · ADR-0794 · 0795).
    뜻이 있는 선(희귀도 · 등급 · 진영 · 고른 표시 · 경고 · 되돌릴 수 없는 행동)은 다른 토큰 · 더 구체적인 규칙이라 그대로 선다.
    ⚠ 규칙은 모두 `:where(:root[data-skin="d2min"])` 로 감싼다 — 감싼 부분은 강도 0 이라 각 규칙이 바꾸는 기본 규칙과 같은 강도로 서고
-     파일 끝이라 그것만 이긴다. 걷어낼 때는 이 절 · devcompare.js 의 Skin 줄 · `assets/art/skins/` 를 지운다 */
+     파일 끝이라 그것만 이긴다. 바탕 규칙을 고쳤는데 화면이 안 바뀌면 이 절이 같은 속성을 덮고 있다 — 덮는 쪽을 고친다 */
 :root[data-skin="d2min"] {
     --sk-frame: url('../assets/art/skins/d2min_frame.webp');
     --sk-btn: url('../assets/art/skins/d2min_btn.webp');
@@ -7835,8 +7836,7 @@ html[lang="en"] .ng-role { line-height: 1.2; }
      구멍을 마스크(그라디언트 · 그림)로 뚫으면 크기가 정수 px 로 반올림돼 1.8 · 1.9 모두 2px 로 그려졌다 ·
      판 끝을 칸 끝에 두면 판이 픽셀에 맞춰 반올림될 때 칸 끝의 선이 변마다 0 ~ 0.4px 깎였다 ·
      구멍 뚫린 고리를 경로 하나로 그리면 바깥 · 안쪽을 잇는 이음매가 모서리에 검은 점으로 남았다.
-   칸 안 맨 아래 층이라 구석 글자(`+n` · `Lv.n`)가 그 위에 선다. 바탕은 그림 안쪽과 같은 #080808.
-   스킨 키트(D2 Min 을 재질만 바꿔 다시 그린 것)도 칸이 같은 자리 · 크기라 같은 선을 받는다 (ADR-0901) */
+   칸 안 맨 아래 층이라 구석 글자(`+n` · `Lv.n`)가 그 위에 선다. 바탕은 그림 안쪽과 같은 #080808. */
 /* ⚠ 시험 [2026-11-15 사용자 지시 「회색칸처럼 살짝 부드럽게」] — 바깥 모서리 넷을 칸 폭 × 1.5/47 깎는다(빈 칸 그림의 회색 선도 모서리 바깥 픽셀이 빠져 살짝 둥글다).
    깎임이 선 굵기(1.82/47)보다 작아 안쪽 모서리는 직각 그대로다 */
 :where(:root[data-skin="d2min"]) .inv-cell.filled[style*="border-color"],
@@ -7960,7 +7960,7 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 :where(:root[data-skin="d2min"]) .c-skill .sk-box .sk-grid .sk-cell.can:hover { filter: brightness(1.35); }
 :where(:root[data-skin="d2min"]) .c-skill .mastery-colored .sk-grid .sk-cell.taken::before,
 :where(:root[data-skin="d2min"]) .c-skill .adv-board .sk-grid .sk-cell.taken::before {   /* 전직 판도 같다 — 판 색 = 전직 색(`--mastery-color` · ADR-1107) */
-    /* 칸 그림(47px)의 회색 선은 변마다 자리가 다르다 — 왼쪽 3.5 · 위 3.1 · 오른쪽 1.65 · 아래 2.5(선 가운데 · 끝에서 잰 그림 px · d2min · k200 같다) ·
+    /* 칸 그림(47px)의 회색 선은 변마다 자리가 다르다 — 왼쪽 3.5 · 위 3.1 · 오른쪽 1.65 · 아래 2.5(선 가운데 · 끝에서 잰 그림 px · d2min) ·
        2px 선의 가운데를 거기 맞춘다(− 1px) · 모서리는 회색 선처럼 살짝 둥글게 · 진하기 반 — 밑의 회색 선과 섞여 은은하다 (ADR-1105 자리 · ADR-1120) */
     content: ''; position: absolute; border: 2px solid var(--mastery-color); border-radius: 3px; opacity: .5; pointer-events: none;
     inset: calc(100% * 3.1 / 47 - 1px) calc(100% * 1.65 / 47 - 1px) calc(100% * 2.5 / 47 - 1px) calc(100% * 3.5 / 47 - 1px);
@@ -8239,18 +8239,6 @@ html[lang="en"] .ng-role { line-height: 1.2; }
     --border-highlight: color-mix(in srgb, var(--ch, #707070) 60%, #707070);
 }
 
-/* ───────── 겉모양 비교 — 스킨 키트 200 (임시 · 2026-10-27 사용자 지시 · SCREEN_DESIGN §10-5 · ADR-0901 · 200 만 남김 ADR-0970) ─────────
-   `Skin` 줄의 번호 버튼이 `<html data-skin="d2min" data-skin-parts="<번호>">` 를 건다 — 키트는 **D2 Min 그림을 재질만 바꿔 다시 그린 것**이라
-   부품이 D2 Min 과 같은 다섯 장 · 같은 자리 · 같은 크기다. 그래서 위 「D2 Min」 절이 모든 규칙을 들고, 여기는 부품 변수만 덮는다.
-   토큰 덩어리는 `:root` 가 아니라 내용물 상자(메인 · 툴팁 · 창 · 플래시)에 선다 — 변수는 물려받으므로 그 안만 키트 것이 되고
-   상단바 · 브랜드 · 왼쪽 탭 열 · `⚙` 판 · 판 사이 바탕은 `:root` 의 D2 Min 값 그대로다(ADR-0866 의 길).
-   부품은 `src/assets/art/skins/source/cut_skin_repaints.py` 가 자른 것 · 토큰 덩어리는 그 스크립트 `--css` 가 찍은 것이다.
-   걷어낼 때는 이 절 · devcompare.js 의 `KIT_SKINS` · `assets/art/skins/k*_*` · `skins/source/repaint_*` 를 지운다 */
-:root[data-skin="d2min"][data-skin-parts="200"] :is(#app > .main, #tooltip, #modal, #toast) {   /* 200 Keep Timber — dark timber frames held by small iron corner brackets */
-    --sk-frame: url('../assets/art/skins/k200_frame.webp'); --sk-btn: url('../assets/art/skins/k200_btn.webp'); --sk-slot: url('../assets/art/skins/k200_slot.webp');
-    --sk-chrome: url('../assets/art/skins/k200_chrome.webp'); --sk-fill: url('../assets/art/skins/k200_fill.webp'); --sk-lip: rgba(70, 55, 46, .30);
-}
-
 /* ───────── 낡은 네모 — 고른 표시 · 길 안내 테두리 · 말풍선 · 팻말의 선 (2026-11-30 사용자 「A로 적용해볼래?」 · SCREEN_DESIGN §2 · ADR-1452) ─────────
    선의 **결만** 닳은 칠 그림(9-slice · 2배 해상도)이다 — 색 · 굵기 · 자리 · 숨 쉬기는 옛 단색 선 그대로다.
    그림은 `output/2026-11-29_worn_frames/gen_long_frames.py` 가 그린 것(변 조각 가로 1320 · 세로 320 — 긴 칸에서도 닳은 자국이 안 되풀이된다 · ADR-1486) — **색이 그림에 박혀 있다**(하늘 = --color-info · 주황 = --color-warning 의 값 ·
@@ -8267,7 +8255,7 @@ html[lang="en"] .ng-role { line-height: 1.2; }
    넘침을 자르는 칸(영웅 띠 카드 · 시련의 탑 층)은 `--wf-x: 0` 으로 칸 안쪽에 선다. 건설 고른 부지는 칸 테두리 자체를 그림으로 바꾼다(`::after` = 준비 점).
    새 고른 표시를 만들면 그 칸 규칙에 `--wf-x` 를 주고 아래 목록에 한 줄 더한다 */
 .cs-floor.on::after, .ar-reg-party.on::after, :root .inv-cells > .inv-cell.drop-on::after, .unit.on::after, .hs-card.on::after,
-.dp-card.pick::after, .ex-tk.on::after, .tcb-cell.target::after,
+.dp-card.pick::after, .ex-tk.on::after, .tcb-cell.target::after, .dp-seat.pick::after,
 .adv-room-paths > .tr-adv-branch.on::after, .tr-adv-branch.pick::after, .forge-selection-outline::after,
 :is(.inv-cell, .pd-cell):is(.sel, .pick, .td-picked)::after, .td-trade-offer.td-picked::after,
 .zone:not(.locked):hover::after, .zone.on::after, .tab-seg .btn.seg-party.on::after, .cm-card.taken::after {

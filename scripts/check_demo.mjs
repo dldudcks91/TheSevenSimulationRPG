@@ -113,6 +113,12 @@ for (const f of data.endlessFloors) {
     assert.ok(Object.hasOwn(scope, f.difficulty_id));
     assert.ok(data.stages[f.stage_id].chapter <= scope[f.difficulty_id]);
 }
+// Tactic slots 2 and 3 stay locked: the tent stops at rank 1 even when fully built, and tower and arena kits follow.
+const { arena, construction } = loader.SYS;
+const finished = game.limitsOf({ buildings: Object.fromEntries(construction.list.map(b => [b.id, b.maxRank])), labNodes: {} });
+assert.equal(finished.tacticSlots, 1);
+assert.ok(arena.floors.every(f => f.kit.tacticSlots <= 1));
+assert.ok(arena.tiers.every(t => arena.kitOfRating(t.ratingMin).tacticSlots <= 1));
 assert.equal(loader.SYS.raid, undefined);
 assert.equal(game.canLoad({ ...game.serialize(state, 90000000), progress: { ...state.progress, clearedIn: { hell: [1011] } } }), false);
 for (const s of data.stageList)

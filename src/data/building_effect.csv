@@ -5,6 +5,8 @@ forge,3,unlock,synth,-,proposed
 forge,4,unlock,temper,-,proposed
 forge,4,unlock,temper_guard,-,proposed
 forge,5,unlock,enchant,-,proposed
+forge,6,add,upgrade,3,proposed
+forge,7,add,upgrade,3,proposed
 resource,1,add,resource_tier,1,proposed
 resource,1,add,lab_heroes,1,proposed
 resource,2,add,resource_tier,1,proposed

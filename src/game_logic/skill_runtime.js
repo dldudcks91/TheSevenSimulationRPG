@@ -31,7 +31,10 @@
 import { createFormula } from './formula.js';
 import { procSkillLevel } from './item.js';
 import { skillTagBonus } from './skill_tags.js';
-import { AILMENTS, CASTS, EFFECT_TYPES, EFFECTS, EVENT_TRIGGERS, FIELD_SKILLS, PICK_TARGETS, barrierExpire, barrierPut, barrierSum, refreshDerived, strongestOf, sumOf, stateOf } from './skill_effects.js';
+import { AILMENTS, CASTS, EFFECT_TYPES, EFFECTS, EVENT_TRIGGERS, FIELD_SKILLS, PICK_TARGETS, barrierExpire, barrierPut, barrierSum, intoxOf, refreshDerived, strongestOf, sumOf, stateOf } from './skill_effects.js';
+
+/** 받는 쪽 넘친 회복 보호막의 조각 id — 죄종 T3 색욕 ③ 노드 id 그대로(출처마다 조각 · R517 · 2026-12-01 R627) */
+const LUST_OVERHEAL = 'sin_lust_t3_overheal';
 
 /**
  * 사건 훅 — 유닛이 든 `reactions: [{on, fn}]` 를 **배열 순서대로** 부른다. 등록이 없으면 아무 일도 없다.
@@ -80,6 +83,7 @@ export function cooldownSec(B, u, def) {
  *   r1          — 타임라인 시각 반올림 (소수 1자리 · INTERFACE §5-3)
  *   EPS         — 준비·만료 판정 허용 오차
  *   hooks       — createHooks() 결과
+ *   charmRoll   — `(u, t) → 참/거짓` 매혹(색욕 T4 ② · 2026-12-02 R634) — 그 유닛의 다음 공격 한 번 앞에서 부른다(걸려 있으면 굴리고 걷는다) · 참이면 그 공격의 적 목록이 같은 편 · 없으면 언제나 거짓
  */
 export function createSkillRuntime(ctx) {
     const { SK, B, rng, timeline, out, units, r1, EPS, hooks } = ctx;
@@ -92,7 +96,18 @@ export function createSkillRuntime(ctx) {
     const alliesOf = u => u.side === 'party'
         ? ctx.partyScope ? units.party.filter(p => p.group === u.group) : units.party
         : units.enemies;
-    const foesOf = u => (u.side === 'party' ? units.enemies : units.party);
+    // 매혹(색욕 T4 ② · 2026-12-02 · R634 · PLAN_sin_t4 §8 D2) — 굴림이 성공한 공격 한 번 동안 그 유닛의 적 목록 = **같은 편(자기 빼고)** ·
+    //   대상 고르는 규칙은 그대로(편만 바뀐다) · 버프 · 회복이 읽는 `alliesOf` 는 그대로 · 굴림 · 창 걷기는 battle.js(`ctx.charmRoll`)
+    let flipped = null;
+    const foesOf = u => (u === flipped ? alliesOf(u).filter(x => x !== u) : u.side === 'party' ? units.enemies : units.party);
+    /** 매혹 굴림 — 걸려 있으면 굴리고(굴리면 풀린다) 성공이면 참 · 안 걸렸으면 거짓(rng 0) */
+    const charmed = (u, t) => !!ctx.charmRoll?.(u, t);
+    /** 그 공격 한 번 동안 편을 뒤집는다 */
+    function flipFor(u, run) {
+        const was = flipped;
+        flipped = u;
+        try { return run(); } finally { flipped = was; }
+    }
 
     /** 창 만료 — 행동 순회 **앞에서** 처리한다. rng 를 쓰지 않으므로 수열이 밀리지 않는다 */
     function expire(u, at) {
@@ -173,24 +188,50 @@ export function createSkillRuntime(ctx) {
             // 받는 쪽의 체력 회복 +%(갑옷 나태 · 2026-09-18) — 그 대상만 늘어난다 · 이벤트의 `amt` 가 받은 양이다. 0 이면 종전과 같다(rng 0)
             const got = tgt.recv ? Math.round(amt * (1 + tgt.recv)) : amt;
             overheal(u, tgt, got, t);
-            const hp0 = tgt.hp;
             tgt.hp = Math.min(tgt.hpMax, tgt.hp + got);
             timeline.push({ t: r1(t), e: 'heal', a: u.key, d: tgt.key, amt: got, dhp: tgt.hp, s: def.id });
-            ctx.onHealed?.(tgt, tgt.hp - hp0);   // 색욕 T4 ② 받은 회복 나누기 (2026-11-14)
         }
     }
 
     /**
-     * 넘친 회복 → 보호막(공통 줄 비숍 3 · `adv.overheal_shield` · R471) — 회복이 최대 HP 를 넘는 몫 × 값을 그 대상의 배리어에 더한다 ·
-     *   시간 [balance.csv:advance_overheal_shield_sec] · 이 조각(`adv:overheal`)이 있으면 양을 더하고 시간을 새로 · 다른 조각은 그대로(R517) · `bar` · 값이 없으면 아무 일도 없다 · rng 0
+     * 넘친 회복 → 보호막 — 넘친 몫 × 값을 그 대상의 배리어 조각 `s` 에 더한다 · 시간 [balance.csv:advance_overheal_shield_sec] ·
+     *   그 조각이 있으면 양을 더하고 시간을 새로 · 다른 조각은 그대로(R517) · `cap` 이 있으면 그 조각을 거기서 자른다 · 세웠으면 조각 합 · 아니면 null · rng 0.
+     *   주는 쪽(사제 T4 넘치는 잔 · 비숍 3 — `overheal`)과 받는 쪽(색욕 T3 ③ — `healedOverPut`)이 **같은 판정**을 쓴다 (2026-12-01 · PLAN_sin_t3 §3-2 · R627)
+     */
+    function overShieldPut(tgt, s, over, v, t, cap = Infinity) {
+        if (!(v > 0) || !(over > 0)) return null;
+        const amt = Math.round(over * v);
+        if (!(amt > 0)) return null;
+        return barrierPut(tgt, s, amt, t + B.advance_overheal_shield_sec, true, cap);
+    }
+    /**
+     * 받는 쪽 넘친 회복 → 보호막(죄종 T3 색욕 ③ 넘치는 품 · `adv.overheal_shield_pct` · 2026-12-01 · R627) — 그 유닛이 받은 회복의 넘친 몫(`over`) × 값 → 조각
+     *   `sin_lust_t3_overheal` · 상한 = 최대 HP × [balance.csv:mastery_lust_t3_overheal_cap_pct] · 조각 합 또는 null(값이 없거나 넘친 몫이 없다) · rng 0.
+     *   회복을 넣기 **전**에 부른다 — 넘친 몫 = 받는 양 − (hpMax − hp)
+     */
+    function healedOverPut(tgt, over, t) {
+        const v = tgt.adv?.overheal_shield_pct ?? 0;
+        if (!(v > 0)) return null;
+        return overShieldPut(tgt, LUST_OVERHEAL, over, v, t, Math.round(tgt.hpMax * B.mastery_lust_t3_overheal_cap_pct));
+    }
+    /**
+     * 위와 같고 **조각 합이 바뀌었으면** `bar` 이벤트를 낸다 — 타격 밖의 회복(재생 · 물약 · 처치 회복 · 회복 스킬 · 장치 회복)이 쓴다.
+     *   상한에 닿은 조각은 시간만 새로 하고 합이 그대로라 이벤트를 안 낸다(가득 찬 채 도는 재생이 틱마다 이벤트를 쌓지 않게)
+     */
+    function healedOver(tgt, over, t) {
+        const was = barrierSum(tgt);
+        const sum = healedOverPut(tgt, over, t);
+        if (sum !== null && sum !== was) timeline.push({ t: r1(t), e: 'bar', u: tgt.key, amt: sum });
+    }
+    /**
+     * 넘친 회복 → 보호막(공통 줄 비숍 3 · 사제 T4 넘치는 잔 · `adv.overheal_shield` · R471) — 주는 쪽 · 조각 `adv:overheal` ·
+     *   받는 쪽(색욕 T3 ③)도 같은 회복의 넘친 몫으로 제 조각을 세운다(출처마다 조각 · 둘 다 붙을 수 있다) · `bar` · 값이 없으면 아무 일도 없다 · rng 0
      */
     function overheal(u, tgt, got, t) {
-        const v = u.adv?.overheal_shield ?? 0;
         const over = got - (tgt.hpMax - tgt.hp);
-        if (!(v > 0) || !(over > 0)) return;
-        const amt = Math.round(over * v);
-        if (!(amt > 0)) return;
-        timeline.push({ t: r1(t), e: 'bar', u: tgt.key, amt: barrierPut(tgt, 'adv:overheal', amt, t + B.advance_overheal_shield_sec, true) });
+        const sum = overShieldPut(tgt, 'adv:overheal', over, u.adv?.overheal_shield ?? 0, t);
+        if (sum !== null) timeline.push({ t: r1(t), e: 'bar', u: tgt.key, amt: sum });
+        healedOver(tgt, over, t);
     }
 
     /**
@@ -219,10 +260,9 @@ export function createSkillRuntime(ctx) {
             refreshDerived(tgt);
             ctx.advCleansed?.(u, tgt, gone, t);   // 정화 변형 · 덤 — 되돌리기 · 면역 · 쿨 · `gone` = 지운 [열쇠, 창] (2026-11-14 R471)
             const got = tgt.recv ? Math.round(amt * (1 + tgt.recv)) : amt;
-            const hp0 = tgt.hp;
+            healedOver(tgt, got - (tgt.hpMax - tgt.hp), t);   // 색욕 T3 ③ — 받는 쪽 넘친 몫 (R627)
             tgt.hp = Math.min(tgt.hpMax, tgt.hp + got);
             timeline.push({ t: r1(t), e: 'heal', a: u.key, d: tgt.key, amt: got, dhp: tgt.hp, s: def.id });
-            ctx.onHealed?.(tgt, tgt.hp - hp0);
         }
         return n;
     }
@@ -236,10 +276,9 @@ export function createSkillRuntime(ctx) {
         const amt = Math.round(u.hpMax * def.mult * (def.statMult ?? 1) * (ho ? 1 + ho : 1));
         for (const tgt of targetsOf(u, def)) {
             const got = tgt.recv ? Math.round(amt * (1 + tgt.recv)) : amt;
-            const hp0 = tgt.hp;
+            healedOver(tgt, got - (tgt.hpMax - tgt.hp), t);   // 색욕 T3 ③ — 받는 쪽 넘친 몫 (R627)
             tgt.hp = Math.min(tgt.hpMax, tgt.hp + got);
             timeline.push({ t: r1(t), e: 'heal', a: u.key, d: tgt.key, amt: got, dhp: tgt.hp, s: def.id });
-            ctx.onHealed?.(tgt, tgt.hp - hp0);
         }
     }
 
@@ -281,6 +320,9 @@ export function createSkillRuntime(ctx) {
         // 매력 — 받는 상태이상 · **상대 편이 건** 창의 시간 [2026-10-24 · R346 · battle_design §2-4 「털어내는 능력치」] · 장비 감소와 곱 ·
         //   아군이 건 창은 안 줄인다 · 경직은 여기를 안 지난다(타격 회복 몫) · 0 이면 곱하지 않는다 — 부동소수가 종전과 같다
         if (tgt.ddr && (ail || tgt.side !== u.side)) dur *= 1 - tgt.ddr;
+        // 도취(색욕 T4 ③ · 2026-12-02 R634) — 매력과 같은 자리에 반대 방향 · **새로** 걸리는 것만(이미 걸린 창은 그대로) · 도취 창 자신은 battle.js 가 바로 걸어 여기를 안 지난다 ·
+        //   경직은 여기를 안 지난다 · 걸려 있지 않으면 곱하지 않는다 — 부동소수가 종전과 같다
+        if (ail || tgt.side !== u.side) { const ix = intoxOf(tgt); if (ix) dur *= 1 + ix; }
         // 전직 장치의 받는 쪽 · 거는 쪽 [2026-11-14 · R471] — 클렌징 · 금강(시간 감소 · 첫 하나 막기 · 털어내기) · 라그나로크(감소 · 면역) · 정화 면역 · 사자후(제 편 버프 시간) ·
         //   파문(버프 못 받음) · 휠윈드 덤(스턴 시간) — 0 이하를 돌려주면 안 건다 · 장치가 없으면 그대로(rng 0)
         if (ctx.advStatus) dur = ctx.advStatus(u, tgt, x, dur, t, ail);
@@ -565,7 +607,7 @@ export function createSkillRuntime(ctx) {
             const foes = alive(foesOf(u));
             if (type.foes && foes.length === 0) continue;
             const got = type.run(rt, u, x, t, foes);
-            lead ??= got ?? null;
+            if (x.effect === 'hit') lead ??= got ?? null;
         }
         // 전직 트리 장치 — 시전이 끝난 뒤(조각 · 마지막 방 · 두 번째 노바 · 겹 · 덧타격) · 전직 스킬이 아니면 아무 일도 없다 (2026-11-13 R471) —
         //   시전 장부를 닫기 **전**이라 덧타격의 스턴도 「한 시전 한 번」 장부를 탄다(2026-11-14)
@@ -671,7 +713,9 @@ export function createSkillRuntime(ctx) {
         // 긁는 동안 받는 피해 감소(프로즌 오브 덤 · R471) — 방이 다 끝날 때까지의 조용한 창
         if (tf.orb_guard) { u.buffs['adv:orb_guard'] = { stat: 'dr_pct', v: tf.orb_guard, until: t + n * iv + EPS, element: null, by: u.key, quiet: true }; refreshDerived(u); }
         sel.readyAt = Infinity;
-        u.chan = { a: sel, def, left: n, single: hit?.target === 'enemy_single', tgt: null, iv, acc: 0, stunned: new Set(), ...(burst && extraHit ? { extraHit } : {}) };
+        // 매혹(색욕 T4 ② · R634) — 여는 순간 굴린다 · 성공하면 이 정신 집중의 방 전부가 제 편을 친다(`chanStrike`) · 걸려 있지 않으면 rng 0
+        const flip = hit ? charmed(u, t) : false;
+        u.chan = { a: sel, def, left: n, single: hit?.target === 'enemy_single', tgt: null, iv, acc: 0, stunned: new Set(), ...(burst && extraHit ? { extraHit } : {}), ...(flip ? { flip } : {}) };
         u.next = u.period;
         out.casts[def.id] = (out.casts[def.id] ?? 0) + 1;
         // `chan` = 방 수 · `ready` 는 없다 — 쿨은 닫힐 때 `chanEnd` 가 싣는다 · `iv` = 방 사이 간격(재생기가 게이지를 그 간격으로 닳린다)
@@ -702,7 +746,7 @@ export function createSkillRuntime(ctx) {
         const keep = c.single ? c.tgt : null;
         rt.pickTarget = (who, foes) => (who === u && keep && keep.hp > 0 && foes.includes(keep) ? keep : ctx.pickTarget(who, foes));
         let lead = null;
-        try { lead = cast(u, c.def, t, true, true); } finally { rt.pickTarget = ctx.pickTarget; }
+        try { lead = c.flip ? flipFor(u, () => cast(u, c.def, t, true, true)) : cast(u, c.def, t, true, true); } finally { rt.pickTarget = ctx.pickTarget; }
         if (lead) c.tgt = lead;
         if (c.left <= 0 && u.chan === c) chanClose(u, t);
     }
@@ -762,11 +806,12 @@ export function createSkillRuntime(ctx) {
         const sel = pick(u, t);
         if (!sel) {
             if (u.noBasic) return false;
-            basicAttack(u, t, foes);
+            charmedBasic(u, t, foes);
             return true;
         }
         const def = sel.def;
         if (CASTS[def.cast]?.chan) return chanOpen(u, sel, t);
+        const atk = def.effects.some(e => e.effect === 'hit');
         // 쿨은 실시간 초 — 시전 순간부터 (battle_design §6). 쿨감소는 **표기 쿨에 곱**한다 (combat_stat:cooldown_reduction)
         sel.readyAt = t + cooldownSec(B, u, def);
         out.casts[def.id] = (out.casts[def.id] ?? 0) + 1;
@@ -779,11 +824,6 @@ export function createSkillRuntime(ctx) {
         hooks.emit('cast', u, { t, def });
         // HP 소모 [2026-10-24 · R355 · skill_design §12-4 차지] — 줄을 돌기 전에 **지금 HP 의 `hpCost`** 를 낸다(내림이라 쓰러지지 않는다 · 0 이면 사건 없음).
         //   피해가 아니다 — 배리어 · 피해 감소를 안 지나고 훅 · 경직 · 반격 · 기여를 안 부른다 · rng 0 · 에코로 한 번 더 나간 시전은 안 낸다(`cast` 밖이다)
-        // 분노 T4 ① 피의 대가(`adv.wrath_blood` · 2026-11-14) — 공격 스킬(`hit` 줄)은 지금 HP × [balance.csv:mastery_t4_wrath_hp_cost] 를 더 쓴다(내림 · 1 아래로 안 깎인다 · 조건을 스스로 켠다) · 데미지 % 는 battle `advBefore`
-        if (u.adv?.wrath_blood && def.effects.some(e => e.effect === 'hit')) {
-            const amt = Math.min(u.hp - 1, Math.floor(u.hp * B.mastery_t4_wrath_hp_cost));
-            if (amt > 0) { u.hp -= amt; timeline.push({ t: r1(t), e: 'pay', u: u.key, s: def.id, amt, dhp: u.hp }); }
-        }
         if (def.hpCost > 0) {
             const amt = Math.floor(u.hp * def.hpCost);
             if (amt > 0) {
@@ -792,7 +832,20 @@ export function createSkillRuntime(ctx) {
             }
         }
         // 쿨(`readyAt`)은 위에서 원값으로 이미 잡았다 — `cool_sec` 은 슬롯이 못 민다 (§13-1)
-        const lead = cast(u, def, t, false, false, spendN);
+        // 매혹(색욕 T4 ② · R634) — 공격 스킬이면 이 시전이 「다음 공격 한 번」이다 · 성공하면 제 편을 치고 뒤 기본 공격의 기준 대상은 버린다(평소 규칙으로 적을 고른다)
+        const flip = atk && charmed(u, t);
+        u.t4Crit = false;   // 연타 — 이 시전(에코 포함)의 스킬 타격 치명(battle.strikeOnce 가 세운다)
+        const lead0 = flip ? flipFor(u, () => cast(u, def, t, false, false, spendN)) : cast(u, def, t, false, false, spendN);
+        const lead = flip ? null : lead0;
+        // 연타(분노 T4 ① · `adv.wrath_followup` · 2026-12-02 R634 · PLAN_sin_t4 §8 D2) — 이 시전에서 스킬 타격 치명이 터졌으면 **rng 1회**(값이 있을 때만 · 다단히트도 한 시전에 한 번) —
+        //   성공하면 그 스킬이 한 번 더(에코와 같은 모양 · `echo` 이벤트의 `src` = 노드 id · 차례 · 쿨 · 시전 수 · `skill` 이벤트 없음) · 한 번 더 나간 시전은 다시 굴리지 않는다 ·
+        //   평타 치명은 안 센다 · 정신 집중 스킬은 위에서 `chanOpen` 으로 돌아가 여기 안 온다
+        const fu = u.adv?.wrath_followup ?? 0;
+        if (fu > 0 && atk && u.t4Crit && u.hp > 0 && alive(foesOf(u)).length && rng() < Math.min(1, fu)) {
+            timeline.push({ t: r1(t), e: 'echo', u: u.key, s: def.id, src: 'sin_wrath_t4_followup' });
+            cast(u, def, t, true);
+        }
+        u.t4Crit = false;
         // 그치지 않는 맹공(전사 마스터리 T4 ② · `adv.skill_repeat_chance` · 2026-11-14 R437) — 공격 스킬(`hit` 줄)이 확률로(**rng 1회** — 값이 있을 때만) 한 번 더 · 에코와 같은 모양(쿨 · 시전 수 · `skill` 이벤트 없음 · `echo` 이벤트) ·
         //   정신 집중 스킬은 위에서 `chanOpen` 으로 돌아가 여기 안 온다
         const rep = u.adv?.skill_repeat_chance ?? 0;
@@ -804,9 +857,15 @@ export function createSkillRuntime(ctx) {
         // 스킬 뒤 기본 공격 (R218) — 적 목록은 스킬이 끝난 뒤의 것이다. 적이 없으면 굴림도 없다 · 대상은 스킬의 기준 대상(R317)
         if (!u.noBasic) {
             const left = alive(foesOf(u));
-            if (left.length > 0) basicAttack(u, t, left, lead);
+            // 공격이 아닌 스킬(버프 · 회복) 뒤의 기본 공격이 「다음 공격 한 번」이다 — 매혹 굴림은 거기서(R634)
+            if (left.length > 0) { if (atk) basicAttack(u, t, left, lead); else charmedBasic(u, t, left); }
         }
         return true;
+    }
+    /** 기본 공격 한 번 — 매혹(색욕 T4 ② · R634)에 걸려 있으면 먼저 굴리고 성공하면 같은 편(자기 빼고)을 평소 규칙으로 친다 · 안 걸렸으면 종전 그대로(rng 0) */
+    function charmedBasic(u, t, foes) {
+        if (!charmed(u, t)) { basicAttack(u, t, foes); return; }
+        flipFor(u, () => { const own = alive(foesOf(u)); if (own.length) basicAttack(u, t, own); });
     }
 
     /**
@@ -825,6 +884,8 @@ export function createSkillRuntime(ctx) {
         // 전직 트리 장치 [2026-11-14 · R471] — 스나이프 후열 우선(`aimBack`) · 벗기기 · 덫(`advAttack`) · 일으키기(`castRevive`) — 전투 상태를 아는 battle.js 가 준다
         aimBack: ctx.aimBack, advAttack: ctx.advAttack, castRevive: ctx.castRevive,
         alive, alliesOf, foesOf, pick, act, cast, fire, procHit, procCast, procStruck, expire, castHeal, castCleanse, castMend, castBuff, applyStatus, castSummon, castCall, basicAttack, targetsOf, chanHit, chanClose,
+        // 받는 쪽 넘친 회복 → 보호막(색욕 T3 ③ · 2026-12-01 R627) — battle.js 의 재생 · 흡혈 · 물약 · 처치 회복 · 장치 회복이 같은 판정을 쓴다
+        healedOver, healedOverPut,
     };
     return rt;
 }

@@ -1,0 +1,325 @@
+2026-12-02 15:13:58 HEAD b2819766 + 작업 폴더
+M src/assets/art/README.md
+ M src/assets/art/faces/README.md
+ M src/assets/art/faces/gemini/monster/4102.webp
+ M src/assets/art/faces/gemini/monster/4103_elite.webp
+ M src/assets/art/faces/gemini/monster/4350.webp
+ M src/assets/art/faces/gemini/monster/4401.webp
+ M src/assets/art/faces/gemini/monster/4401_elite.webp
+ M src/assets/art/faces/gemini/monster/4402.webp
+ M src/assets/art/faces/gemini/monster/4402_elite.webp
+ M src/assets/art/faces/gemini/monster/4403.webp
+ M src/assets/art/faces/gemini/monster/4403_elite.webp
+ M src/assets/art/faces/gemini/monster/4450.webp
+ M src/assets/art/faces/gemini/monster/5101.webp
+ M src/assets/art/faces/gemini/monster/5101_elite.webp
+ M src/assets/art/faces/gemini/monster/5102.webp
+ M src/assets/art/faces/gemini/monster/5102_elite.webp
+ M src/assets/art/faces/gemini/monster/5103.webp
+ M src/assets/art/faces/gemini/monster/5103_elite.webp
+ M src/assets/art/faces/gemini/monster/5201.webp
+ M src/assets/art/faces/gemini/monster/5201_elite.webp
+ M src/assets/art/faces/gemini/monster/5202.webp
+ M src/assets/art/faces/gemini/monster/5202_elite.webp
+ M src/assets/art/faces/gemini/monster/5203.webp
+ M src/assets/art/faces/gemini/monster/5203_elite.webp
+ M src/assets/art/faces/gemini/monster/5301.webp
+ M src/assets/art/faces/gemini/monster/5302.webp
+ M src/assets/art/faces/gemini/monster/5303.webp
+ M src/assets/art/faces/gemini/monster/5900.webp
+ M src/assets/art/faces/portrait_files.js
+ M src/assets/art/faces/source/README.md
+ M src/assets/art/faces/source/chapters/ch3_st4.png
+ M src/assets/art/faces/source/chapters/ch4_st1.png
+ M src/assets/art/faces/source/chapters/ch4_st2.png
+ M src/assets/art/faces/source/chapters/ch4_st3.png
+ M src/assets/art/faces/source/chapters/ch4_st4.png
+ M src/assets/art/faces/source/chapters/ch5_st1.png
+ M src/assets/art/faces/source/chapters/ch5_st2.png
+ M src/assets/art/faces/source/chapters/ch5_st3.png
+ M src/assets/art/faces/source/chapters/ch5_st5.png
+ M src/assets/art/faces/source/monster/scarab_mage_fireball.png
+ M src/assets/art/faces/source/ready/gemini/monster/4102.png
+ M src/assets/art/faces/source/ready/gemini/monster/4103_elite.png
+ M src/assets/art/faces/source/ready/gemini/monster/4350.png
+ M src/assets/art/faces/source/ready/gemini/monster/4401.png
+ M src/assets/art/faces/source/ready/gemini/monster/4401_elite.png
+ M src/assets/art/faces/source/ready/gemini/monster/4402.png
+ M src/assets/art/faces/source/ready/gemini/monster/4402_elite.png
+ M src/assets/art/faces/source/ready/gemini/monster/4403.png
+ M src/assets/art/faces/source/ready/gemini/monster/4403_elite.png
+ M src/assets/art/faces/source/ready/gemini/monster/4450.png
+ M src/assets/art/faces/source/ready/gemini/monster/5101_elite.png
+ M src/assets/art/faces/source/ready/gemini/monster/5102_elite.png
+ M src/assets/art/faces/source/ready/gemini/monster/5103_elite.png
+ M src/assets/art/faces/source/ready/gemini/monster/5201.png
+ M src/assets/art/faces/source/ready/gemini/monster/5201_elite.png
+ M src/assets/art/faces/source/ready/gemini/monster/5202.png
+ M src/assets/art/faces/source/ready/gemini/monster/5202_elite.png
+ M src/assets/art/faces/source/ready/gemini/monster/5203.png
+ M src/assets/art/faces/source/ready/gemini/monster/5203_elite.png
+ M src/assets/art/faces/source/ready/gemini/monster/5301.png
+ M src/assets/art/faces/source/ready/gemini/monster/5302.png
+ M src/assets/art/faces/source/ready/gemini/monster/5303.png
+ M src/assets/art/faces/source/ready/monster/5101.png
+ M src/assets/art/faces/source/ready/monster/5102.png
+ M src/assets/art/faces/source/ready/monster/5103.png
+ M src/assets/art/icons/tactics/aimed_fire.webp
+ M src/assets/art/icons/tactics/baggage.webp
+ M src/assets/art/icons/tactics/charge.webp
+ M src/assets/art/icons/tactics/desperate_charge.webp
+ M src/assets/art/icons/tactics/duel.webp
+ M src/assets/art/icons/tactics/dying_curse.webp
+ M src/assets/art/icons/tactics/field_medics.webp
+ M src/assets/art/icons/tactics/fire_arrow.webp
+ M src/assets/art/icons/tactics/giant.webp
+ M src/assets/art/icons/tactics/guard.webp
+ M src/assets/art/icons/tactics/guardian.webp
+ M src/assets/art/icons/tactics/hammer_anvil.webp
+ M src/assets/art/icons/tactics/iron_line.webp
+ M src/assets/art/icons/tactics/mutual_cover.webp
+ M src/assets/art/icons/tactics/open_order.webp
+ M src/assets/art/icons/tactics/poison_arrow.webp
+ M src/assets/art/icons/tactics/pursuit.webp
+ M src/assets/art/icons/tactics/rapid_deployment.webp
+ M src/assets/art/icons/tactics/retreat.webp
+ M src/assets/art/icons/tactics/shieldwall.webp
+ M src/assets/art/icons/tactics/trojan.webp
+ M src/assets/art/icons/tactics/turtle.webp
+ M src/assets/art/icons/tactics/unity.webp
+ M src/assets/art/icons/tactics/vanguard_barrier.webp
+ M src/assets/art/icons/tactics/volley.webp
+ M src/assets/art/icons/tactics/wedge.webp
+ M src/assets/art/icons_source/tactics/aimed_fire.png
+ M src/assets/art/icons_source/tactics/baggage.png
+ M src/assets/art/icons_source/tactics/charge.png
+ M src/assets/art/icons_source/tactics/desperate_charge.png
+ M src/assets/art/icons_source/tactics/duel.png
+ M src/assets/art/icons_source/tactics/dying_curse.png
+ M src/assets/art/icons_source/tactics/field_medics.png
+ M src/assets/art/icons_source/tactics/fire_arrow.png
+ M src/assets/art/icons_source/tactics/giant.png
+ M src/assets/art/icons_source/tactics/guard.png
+ M src/assets/art/icons_source/tactics/guardian.png
+ M src/assets/art/icons_source/tactics/hammer_anvil.png
+ M src/assets/art/icons_source/tactics/iron_line.png
+ M src/assets/art/icons_source/tactics/mutual_cover.png
+ M src/assets/art/icons_source/tactics/open_order.png
+ M src/assets/art/icons_source/tactics/poison_arrow.png
+ M src/assets/art/icons_source/tactics/pursuit.png
+ M src/assets/art/icons_source/tactics/rapid_deployment.png
+ M src/assets/art/icons_source/tactics/retreat.png
+ M src/assets/art/icons_source/tactics/shieldwall.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/aimed_fire.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/desperate_charge.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/duel.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/field_medics.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/guard.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/guardian.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/hammer_anvil.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/iron_line.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/mutual_cover.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/open_order.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/pursuit.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/rapid_deployment.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/shieldwall.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/trojan.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/turtle.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/vanguard_barrier.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/volley.png
+ D src/assets/art/icons_source/tactics/source/circle_1129/wedge.png
+ M src/assets/art/icons_source/tactics/trojan.png
+ M src/assets/art/icons_source/tactics/turtle.png
+ M src/assets/art/icons_source/tactics/unity.png
+ M src/assets/art/icons_source/tactics/vanguard_barrier.png
+ M src/assets/art/icons_source/tactics/volley.png
+ M src/assets/art/icons_source/tactics/wedge.png
+ D src/assets/art/skins/k200_btn.webp
+ D src/assets/art/skins/k200_chrome.webp
+ D src/assets/art/skins/k200_fill.webp
+ D src/assets/art/skins/k200_frame.webp
+ D src/assets/art/skins/k200_slot.webp
+ D src/assets/art/skins/source/cut_skin_repaints.py
+ D src/assets/art/skins/source/repaint_200_keeptimber.png
+ D src/assets/art/skins/source/repaint_200_keeptimber_prompt.txt
+ D src/assets/art/skins/source/run_skin_repaints.py
+ M src/data/README.md
+ M src/data/balance.csv
+ M src/data/building_effect.csv
+ M src/data/building_rank.csv
+ M src/data/commission_level.csv
+ M src/data/lab_node.csv
+ M src/data/mastery_node.csv
+ M src/data/monster.csv
+ M src/data/skill.csv
+ M src/data/skill_effect.csv
+ M src/data/upgrade_chance.csv
+ M src/dev/README.md
+ M src/dev/test.js
+ M src/game_logic/arena.js
+ M src/game_logic/battle.js
+ M src/game_logic/commission.js
+ M src/game_logic/hero.js
+ M src/game_logic/item.js
+ M src/game_logic/raid.js
+ M src/game_logic/skill.js
+ M src/game_logic/skill_effects.js
+ M src/game_logic/skill_runtime.js
+ M src/game_logic/state.js
+ M src/index.html
+ M src/ui/app.js
+ M src/ui/battle.js
+ M src/ui/cloud.js
+ M src/ui/data.js
+ M src/ui/devadmin.js
+ M src/ui/devcompare.js
+ M src/ui/firebase_config.js
+ M src/ui/fx.js
+ M src/ui/i18n.js
+ M src/ui/locales/de.js
+ M src/ui/locales/es.js
+ M src/ui/locales/fr.js
+ M src/ui/locales/ja.js
+ M src/ui/locales/pt-BR.js
+ M src/ui/locales/ru.js
+ M src/ui/locales/zh-TW.js
+ M src/ui/mobile-pages.css
+ M src/ui/mock.js
+ M src/ui/raid.css
+ M src/ui/raid.js
+ M src/ui/style.css
+ M src/ui/tip.js
+?? src/assets/art/faces/gemini/monster/3402_elite.webp
+?? src/assets/art/faces/gemini/monster/4102_elite.webp
+?? src/assets/art/faces/gemini/monster/4201.webp
+?? src/assets/art/faces/gemini/monster/4202.webp
+?? src/assets/art/faces/gemini/monster/5301_elite.webp
+?? src/assets/art/faces/gemini/monster/5302_elite.webp
+?? src/assets/art/faces/gemini/monster/5303_elite.webp
+?? src/assets/art/faces/gemini/monster/5350.webp
+?? src/assets/art/faces/source/monster/beelzebub_hooded.png
+?? src/assets/art/faces/source/monster/frost_wraith.png
+?? src/assets/art/faces/source/monster/frozen_wailer.png
+?? src/assets/art/faces/source/monster/khepri.png
+?? src/assets/art/faces/source/monster/palace_guard_archer_elite.png
+?? src/assets/art/faces/source/monster/scarab_mage_elite.png
+?? src/assets/art/faces/source/monster/scarab_queen_elite.png
+?? src/assets/art/faces/source/monster/scarab_soldier_elite.png
+?? src/assets/art/faces/source/monster/troll_shaman_elite.png
+?? src/assets/art/faces/source/ready/gemini/monster/3402_elite.png
+?? src/assets/art/faces/source/ready/gemini/monster/4102_elite.png
+?? src/assets/art/faces/source/ready/gemini/monster/4201.png
+?? src/assets/art/faces/source/ready/gemini/monster/4202.png
+?? src/assets/art/faces/source/ready/gemini/monster/5301_elite.png
+?? src/assets/art/faces/source/ready/gemini/monster/5302_elite.png
+?? src/assets/art/faces/source/ready/gemini/monster/5303_elite.png
+?? src/assets/art/faces/source/ready/gemini/monster/5350.png
+?? src/assets/art/faces/source/ready/gemini/monster/5900.png
+?? src/assets/art/faces/source/ready/prealign/monster/4102.png
+?? src/assets/art/faces/source/ready/prealign/monster/4102_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/4103_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/4350.png
+?? src/assets/art/faces/source/ready/prealign/monster/4401.png
+?? src/assets/art/faces/source/ready/prealign/monster/4401_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/4402_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/4403_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/4450.png
+?? src/assets/art/faces/source/ready/prealign/monster/5101.png
+?? src/assets/art/faces/source/ready/prealign/monster/5101_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/5102.png
+?? src/assets/art/faces/source/ready/prealign/monster/5102_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/5103_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/5201.png
+?? src/assets/art/faces/source/ready/prealign/monster/5201_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/5202.png
+?? src/assets/art/faces/source/ready/prealign/monster/5202_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/5203.png
+?? src/assets/art/faces/source/ready/prealign/monster/5203_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/5301.png
+?? src/assets/art/faces/source/ready/prealign/monster/5301_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/5302.png
+?? src/assets/art/faces/source/ready/prealign/monster/5302_elite.png
+?? src/assets/art/faces/source/ready/prealign/monster/5303.png
+?? src/assets/art/faces/source/ready/prealign/monster/5303_elite.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_frost_wraith_elite_3x3_1.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_frost_wraith_elite_3x3_2.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_frost_wraith_elite_3x3_3.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_frost_wraith_elite_r2_3x3_1.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_frost_wraith_elite_r2_3x3_2.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_frost_wraith_elite_r2_3x3_3.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_frozen_wailer_elite_3x3_1.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_frozen_wailer_elite_3x3_2.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_frozen_wailer_elite_3x3_3.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_frozen_wailer_elite_r2_3x3_1.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_frozen_wailer_elite_r2_3x3_2.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_frozen_wailer_elite_r2_3x3_3.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_phantom_centurion_elite_r6_3x3_1.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_phantom_centurion_elite_r6_3x3_2.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_phantom_centurion_elite_r6_3x3_3.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_phantom_centurion_elite_r7_3x3_1.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_phantom_centurion_elite_r7_3x3_2.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch4_st2_phantom_centurion_elite_r7_3x3_3.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch5_st4_mephistopheles_r8_3x3_1.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch5_st4_mephistopheles_r8_3x3_2.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch5_st4_mephistopheles_r8_3x3_3.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch5_st4_pale_beast_archer_3x3_1.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch5_st4_pale_beast_archer_3x3_2.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch5_st4_pale_beast_archer_3x3_3.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch5_st4_pale_beast_mage_3x3_1.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch5_st4_pale_beast_mage_3x3_2.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch5_st4_pale_beast_mage_3x3_3.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch5_st4_pale_beast_steward_3x3_1.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch5_st4_pale_beast_steward_3x3_2.png
+?? src/assets/art/faces/source/sheets/source_sheet_ch5_st4_pale_beast_steward_3x3_3.png
+?? src/assets/art/icons/battle_buffs/status_attack.webp
+?? src/assets/art/icons/battle_buffs/status_barrier.webp
+?? src/assets/art/icons/battle_buffs/status_burn.webp
+?? src/assets/art/icons/battle_buffs/status_defense.webp
+?? src/assets/art/icons/battle_buffs/status_exposed.webp
+?? src/assets/art/icons/battle_buffs/status_freeze.webp
+?? src/assets/art/icons/battle_buffs/status_immune.webp
+?? src/assets/art/icons/battle_buffs/status_mark.webp
+?? src/assets/art/icons/battle_buffs/status_poison.webp
+?? src/assets/art/icons/battle_buffs/status_reduction.webp
+?? src/assets/art/icons/battle_buffs/status_resistance.webp
+?? src/assets/art/icons/battle_buffs/status_share.webp
+?? src/assets/art/icons/battle_buffs/status_speed.webp
+?? src/assets/art/icons/battle_buffs/status_stun.webp
+?? src/assets/art/icons/mastery/sin/sin_envy_t3_evade.webp
+?? src/assets/art/icons/mastery/sin/sin_envy_t3_penamp.webp
+?? src/assets/art/icons/mastery/sin/sin_gluttony_t3_resmax.webp
+?? src/assets/art/icons/mastery/sin/sin_greed_t3_gearamp.webp
+?? src/assets/art/icons/mastery/sin/sin_lust_t3_dmgmax.webp
+?? src/assets/art/icons/mastery/sin/sin_lust_t3_overheal.webp
+?? src/assets/art/icons/mastery/sin/sin_pride_t3_hp.webp
+?? src/assets/art/icons/mastery/sin/sin_pride_t3_resall.webp
+?? src/assets/art/icons/mastery/sin/sin_sloth_t3_hpgrow.webp
+?? src/assets/art/icons/mastery/sin/sin_sloth_t3_procamp.webp
+?? src/assets/art/icons/mastery/sin/sin_wrath_t3_cdr.webp
+?? src/assets/art/icons_source/battle_buffs/status_attack.png
+?? src/assets/art/icons_source/battle_buffs/status_barrier.png
+?? src/assets/art/icons_source/battle_buffs/status_burn.png
+?? src/assets/art/icons_source/battle_buffs/status_defense.png
+?? src/assets/art/icons_source/battle_buffs/status_exposed.png
+?? src/assets/art/icons_source/battle_buffs/status_freeze.png
+?? src/assets/art/icons_source/battle_buffs/status_immune.png
+?? src/assets/art/icons_source/battle_buffs/status_mark.png
+?? src/assets/art/icons_source/battle_buffs/status_poison.png
+?? src/assets/art/icons_source/battle_buffs/status_reduction.png
+?? src/assets/art/icons_source/battle_buffs/status_resistance.png
+?? src/assets/art/icons_source/battle_buffs/status_share.png
+?? src/assets/art/icons_source/battle_buffs/status_speed.png
+?? src/assets/art/icons_source/battle_buffs/status_stun.png
+?? src/assets/art/icons_source/mastery/sin/sin_envy_t3_evade.png
+?? src/assets/art/icons_source/mastery/sin/sin_envy_t3_penamp.png
+?? src/assets/art/icons_source/mastery/sin/sin_gluttony_t3_resmax.png
+?? src/assets/art/icons_source/mastery/sin/sin_greed_t3_gearamp.png
+?? src/assets/art/icons_source/mastery/sin/sin_lust_t3_dmgmax.png
+?? src/assets/art/icons_source/mastery/sin/sin_lust_t3_overheal.png
+?? src/assets/art/icons_source/mastery/sin/sin_pride_t3_hp.png
+?? src/assets/art/icons_source/mastery/sin/sin_pride_t3_resall.png
+?? src/assets/art/icons_source/mastery/sin/sin_sloth_t3_hpgrow.png
+?? src/assets/art/icons_source/mastery/sin/sin_sloth_t3_procamp.png
+?? src/assets/art/icons_source/mastery/sin/sin_wrath_t3_cdr.png
+?? src/data/lab_seat_level.csv
+?? src/game_logic/battle_effects.js

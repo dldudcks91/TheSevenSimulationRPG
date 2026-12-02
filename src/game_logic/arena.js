@@ -511,6 +511,21 @@ export function createArenaSystem({ hero, item, skill, battle, tactic = null, ba
         return false;
     }
 
+    /* ── 받은 장비의 결투 모습 [2026-12-02 · R631 · 사용자 질문 창 「그 줄만 빼고 싸운다」 · INTERFACE §2-17] ──
+       굴림 규칙으로 설명이 안 되는 줄은 **거절하지 않고 결투에서 뺀다** — 범위를 못 찾는 줄(`item.optionRange` null — 지금 표에 없는 옛 줄 · 모르는 출처) ·
+       스킬이 그 풀에 없는 발동 · 특정 스킬 +n 줄(`item.lineSkillOk`). 고유 방어력(`implicit`)은 부위 · 아이템 레벨 · 갈래가 정한 값으로 둔다(방어구 넷 · 나머지는 없다).
+       검사(`validateTeam`)는 남는 줄만 세고 · 값 범위는 원래 자리(줄 번호)에서 본다 — 줄을 빼면 메인 줄 판정(`optionSources`)이 밀리기 때문이다 */
+    const keptLine = (it, k) => !!item.optionRange(it, k) && item.lineSkillOk(it, k);
+    const battleItem = it => ({
+        ...it,
+        affixes: (it.affixes ?? []).filter((_, k) => keptLine(it, k)),
+        implicit: item.implicitFor(it.slot, it.ilvl, it.group ?? null),
+    });
+    /** 받는 장비 한 점의 줄 수 끝 — 메인 줄(일반 0 · 매직 1 · 그 위 2) + 랜덤 줄은 **지난 규칙까지의 끝 3**(10-24 전 칸 3 · 11-18 전 레전더리 3 — 옛 세이브 장비를 안 막는다) ·
+     *  베이스 · 특성 줄 2 · 인챈트 1 · 받은 줄 자체는 `AFFIX_RAW_MAX` 까지(검사가 줄 수의 제곱으로 느려지지 않게) — 굴림 규칙의 구조 상수다(INTERFACE §2-17) */
+    const MAIN_LINES = { normal: 0, magic: 1 }, MAIN_LINES_MAX = 2;
+    const RANDOM_LINES_EVER = 3, FIXED_LINES = 2, ENCHANT_LINES = 1, AFFIX_RAW_MAX = 12;
+
     /** 적법성 검사 — 빈 배열 = 합법. 사유 코드는 INTERFACE §2-17. 순수 · rng 0 */
     function validateTeam(payload) {
         const out = [];
@@ -534,6 +549,8 @@ export function createArenaSystem({ hero, item, skill, battle, tactic = null, ba
             if (!hero.mainClasses.includes(h.cls)) bad('class', i);
             if (!within(h.level, 1, B.hero_level_cap)) { bad('level', i); return; }   // 아래 검사는 레벨을 믿고 본다
             if (!h.stats || typeof h.stats !== 'object' || Object.values(h.stats).some(v => !within(v, 0, B.hero_attr_max))) bad('stats', i);
+            // 일곱 칸의 합 ≤ 생성 끝 × 칸 수 + 별 — 성장 고블린이 만렙 뒤 별까지 받은 끝 (R631 · 10-30 전 영웅은 칸 하나가 19 · 20 일 수 있어 칸마다는 안 본다)
+            else if (hero.statIds.reduce((s, id) => s + (h.stats[id] ?? 0), 0) > hero.statIds.length * B.hero_attr_roll_max + B.hero_star_max) bad('stats', i, { detail: 'sum' });
             // 마스터리 — 그 영웅의 트리 · 랭크 상한 · 해금 레벨 · 줄 합 상한(R473) · 포인트 예산
             const nodes = new Map(hero.masteryNodesFor(h).map(n => [n.id, n]));
             let spent = 0;
@@ -570,7 +587,8 @@ export function createArenaSystem({ hero, item, skill, battle, tactic = null, ba
             const seen = new Set();
             for (const g of entry.gear) {
                 const p = POS.find(x => x.id === g?.pos), it = g?.item;
-                if (!p || seen.has(p.id) || !it || it.slot !== p.part || (it.slot === 'weapon' && !item.groupOf(it)) || !within(it.ilvl, 1, Infinity)) {
+                // 아이템 레벨 끝 = 만렙 — 모든 굴림(`item.rollGear`)이 만렙에서 자른다 (R631 — ~~끝 없음~~ · 성장 옵션 범위가 끝없이 컸다)
+                if (!p || seen.has(p.id) || !it || it.slot !== p.part || (it.slot === 'weapon' && !item.groupOf(it)) || !within(it.ilvl, 1, B.hero_level_cap)) {
                     bad('slot', i, { pos: g?.pos ?? null });
                     continue;
                 }
@@ -580,9 +598,27 @@ export function createArenaSystem({ hero, item, skill, battle, tactic = null, ba
                 if (!within(up, 0, upgradeCeiling) || (up > 0 && !item.upgradeable(it))) bad('up', i, { pos: p.id });
                 const great = it.great ?? 0;   // 대성공 횟수 — 0 이상 · 단계 이하의 정수(2026-11-15 · R505 · 코드로 몫을 부풀리지 못하게)
                 if (!Number.isInteger(great) || !within(great, 0, up)) bad('up', i, { pos: p.id, detail: 'great' });
-                (it.affixes ?? []).forEach((a, k) => {
+                // 희귀도 · 죄종 · 줄 구조 (R631) — 줄이 끝을 넘으면 줄마다의 검사로 안 들어간다(받은 줄 수의 제곱으로 느려지지 않게)
+                const lines = it.affixes ?? [], sins = it.sins ?? [];
+                const mains = MAIN_LINES[it.rarity] ?? MAIN_LINES_MAX;
+                if (!item.rarities.includes(it.rarity) || !Array.isArray(lines) || lines.length > AFFIX_RAW_MAX) { bad('lines', i, { pos: p.id }); continue; }
+                // 죄종은 둘까지(희귀도와 무관 — 옛 장비 · 둘 = 레어 이상의 끝) · 표에 있는 죄종 · 겹치지 않게 — 작전 카드가 장비 죄종을 센다
+                if (!Array.isArray(sins) || sins.length > MAIN_LINES_MAX || new Set(sins).size !== sins.length || sins.some(s => !item.sinIds.includes(s))) bad('lines', i, { pos: p.id, detail: 'sins' });
+                const kinds = { fixed: new Set(), ench: 0, family: new Set() };
+                let dup = false;
+                lines.forEach((a, k) => {
+                    if (!a || !keptLine(it, k)) return;
+                    const key = a.ench ? null : a.src === 'fixed' ? a.stat : `${a.src}:${a.stat}`;
+                    const box = a.ench ? null : a.src === 'fixed' ? kinds.fixed : kinds.family;
+                    if (a.ench) kinds.ench++;
+                    else if (box.has(key)) dup = true;
+                    else box.add(key);
+                });
+                if (dup || kinds.fixed.size > FIXED_LINES || kinds.ench > ENCHANT_LINES || kinds.family.size > mains + RANDOM_LINES_EVER) bad('lines', i, { pos: p.id, detail: 'count' });
+                lines.forEach((a, k) => {
+                    // 범위를 못 찾는 줄 · 풀에 없는 스킬 줄은 결투에서 뺀다 — 여기서 안 보고(`battleItem`) 남는 줄만 값을 본다 (R631 — ~~막지 않고 그대로 싸운다~~)
+                    if (!a || !keptLine(it, k)) return;
                     const r = item.optionRange(it, k);
-                    if (!r) return;   // ⚠ 범위를 못 찾는 줄은 막지 않는다 (INTERFACE §2-17)
                     // 옛 표 범위도 받는다 — 단어 범위(R436) 전에 굴린 옛 장비는 값이 표 양끝 사이에 있다 (2026-11-11)
                     //   발동 레벨 줄(`level: true` · R567)은 스킬 레벨을 잰다 — 전투가 읽는 값(`procSkillLevel`)과 같다 · 확률이 고정값과 다른 옛 줄은 범위가 null 이라 위에서 빠졌다
                     const val = r.level ? item.procSkillLevel(a.skillLv) : a.v;
@@ -616,7 +652,8 @@ export function createArenaSystem({ hero, item, skill, battle, tactic = null, ba
             if (src.mastery) src.mastery = hero.migrateMasteryRanks(src);
             const h = { ...Object.fromEntries(HERO_KEYS.filter(k => k in src).map(k => [k, src[k]])), uid: `${prefix}-${i}`, xp: 0, masteryPoints: 0, equipped: {} };
             entry.gear.forEach((g, j) => {
-                const it = { ...clone(g.item), uid: `${prefix}-gear-${i}-${j}` };
+                // 결투 모습 — 범위 · 풀 밖 줄은 빼고 고유 방어력은 규칙 값 (R631 · `battleItem`)
+                const it = { ...battleItem(clone(g.item)), uid: `${prefix}-gear-${i}-${j}` };
                 items[it.uid] = it;
                 h.equipped[g.pos] = it.uid;
             });

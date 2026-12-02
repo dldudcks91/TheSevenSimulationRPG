@@ -22,6 +22,10 @@ DUR = float(sys.argv[1]) if len(sys.argv) > 1 else 68.4
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'music.wav')
 # section marks (seconds) - must match edit timeline
 LOGO = 6.0; GROOVE = 8.4; MONTAGE = 19.2; LOOT = 36.0; EXPLORE = 46.8; ARENA = 51.6; CLIMAX = 57.6; END = 62.4
+if '--steam70' in sys.argv:
+    # 96 BPM gives four bars per 10-second chapter. The first heavy accent lands on Bash.
+    BEAT = 0.625
+    LOGO, GROOVE, MONTAGE, LOOT, EXPLORE, ARENA, CLIMAX, END = 3, 5, 20, 30, 40, 50, 60, 67
 
 rng = np.random.default_rng(7)
 N = int(DUR * SR) + SR * 3

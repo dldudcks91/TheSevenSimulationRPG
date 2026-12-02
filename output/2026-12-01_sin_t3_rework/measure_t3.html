@@ -17,6 +17,9 @@ const head = document.getElementById('head'), out = document.getElementById('out
 const tick = () => new Promise(r => setTimeout(r, 0));
 try {
     await loadData('../data/');
+    // `bal` = balance 키 덮어쓰기 {키: 값} — 판 전체에 걸린다(상한 키처럼 도감 칸으로 못 얹는 손잡이)
+    const BAL = q.get('bal') ? JSON.parse(decodeURIComponent(q.get('bal'))) : {};
+    for (const [k, v] of Object.entries(BAL)) { if (!(k in D.balance)) throw new Error(`bal: 모르는 키 ${k}`); D.balance[k] = v; }
     const SYS = buildSystems(D);
     const H = SYS.hero, A = SYS.arena, F = SYS.formula, I = SYS.item;
     const clone = x => JSON.parse(JSON.stringify(x));
@@ -55,6 +58,21 @@ try {
         ['drflat_g1.3', p => ({ dr_flat: Math.round(13 * F.growthMult(p.hero.level)) / 10 })],
         ['regen_hp0.7', p => ({ hp_regen: Math.round(0.007 * p.combat.hp_max * 10) / 10 })],
         ['dmgmax_w15', p => ({ dmg_max_flat: Math.round(0.15 * wm(p)) })],
+        // 3판 — R627 구현 뒤 실제 능력치(5점 값)
+        ['overheal_0.6', () => ({ overheal_shield_pct: 0.6 })],
+        ['overheal_0.3', () => ({ overheal_shield_pct: 0.3 })],
+        ['procamp_0.6', () => ({ gear_proc_amp_pct: 0.6 })],
+        ['penamp_0.66', () => ({ gear_pen_amp_pct: 0.66 })],
+        ['regenmax_0.0072', () => ({ hp_regen_maxhp_pct: 0.0072 })],
+        ['hpgrow_7.2', () => ({ hp_flat_growth: 7.2 })],
+        ['dmgmaxw_0.15', () => ({ dmg_max_weapon_pct: 0.15 })],
+        ['drgrow_1.2', () => ({ dr_flat_growth: 1.2 })],
+        // 4판 — 보호막 상한 · 발동 확률 맞추기
+        ['overheal_1.0', () => ({ overheal_shield_pct: 1.0 })],
+        ['procamp_1.2', () => ({ gear_proc_amp_pct: 1.2 })],
+        ['procamp_1.8', () => ({ gear_proc_amp_pct: 1.8 })],
+        ['overheal_0.9', () => ({ overheal_shield_pct: 0.9 })],
+        ['procamp_0.9', () => ({ gear_proc_amp_pct: 0.9 })],
     ];
     const configs = ALL.filter(([id]) => id === 'base' || id.startsWith('ref_') || !ONLY || ONLY.includes(id));
     const withFlat = (team, mk) => team.map(p => ({ ...p, combat: H.computeCombat(p.hero, p.gear.map(I.effective), { flat: mk(p) }) }));
@@ -98,7 +116,12 @@ try {
         const heroes = ps.flatMap(P => P.b);
         const avg = f => heroes.reduce((a, p) => a + f(p), 0) / heroes.length;
         const durs = base.filter(r => r.tier === t).map(r => r.d).sort((x, y) => x - y);
+        const gearSum = (p, test) => (p.gear ?? []).reduce((a, it) => a + (it.affixes ?? []).filter(x => test(x.stat)).reduce((s, x) => s + (Number(x.v) || 0), 0), 0);
+        const gearCount = (p, test) => (p.gear ?? []).reduce((a, it) => a + (it.affixes ?? []).filter(x => test(x.stat)).length, 0);
         return [t, { level: +avg(p => p.hero.level).toFixed(1), hp: Math.round(avg(p => p.combat.hp_max)), weaponMid: Math.round(avg(p => wm(p))),
+            procLines: +avg(p => gearCount(p, s => String(s).startsWith('proc_'))).toFixed(2),
+            gearDefIgnore: +avg(p => gearSum(p, s => s === 'def_ignore')).toFixed(3),
+            gearResRed: +avg(p => gearSum(p, s => String(s).startsWith('res_reduction'))).toFixed(3),
             durP50: +durs[Math.floor(durs.length / 2)].toFixed(1), slopePerAtk: +(kt[t] * 100).toFixed(2) }];
     }));
     const meta = { N, TIERS, pairs: pairs.length, secs: +((performance.now() - t0) / 1000).toFixed(1), kw: +(kw * 100).toFixed(2), baseWin: base.reduce((a, r) => a + r.w, 0) / base.length, tierMeta };

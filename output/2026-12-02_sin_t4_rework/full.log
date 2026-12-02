@@ -1,0 +1,241 @@
+﻿port 53830
+[2s] running
+[99s] base 53.5s
+[184s] running sin_wrath_t4_followup · 141s
+[208s] running sin_wrath_t4_frenzy · 165s
+[231s] running sin_wrath_t4_firstblood · 187s
+[298s] running sin_envy_t4_snatch · 259s
+[321s] running sin_envy_t4_covet · 278s
+[339s] running sin_envy_t4_hamstring · 298s
+[436s] running sin_greed_t4_spoils · 391s
+[505s] running sin_sloth_t4_deferpain · 466s
+[521s] running sin_sloth_t4_slumber · 482s
+[543s] running sin_sloth_t4_deferdeath · 502s
+[617s] running sin_gluttony_t4_hunger · 574s
+[634s] running sin_gluttony_t4_chew · 591s
+[652s] running sin_gluttony_t4_digest · 609s
+[742s] running sin_lust_t4_brand · 701s
+[766s] running sin_lust_t4_charm · 725s
+[789s] running sin_lust_t4_intoxicate · 749s
+[877s] running sin_pride_t4_laststand · 836s
+[901s] running sin_pride_t4_command · 858s
+[922s] DONE 880.9s
+{
+ "meta": {
+  "N": 500,
+  "TIERS": [
+   "gold",
+   "platinum",
+   "diamond",
+   "champion"
+  ],
+  "RANK": 5,
+  "pairs": 2000,
+  "secs": 880.9,
+  "baseWin": 0.4915,
+  "baseDur": 26.730250000000026,
+  "bal": {}
+ },
+ "refs": {
+  "wrath": {
+   "pairs": 804,
+   "carriers": 1.16,
+   "kw": 0.1534,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0.93,
+     "se": 0.28
+    },
+    {
+     "x": 0.1,
+     "dW": 1.49,
+     "se": 0.42
+    },
+    {
+     "x": 0.2,
+     "dW": 3.05,
+     "se": 0.54
+    }
+   ]
+  },
+  "envy": {
+   "pairs": 684,
+   "carriers": 1.14,
+   "kw": 0.1392,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0.73,
+     "se": 0.33
+    },
+    {
+     "x": 0.1,
+     "dW": 1.24,
+     "se": 0.47
+    },
+    {
+     "x": 0.2,
+     "dW": 2.85,
+     "se": 0.58
+    }
+   ]
+  },
+  "greed": {
+   "pairs": 764,
+   "carriers": 1.14,
+   "kw": 0.1901,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 1.24,
+     "se": 0.36
+    },
+    {
+     "x": 0.1,
+     "dW": 1.77,
+     "se": 0.47
+    },
+    {
+     "x": 0.2,
+     "dW": 3.8,
+     "se": 0.59
+    }
+   ]
+  },
+  "sloth": {
+   "pairs": 688,
+   "carriers": 1.2,
+   "kw": 0.1523,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 1.02,
+     "se": 0.34
+    },
+    {
+     "x": 0.1,
+     "dW": 1.38,
+     "se": 0.47
+    },
+    {
+     "x": 0.2,
+     "dW": 3.05,
+     "se": 0.61
+    }
+   ]
+  },
+  "gluttony": {
+   "pairs": 760,
+   "carriers": 1.17,
+   "kw": 0.1591,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 1.05,
+     "se": 0.36
+    },
+    {
+     "x": 0.1,
+     "dW": 1.51,
+     "se": 0.48
+    },
+    {
+     "x": 0.2,
+     "dW": 3.16,
+     "se": 0.61
+    }
+   ]
+  },
+  "lust": {
+   "pairs": 672,
+   "carriers": 1.24,
+   "kw": 0.1474,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 1.34,
+     "se": 0.43
+    },
+    {
+     "x": 0.1,
+     "dW": 1.86,
+     "se": 0.52
+    },
+    {
+     "x": 0.2,
+     "dW": 2.6,
+     "se": 0.62
+    }
+   ]
+  },
+  "pride": {
+   "pairs": 760,
+   "carriers": 1.14,
+   "kw": 0.1422,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 1.25,
+     "se": 0.34
+    },
+    {
+     "x": 0.1,
+     "dW": 1.97,
+     "se": 0.47
+    },
+    {
+     "x": 0.2,
+     "dW": 2.43,
+     "se": 0.59
+    }
+   ]
+  }
+ },
+ "summary": [
+  {
+   "id": "sin_wrath_t4_followup",
+   "cell": "sin_wrath_t4_followup",
+   "stat": "wrath_followup",
+   "sin": "wrath",
+   "over": null,
+   "eq": 6.89,
+   "se": 3.11,
+   "dWin": 1.06,
+   "dur": 27.3,
+   "byTier": {
+    "gold": 14.6,
+    "platinum": 8.1,
+    "diamond": 6.5,
+    "champion": -1.6
+   }
+  },
+  {
+   "id": "sin_wrath_t4_frenzy",
+   "cell": "sin_wrath_t4_frenzy",
+   "stat": "wrath_frenzy",
+   "sin": "wrath",
+   "over": null,
+   "eq": 1.22,
+   "se": 3.06,
+   "dWin": 0.19,
+   "dur": 27.2,
+   "byTier": {
+    "gold": 3.2,
+    "platinum": -1.6,
+    "diamond": 0,
+    "champion": 3.2
+   }
+  },
+  {
+   "id": "sin_wrath_t4_firstblood",
+   "cell": "sin_wrath_t4_firstblood",
+   "stat": "wrath_firstblood",
+   "sin": "wrath",
+   "over": null,
+   "eq": 15,
+   "se": 3.12,
+   "dWin": 2.3,
+   "dur": 26.9,
+   "byTier": {
+    "gold": 14.6,

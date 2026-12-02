@@ -1,0 +1,20 @@
+seat,group,line,ord,kind,description_kr
+res_mine,res,res,1,mine,⚠임시 — 채광 = 철광석만(앉은 수 × lab_hero_mult × lab_seat_share) [신설 2026-11-30 · R615 · PLAN_lab_seats §2]
+res_gather,res,res,2,gather,⚠임시 — 채집 = 약초만
+res_log,res,res,3,log,⚠임시 — 벌목 = 목재만
+res_expand,res,res,4,expand,⚠ 자리만 — 증축(이름 미정 · 하는 일은 2단계)
+visit_1,tavern,visit,1,visit,⚠임시 — 수색 시계 · 대기 첫 줄
+visit_2,tavern,visit,2,visit,⚠임시 — 수색 시계 · 대기 둘째 줄
+visit_3,tavern,visit,3,visit,⚠임시 — 수색 시계 · 대기 셋째 줄
+visit_commission,tavern,visit,4,commission,⚠ 자리만 — 의뢰
+gamble,tavern,gamble,5,gamble,⚠임시 — 도박장 골드(앉은 수 × lab_hero_mult × lab_seat_share)
+train_1,train,train,1,train,⚠임시 — 훈련 = 앉은 영웅 본인 경험치
+train_2,train,train,2,train,⚠임시 — 훈련
+train_3,train,train,3,train,⚠임시 — 훈련
+train_mentor,train,train,4,mentor,⚠ 자리만 — 교관
+lib_study_1,lib,lib,1,study,⚠임시 — 서재 = 조각이 날 때 「대박」 확률로 서재 영웅 하나의 책
+lib_study_2,lib,lib,2,study,⚠임시 — 서재
+lib_study_3,lib,lib,3,study,⚠임시 — 서재
+lib_copy,lib,lib,4,copy,⚠임시 — 필사 = 앉아 있으면 스킬 조각 시계가 돈다
+lib_archive,lib,lib,5,archive,⚠ 자리만 — 기록관
+forge_temper,forge,forge,1,temper,⚠임시 — 담금질 = 앉은 영웅의 담금질 시계

@@ -2,7 +2,8 @@
 
 Rule (src/assets/art/README.md 「아이콘 — 원본과 설치본」):
 - src/assets/art/icons_source/  every original — 512 PNG, sheets, unused, variants, work files. The game never reads it.
-- src/assets/art/icons/         what the game reads — 256px WebP only, same relative path, same stem.
+- src/assets/art/icons/         what the game reads — 256px-high WebP, same relative path, same stem.
+  Tactic illustrations keep their landscape aspect ratio. Other icons are square.
 
 Run after adding or replacing any icon:  python scripts/build_icons.py
 - A PNG dropped straight into icons/ is moved to icons_source/ (same path, replacing the old original) and built.
@@ -106,8 +107,9 @@ def build() -> None:
                 after += webp.stat().st_size
                 continue
             im = Image.open(png).convert("RGBA")
-            if im.size != (SIZE, SIZE):
-                im = im.resize((SIZE, SIZE), Image.LANCZOS)
+            width = round(im.width * SIZE / im.height) if rel_dir == Path("tactics") else SIZE
+            if im.size != (width, SIZE):
+                im = im.resize((width, SIZE), Image.LANCZOS)
             webp.write_bytes(encode(im))
             built += 1
             after += webp.stat().st_size

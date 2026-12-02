@@ -1,0 +1,271 @@
+<!doctype html><meta charset="utf-8"><title>running</title><pre id="out"></pre><pre id="err"></pre>
+<script type="module">
+// 능력치 영향 측정 (2026-12-02 · 스냅샷 dev/ 에서만 연다 · 저장소에 넣지 않는다)
+//   차림 = 표준 리그(PLAN_balance_qa C5 ~ C7 · output/2026-12-01_r622_league priest_lv_pot.html 그대로) +
+//     · 작전 카드 — 팀마다 차림의 칸 수(arena_tier.csv tactic_slots) · 등급(tactic_grade)으로 굴린다(arena.rollCards 와 같은 규칙 · 따로 판 rng 줄)
+//       cards=all(기본) = 꺼진 카드(tactic_card.csv enabled 0)까지 전부 켠다 — 지금 p1 ~ p3 값 그대로 · cards=on = 지금 켜진 것만 규칙 · cards=0 = 카드 없음
+//     · 도감 — codex=1(기본) = codex_option.csv 전부 최대 레벨(1 ~ 5장 다 모음) · 양쪽 모두 · codex=0 = 없음
+//     · 물약 — 양쪽 모두 그 레벨 차림의 물약(C7)
+//   part=league — 리그 승률(직업이 든 팀 평균 · C5 잣대)
+//   part=sweep&cls=<직업> — 팀에 처음 나오는 그 직업 영웅 한 명의 능력치 하나만 ±Δ(hero_attr_min ~ hero_attr_max 로 자름) · 상대는 그대로 · 같은 시드 짝 비교
+//   part=sweep&cls=leader — 리더(첫 영웅 · 전술 리더)의 통솔만 ±Δ
+import { loadData, buildSystems, D } from '../ui/data.js';
+import { makeRng } from '../game_logic/rng.js';
+const q = new URL(location.href).searchParams;
+const out = document.getElementById('out');
+try {
+    await loadData('../data/');
+    const CARDS = q.get('cards') ?? 'all';
+    if (CARDS === 'all') D.tacticCards.forEach(r => { r.enabled = 1; });
+    const SYS = buildSystems(D);
+    const AR = SYS.arena, IT = SYS.item, H = SYS.hero, SK = SYS.skill, TC = SYS.tactic, G = SYS.game, BAL = D.balance;
+    const CLS = D.classes.filter(c => c.stage === 'main').map(c => c.id);
+    const lv = +(q.get('lv') || 50), R = +(q.get('r') || 12), T1MAX = +(q.get('t1max') || 50), K = +(q.get('k') || 60);
+    const FORCE = lv <= T1MAX;
+    const comps = [];
+    for (let a = 0; a < CLS.length; a++) for (let b = a; b < CLS.length; b++) for (let c = b; c < CLS.length; c++) comps.push([CLS[a], CLS[b], CLS[c]]);
+
+    // ── 차림 — 레벨 → 레이팅 → kitOfRating ──
+    const TS = AR.tiers;
+    let rating, tierId;
+    if (lv <= TS[0].level) { rating = TS[0].ratingMin; tierId = TS[0].id; }
+    else if (lv >= TS[TS.length - 1].level) { rating = TS[TS.length - 1].ratingMin; tierId = TS[TS.length - 1].id; }
+    else {
+        const i = TS.findIndex((t, k) => k + 1 < TS.length && t.level <= lv && lv < TS[k + 1].level);
+        const T = TS[i], N = TS[i + 1];
+        rating = T.ratingMin + (lv - T.level) / (N.level - T.level) * (N.ratingMin - T.ratingMin);
+        tierId = T.id;
+    }
+    const KIT = AR.kitOfRating(rating);
+    if (KIT.level !== lv) throw new Error(`kit level ${KIT.level} != ${lv}`);
+
+    // ── Tier 1 강제 ──
+    const T1 = Object.fromEntries(CLS.map(c => [c, SK.list.filter(d => d.ownerKind === 'job' && d.ownerId === c && Number(d.tier) === 1 && d.innatePool).map(d => d.id)]));
+    function forceT1(h, rng) {
+        const pool = T1[h.cls].slice();
+        const lvNow = Math.max(0, ...Object.values(h.skillLv ?? {}));
+        h.innate = pool.splice(Math.floor(rng() * pool.length), 1)[0];
+        if (h.bookSkill != null) h.bookSkill = pool[Math.floor(rng() * pool.length)];
+        if (lvNow > 0) { h.skillLv = {}; for (const id of [h.innate, h.bookSkill]) if (id) h.skillLv[id] = lvNow; }
+    }
+
+    // ── 맞춘 장비 (priest_lv_pot.html 그대로) ──
+    const POS = D.equipSlots.map(s => ({ id: s.id, part: s.part }));
+    const W1 = BAL.auto_equip_primary_weight, SIN_MIN = BAL.mastery_t3_sin_gear_min, NCAND = +(q.get('nc') || 10);
+    const DUEL_FOE = { monsterType: null, grade: 'normal' };
+    const DEAD = new Set(['xp_gain_pct', 'vs_demon_dmg', 'vs_undead_dmg', 'vs_normal_dmg', 'vs_elite_dmg', 'vs_demon_dr', 'vs_undead_dr', 'vs_normal_dr', 'vs_elite_dr', 'cull_normal_pct', 'potion_effect_pct']);
+    const GREED_ONLY = new Set(['gold_find', 'magic_find']);
+    const deadFor = (h, st) => DEAD.has(st) || (GREED_ONLY.has(st) && (h.sin !== 'greed' || h.level < BAL.mastery_t3_unlock_level));
+    const scrub = (h, it) => ({ ...it, affixes: it.affixes.map(a => deadFor(h, a.stat) ? { ...a, v: NaN } : a) });
+    const kindOf = w => IT.groupOf(w)?.damageKind === 'magic' ? 'magic' : 'physical';
+    const pickIndex = (rng, w) => { const t = w.reduce((s, x) => s + x, 0); let x = rng() * t; for (let i = 0; i < w.length; i++) { x -= w[i]; if (x < 0) return i; } return w.length - 1; };
+    const rw = KIT.rarityWeights, rwSum = rw.normal + rw.magic + rw.rare;
+    const RARE_N = Math.round(POS.length * rw.rare / rwSum);
+    const rarityAt = j => (j < RARE_N ? 'rare' : 'magic');
+    function rollCands(h, part, rarity, rng, up) {
+        const groups = IT.groupsFor(h.cls);
+        const wts = { normal: 0, magic: rarity === 'magic' ? 1 : 0, rare: rarity === 'rare' ? 1 : 0 };
+        const ownPossible = !(h.sin === 'pride' && rarity !== 'rare');
+        const any = [], own = [];
+        for (let k = 0; k < 600 && (any.length < NCAND || (ownPossible && own.length < NCAND)); k++) {
+            const g = part === 'weapon' ? groups[Math.floor(rng() * groups.length)].id : undefined;
+            const [it] = IT.rollGear(rng, { slots: [part], ilvl: h.level, weaponGroup: g, rarityWeights: wts });
+            if (IT.canEquip(h, it) || !IT.fitsClass(it, h.cls)) continue;
+            if (up > 0 && IT.upgradeable(it)) it.up = up;
+            if (any.length < NCAND) any.push(it);
+            if (own.length < NCAND && (it.sins ?? []).includes(h.sin)) own.push(it);
+        }
+        return { any, own };
+    }
+    function respend(h, gear, rng) {
+        const spent = Object.values(h.mastery ?? {}).reduce((s, v) => s + v, 0);
+        h.masteryPoints = (h.masteryPoints ?? 0) + spent;
+        h.mastery = {};
+        const main = ['class', 'sin'][Math.floor(rng() * 2)];
+        const nodes = H.masteryNodesFor(h);
+        while (h.masteryPoints > 0) {
+            const open = nodes.filter(n => n.unlockLevel <= h.level && H.masteryRowOpen(h, n) && (h.mastery[n.id] ?? 0) < n.maxRank
+                && H.masteryRowUsed(h, n) < BAL.mastery_row_points && !H.masteryPickOneBlocked(h, n) && H.gateOn(n, gear, h));
+            if (!open.length) break;
+            const n = open[pickIndex(rng, open.map(x => (x.treeKind === main ? BAL.arena_ai_main_tree_weight : 1) * ((h.mastery[x.id] ?? 0) > 0 ? BAL.arena_ai_continue_weight : 1)))];
+            h.mastery[n.id] = (h.mastery[n.id] ?? 0) + 1;
+            h.masteryPoints -= 1;
+        }
+    }
+    const ownCount = (h, gear) => gear.filter(it => (it.sins ?? []).includes(h.sin)).length;
+    /** 표준 하네스의 optTeam — 스냅샷 대신 영웅 · 장비 · 자리를 돌려준다(능력치를 바꿔 다시 찍으려고) */
+    function optTeam(T0, seed, frng) {
+        const rng = makeRng(seed);
+        const up = Math.max(0, ...T0.flatMap(p => p.gear.map(it => it.up ?? 0)));
+        const heroes = T0.map(p => structuredClone(p.hero)), items = {};
+        if (frng) heroes.forEach(h => forceT1(h, frng));
+        heroes.forEach((h, i) => {
+            const C = POS.map((p, j) => rollCands(h, p.part, rarityAt(j), rng, up));
+            const wAll = [...C[0].any, ...C[0].own];
+            const dps = new Map(wAll.map(w => [w, H.finalDamagePerSec(H.computeCombat(h, [IT.effective(w)], {}, null), SK.equipFit(h, kindOf(w)).hits, DUEL_FOE)]));
+            const top = Math.max(0, ...dps.values());
+            const val = (j, it, kind) => j === 0
+                ? W1 * (top > 0 ? dps.get(it) / top : 0) + IT.autoEquipScore(scrub(h, it), SK.equipFit(h, kindOf(it)), h.level, h.cls, 0)
+                : IT.autoEquipScore(scrub(h, it), SK.equipFit(h, kind), h.level, h.cls, POS[j].part === 'armor' ? W1 : undefined);
+            const best = (j, list, kind) => list.reduce((b, it) => { const v = val(j, it, kind); return !b || v > b.v ? { it, v } : b; }, null);
+            const wA = best(0, C[0].any, null), kind = kindOf(wA.it);
+            const pick = C.map((c, j) => ({ a: j === 0 ? wA : best(j, c.any, kind), o: best(j, c.own, kind) }));
+            const chosen = pick.map(x => x.a.it);
+            let own = ownCount(h, chosen);
+            const swaps = pick.map((x, j) => ({ j, loss: x.o ? x.a.v - x.o.v : Infinity })).filter(s => !(chosen[s.j].sins ?? []).includes(h.sin) && Number.isFinite(s.loss)).sort((a, b) => a.loss - b.loss);
+            for (const s of swaps) { if (own >= SIN_MIN) break; chosen[s.j] = pick[s.j].o.it; own++; }
+            h.equipped = {};
+            chosen.forEach((it, j) => { const uid = `opt-${i}-${j}`; it.uid = uid; items[uid] = it; h.equipped[POS[j].id] = uid; });
+            respend(h, chosen, rng);
+        });
+        // 자리 — 표준과 같다(카드 · 도감 없는 HP 로 정한다) · 능력치를 바꿔도 자리는 그대로
+        const team = AR.snapshotTeam(heroes, items);
+        let ranks;
+        if (team.some(p => H.startRankOf(p.hero.cls) === 0)) ranks = team.map(p => H.startRankOf(p.hero.cls));
+        else { let f = 0; team.forEach((p, i) => { if (p.combat.hp_max > team[f].combat.hp_max) f = i; }); ranks = team.map((p, i) => (i === f ? 0 : 1)); }
+        return { heroes, items, ranks };
+    }
+
+    // ── 작전 카드 — arena.rollCards 와 같은 규칙(앞 칸과 같은 카드 · 같은 태그 빼고 균등 1회 → equipLines) ──
+    function rollCards(rng) {
+        const slots = {}, taken = [];
+        if (CARDS === '0') return slots;
+        TC.SLOTS.slice(0, KIT.tacticSlots ?? 0).forEach(s => {
+            const list = TC.cards.filter(c => TC.blockOf(c.id, taken) === null);
+            if (!list.length) return;
+            const card = list[Math.floor(rng() * list.length)].id;
+            taken.push(card);
+            slots[s] = { card, grade: KIT.tacticGrade, lines: TC.equipLines(rng, card, KIT.tacticGrade) };
+        });
+        return slots;
+    }
+    const cardIds = slots => TC.SLOTS.filter(s => slots[s]).map(s => slots[s].card);
+    /** arena.tacticBonusOf 와 같은 계산 — 멤버 = 영웅 순서(첫 영웅 = 리더 · 통솔) */
+    function tacticBonus(heroes, items, slots) {
+        if (!cardIds(slots).length) return null;
+        const members = heroes.map(h => ({ sin: h.sin, cls: h.cls, ldr: h.stats?.ldr ?? 0,
+            gear: Object.values(h.equipped).map(uid => items[uid]).filter(Boolean).flatMap(it => it.sins ?? []) }));
+        const ctx = TC.contextOf(members);
+        const on = TC.SLOTS.filter(s => slots[s]).flatMap(s => (slots[s].lines ?? []).map(TC.lineOf).filter(Boolean))
+            .map(line => ({ ...line, value: TC.measure(line, ctx).value }));
+        return TC.bonusOf(on);
+    }
+
+    // ── 도감 — 다 모음(옵션 구간 끝) ──
+    const CODEX = { flat: {} };
+    if (q.get('codex') !== '0') {
+        const share = G.codexShare(G.codexMaxLevel(), 'option');
+        for (const o of D.codexOptions) if (typeof o.stat === 'string' && o.stat !== '-' && Number.isFinite(o.value)) CODEX.flat[o.stat] = (CODEX.flat[o.stat] ?? 0) + o.value * share;
+    }
+
+    // ── 물약 (C7) ──
+    const POTROW = (D.potions ?? []).find(p => p.id === KIT.potion);
+    const POT = q.get('pot') !== '0' && KIT.potionSlots > 0 && POTROW
+        ? { potions: Array.from({ length: KIT.potionSlots }, () => ({ id: KIT.potion, heal: POTROW.heal })), slotMax: KIT.potionSlots } : null;
+
+    /** 팀 하나를 찍는다 — mod(heroes) 가 능력치를 바꾸고 실제 바뀐 양을 돌려준다 */
+    function shoot(base, slots, mod) {
+        const hs = base.heroes.map(h => structuredClone(h));
+        const moved = mod ? mod(hs) : 0;
+        const team = AR.snapshotTeam(hs, base.items, {}, { codex: CODEX, tactic: tacticBonus(hs, base.items, slots) });
+        team.forEach((p, i) => { p.rank = base.ranks[i]; p.startOrder = 'buffFirst'; });
+        return { team, moved };
+    }
+    const loadOf = slots => ({ potions: POT?.potions ?? null, slotMax: POT?.slotMax ?? 0, potionHp: null, rules: TC.rulesOf(cardIds(slots)) });
+
+    const t0 = performance.now();
+    const B = lv * 100_000;
+    const list = [];
+    comps.forEach((comp, ci) => { if (comp.filter(c => c === 'priest').length <= 1) for (let r = 0; r < R; r++) list.push([ci, r]); });
+    const srng = makeRng(41_000_000 + B);
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(srng() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    const bases = list.map(([ci, r]) => {
+        const T0 = AR.rollTierOpponent(tierId, makeRng(3_000_000 + B + ci * 100 + r), [], { floorRules: true, heroTier: 'rare', party: { heroes: comps[ci].map(cls => ({ cls })) }, kit: KIT });
+        return optTeam(T0, 16_000_000 + B + ci * 100 + r, FORCE ? makeRng(26_000_000 + B + ci * 100 + r) : null);
+    });
+    const slotsAll = list.map(([ci, r]) => rollCards(makeRng(31_000_000 + B + ci * 100 + r)));
+    const teams = bases.map((b, k) => shoot(b, slotsAll[k], null).team);
+    const loads = slotsAll.map(loadOf);
+    const N = teams.length;
+    const sc = res => (res.reason === 'timeout' ? 0.5 : res.won ? 1 : 0);
+    /** 팀 k 자리에 X 를 세워 다음 K 팀과 양쪽 자리 — 리그와 같은 시드 */
+    function play(k, X) {
+        let s = 0, to = 0;
+        for (let d = 1; d <= K; d++) {
+            const j = (k + d) % N;
+            const ra = AR.fight(X, teams[j], makeRng(5_000_000 + B + k * 1000 + d), loads[k], loads[j]);
+            const rb = AR.fight(teams[j], X, makeRng(9_000_000 + B + k * 1000 + d), loads[j], loads[k]);
+            s += sc(ra) + (1 - sc(rb));
+            to += (ra.reason === 'timeout') + (rb.reason === 'timeout');
+        }
+        return [s / (2 * K), to];
+    }
+    const meta = list.map(([ci, r], k) => ({ ci, comp: comps[ci].join('+'), r, cards: cardIds(slotsAll[k]),
+        h: teams[k].map(p => [p.hero.cls, p.hero.innate, p.hero.bookSkill ?? null, p.hero.advance ?? null, p.hero.sin]) }));
+    const head = { lv, R, K, N, force: FORCE, t1max: T1MAX, cards: CARDS, codex: CODEX, pot: POT ? { id: KIT.potion, slots: KIT.potionSlots } : null,
+        kit: { level: KIT.level, rarityWeights: KIT.rarityWeights, up: KIT.up, skillUp: KIT.skillUp, tacticSlots: KIT.tacticSlots, tacticGrade: KIT.tacticGrade } };
+
+    if (q.get('part') === 'league') {
+        // ── 리그 — 표준과 같은 짝 · 무승부 0.5 ──
+        const w = new Array(N).fill(0), g = new Array(N).fill(0);
+        let nTo = 0;
+        for (let i = 0; i < N; i++) {
+            for (let d = 1; d <= K; d++) {
+                const j = (i + d) % N;
+                const ra = AR.fight(teams[i], teams[j], makeRng(5_000_000 + B + i * 1000 + d), loads[i], loads[j]);
+                const rb = AR.fight(teams[j], teams[i], makeRng(9_000_000 + B + i * 1000 + d), loads[j], loads[i]);
+                const s1 = sc(ra), s2 = sc(rb);
+                nTo += (ra.reason === 'timeout') + (rb.reason === 'timeout');
+                w[i] += s1 + (1 - s2); w[j] += (1 - s1) + s2; g[i] += 2; g[j] += 2;
+            }
+            if (i % 20 === 0) document.title = `run league lv${lv} ${i}/${N}`;
+        }
+        out.textContent = JSON.stringify({ part: 'league', ...head, nFights: N * K * 2, timeouts: nTo, ms: Math.round(performance.now() - t0), meta, win: w.map((x, k) => Math.round(x / g[k] * 10000) / 10000) });
+        document.title = 'DONE';
+        throw 'done';
+    }
+
+    // ── 능력치 스윕 ──
+    const C = q.get('cls');
+    const DELTAS = (q.get('deltas') || '5,-5').split(',').map(Number);
+    const AMIN = BAL.hero_attr_min, AMAX = BAL.hero_attr_max;
+    const STATS = C === 'leader' ? ['ldr'] : (q.get('stats') || 'str,agi,int,vit,luck,cha').split(',');
+    const subj = [];
+    teams.forEach((T, k) => {
+        const hi = C === 'leader' ? 0 : T.findIndex(p => p.hero.cls === C);
+        if (hi >= 0) subj.push({ k, hi });
+    });
+    if (!subj.length) throw new Error(`cls '${C}' 대상이 없다`);
+    const treat = [{ stat: null, d: 0 }, ...STATS.flatMap(stat => DELTAS.map(d => ({ stat, d })))];
+    const rows = [];
+    let nF = 0;
+    treat.forEach((t, ti) => {
+        const scores = [], moved = [];
+        let tos = 0;
+        subj.forEach(({ k, hi }, si) => {
+            const mod = t.stat ? hs => {
+                const h = hs[hi], v0 = h.stats[t.stat], v1 = Math.max(AMIN, Math.min(AMAX, v0 + t.d));
+                h.stats = { ...h.stats, [t.stat]: v1 };
+                return v1 - v0;
+            } : null;
+            const { team, moved: mv } = shoot(bases[k], slotsAll[k], mod);
+            const [s, to] = play(k, team);
+            scores.push(Math.round(s * 10000) / 10000); moved.push(mv); tos += to; nF += 2 * K;
+            if (si % 20 === 0) document.title = `run sweep ${C} lv${lv} ${ti + 1}/${treat.length} ${si}/${subj.length}`;
+        });
+        rows.push({ stat: t.stat, d: t.d, scores, moved, timeouts: tos });
+    });
+    const subjects = subj.map(({ k, hi }) => {
+        const p = teams[k][hi];
+        return { k, hi, comp: meta[k].comp, cls: p.hero.cls, adv: p.hero.advance ?? null, sin: p.hero.sin, stats: p.hero.stats, leader: hi === 0,
+            crit: p.combat.crit_rate, critDmg: p.combat.crit_damage, hp: Math.round(p.combat.hp_max), period: p.combat.action_period };
+    });
+    out.textContent = JSON.stringify({ part: 'sweep', cls: C, ...head, deltas: DELTAS, nFights: nF, ms: Math.round(performance.now() - t0), subjects, rows, meta });
+    document.title = 'DONE';
+} catch (e) {
+    if (e !== 'done') {
+        document.getElementById('err').textContent = String(e?.stack ?? e);
+        document.title = 'DONE ERR';
+    }
+}
+</script>
