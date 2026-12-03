@@ -1,7 +1,8 @@
 /** 콜로세움 · 결투장 — 저장 상태와 독립된 3인 팀 스냅샷 · 상대 셋의 출처 · `battle.simulateTeams` 단판. RNG는 상대/전투마다 주입한다.
  * 순수 — DOM · 저장소 · 시계 · `Math.random` 을 모른다 · 데이터는 생성자 주입 · 세이브를 모른다 (INTERFACE §2-17).
  * **상대는 셋에서 온다** [2026-10-17 · 탭 둘 2026-10-18 · arena_design §0 · §7 · §8] — 콜로세움 = 층마다 정해진 AI 팀(`rollFloorOpponent` —
- *   시드를 층 번호로 파서 rng 를 안 받는다) / 결투장 = 레이팅 근처 후보(`rollRatedCandidates` — 수는 `arena_pick_count` — 받은 고스트만 · AI 팀 없음 · 2026-11-11 · §9 · R452) / 친선전 = 남이 올린 팀 그대로
+ *   시드를 층 번호로 파서 rng 를 안 받는다) / 결투장 = 레이팅 근처 후보(`rollRatedCandidates` — 수는 `arena_pick_count` — 받은 고스트만 · AI 팀 없음 · 2026-11-11 · §9 · R452 ·
+ *   고르는 것은 서버 함수 `arenaOffer` 다 — 같은 자리 규칙 `pickRated` · 콜로세움은 `pickNearest` · 2026-12-03 · R639) / 친선전 = 남이 올린 팀 그대로
  *   (`exportTeam` → 운반 → `importTeam` · 받은 팀은 `validateTeam` 을 지나야 선다 — arena_design §2).
  *   운반(문자열로 싸기 · 서버)은 이 모듈 밖이다. 어느 출처든 결과는 `snapshotTeam` 모양이라 `fight` 하나가 받는다.
  *   레이팅 · 오른 층은 세이브라 여기 없다(`state.arenaRecord` · `colosseumRecord`).
@@ -414,14 +415,14 @@ export function createArenaSystem({ hero, item, skill, battle, tactic = null, ba
 
     /* ── 콜로세움 — 레이팅 근처 다른 플레이어 후보 (arena_design §8 · §9) ── */
 
-    /** 내 레이팅을 가운데로 간격마다 한 자리 — 자리 수 `arena_pick_count`(다섯이면 아래2 · 아래1 · 비슷 · 위1 · 위2 · R450).
-     *  `ghosts` = 받은 방어 편성 `[{id, rating, team}]` (arena_design §9 · 2026-11-11) — 자리마다 흔들림 1회(자리 순) →
-     *  자리와 고스트를 레이팅 차가 작은 쌍부터 짝짓는다 · **짝 없는 자리는 버린다 — AI 팀이 없다**(R452 · ADR-1045) ·
-     *  후보를 레이팅 순으로 다시 놓는다. 고스트가 없으면 `[]`(rng 0). `taken` 은 읽지 않는다(AI 이름 피하기였다 — 부르는 쪽 호환) (INTERFACE §2-17) */
-    function rollRatedCandidates(rating, rng, taken = [], ghosts = []) {
+    /** 자리 고르기 — 내 레이팅을 가운데로 간격마다 한 자리 · 자리 수 `arena_pick_count`(다섯이면 아래2 · 아래1 · 비슷 · 위1 · 위2 · R450) ·
+     *  자리마다 흔들림 1회(자리 순) → 자리와 고스트를 레이팅 차가 작은 쌍부터 짝짓는다 · **짝 없는 자리는 버린다 — AI 팀이 없다**(R452 · ADR-1045) ·
+     *  짝지은 고스트(받은 객체 그대로)를 레이팅 순으로(같으면 자리 순). `ghosts` = `[{rating, …}]` — **레이팅만 본다**(팀을 안 세운다) ·
+     *  고스트가 없으면 `[]`(rng 0). 서버 함수 `arenaOffer` 가 방어 편성 문서를 그대로 넘겨 후보를 고르는 길이다 (R639 · INTERFACE §2-17) */
+    function pickRated(rating, rng, ghosts = []) {
         const n = B.arena_pick_count;
         if (!Number.isInteger(n) || n < 1) throw new Error(`arena: arena_pick_count ${n}`);
-        const pool = (ghosts ?? []).filter(g => g && Number.isInteger(g.rating) && g.rating >= 0 && Array.isArray(g.team) && g.team.length === teamSize);
+        const pool = (ghosts ?? []).filter(g => g && Number.isInteger(g.rating) && g.rating >= 0);
         if (!pool.length) return [];
         const steps = Array.from({ length: n }, (_, k) => k - (n - 1) / 2);   // 간격의 몇 배 — 다섯이면 −2 · −1 · 0 · +1 · +2
         const seats = steps.map(d => Math.max(0, Math.round(rating + d * B.arena_pick_spread + (rng() * 2 - 1) * B.arena_pick_jitter)));
@@ -432,8 +433,21 @@ export function createArenaSystem({ hero, item, skill, battle, tactic = null, ba
         const byseat = seats.map(() => null), used = new Set();
         for (const p of pairs) if (byseat[p.s] === null && !used.has(p.k)) { byseat[p.s] = p.k; used.add(p.k); }
         return byseat.map((k, s) => ({ k, s })).filter(x => x.k !== null)
-            .map(({ k, s }) => ({ s, c: { rating: pool[k].rating, tier: tierOfRating(pool[k].rating), team: clone(pool[k].team), loadout: pool[k].loadout ? clone(pool[k].loadout) : null, ghost: pool[k].id } }))
-            .sort((a, b) => a.c.rating - b.c.rating || a.s - b.s).map(x => x.c);
+            .sort((a, b) => pool[a.k].rating - pool[b.k].rating || a.s - b.s).map(x => pool[x.k]);
+    }
+
+    /** 결투장 상대 후보 — `ghosts` = 받은 방어 편성 `[{id, rating, team, loadout?}]` (arena_design §9 · 2026-11-11 · 서버가 고른 것 — R639) 중
+     *  팀이 선 것을 `pickRated` 로 짝지어 후보 모양으로. `taken` 은 읽지 않는다(AI 이름 피하기였다 — 부르는 쪽 호환) (INTERFACE §2-17) */
+    function rollRatedCandidates(rating, rng, taken = [], ghosts = []) {
+        const pool = (ghosts ?? []).filter(g => g && Array.isArray(g.team) && g.team.length === teamSize);
+        return pickRated(rating, rng, pool).map(g => ({ rating: g.rating, tier: tierOfRating(g.rating), team: clone(g.team), loadout: g.loadout ? clone(g.loadout) : null, ghost: g.id }));
+    }
+
+    /** 콜로세움 상대 후보 — 레이팅 차가 작은 순으로 많아야 `arena_pick_count` 개(같으면 받은 순서 · rng 없음) ·
+     *  `ghosts` = `[{rating, …}]`(0 이상 정수만). 서버 함수 `arenaOffer` 와 화면의 후보 줄이 같이 부른다 (R639 — `app.js` 에서 옮겼다 · INTERFACE §2-17) */
+    function pickNearest(rating, ghosts = []) {
+        return (ghosts ?? []).filter(g => g && Number.isInteger(g.rating) && g.rating >= 0)
+            .sort((a, b) => Math.abs(a.rating - rating) - Math.abs(b.rating - rating)).slice(0, B.arena_pick_count);
     }
 
     /* ── 온라인 — 남이 올린 팀 그대로 (arena_design §0 · §2) ── */
@@ -682,7 +696,7 @@ export function createArenaSystem({ hero, item, skill, battle, tactic = null, ba
     return {
         teamSize, tiers: TIERS.map(t => clone(t)), floors: clone(FLOORS),
         snapshotTeam, rollOpponent, fight, fightTagSeries,
-        rollTierOpponent, rollFloorOpponent, floorLoadout, rollRatedCandidates, tierOfRating, kitOfRating: r => clone(kitOfRating(r)),
+        rollTierOpponent, rollFloorOpponent, floorLoadout, rollRatedCandidates, pickRated, pickNearest, tierOfRating, kitOfRating: r => clone(kitOfRating(r)),
         exportTeam, validateTeam, importTeam,
         // 차림 하나로 AI 팀 하나 — 탐험 상단 의뢰의 습격 팀(state 가 그 판 차림을 넘긴다 · 2026-11-26 · R590 · INTERFACE §2-17) · rng 순서는 `rollTierOpponent` 와 같은 길
         rollKit: (T, rng, taken = []) => rollKit(T, rng, taken, null, null),

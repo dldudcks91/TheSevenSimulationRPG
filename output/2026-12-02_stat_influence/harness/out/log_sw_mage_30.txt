@@ -1,0 +1,2 @@
+sw_mage_30 7 running
+sw_mage_30 DONE 2349.8

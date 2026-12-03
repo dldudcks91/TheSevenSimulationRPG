@@ -1807,7 +1807,7 @@ export default {
     "tc.name.poison_arrow": "Giftpfeil",
     "tc.name.fire_arrow": "Feuerpfeil",
     "tc.name.guardian": "Wächter",
-    "tc.desc.guardian": "Ist der Anführer der einzige lebende verbündete Held in der vorderen Reihe, erleiden Verbündete in der hinteren Reihe {p1} weniger Schaden.",
+    "tc.desc.guardian": "Bei einem Helden vorn und zweien hinten erleiden die beiden hinteren Helden {p1} weniger Schaden.",
     "tc.name.unity": "Geschlossene Reihen",
     "tc.desc.unity": "Solange mindestens {p2} verbündete Helden leben, verursachen verbündete Helden {p1} mehr direkten Schaden.",
     "tc.name.dying_curse": "Fluch der Sterbenden",

@@ -1,0 +1,2 @@
+﻿sw_priest_25 8 running
+sw_priest_25 DONE 2773.0

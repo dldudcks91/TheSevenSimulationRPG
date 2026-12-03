@@ -36,7 +36,7 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
       allow read: if isAdmin() || isOwner(uid);
     }
-    // 결투장 · 콜로세움 — 방어 편성은 로그인한 누구나 읽는다(목록은 한 번에 30장까지 — 게임의 받기 `cloud.js:PULL_TEAMS` · R631) ·
+    // 결투장 · 콜로세움 — 방어 편성은 로그인한 누구나 읽는다(목록은 한 번에 30장까지 — 게임의 친구와 전투 목록 `cloud.js:PULL_TEAMS` · R631 · 후보는 서버 함수가 고른다 — R639) ·
     //   방어 기록은 방어자만 읽고 지운다 · 레이팅은 본인만 읽는다 · 쓰기는 전부 서버 함수
     match /arenaTeams/{uid} {
       allow get: if request.auth != null;
@@ -65,6 +65,10 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /gates/{uid} {
+      allow read, write: if false;
+    }
+    // 서버가 마지막으로 준 상대 후보(R639) — 결투는 이 목록 안의 상대만 받는다 · 게임은 못 읽고 못 쓴다
+    match /offers/{uid} {
       allow read, write: if false;
     }
   }

@@ -1,0 +1,127 @@
+﻿port 49866
+[1s] running
+[60s] base 36.7s
+[119s] running lust_t4_charm:cm0000 · 92s
+[130s] running lust_t4_charm:cm004 · 107s
+[146s] running lust_t4_charm:cm008 · 122s
+[162s] DONE 136.2s
+{
+ "meta": {
+  "N": 500,
+  "TIERS": [
+   "gold",
+   "platinum",
+   "diamond",
+   "champion"
+  ],
+  "RANK": 5,
+  "seed": 1000003,
+  "pairs": 2000,
+  "secs": 136.2,
+  "baseWin": 0.52675,
+  "baseDur": 29.151850000000014,
+  "bal": {}
+ },
+ "refs": {
+  "lust": {
+   "pairs": 772,
+   "carriers": 1.15,
+   "kw": 0.1357,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0.52,
+     "se": 0.32
+    },
+    {
+     "x": 0.1,
+     "dW": 1.17,
+     "se": 0.47
+    },
+    {
+     "x": 0.2,
+     "dW": 2.85,
+     "se": 0.54
+    }
+   ]
+  }
+ },
+ "summary": [
+  {
+   "id": "lust_t4_charm:cm0000",
+   "cell": "sin_lust_t4_charm",
+   "stat": "lust_charm_side",
+   "sin": "lust",
+   "over": {
+    "mastery_lust_t4_charm": 0.00001
+   },
+   "eq": -7.16,
+   "se": 5.75,
+   "dWin": -0.97,
+   "dur": 28.1,
+   "byTier": {
+    "gold": 1.9,
+    "platinum": 5.7,
+    "diamond": -13.4,
+    "champion": -22.9
+   }
+  },
+  {
+   "id": "lust_t4_charm:cm004",
+   "cell": "sin_lust_t4_charm",
+   "stat": "lust_charm_side",
+   "sin": "lust",
+   "over": {
+    "mastery_lust_t4_charm": 0.004
+   },
+   "eq": -2.86,
+   "se": 5.77,
+   "dWin": -0.39,
+   "dur": 27.9,
+   "byTier": {
+    "gold": 7.6,
+    "platinum": 9.5,
+    "diamond": -15.3,
+    "champion": -13.4
+   }
+  },
+  {
+   "id": "lust_t4_charm:cm008",
+   "cell": "sin_lust_t4_charm",
+   "stat": "lust_charm_side",
+   "sin": "lust",
+   "over": {
+    "mastery_lust_t4_charm": 0.008
+   },
+   "eq": -1.43,
+   "se": 5.67,
+   "dWin": -0.19,
+   "dur": 28,
+   "byTier": {
+    "gold": 3.8,
+    "platinum": 11.5,
+    "diamond": -9.5,
+    "champion": -11.5
+   }
+  },
+  {
+   "id": "lust_t4_charm:cm012",
+   "cell": "sin_lust_t4_charm",
+   "stat": "lust_charm_side",
+   "sin": "lust",
+   "over": {
+    "mastery_lust_t4_charm": 0.012
+   },
+   "eq": -0.95,
+   "se": 5.69,
+   "dWin": -0.13,
+   "dur": 28.1,
+   "byTier": {
+    "gold": 5.7,
+    "platinum": 11.5,
+    "diamond": -9.5,
+    "champion": -11.5
+   }
+  }
+ ]
+}

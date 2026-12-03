@@ -1,2 +1,2 @@
-sw_warrior_50 37 running
-sw_warrior_50 DONE 4284.9
+sw_warrior_50 6 running
+sw_warrior_50 DONE 4264.6

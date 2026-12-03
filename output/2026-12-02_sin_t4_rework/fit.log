@@ -1,2 +1,240 @@
-﻿port 57105
-[12s] running
+﻿port 56916
+[6s] running
+[102s] base 56.2s
+[190s] running wrath_t4_firstblood:fb05 · 145s
+[214s] running wrath_t4_firstblood:fb06 · 168s
+[232s] running wrath_t4_frenzy:fr12 · 191s
+[254s] running wrath_t4_frenzy:fr12s6 · 213s
+[328s] running envy_t4_snatch:sn045 · 284s
+[345s] running envy_t4_covet:cv035 · 303s
+[423s] running sloth_t4_deferpain:dp025 · 379s
+[441s] running sloth_t4_deferpain:dp035 · 400s
+[459s] running sloth_t4_slumber:sl006 · 420s
+[483s] running sloth_t4_slumber:sl010 · 438s
+[500s] running sloth_t4_deferdeath:dd06s40 · 459s
+[523s] running sloth_t4_deferdeath:dd04s50 · 480s
+[541s] running sloth_t4_deferdeath:dd10s30 · 501s
+[628s] running gluttony_t4_hunger:hu002c12 · 584s
+[645s] running gluttony_t4_hunger:hu0016 · 604s
+[668s] running gluttony_t4_chew:ch012 · 624s
+[686s] running gluttony_t4_chew:ch015 · 645s
+[710s] running gluttony_t4_digest:dg009 · 667s
+[781s] running lust_t4_charm:cm012 · 742s
+[803s] running lust_t4_charm:cm016 · 759s
+[815s] running lust_t4_intoxicate:ix20 · 775s
+[832s] running lust_t4_intoxicate:ix30 · 792s
+[888s] running pride_t4_laststand:ls20 · 845s
+[899s] running pride_t4_laststand:ls25 · 859s
+[904s] DONE 859s
+{
+ "meta": {
+  "N": 500,
+  "TIERS": [
+   "gold",
+   "platinum",
+   "diamond",
+   "champion"
+  ],
+  "RANK": 5,
+  "pairs": 2000,
+  "secs": 859,
+  "baseWin": 0.492,
+  "baseDur": 26.75212499999999,
+  "bal": {}
+ },
+ "refs": {
+  "wrath": {
+   "pairs": 804,
+   "carriers": 1.16,
+   "kw": 0.1575,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0.75,
+     "se": 0.26
+    },
+    {
+     "x": 0.1,
+     "dW": 1.8,
+     "se": 0.42
+    },
+    {
+     "x": 0.2,
+     "dW": 3.05,
+     "se": 0.53
+    }
+   ]
+  },
+  "envy": {
+   "pairs": 684,
+   "carriers": 1.14,
+   "kw": 0.1351,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0.58,
+     "se": 0.34
+    },
+    {
+     "x": 0.1,
+     "dW": 1.1,
+     "se": 0.48
+    },
+    {
+     "x": 0.2,
+     "dW": 2.85,
+     "se": 0.59
+    }
+   ]
+  },
+  "sloth": {
+   "pairs": 688,
+   "carriers": 1.2,
+   "kw": 0.1453,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0.73,
+     "se": 0.32
+    },
+    {
+     "x": 0.1,
+     "dW": 1.74,
+     "se": 0.48
+    },
+    {
+     "x": 0.2,
+     "dW": 2.76,
+     "se": 0.59
+    }
+   ]
+  },
+  "gluttony": {
+   "pairs": 760,
+   "carriers": 1.17,
+   "kw": 0.1761,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 1.12,
+     "se": 0.33
+    },
+    {
+     "x": 0.1,
+     "dW": 1.97,
+     "se": 0.46
+    },
+    {
+     "x": 0.2,
+     "dW": 3.36,
+     "se": 0.6
+    }
+   ]
+  },
+  "lust": {
+   "pairs": 672,
+   "carriers": 1.24,
+   "kw": 0.1134,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0.89,
+     "se": 0.42
+    },
+    {
+     "x": 0.1,
+     "dW": 1.49,
+     "se": 0.5
+    },
+    {
+     "x": 0.2,
+     "dW": 2.01,
+     "se": 0.6
+    }
+   ]
+  },
+  "pride": {
+   "pairs": 760,
+   "carriers": 1.14,
+   "kw": 0.1197,
+   "refs": [
+    {
+     "x": 0.05,
+     "dW": 0.86,
+     "se": 0.31
+    },
+    {
+     "x": 0.1,
+     "dW": 1.25,
+     "se": 0.43
+    },
+    {
+     "x": 0.2,
+     "dW": 2.3,
+     "se": 0.56
+    }
+   ]
+  }
+ },
+ "summary": [
+  {
+   "id": "wrath_t4_firstblood:fb05",
+   "cell": "sin_wrath_t4_firstblood",
+   "stat": "wrath_firstblood",
+   "sin": "wrath",
+   "over": {
+    "mastery_wrath_t4_firstblood": 0.05
+   },
+   "eq": 7.89,
+   "se": 2.42,
+   "dWin": 1.24,
+   "dur": 26.9,
+   "byTier": {
+    "gold": 9.5,
+    "platinum": 9.5,
+    "diamond": 7.9,
+    "champion": 4.7
+   }
+  },
+  {
+   "id": "wrath_t4_firstblood:fb06",
+   "cell": "sin_wrath_t4_firstblood",
+   "stat": "wrath_firstblood",
+   "sin": "wrath",
+   "over": {
+    "mastery_wrath_t4_firstblood": 0.06
+   },
+   "eq": 9.47,
+   "se": 2.54,
+   "dWin": 1.49,
+   "dur": 26.9,
+   "byTier": {
+    "gold": 15.8,
+    "platinum": 11.1,
+    "diamond": 7.9,
+    "champion": 3.2
+   }
+  },
+  {
+   "id": "wrath_t4_frenzy:fr12",
+   "cell": "sin_wrath_t4_frenzy",
+   "stat": "wrath_frenzy",
+   "sin": "wrath",
+   "over": {
+    "mastery_wrath_t4_frenzy": 0.12
+   },
+   "eq": 5.53,
+   "se": 3.15,
+   "dWin": 0.87,
+   "dur": 25.9,
+   "byTier": {
+    "gold": 4.7,
+    "platinum": 4.7,
+    "diamond": 11.1,
+    "champion": 1.6
+   }
+  },
+  {
+   "id": "wrath_t4_frenzy:fr12s6",
+   "cell": "sin_wrath_t4_frenzy",
+  

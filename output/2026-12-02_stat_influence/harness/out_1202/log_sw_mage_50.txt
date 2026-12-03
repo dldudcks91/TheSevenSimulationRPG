@@ -1,0 +1,2 @@
+sw_mage_50 37 running
+sw_mage_50 DONE 2456.5

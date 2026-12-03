@@ -6467,7 +6467,7 @@ html[lang="en"] .ng-role { line-height: 1.2; }
     grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-auto-rows: minmax(34px, auto); align-items: center; row-gap: 4px;
     padding: 8px 10px; border: 1px solid var(--border-secondary); border-radius: 4px; background: var(--bg-card);
 }
-/* 카드 — 행의 왼쪽 세로를 다 차지한다(줄 둘의 높이) · 테두리는 네 변 기본 1px(등급은 그림의 원형 줄 색 · ADR-1473) · 누르면 그 갈래의 가방 창 (ADR-1384) */
+/* 카드 — 행의 왼쪽 세로를 다 차지한다(줄 둘의 높이) · 테두리는 네 변 기본 1px · 카드가 든 칸은 아래 스킬 칸 틀(등급은 그림에 안 선다 · ADR-1511) · 누르면 그 갈래의 가방 창 (ADR-1384) */
 .tc-card {
     grid-column: 1; grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; align-items: stretch; gap: 3px;
     min-height: 76px; padding: 5px 8px; text-align: left; font: inherit; color: var(--text-primary); cursor: pointer;
@@ -6492,7 +6492,7 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .tc-badge-generic > img { transform: scale(.78); }
 .inv-cell.tc-drop .inv-icon { position: absolute; width: auto; height: auto; }
 .tc-drop .inv-icon .tc-badge { width: 100%; height: 100%; }
-/* ⚠시험 — 테두리 = 스킬 칸처럼 [사용자 「테두리 스킬처럼 넣어볼래?」] — 그림이 칸 끝에서 스킬 칸 그림과 같은 거리 안쪽에 앉는다.
+/* 테두리 = 스킬 칸처럼 [사용자 「테두리 스킬처럼 넣어볼래?」 · §15 「카드 그림」 · ADR-1511] — 그림이 칸 끝에서 스킬 칸 그림과 같은 거리 안쪽에 앉는다.
    Now = 4px(스킬 칸 테두리 1 + 여백 3) · D2 Min = 파인 칸 그림(9-slice 6px — 큰 칸에서도 선이 안 번진다) 안쪽 7px(테두리 1 + 여백 6) */
 .tc-card.art { padding: 3px; overflow: hidden; }
 .inv-cell.tc-drop .inv-icon { inset: 2px; }   /* 칸 테두리 2 + 2 = 4px */

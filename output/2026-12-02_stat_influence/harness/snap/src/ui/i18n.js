@@ -3263,7 +3263,7 @@ const STRINGS = {
     'tc.name.poison_arrow': { ko: '독화살', en: 'Poison Arrow', zh: '毒箭' },
     'tc.name.fire_arrow': { ko: '불화살', en: 'Fire Arrow', zh: '火箭' },
     'tc.name.guardian': { ko: '수호자', en: 'Guardian', zh: '守护者' },
-    'tc.desc.guardian': { ko: '전열에 살아 있는 아군 영웅이 리더 한 명뿐이면 아군 후열이 받는 피해가 {p1} 감소한다.', en: 'While your leader is the only living allied hero in the front row, allies in the back row take {p1} less damage.', zh: '我方领袖是前排唯一存活的我方英雄时，我方后排受到的伤害降低 {p1}。' },
+    'tc.desc.guardian': { ko: '전열 1명·후열 2명으로 배치하면 후열 두 영웅이 받는 피해가 {p1} 감소한다.', en: 'Deploy one hero in front and two in back. Both rear heroes take {p1} less damage.', zh: '部署为前排一人、后排两人时，两名后排英雄受到的伤害降低 {p1}。' },
     'tc.name.unity': { ko: '일치단결', en: 'United Front', zh: '众志成城' },
     'tc.desc.unity': { ko: '아군 영웅이 {p2}명 이상 살아 있는 동안 아군 영웅의 직격 피해가 {p1} 증가한다.', en: 'While at least {p2} allied heroes are alive, allied heroes deal {p1} more direct damage.', zh: '至少有 {p2} 名我方英雄存活时，我方英雄的直接伤害提高 {p1}。' },
     'tc.name.dying_curse': { ko: '최후의 저주', en: 'Dying Curse', zh: '临终诅咒' },

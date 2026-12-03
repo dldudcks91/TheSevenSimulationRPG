@@ -18,6 +18,7 @@ const ONLY = q.get('only') ? q.get('only').split(',') : null;
 const RANK = Number(q.get('rank') ?? 5);
 // `cfg` = [{id, cell, over?: {balance 키: 값}}] — 칸마다 값 후보 여럿
 const CFG = q.get('cfg') ? JSON.parse(decodeURIComponent(q.get('cfg'))) : null;
+const SEED = Number(q.get('seed') ?? 0) * 1000003;   // 시드 묶음 바꾸기(0 = 1~3차와 같은 판) — 매혹처럼 rng 를 밀어 짝 비교가 흐려지는 칸을 다른 판으로 다시 본다
 const SKIP = new Set((q.get('skip') ?? 'greed_pickpocket,greed_invest').split(',').filter(Boolean));   // 원정 칸(결투 0)
 const head = document.getElementById('head'), out = document.getElementById('out');
 const tick = () => new Promise(r => setTimeout(r, 0));
@@ -38,13 +39,13 @@ try {
     const strip = (S, p) => recompute(S, p, m => Object.fromEntries(Object.entries(m).filter(([id]) => !t4all.has(id))));
     const pairs = [];
     for (const tier of TIERS) for (let s = 1; s <= N; s++) {
-        const a0 = A.rollTierOpponent(tier, makeRng(1000 + s), [], { floorRules: true });
-        const b0 = A.rollTierOpponent(tier, makeRng(50000 + s), a0.map(p => p.hero.name), { floorRules: true });
+        const a0 = A.rollTierOpponent(tier, makeRng(SEED + 1000 + s), [], { floorRules: true });
+        const b0 = A.rollTierOpponent(tier, makeRng(SEED + 50000 + s), a0.map(p => p.hero.name), { floorRules: true });
         const a = a0.map((p, i) => { const x = strip(SYS, p); x.uid = `a${i}`; x.hero.uid = `a${i}`; return x; });
         const b = b0.map((p, i) => { const x = strip(SYS, p); x.uid = `b${i}`; x.hero.uid = `b${i}`; return x; });
         pairs.push({ tier, s, a, b });
     }
-    const seedOf = (P, k) => k + P.s * 7 + TIERS.indexOf(P.tier) * 100003;
+    const seedOf = (P, k) => SEED + k + P.s * 7 + TIERS.indexOf(P.tier) * 100003;
     const play = (S, P, team) => {
         const r1 = S.arena.fight(team, P.b, makeRng(seedOf(P, 90000)));
         const r2 = S.arena.fight(P.b, team, makeRng(seedOf(P, 170000)));
@@ -84,7 +85,7 @@ try {
             await tick();
         }
     }
-    const meta = { N, TIERS, RANK, pairs: pairs.length, secs: +((performance.now() - t0) / 1000).toFixed(1), baseWin: base.reduce((a, r) => a + r.w, 0) / base.length, baseDur: base.reduce((a, r) => a + r.d, 0) / base.length, bal: BAL };
+    const meta = { N, TIERS, RANK, seed: SEED, pairs: pairs.length, secs: +((performance.now() - t0) / 1000).toFixed(1), baseWin: base.reduce((a, r) => a + r.w, 0) / base.length, baseDur: base.reduce((a, r) => a + r.d, 0) / base.length, bal: BAL };
     out.textContent = JSON.stringify({ meta, refs: refsOut, summary }, null, 1);
     head.textContent = `DONE ${meta.secs}s`;
 } catch (e) {

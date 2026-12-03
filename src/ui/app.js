@@ -1994,14 +1994,17 @@ const TRACK_ON = CLOUD.EMU || (!DEV_HOST && !new URLSearchParams(location.search
 // 이 탭이 마지막으로 올린 것(세이브 저장 시각 + 닉네임) — 같으면 안 올린다 · `at` = 마지막으로 올리기 시작한 시각(숨길 때 간격) ·
 //   `cleared` = 마지막으로 대조한 깬 칸 수(`trackClears` — -1 = 아직 안 봤다). 화면 상태가 아니라서 `state` 밖에 둔다
 const track = { sent: null, busy: false, at: 0, cleared: -1 };
-// 콜로세움 데모 받기 간격 — 콜로세움 탭에 들어올 때 · [새 상대] · 결투 뒤에 받되, 마지막 시도에서 이만큼 지났을 때만(켤 때는 늘).
-//   연타 · 탭 오가기를 막는 간격이다 — 무료 한도(하루 읽기) 사정이라 CSV 가 아니다 (위와 같은 선례 · arena_design §9 · ADR-1042)
+// 결투장 · 콜로세움 받기 간격 — 탭에 들어올 때(콜로세움은 [다시 받기]도)는 마지막 시도에서 이만큼 지났을 때만 받는다.
+//   켤 때 · 결투장 [새 상대] · 레이팅 결투 뒤는 늘 받는다 — 후보를 서버가 고르고(R639) 연타는 서버의 요청 제한이 묶는다.
+//   탭 오가기를 막는 간격이다 — 무료 한도(하루 읽기) 사정이라 CSV 가 아니다 (위와 같은 선례 · arena_design §9 · ADR-1042)
 const ARENA_PULL_MS = 60 * 1000;
 /* 콜로세움 데모 (SCREEN_DESIGN §1 「온라인 데모」 · ADR-1040 · ADR-1042 · arena_design §9) — 받은 고스트 · 방어 기록 · 마지막으로 올린 방어 편성.
    `pool` = 검사를 지난 고스트 `[{id, nick, rating, team}]`(null = 아직 못 받음) · `log` = 방어 기록 · `nicks` = 고스트 id → 닉네임(후보가 든 id 를 푼다) ·
    `at` = 마지막 받기 **시도** 시각(실패해도 간격을 지킨다) · `me` = 내 계정 id(태그 — 모르면 null) ·
-   `sent` = 마지막으로 올린 방어 편성 묶음(같으면 안 올린다) · `drop` = 해제했고 아직 못 지웠다(화면에 해제가 없다 — 어댑터의 길만 남았다) · `fake` = `?dev=arena&ghosts=1` 의 가짜 */
-const arenaNet = { pool: null, log: null, nicks: new Map(), at: 0, busy: false, sent: null, drop: false, fake: false, me: null };
+   `sent` = 마지막으로 올린 방어 편성 묶음(같으면 안 올린다) · `drop` = 해제했고 아직 못 지웠다(화면에 해제가 없다 — 어댑터의 길만 남았다) · `fake` = `?dev=arena&ghosts=1` 의 가짜 ·
+   `err` = 마지막 받기의 실패 이름(받았으면 null — [새 상대]가 요청 제한 · 차단 · 판이 다름을 알린다 · R639).
+   **`pool` 은 서버가 고른 후보다**(`arenaOffer` · R639) — 결투는 그 안의 상대하고만 선다(가짜는 가짜 고스트 전부) */
+const arenaNet = { pool: null, log: null, nicks: new Map(), at: 0, busy: false, sent: null, drop: false, fake: false, me: null, err: null };
 const ARENA_DEF_RESULT = { win: 'loss', draw: 'draw', loss: 'win' };   // 공격자의 결과 → 방어자 쪽 결과
 /** 남이 정한 문자열을 화면 HTML 에 넣기 전에 — 닉네임 · 지난 기록 (받은 팀은 `validateTeam` 의 `text` 사유가 거른다) */
 const escHtml = s => String(s ?? '').replace(/[&<>"'`]/g, c => `&#${c.charCodeAt(0)};`);
@@ -2111,17 +2114,19 @@ function arenaUpload(nick) {
     return key === arenaNet.sent ? null : { doc, key };
 }
 
-/** 받기 — 켤 때(`force`) · 콜로세움 탭에 들어올 때 · [새 상대] · 결투 뒤 — 마지막 시도에서 간격이 지났을 때만. 개발 환경은 안 받는다 (SCREEN_DESIGN §1 「온라인 데모」 · ADR-1042).
- *  `reroll` = 받으면 후보를 새로 굴린다(탭 진입 · [새 상대]). 받았으면 true — 안 받았거나(간격 · 환경) 실패면 false */
+/** 받기 — 서버가 고른 상대 후보 · 내 방어 기록 · 레이팅(R639). 켤 때 · [새 상대] · 결투 뒤(`force` — 늘) · 결투장 탭에 들어올 때(마지막 시도에서 간격이 지났을 때만).
+ *  개발 환경은 안 받는다 (SCREEN_DESIGN §1 「온라인 데모」 · ADR-1042).
+ *  `reroll` = 받으면 후보를 새로 굴린다(탭 진입 · [새 상대] · 결투 뒤). 받았으면 true — 안 받았거나(간격 · 환경) 실패면 false(실패 이름은 `arenaNet.err`) */
 async function arenaPull(force = false, reroll = false) {
     if (!TRACK_ON || frozen || arenaNet.busy) return false;
     if (!force && now() - arenaNet.at < ARENA_PULL_MS) return false;
     arenaNet.busy = true;
     arenaNet.at = now();   // 시도 시각 — 실패해도 간격을 지킨다(규칙 게시 전 · 끊긴 동안 탭을 오갈 때마다 다시 부르지 않게)
-    const [r, mine] = await Promise.all([CLOUD.pullArena(), CLOUD.pullRatings()]);
+    const [r, mine] = await Promise.all([CLOUD.pullArena('arena', D.fingerprint), CLOUD.pullRatings()]);
     arenaNet.busy = false;
     // 레이팅 숫자는 서버 값의 사본 — 받기와 함께 내 레이팅 문서를 덮는다 (R625 · SCREEN_DESIGN §1 「온라인 데모」)
     if (mine.ok) { takeRating('arena', mine.arena); takeRating('tagLeague', mine.tag); }
+    arenaNet.err = r.ok ? null : r.err;
     if (!r.ok) return false;
     arenaNet.me = r.me;
     arenaTake(r.teams.filter(x => x.id !== r.me), r.log, false, reroll);
@@ -2163,13 +2168,15 @@ async function arenaJudgeRated(A, cand) {
     const owner = G;
     const r = await askJudge('arena', cand.ghost, mine);
     if (G !== owner || frozen) return null;
-    if (!r.ok) { flash(judgeFailKey(r.err)); return null; }
+    // 받은 후보 밖의 상대(`offer` — 다른 탭이 후보를 새로 받았다 등 · R639)면 후보를 다시 받는다 · 알림은 「다시 눌러 주세요」
+    if (!r.ok) { if (r.err === 'offer') arenaPull(true, true); flash(judgeFailKey(r.err)); return null; }
     takeRating('arena', r.stats);
     A.last = { outcome: r.outcome, rated: true, after: r.rating.after, delta: r.rating.delta };
     A.fresh = true;
     // 같은 상대와 24시간 안에 다시 싸우면 서버가 레이팅을 안 움직인다(`repeat` · R631) — 숫자 대신 그 까닭 한 줄
     A.toast = r.repeat ? { key: 'ar.ratingRepeat', params: {} } : { key: 'ar.ratingFlash', params: { after: r.rating.after, delta: signed(r.rating.delta) } };
-    if (!arenaNet.fake) arenaPull();
+    // 결투 뒤 후보는 서버에 새로 묻는다 — 받은 다섯 안에서 다시 굴리면 같은 다섯이다(ADR-0670 · R639)
+    if (!arenaNet.fake) arenaPull(true, true);
     const j = replayJudged('arena', mine, r);
     if (!j) { flash('ar.judgeFail'); return null; }
     return { team: j.team, opponent: j.opponent, result: j.result };
@@ -2952,7 +2959,7 @@ async function tagPull() {
     if (view.read === 'loading' || (view.read === 'ready' && now() - view.pulled < ARENA_PULL_MS)) return;
     view.read = 'loading';
     tagRedraw(view);
-    const [response, mine] = await Promise.all([CLOUD.pullArena('tag'), CLOUD.pullRatings()]);
+    const [response, mine] = await Promise.all([CLOUD.pullArena('tag', D.fingerprint), CLOUD.pullRatings()]);
     if (view.owner !== G) return;
     // 레이팅 숫자는 서버 값의 사본 — 받기와 함께 덮는다 (R625)
     if (mine.ok) { takeRating('tagLeague', mine.tag); takeRating('arena', mine.arena); }
@@ -3089,7 +3096,8 @@ function renderTagMatch(main) {
     else if (!view.writing && view.writeFailed) published = 'tag.writeFail';
     else if (!view.writing && view.published && view.published !== 'drop') published = 'ar.def.up';
     rail.append(el('small', 'muted', t(published)), el('h3', 'sub-h', t('ar.cands')));
-    const candidates = view.pool.slice().sort((a, b) => Math.abs(a.rating - s.rating) - Math.abs(b.rating - s.rating)).slice(0, D.balance.arena_pick_count);
+    // 후보 = 서버가 같은 규칙(`arena.pickNearest`)으로 고른 것 — 여기서는 레이팅 차 순으로 놓기만 한다 (R639)
+    const candidates = SYS.arena.pickNearest(s.rating, view.pool);
     const rival = candidates.find(g => g.id === view.pick) ?? candidates[0];
     view.pick = rival?.id ?? null;
     for (const g of candidates) rail.appendChild(tagButton(arenaWho(g.nick, g.id) + ' · ' + g.rating, () => { view.pick = g.id; render(); }, g === rival ? 'on' : ''));
@@ -3111,7 +3119,8 @@ function renderTagMatch(main) {
         const r = await CLOUD.fightArena('tag', rival.id, mine, D.fingerprint);
         view.judging = false;
         if (G !== owner || view.owner !== G || frozen) return;
-        if (!r.ok) { flash(judgeFailKey(r.err)); render(); return; }
+        // 받은 후보 밖의 상대(`offer` · R639)면 간격을 무시하고 후보를 다시 받는다
+        if (!r.ok) { flash(judgeFailKey(r.err)); render(); if (r.err === 'offer') { view.pulled = 0; tagPull(); } return; }
         takeRating('tagLeague', r.stats);
         const j = replayJudged('tag', mine, r);
         if (!j) { flash('ar.judgeFail'); render(); return; }
@@ -3238,9 +3247,14 @@ function arenaRail(A) {
     }
     rail.appendChild(list);
     const btns = el('div', 'ar-rail-btns');
-    // [새 상대] — 받을 수 있으면 받은 뒤 굴린다(`arenaTake` 가 굴리고 그린다) · 간격 안이면 받아 둔 것으로 곧바로 (ADR-1042)
+    // [새 상대] — 서버에 새 후보를 묻는다(간격 없음 · `arenaTake` 가 굴리고 그린다 · R639) · 못 받으면 받아 둔 것으로 다시 굴리고 ·
+    //   요청 제한 · 차단 · 판이 다름이면 그 알림 한 줄 (ADR-1042)
     const fresh = el('button', 'btn sm', t('ar.newCands'));
-    fresh.onclick = async () => { if (!(await arenaPull(false, true))) { arenaRollCands(A); render(); } };
+    fresh.onclick = async () => {
+        if (await arenaPull(true, true)) return;
+        if (Object.hasOwn(JUDGE_FAIL, arenaNet.err ?? '')) flash(judgeFailKey(arenaNet.err));
+        arenaRollCands(A); render();
+    };
     const users = el('button', 'btn sm', t('ar.users'));
     users.onclick = () => { A.users = { q: '', rows: null, cursor: null, busy: false }; openModal('arenaUsers'); arenaUsersFind(); };
     btns.append(fresh, users);
@@ -9152,7 +9166,7 @@ const DP_SEAT_LV_STEP = 10;
 const dpSeatLeft = s => t('dp.seat.left', { t: fmtSpan(s.remainMs) });
 /**
  * 고른 칸 (SCREEN_DESIGN §8 「고른 칸」 · ADR-1502) — 오른쪽 판 · 위에서부터: 머리(칸 그림 네모 · 하는 일 한 줄) → 앉은 영웅 한 줄(빈 칸이면 없다) →
- * 「칸 레벨」 한 줄(고른 줄의 그 줄 그대로) + 앉아 있으면 다음 레벨까지 남은 시간 → 「레벨별」 표(1 · 10 단위 · 끝 + 지금 레벨 — 레벨 | 효과 | 누적 앉은 시간).
+ * 「칸 레벨」 한 줄(고른 줄의 그 줄 그대로) + 앉아 있으면 다음 레벨까지 남은 시간 → 「레벨별」 표(1 · 10 단위 · 끝 + 지금 레벨 — 레벨 | 효과 · ADR-1512 — ~~누적 앉은 시간 열~~).
  * 잠긴 칸은 머리 아래 무엇이 여는지만. 판 제목(칸 이름)은 `renderResource` 가 단다. 능력치 보너스는 꺼 둔 동안 자리가 없다(PLAN_lab_seats D9)
  */
 function dpSeatSide(S, s) {
@@ -9186,7 +9200,7 @@ function dpSeatSide(S, s) {
             const r = T.rows[n];
             // 의뢰 칸 = 그 칸 레벨이 여는 의뢰 레벨 상한(수령 수는 안 본다 — 「까지」 · 실제 레벨은 위 「칸 레벨」 줄)
             const fx = s.kind === 'commission' ? t('dp.seat.fx.commissionCap', { n: r.fx.find(f => f.node === 'commission')?.value ?? 0 }) : dpSeatFx({ kind: s.kind, fx: r.fx });
-            tbl.insertAdjacentHTML('beforeend', `<div class="dp-lvt-r${n === s.lv ? ' cur' : ''}"><span>${t('dp.lv', { n })}</span><span>${fx}</span><span>${fmtSpan(r.ms)}</span></div>`);
+            tbl.insertAdjacentHTML('beforeend', `<div class="dp-lvt-r${n === s.lv ? ' cur' : ''}"><span>${t('dp.lv', { n })}</span><span>${fx}</span></div>`);
         }
         body.appendChild(tbl);
     }

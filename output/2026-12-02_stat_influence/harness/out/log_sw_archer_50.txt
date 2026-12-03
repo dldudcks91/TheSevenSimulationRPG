@@ -1,2 +1,2 @@
-sw_archer_50 36 running
-sw_archer_50 DONE 3191.5
+sw_archer_50 5 running
+sw_archer_50 DONE 3029.1

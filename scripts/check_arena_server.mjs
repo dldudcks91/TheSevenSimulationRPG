@@ -89,9 +89,20 @@ r = await call('arenaDefend', C, { mode: 'arena', nick: 'Gamma', team: JSON.stri
 ok(r?.error === 'FAILED_PRECONDITION' && r.message === 'version', `지문이 다르면 version ${JSON.stringify(r)}`);
 r = await call('arenaDefend', null, { mode: 'arena', nick: 'X', team: JSON.stringify(codeA), fp: FP });
 ok(r?.error === 'UNAUTHENTICATED', '로그인 없이 거절');
+const mkOk = (doc, rating) => Math.floor(num(doc.body?.fields?.mk) / 1000000) === rating;
+ok(mkOk(bDoc, B.arena_elo_start), 'B 방어 편성에 정렬 키 — 레이팅 × 1000000 + 무작위 (R639)');
+
+// 상대 후보 — 결투는 서버가 준 후보 안의 상대만 (R639)
+const mine = { team: codeA, codex: {} };
+r = await call('arenaFight', A, { mode: 'arena', target: Bu.uid, mine, fp: FP });
+ok(r?.error === 'FAILED_PRECONDITION' && r.message === 'offer', `후보를 받기 전 결투 거절 ${JSON.stringify(r)}`);
+r = await call('arenaOffer', A, { mode: 'arena', fp: FP });
+ok(Array.isArray(r?.teams) && r.teams.some(x => x.id === Bu.uid && x.nick === 'Beta' && typeof x.team === 'string') && !r.teams.some(x => x.id === A.uid), `후보 = B(팀 글째) · 내 팀은 빠진다 ${JSON.stringify(r?.teams?.map(x => x.id))}`);
+r = await call('arenaOffer', A, { mode: 'arena', fp: 'deadbeef' });
+ok(r?.message === 'version', '후보도 지문이 다르면 version');
+ok((await dbGet(`offers/${A.uid}`, A)).status === 403 && await dbWrite(`offers/${A.uid}`, A, { arena: { arrayValue: { values: [{ stringValue: 'x' }] } } }) === 403, '후보 문서는 본인도 못 읽고 못 쓴다');
 
 // 레이팅 결투
-const mine = { team: codeA, codex: {} };
 r = await call('arenaFight', A, { mode: 'arena', target: Bu.uid, mine, fp: FP });
 ok(Number.isInteger(r?.seed) && ['win', 'draw', 'loss'].includes(r.outcome) && r.rating?.before === B.arena_elo_start, `판정 ${JSON.stringify({ seed: r?.seed, outcome: r?.outcome, rating: r?.rating })}`);
 const replay = SYS.game.arenaJudge(mine, JSON.parse(r.theirs), r.seed);
@@ -101,7 +112,7 @@ ok(r.rating.after === want.after && r.stats?.[r.outcome] === 1, `레이팅 ${r.r
 const ra = await dbGet(`ratings/${A.uid}`, A);
 ok(ra.status === 200 && num(ra.body.fields.arena.mapValue.fields.rating) === r.rating.after, 'ratings 문서 = 판정 뒤 레이팅');
 const aDoc = await dbGet(`arenaTeams/${A.uid}`, Bu);
-ok(num(aDoc.body.fields.rating) === r.rating.after, '내 방어 편성 문서의 레이팅도 맞췄다');
+ok(num(aDoc.body.fields.rating) === r.rating.after && mkOk(aDoc, r.rating.after), '내 방어 편성 문서의 레이팅 · 정렬 키도 맞췄다');
 const hits = await dbGet(`arenaLog/${Bu.uid}/hits`, Bu);
 const hit = hits.body?.documents?.[0]?.fields;
 ok(hits.status === 200 && hits.body.documents.length === 1 && hit.by.stringValue === A.uid && hit.nick.stringValue === 'Alpha' && hit.result.stringValue === { win: 'loss', draw: 'draw', loss: 'win' }[r.outcome], '상대 기록함 한 줄(방어자 쪽 결과)');
@@ -161,6 +172,10 @@ ok(r?.ok === true, '콜로세움 A 등록');
 r = await call('arenaDefend', Bu, { mode: 'tag', nick: 'Beta', team: JSON.stringify(tagB), fp: FP });
 ok(r?.ok === true, '콜로세움 B 등록');
 r = await call('arenaFight', A, { mode: 'tag', target: Bu.uid, mine: tagA, fp: FP });
+ok(r?.message === 'offer', '콜로세움도 후보를 받기 전 결투 거절 — 결투장 후보와 따로 센다');
+r = await call('arenaOffer', A, { mode: 'tag', fp: FP });
+ok(r?.teams?.length === 1 && r.teams[0].id === Bu.uid, `콜로세움 후보 = B ${JSON.stringify(r?.teams?.map(x => x.id))}`);
+r = await call('arenaFight', A, { mode: 'tag', target: Bu.uid, mine: tagA, fp: FP });
 const tagReplay = r?.seed !== undefined ? SYS.game.tagJudge(tagA, JSON.parse(r.theirs), r.seed) : null;
 ok(tagReplay?.ok && tagReplay.outcome === r.outcome && r.rating.before === B.arena_elo_start, `콜로세움 판정 = 다시 돈 판 (${r?.outcome})`);
 const ra2 = await dbGet(`ratings/${A.uid}`, A);
@@ -189,6 +204,7 @@ ok((await dbGet(`gates/${Dn.uid}`, Dn)).status === 403, '요청 횟수 문서는
 // 문지기 — 차단 (R630) · 관리자가 콘솔에서 bans/{uid} 를 만든다(에뮬레이터는 `Bearer owner` 가 규칙을 건너뛴다)
 r = await call('arenaDefend', En, { mode: 'arena', nick: 'Echo', team: JSON.stringify(codeA), fp: FP });
 const r2 = await call('arenaDefend', En, { mode: 'tag', nick: 'Echo', team: JSON.stringify(tagA), fp: FP });
+await call('arenaOffer', En, { mode: 'arena', fp: FP });
 const r3 = await call('arenaFight', En, { mode: 'arena', target: Bu.uid, mine, fp: FP });
 ok(r?.ok && r2?.ok && Number.isInteger(r3?.seed), 'E 방어 편성 둘 · 레이팅 결투 한 판');
 ok(await dbWrite(`bans/${Dn.uid}`, Dn, { why: { stringValue: 'x' } }) === 403, '게임은 차단 목록을 못 쓴다');
@@ -208,6 +224,30 @@ r = await call('arenaDefend', En, { mode: 'arena', nick: 'Echo', team: JSON.stri
 ok(r?.message === 'banned' && (await dbGet(`arenaTeams/${En.uid}`, A)).status === 404, '차단 — 방어 편성 다시 올리기 거절');
 r = await call('arenaFriendly', En, { target: Bu.uid, result: 'win' });
 ok(r?.message === 'banned', '차단 — 친선전 기록 거절');
+r = await call('arenaOffer', En, { mode: 'arena', fp: FP });
+ok(r?.message === 'banned', '차단 — 후보 받기 거절');
+
+// 후보 고르기 — 내 레이팅 근처만 · 정렬 키 없는 옛 문서는 안 선다 · 받은 후보 밖은 거절 · 요청 제한은 따로 센다 (R639)
+const owner = (p, fields) => fetch(docUrl(p), { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer owner' }, body: JSON.stringify({ fields }) });
+const ghostDoc = (rating, mk) => ({ nick: { stringValue: 'g' }, rating: { integerValue: String(rating) }, tag: { integerValue: '1' }, team: { stringValue: JSON.stringify(codeB) }, ...(mk === null ? {} : { mk: { integerValue: String(mk) } }) });
+const S0 = B.arena_elo_start;
+for (const [id, rating] of [['near1', S0 - 60], ['near2', S0 + 40], ['near3', S0 + 120], ['near4', S0 - 150], ['far1', S0 + 4000], ['far2', S0 + 4500], ['far3', S0 + 5000]])
+    await owner(`arenaTeams/${id}`, ghostDoc(rating, rating * 1000000 + 7));
+await owner(`arenaTeams/old`, ghostDoc(S0, null));
+const Fu = await signUp();
+r = await call('arenaOffer', Fu, { mode: 'arena', fp: FP });
+const ids = r?.teams?.map(x => x.id) ?? [];
+ok(ids.length === B.arena_pick_count && !ids.some(id => id.startsWith('far')) && !ids.includes('old'), `후보 = 레이팅 근처 ${B.arena_pick_count} 장 · 먼 팀 · 정렬 키 없는 팀 빠짐 ${JSON.stringify(ids)}`);
+const ratings = r?.teams?.map(x => x.rating) ?? [];
+ok(ratings.every((x, i) => i === 0 || ratings[i - 1] <= x), `후보는 레이팅 순 ${ratings}`);
+r = await call('arenaFight', Fu, { mode: 'arena', target: 'far1', mine, fp: FP });
+ok(r?.error === 'FAILED_PRECONDITION' && r.message === 'offer', '받은 후보 밖의 상대 거절');
+let offered = 1;
+for (let i = 1; i < 10; i++) if (Array.isArray((await call('arenaOffer', Fu, { mode: 'arena', fp: FP }))?.teams)) offered++;
+r = await call('arenaOffer', Fu, { mode: 'arena', fp: FP });
+ok(offered === 10 && r?.message === 'rate', `후보 받기 1분 상한 ${offered}/10 → rate`);
+r = await call('arenaFriendly', Fu, { target: Bu.uid, result: 'win' });
+ok(r?.ok === true, '후보 받기 상한은 결투 갈래와 따로 센다');
 
 console.log(failed ? `\n${failed} 실패` : '\n전부 통과');
 process.exit(failed ? 1 : 0);

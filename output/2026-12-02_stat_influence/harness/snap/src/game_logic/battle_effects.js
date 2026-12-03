@@ -84,7 +84,6 @@ function formationEffects(u, ctx, add) {
     const lead = ctx.leaderOf(side), front = !u.rank;
     if (!front && allies.some(x => !x.rank && !x.summon && x.hp > 0)) {
         show('shieldwall');
-        if (lead?.hp > 0 && ctx.aloneInFront(lead, allies)) show('guardian');
     }
     if (lead === u && allies.some(x => x !== u && !x.summon && x.hp > 0)) show('guard');
     if (u.tacGiantBase) show('giant');
@@ -105,7 +104,7 @@ function formationEffects(u, ctx, add) {
         case 'last_stand':
             if (card.front.includes(u) && !ctx.lastStandUsed[side]) show(card.rule);
             break;
-        case 'aimed_fire': case 'hammer_anvil':
+        case 'aimed_fire': case 'hammer_anvil': case 'guardian':
             if (card.back.includes(u)) show(card.rule);
             break;
         case 'desperate_charge': case 'open_order': case 'pursuit': case 'focused_fire': case 'volley': case 'iron_line':

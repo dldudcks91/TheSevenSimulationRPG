@@ -1708,7 +1708,7 @@ export default {
     "tc.name.poison_arrow": "毒箭",
     "tc.name.fire_arrow": "火箭",
     "tc.name.guardian": "守護者",
-    "tc.desc.guardian": "我方領袖是前排唯一存活的我方英雄時，我方後排受到的傷害降低 {p1}。",
+    "tc.desc.guardian": "部署為前排一人、後排兩人時，兩名後排英雄受到的傷害降低 {p1}。",
     "tc.name.unity": "眾志成城",
     "tc.desc.unity": "至少有 {p2} 名我方英雄存活時，我方英雄的直接傷害提高 {p1}。",
     "tc.name.dying_curse": "臨終詛咒",

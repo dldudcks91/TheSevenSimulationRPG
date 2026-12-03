@@ -22,7 +22,11 @@ class H(SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-srv = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=SRC))
+class S(ThreadingHTTPServer):
+    request_queue_size = 256   # 기본 5 — loadData 가 CSV 를 한꺼번에 받으면 넘쳐 Failed to fetch(12-02 2차 첫 시도)
+    daemon_threads = True
+
+srv = S(('127.0.0.1', 0), functools.partial(H, directory=SRC))
 port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 print('port', port, flush=True)
@@ -32,16 +36,22 @@ try:
         br = pw.chromium.launch(channel='msedge', headless=True)
         pg = br.new_context().new_page()
         pg.set_default_timeout(600000)
-        pg.goto(f'http://127.0.0.1:{port}{PAGE}?{QUERY}')
-        last = ''
-        while True:
-            h = pg.inner_text('#head')
-            if h != last:
-                print(f'[{time.time() - t0:.0f}s] {h}', flush=True)
-                last = h
-            if h.startswith('DONE') or h.startswith('FAIL'):
-                break
-            time.sleep(5)
+        for attempt in range(3):
+            pg.goto(f'http://127.0.0.1:{port}{PAGE}?{QUERY}')
+            last = ''
+            while True:
+                h = pg.inner_text('#head')
+                if h != last:
+                    print(f'[{time.time() - t0:.0f}s] {h}', flush=True)
+                    last = h
+                if h.startswith('DONE') or h.startswith('FAIL'):
+                    break
+                time.sleep(5)
+            # 데이터 읽기 실패만 다시 연다(측정 중 오류는 그대로 낸다)
+            if h.startswith('FAIL') and 'Failed to fetch' in pg.inner_text('#out'):
+                print(f'retry {attempt + 1} — Failed to fetch', flush=True)
+                continue
+            break
         txt = pg.inner_text('#out')
         open(OUT, 'w', encoding='utf-8').write(txt)
         print(txt[:3000], flush=True)

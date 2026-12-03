@@ -2350,20 +2350,27 @@ check('formula: 피해 굴림 — 직격 피해는 범위 × 배율 안 · 많�
     if (same.n !== 3) fail(`양끝이 같은 적중 ${same.n}회 (3 이어야)`);
     return `100~200 × 1.5 → ${lo}~${hi} · 평균 ${mean.toFixed(1)} (가운데 225 · 적중 ${n})`;
 });
-check('formula: weaponDamage — 가운데 × (1 ∓ 폭) × 강화 배율을 한 번 반올림 · 최소 ≥ 1 · 최대 ≥ 최소 · 무기군을 모르면 전역 폭 (INTERFACE §2-3 · R90)', () => {
+check('formula: weaponDamage — 가운데(아이템 레벨 + 강화 단계) × (1 ∓ 폭)을 한 번 반올림 · 최소 ≥ 1 · 최대 ≥ 최소 · 무기군을 모르면 전역 폭 (INTERFACE §2-3 · R90 · R636)', () => {
     for (const g of Object.values(WG)) for (const ilvl of [1, 10, 40]) for (const up of [0, 3]) {
         const d = F.weaponDamage(ilvl, g, up);
-        const mid = bandMid(ilvl) * g.hitMult, w = g.variance, m = F.upgradeMult(up);   // 폭은 비율 (R111) · 가운데 × 한 방 배율 (R434)
-        const want = { min: Math.max(1, Math.round(mid * (1 - w) * m)), max: 0 };
-        want.max = Math.max(want.min, Math.round(mid * (1 + w) * m));
+        const mid = bandMid(ilvl + up) * g.hitMult, w = g.variance;   // 폭은 비율 (R111) · 가운데 × 한 방 배율 (R434) · 강화 한 단계 = 아이템 레벨 한 칸 (R636)
+        const want = { min: Math.max(1, Math.round(mid * (1 - w))), max: 0 };
+        want.max = Math.max(want.min, Math.round(mid * (1 + w)));
         if (!eq(d, want)) fail(`${g.id} ilvl ${ilvl} +${up} → ${JSON.stringify(d)} ≠ ${JSON.stringify(want)}`);
         if (!Number.isInteger(d.min) || d.min < 1 || d.max < d.min) fail(`${g.id} 양끝 규칙 ${d.min}~${d.max}`);
     }
+    // 사용자 11-23 「아이템레벨 50짜리를 9강하면 아이템레벨 59수준의 무기」 — 만렙 위 칸도 선다 · 대성공 한 번은 칸 둘(upgradeSteps)
+    for (const g of Object.values(WG)) {
+        if (!eq(F.weaponDamage(50, g, 9), F.weaponDamage(59, g, 0))) fail(`${g.id} 50 +9 ${JSON.stringify(F.weaponDamage(50, g, 9))} ≠ 59 ${JSON.stringify(F.weaponDamage(59, g, 0))}`);
+        if (!(F.weaponDamage(59, g).max > F.weaponDamage(50, g).max)) fail(`${g.id} 59레벨 칸이 50레벨보다 안 크다 — 표가 만렙에서 멈췄다`);
+    }
+    const greatSteps = F.upgradeSteps({ up: 1, great: 1 });
+    if (!eq(F.weaponDamage(20, WG.axe, greatSteps), F.weaponDamage(20 + B.equip_upgrade_great_mult, WG.axe, 0))) fail(`대성공 한 번 = 칸 ${B.equip_upgrade_great_mult} 이 아니다 (단계 ${greatSteps})`);
     const bare = F.weaponDamage(10, null), mid = bandMid(10);
     if (bare.max !== Math.round(mid * (1 + B.dmg_variance_pct))) fail(`무기군 없음 → ${JSON.stringify(bare)} (dmg_variance_pct 여야)`);
-    if (F.upgradeMult(0) !== 1 || Math.abs(F.upgradeMult(2) - (1 + 2 * B.equip_upgrade_base_pct)) > 1e-12) fail('upgradeMult');
-    const axe = F.weaponDamage(1, WG.axe);
-    return `axe ilvl1 ${axe.min}~${axe.max} · 무기군 없음 ilvl10 ${bare.min}~${bare.max}`;
+    if (F.upgradeMult(0) !== 1 || Math.abs(F.upgradeMult(2) - (1 + 2 * B.equip_upgrade_base_pct)) > 1e-12) fail('upgradeMult(방어구)');
+    const axe = F.weaponDamage(1, WG.axe), a50 = F.weaponDamage(50, WG.axe), a59 = F.weaponDamage(50, WG.axe, 9);
+    return `axe ilvl1 ${axe.min}~${axe.max} · Lv50 ${a50.min}~${a50.max} → +9 ${a59.min}~${a59.max} · 무기군 없음 ilvl10 ${bare.min}~${bare.max}`;
 });
 check('weapon_group: 한 방 배율 — 가운데에 곱한다 · 기사 = 양손검 빠르고 좁게 / 창 느리고 한 방 크고 넓게 (weapon_group_draft §4 · R434)', () => {
     for (const g of Object.values(WG)) if (!(g.hitMult > 0)) fail(`${g.id} hitMult ${g.hitMult}`);
@@ -27458,40 +27465,42 @@ function tacticCardBattleChecks(RULES) {
         };
         return { hp, max, feed, ratio: k => hp[k] / max[k] };
     };
-    check('tactic: 수호자 — 양쪽 모두 리더만 전열에 살아 있을 때 후열을 보호한다. 이동·사망·부활·소환을 타격마다 판정한다', () => {
-        const damageSequence = (side, cards) => {
+    check('tactic: 수호자 — 양쪽 모두 전열 1 · 후열 2로 출전하면 출전 때 후열이던 두 유닛이 그 전투 내내 덜 받는다(리더 · 쓰러짐 · 자리 이동 무관 · 다른 자리로 출전하면 안 걸린다 · R635)', () => {
+        const damageSequence = (side, cards, ranks = [0, 1, 1]) => {
             const damage = [];
             const rules = { beforeTick(ctx) {
                 if (damage.length) return;
-                const [lead, ally, back] = side === 'party' ? ctx.party : ctx.enemies;
+                const [lead, mid, back] = side === 'party' ? ctx.party : ctx.enemies;
                 const attacker = side === 'party' ? ctx.enemies[0] : ctx.party[0];
                 attacker.sureHit = true;
                 attacker.crit = 0;
-                const strike = (target = back) => {
+                const strike = target => {
                     const start = ctx.timeline.length;
                     ctx.attack(attacker, target, 1, null, 'guardian_probe');
                     const hit = ctx.timeline.slice(start).find(e => e.e === 'hit' && e.s === 'guardian_probe');
                     if (!(hit?.dmg > 0)) fail('수호자 표본 타격이 없다');
                     damage.push(hit.dmg);
                 };
-                strike();                        // 리더와 동료가 함께 전열
-                ally.rank = 1; strike();         // 동료가 후열로 이동
-                strike(lead);                    // 혼자 선 리더 자신은 보호 대상 밖
-                ally.rank = 0; strike();         // 동료가 전열에 복귀
-                ally.hp = 0; strike();           // 전열 동료 전사
-                ally.hp = ally.hpMax; strike();  // 전열 동료 부활
-                ally.summon = true; strike();    // 소환물만 리더와 함께 전열
-                lead.rank = 1; strike();         // 리더가 후열로 이동
-                lead.rank = 0; lead.hp = 0; strike();
+                strike(back);                    // 0 출전 때 후열
+                strike(mid);                     // 1 출전 때 후열(다른 하나)
+                strike(lead);                    // 2 출전 때 전열 — 대상 밖
+                lead.hp = 0; strike(back);       // 3 전열(리더)이 쓰러져도 그대로
+                lead.hp = lead.hpMax;
+                back.rank = 0; strike(back);     // 4 후열이 전열로 옮겨도 그대로 — 출전 때 자리
+                lead.rank = 1; strike(lead);     // 5 전열이 후열로 옮겨도 대상 밖
             } };
-            arena(team(), team(), { [side]: cards }, 3, null, null, rules);
+            const guarded = team(ranks), other = team();
+            arena(side === 'party' ? guarded : other, side === 'party' ? other : guarded, { [side]: cards }, 3, null, null, rules);
             return damage;
         };
         for (const side of ['party', 'enemy']) {
             const bare = damageSequence(side, []);
             const guarded = damageSequence(side, [R('guardian', 0.2)]);
-            const expected = bare.map((n, i) => [1, 4, 6].includes(i) ? Math.round(n * 0.8) : n);
-            if (bare.length !== 9 || !eq(guarded, expected)) fail(`${side} 수호자 피해 ${guarded} / 기대 ${expected}`);
+            const expected = bare.map((n, i) => [0, 1, 3, 4].includes(i) ? Math.round(n * 0.8) : n);
+            if (bare.length !== 6 || !eq(guarded, expected)) fail(`${side} 수호자 피해 ${guarded} / 기대 ${expected}`);
+            for (const ranks of [[0, 0, 1], [1, 1, 1], [0, 0, 0]]) {
+                if (!eq(damageSequence(side, [R('guardian', 0.2)], ranks), damageSequence(side, [], ranks))) fail(`${side} 자리 ${ranks} 로 출전했는데 수호자가 걸렸다`);
+            }
         }
     });
     check('tactic: 일치단결 — 소환물을 제외한 생존 영웅이 셋 이상일 때 직격 피해가 증가한다', () => {

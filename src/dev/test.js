@@ -702,6 +702,40 @@ check('콜로세움: 상대 후보 = 고스트만 — 자리(arena_pick_count)�
     if (c2.length !== 2 || !(c2[0].rating < c2[1].rating)) fail(`둘 ${c2.map(x => x.rating)}`);
     return c.map(x => `${x.rating}(${x.ghost})`).join(' · ');
 });
+check('결투장 · 콜로세움: 서버 후보 — pickRated = rollRatedCandidates 의 자리 고르기(레이팅만 · 같은 rng) · 서버가 고른 수만큼 게임 자리에 다 선다 · pickNearest = 레이팅 차 순 (R639 · INTERFACE §2-17)', () => {
+    const r = B.arena_elo_start + 150, n = B.arena_pick_count;
+    const ghostTeam = seed => SYS.arena.rollTierOpponent(SYS.arena.tiers[0].id, makeRng(seed));
+    // 서버가 보는 모양 — 팀 없이 레이팅만(방어 편성 문서) · 자리보다 많게
+    const docs = Array.from({ length: 12 }, (_, k) => ({ id: `d${k}`, rating: r - 600 + k * 97, nick: `n${k}` }));
+    let a = 0, b = 0;
+    const ra = makeRng(77), rb = makeRng(77);
+    const picked = SYS.arena.pickRated(r, () => { a++; return ra(); }, docs);
+    if (picked.length !== n || a !== n) fail(`고른 수 ${picked.length} · 흔들림 ${a} (자리 ${n})`);
+    if (picked.some(g => !docs.includes(g))) fail('받은 객체를 그대로 안 돌려줬다');
+    for (let i = 1; i < picked.length; i++) if (picked[i - 1].rating > picked[i].rating) fail(`레이팅 순 ${picked.map(g => g.rating)}`);
+    // 팀을 붙이면 rollRatedCandidates 가 같은 rng 로 같은 고스트를 고른다
+    const withTeams = docs.map((d, k) => ({ ...d, team: ghostTeam(90 + k) }));
+    const c = SYS.arena.rollRatedCandidates(r, () => { b++; return rb(); }, [], withTeams);
+    if (b !== a || c.map(x => x.ghost).join() !== picked.map(g => g.id).join()) fail(`후보 ${c.map(x => x.ghost)} ≠ ${picked.map(g => g.id)}`);
+    // 게임은 서버가 고른 것만 받는다 — 그 수만큼 자리에 다 선다(어떤 시드든)
+    const got = withTeams.filter(g => picked.some(p => p.id === g.id));
+    for (const seed of [1, 2, 3, 99]) {
+        const again = SYS.arena.rollRatedCandidates(r, makeRng(seed), [], got);
+        if (again.map(x => x.ghost).sort().join() !== got.map(g => g.id).sort().join()) fail(`시드 ${seed} 에서 받은 후보가 빠졌다 ${again.map(x => x.ghost)}`);
+    }
+    // 레이팅이 틀린 문서는 버린다 · 없으면 빈 배열(rng 0)
+    let z = 0;
+    if (SYS.arena.pickRated(r, () => { z++; return 0.5; }, [{ id: 'x', rating: -1 }, { id: 'y', rating: 1.5 }, null]).length || z) fail('틀린 레이팅을 골랐다');
+    // 콜로세움 — 레이팅 차 순 · 많아야 arena_pick_count · 같으면 받은 순서 · 받은 배열을 안 바꾼다
+    const before = docs.map(g => g.id).join();
+    const near = SYS.arena.pickNearest(r, docs);
+    const want = docs.slice().sort((x, y) => Math.abs(x.rating - r) - Math.abs(y.rating - r)).slice(0, n);
+    if (near.map(g => g.id).join() !== want.map(g => g.id).join()) fail(`콜로세움 ${near.map(g => g.id)}`);
+    if (docs.map(g => g.id).join() !== before) fail('받은 배열 순서를 바꿨다');
+    const tie = SYS.arena.pickNearest(r, [{ id: 'p', rating: r + 10 }, { id: 'q', rating: r - 10 }]);
+    if (tie.map(g => g.id).join() !== 'p,q') fail(`같은 차는 받은 순서 ${tie.map(g => g.id)}`);
+    return `결투장 ${picked.map(g => g.rating).join(' · ')} · 콜로세움 ${near.map(g => g.rating).join(' · ')}`;
+});
 check('콜로세움: 방어 편성 — 처음은 없음 · 열린 편성만 · 해제 · 세이브 왕복 · 옛 세이브 · 범위 밖은 null (arena_design §9 · INTERFACE §2-7 · §4)', () => {
     const g = SYS.game.newGame(173, SYS.hero.rollCandidates(makeRng(173), 3), 0);
     if (SYS.game.arenaDefense(g) !== null) fail('처음부터 등록돼 있다');

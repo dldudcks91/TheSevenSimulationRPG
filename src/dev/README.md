@@ -260,14 +260,15 @@ $h = Get-Content "$env:TEMP\dom.html" -Raw -Encoding UTF8; if ($h -match '<title
 
 결투장 · 콜로세움의 레이팅 결투 · 방어 편성 검사 · 친선전 기록을 Firebase Functions 가 맡는다(`functions/index.js`). 서버는 게임 파일을 **복사해** 화면과 같은 조립으로 판정한다 — 다시 짜지 않는다.
 
-- **도구** — 이 PC 의 `%USERPROFILE%\tools\node24`(Node 24 + `firebase-tools`) · `%USERPROFILE%	ools\jdk21`(에뮬레이터용 Java). 기본 PATH 의 Node 18 · Java 8 은 그대로 둔다 — 서버 일을 하는 셸에서만 앞에 붙인다: `export PATH="/c/Users/user/tools/node24:/c/Users/user/tools/jdk21/bin:$PATH"` · `export JAVA_HOME="C:/Users/user/tools/jdk21"`(Git Bash). 서버 런타임이 Node 24 인 까닭 — 같은 시드 결투가 Edge 와 끝자리까지 같다(Node 18 은 갈린다 · PLAN_server_seed §5)
+- **도구** — 이 PC 의 `%USERPROFILE%\tools\node24`(Node 24 + `firebase-tools`) · `%USERPROFILE%\tools\jdk21`(에뮬레이터용 Java). 기본 PATH 의 Node 18 · Java 8 은 그대로 둔다 — 서버 일을 하는 셸에서만 앞에 붙인다: `export PATH="/c/Users/user/tools/node24:/c/Users/user/tools/jdk21/bin:$PATH"` · `export JAVA_HOME="C:/Users/user/tools/jdk21"`(Git Bash). 서버 런타임이 Node 24 인 까닭 — 같은 시드 결투가 Edge 와 끝자리까지 같다(Node 18 은 갈린다 · PLAN_server_seed §5)
 - **짓기** — `python scripts/build_server.py`(정식판 = HEAD · `--ref origin/main` 이면 배포된 판 · `--demo _demo/demo-normal.zip` 을 더하면 itch 데모 판도 싣는다 · `--src <폴더>/src` 는 시험용) → `functions/game/<판>/src/` · `_firebase/firestore.rules`. 판마다 CSV 지문을 찍는다 — 게임이 보낸 지문과 같은 판으로 판정하고 없으면 `version` 으로 거절한다. 처음 한 번 `cd functions && npm install`
-- **에뮬레이터로 시험** — `firebase emulators:start --only auth,firestore,functions --project thesevensimulationrpg-922aa`(포트 auth 9099 · firestore 8085 · functions 5001 — `firebase.json`) → `node scripts/check_arena_server.mjs`(함수 셋 · 보안 규칙을 실제로 부른다 — 「전부 통과」) · 화면은 세션 포트의 `serve.py` 로 `index.html?dev=arena&emu=1&lv=30` — 에뮬레이터에 붙어 배포판처럼 올리고 받고 판정받는다(아래 개발용 URL)
+- **에뮬레이터로 시험** — `firebase emulators:start --only auth,firestore,functions --project thesevensimulationrpg-922aa`(포트 auth 9099 · firestore 8085 · functions 5001 — `firebase.json`) → `node scripts/check_arena_server.mjs`(함수 · 보안 규칙을 실제로 부른다 — 「전부 통과」) · 이 PC 가 바쁘면 에뮬레이터가 함수 정의를 읽다 10초에 끊긴다(`Timeout after 10000` — 결투 함수가 안 선다) — `FUNCTIONS_DISCOVERY_TIMEOUT=120` 을 주고 띄운다(2026-12-03) · 화면은 세션 포트의 `serve.py` 로 `index.html?dev=arena&emu=1&lv=30` — 에뮬레이터에 붙어 배포판처럼 올리고 받고 판정받는다(아래 개발용 URL)
 - **올리기** — 사용자 몫이 먼저다: Firebase 콘솔에서 **Blaze 요금제 + 예산 알림** · `firebase login` 승인 · `firebase_admin.local.txt` · **Firestore 데이터베이스 위치 확인**(`firebase firestore:databases:get` — 함수 지역 `ui/firebase_config.js:FUNCTIONS_REGION` 을 그 위치와 맞춘다) · **콘솔의 지금 규칙과 `firestore.rules` 를 대조**(콘솔에서 따로 고친 줄이 있으면 덮인다). 그 뒤 `python scripts/build_server.py --ref origin/main` → `firebase deploy --only functions,firestore:rules`
 - ⚠ **서버를 올리기 전에 결투 쪽 게임 변경을 푸시하지 않는다** — 함수가 없으면 배포판 결투장 · 콜로세움이 전부 실패 알림으로 막힌다
 - ⚠ **CSV 가 바뀐 푸시마다 서버도 다시 올린다** — 안 올리면 지문이 달라 결투가 `version` 으로 거절된다(`game_logic` 코드만 바뀐 경우는 지문이 못 잡는다 — 그때도 다시 올린다)
-- **차단 · 요청 제한** (2026-12-02 · R630) — 함수 셋은 먼저 `bans/{uid}` 와 계정마다 요청 횟수(`gates/{uid}` · 상한 `functions/index.js:GATES`)를 본다. **차단하는 법** — 화면의 `이름#태그` 로 콘솔 Firestore `arenaTeams`(또는 `tagTeams`)에서 `nick` · `tag` 가 같은 문서를 찾는다 — 문서 ID 가 uid 다 → `bans` 컬렉션에 그 uid 를 문서 ID 로 하나 만든다(필드는 자유 · 예 `why`) → 트리거 `arenaBanned` 가 그 계정의 방어 편성 둘 · `ratings` 를 지운다. **풀기** = 그 `bans` 문서를 지운다(레이팅은 시작값부터). 첫 배포 때 Firestore 트리거가 쓰는 API(Eventarc 등)를 켜라고 물을 수 있다 · 트리거는 함수 지역 = Firestore 위치여야 선다
+- **차단 · 요청 제한** (2026-12-02 · R630) — 함수는 먼저 `bans/{uid}` 와 계정마다 요청 횟수(`gates/{uid}` · 상한 `functions/index.js:GATES`)를 본다. **차단하는 법** — 화면의 `이름#태그` 로 콘솔 Firestore `arenaTeams`(또는 `tagTeams`)에서 `nick` · `tag` 가 같은 문서를 찾는다 — 문서 ID 가 uid 다 → `bans` 컬렉션에 그 uid 를 문서 ID 로 하나 만든다(필드는 자유 · 예 `why`) → 트리거 `arenaBanned` 가 그 계정의 방어 편성 둘 · `ratings` 를 지운다. **풀기** = 그 `bans` 문서를 지운다(레이팅은 시작값부터). 첫 배포 때 Firestore 트리거가 쓰는 API(Eventarc 등)를 켜라고 물을 수 있다 · 트리거는 함수 지역 = Firestore 위치여야 선다
 - **보강** (2026-12-02 · R631 · PLAN_arena_server_judge §5) — 같은 상대는 24시간에 한 번만 레이팅이 움직인다(`functions/index.js:REPEAT_MS`) · 팀 글 상한 `TEAM_MAX` · 친선전은 공격자마다 한 줄 · 규칙 = 방어 편성 목록 30장까지 · `players` · `saves` 는 정해진 칸만 — ⚠ **퍼널 요약(`app.js:trackSummary`) · 세이브 사본(`cloud.js:copyOf`)에 칸을 더하면 `firestore.rules` 의 `playerOk` · `saveOk` 목록도 같이 고친다**(안 고치면 그 사람의 기록이 조용히 안 올라간다 — 에뮬레이터 검사는 정해진 칸으로만 써 보므로 못 잡는다 · `?dev=arena&emu=1` 로 한 번 켜 보고 `players` 문서가 서는지 본다)
+- **상대 후보** (2026-12-03 · R639 · ADR-1513) — 결투장 · 콜로세움 후보는 서버 함수 `arenaOffer` 가 고른다(내 레이팅 아래 · 위로 `functions/index.js:OFFER_READ` 장씩 · 방어 편성 정렬 칸 `mk` 순) · 고른 id 는 `offers/{uid}` 에 적고 레이팅 결투는 그 안의 상대만 받는다(아니면 `offer` 거절) · 요청 제한 갈래 `offer` · ⚠ 정렬 칸이 없는 옛 방어 편성은 후보에 안 선다 — 그 사람이 다음에 켜 다시 올라갈 때 생긴다(배포 직후엔 후보가 적어 보일 수 있다)
 
 ## 밸런스 손잡이 (`src/data/balance.csv`)
 
@@ -308,4 +309,4 @@ $h = Get-Content "$env:TEMP\dom.html" -Raw -Encoding UTF8; if ($h -match '<title
 옛 측정표(2026-08-27 ~ 09-10)는 [DEV_LOG.md §3](../../docs/client/DEV_LOG.md) 로 옮겼다 — 새로 재면 이 절을 **갈아 끼운다**(옛 표를 「직전 측정」으로 남기지 않는다 · [DEV_PLAN.md §7](../../docs/client/DEV_PLAN.md)).
 
 ---
-*마지막 업데이트: 2026-12-02*
+*마지막 업데이트: 2026-12-03*

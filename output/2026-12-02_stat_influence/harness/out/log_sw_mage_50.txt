@@ -1,2 +1,2 @@
-sw_mage_50 37 running
-sw_mage_50 DONE 2456.5
+sw_mage_50 5 running
+sw_mage_50 DONE 2258.2

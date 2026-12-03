@@ -1282,7 +1282,7 @@ export function createBattleSystem(data) {
             if (!back.length) rules = ['desperate_charge', 'last_stand', 'pursuit', 'iron_line'];
             else if (!front.length) rules = ['open_order', 'focused_fire', 'rapid_deployment', 'volley'];
             else if (front.length === 2 && back.length === 1) rules = ['mutual_cover', 'crane_wing', 'field_medics', 'hammer_anvil'];
-            else if (front.length === 1 && back.length === 2) rules = ['vanguard_barrier', 'aimed_fire'];
+            else if (front.length === 1 && back.length === 2) rules = ['guardian', 'vanguard_barrier', 'aimed_fire'];
             else return null;
             for (const rule of rules) {
                 const card = tacOf(side, rule);
@@ -2213,11 +2213,11 @@ export function createBattleSystem(data) {
             return (u.rank ?? 0) === 0 && !allies.some(x => x !== u && x.hp > 0 && !x.summon && (x.rank ?? 0) === 0);
         }
 
+        // 수호자 — 전열 1 · 후열 2로 출전했으면 그때 후열이던 유닛이 그 전투 내내 덜 받는다 · 출전 때 자리만 본다(리더 · 쓰러짐 · 자리 이동 무관 · R635)
         function guardianKeep(d) {
-            if (!d.rank) return 1;
-            const card = tacOf(d.side, 'guardian'), lead = leaderOf(d.side);
-            if (!card || !lead || lead.hp <= 0 || !aloneInFront(lead, sideList(d.side))) return 1;
-            tacOnce(d.side, card, { a: lead.key, d: d.key });
+            const card = deployed[d.side];
+            if (card?.rule !== 'guardian' || !card.back.includes(d)) return 1;
+            tacOnce(d.side, card, { d: d.key });
             return 1 - card.p1;
         }
 
@@ -5014,7 +5014,7 @@ export function createBattleSystem(data) {
             if (taken) add('curse:taken', effectsContext.curseSource, 'dr_pct', -taken, null, true);
         }
         const effectsContext = { now: () => t, roundStart: () => roundAt, tacticsActive: () => tacOn, tacOf, sideList, otherSide,
-            marks: tacMark, curseStacks, leaderOf, aloneInFront, deployed, lastStandUsed, addConditions, curseSource: 'curse:' + (curse?.sin ?? '') };
+            marks: tacMark, curseStacks, leaderOf, deployed, lastStandUsed, addConditions, curseSource: 'curse:' + (curse?.sin ?? '') };
         const effectTracker = createEffectTracker(effectsContext, timeline);
         function syncEffects() {
             for (const side of [party, units.enemies]) for (const u of side) effectTracker.sync(u);

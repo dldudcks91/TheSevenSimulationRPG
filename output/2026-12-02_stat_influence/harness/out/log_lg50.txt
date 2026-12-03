@@ -1,2 +1,2 @@
-lg50 37 running
-lg50 DONE 778.8
+lg50 4 running
+lg50 DONE 584.5

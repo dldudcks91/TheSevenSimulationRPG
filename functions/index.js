@@ -5,9 +5,9 @@
  *   여기서는 화면과 같은 조립(`ui/data.js` → `buildSystems`)으로 판마다 시스템을 세운다.
  * **판 = CSV 지문**(`D.fingerprint`) — 게임이 보낸 지문과 같은 판으로 판정한다 · 맞는 판이 없으면 `version` 으로 거절한다
  *   (옛 규칙으로 판정하고 새 규칙으로 재생하는 어긋남을 막는다 · 정식판과 itch 데모가 각자 제 데이터로 판정받는다).
- * 함수 셋 — `arenaDefend`(방어 편성 검사 · 올리기) · `arenaFight`(판정 · 레이팅 · 방어 기록) · `arenaFriendly`(친선전 기록).
+ * 함수 넷 — `arenaDefend`(방어 편성 검사 · 올리기) · `arenaOffer`(상대 후보 고르기 · R639) · `arenaFight`(판정 · 레이팅 · 방어 기록) · `arenaFriendly`(친선전 기록).
  * 문서는 이 함수만 쓴다 — 브라우저 직접 쓰기는 보안 규칙(`firestore.rules`)이 막는다.
- * 문지기(R630) — 셋 모두 먼저 차단 목록(`bans/{uid}` → `banned`)과 계정마다 요청 제한(`gates/{uid}` → `rate`)을 지난다 ·
+ * 문지기(R630) — 모두 먼저 차단 목록(`bans/{uid}` → `banned`)과 계정마다 요청 제한(`gates/{uid}` → `rate`)을 지난다 ·
  *   관리자가 콘솔에서 `bans/{uid}` 를 만들면 `arenaBanned` 가 그 계정의 방어 편성 둘 · 레이팅을 지운다.
  */
 import fs from 'node:fs';
@@ -69,7 +69,8 @@ function loadSets() {
             const src = path.join(GAME, name, 'src');
             const data = await import(fileUrl(src, 'ui', 'data.js'));
             await data.loadData(path.join(src, 'data') + path.sep);
-            out.push({ name, fp: data.D.fingerprint, SYS: data.buildSystems(data.D), B: data.D.balance });
+            const { makeRng } = await import(fileUrl(src, 'game_logic', 'rng.js'));
+            out.push({ name, fp: data.D.fingerprint, SYS: data.buildSystems(data.D), B: data.D.balance, makeRng });
         }
         return out;
     })().catch(e => { sets = null; throw e; });
@@ -94,7 +95,13 @@ const REPEAT_MS = 24 * 3600 * 1000;
 const GATES = {
     fight: [{ ms: 60 * 1000, max: 10 }, { ms: 24 * 3600 * 1000, max: 500 }],
     defend: [{ ms: 60 * 1000, max: 10 }, { ms: 24 * 3600 * 1000, max: 300 }],
+    offer: [{ ms: 60 * 1000, max: 10 }, { ms: 24 * 3600 * 1000, max: 300 }],
 };
+/** 후보 — 내 레이팅 아래 · 위로 한 번에 읽는 방어 편성 수(R639 · 옛 게임 받기 30장과 같은 읽기) · 정렬 키 `mk` = 레이팅 × `MK_SPAN` + 무작위 —
+ *  같은 레이팅끼리 무작위 순서로 서서, 같은 레이팅이 몰린 구간(시작 레이팅)에서도 읽는 창이 매번 다르다 · 저장소 사정이라 CSV 가 아니다(위와 같은 결) */
+const OFFER_READ = 15;
+const MK_SPAN = 1000000;
+const mkOf = rating => rating * MK_SPAN + webcrypto.getRandomValues(new Uint32Array(1))[0] % MK_SPAN;
 
 const need = (cond, code, msg) => { if (!cond) throw new HttpsError(code, msg); };
 const uidOf = req => { need(req.auth?.uid, 'unauthenticated', 'signIn'); return req.auth.uid; };
@@ -129,7 +136,7 @@ const ratingOf = (stats, B) => (Number.isFinite(stats?.rating) ? stats.rating : 
 
 /**
  * 방어 편성 올리기 · 지우기 — `{mode, drop: true}` 이면 지운다 · 아니면 `{mode, nick, team, fp}`(team = 팀 코드 JSON 문자열)를
- * 그 판의 검사기(결투장 `arena.validateTeam` · 콜로세움 `game.importTag`)에 통과시켜 `{nick, rating, tag, team, at}` 로 쓴다 · 레이팅은 서버 값
+ * 그 판의 검사기(결투장 `arena.validateTeam` · 콜로세움 `game.importTag`)에 통과시켜 `{nick, rating, tag, team, at, mk}` 로 쓴다 · 레이팅은 서버 값 · `mk` = 후보 정렬 키(R639)
  */
 export const arenaDefend = onCall(async req => {
     const uid = uidOf(req), d = req.data ?? {}, M = modeOf(d.mode);
@@ -144,12 +151,38 @@ export const arenaDefend = onCall(async req => {
     const ok = d.mode === 'tag' ? !!S.SYS.game.importTag(payload) : !!payload && S.SYS.arena.validateTeam(payload).length === 0;
     need(ok, 'invalid-argument', 'team');
     const stats = (await db.collection('ratings').doc(uid).get()).data()?.[M.key] ?? null;
-    await ref.set({ nick: d.nick.trim(), rating: ratingOf(stats, S.B), tag: tagOf(uid), team: d.team, at: FieldValue.serverTimestamp() });
+    const rating = ratingOf(stats, S.B);
+    await ref.set({ nick: d.nick.trim(), rating, tag: tagOf(uid), team: d.team, at: FieldValue.serverTimestamp(), mk: mkOf(rating) });
     return { ok: true, stats };
 });
 
 /**
+ * 상대 후보 (R639 · arena_design §9 · §10) — `{mode, fp}` → 내 레이팅(`ratings` · 없으면 시작값)을 가운데로 방어 편성을 정렬 키 `mk` 순으로
+ * 아래 · 위 `OFFER_READ` 장씩 읽어(내 것 빼고 · 정렬 키 없는 옛 문서는 안 읽힌다) 결투장 = `arena.pickRated`(서버 난수 시드) · 콜로세움 = `arena.pickNearest` 로 고르고
+ * 고른 id 를 `offers/{uid}` 의 그 갈래에 적는다 → `{teams: [{id, nick, rating, team}]}`. 결투(`arenaFight`)는 이 목록 안의 상대만 받는다 —
+ * 최근 순 목록을 계정 여럿으로 채우거나 게임을 고쳐 아무 상대나 골라 치지 못하게(보안 점검 9)
+ */
+export const arenaOffer = onCall(async req => {
+    const uid = uidOf(req), d = req.data ?? {}, M = modeOf(d.mode);
+    await admit(uid, 'offer');
+    const S = await setOf(d.fp);
+    const rating = ratingOf((await db.collection('ratings').doc(uid).get()).data()?.[M.key], S.B);
+    const pivot = mkOf(rating), teams = db.collection(M.teams);
+    const [below, above] = await Promise.all([
+        teams.orderBy('mk', 'desc').startAt(pivot).limit(OFFER_READ).get(),
+        teams.orderBy('mk').startAfter(pivot).limit(OFFER_READ).get(),
+    ]);
+    const ghosts = [...below.docs, ...above.docs].filter(x => x.id !== uid).map(x => ({ id: x.id, ...x.data() }))
+        .filter(g => typeof g.team === 'string');
+    const picked = d.mode === 'tag' ? S.SYS.arena.pickNearest(rating, ghosts)
+        : S.SYS.arena.pickRated(rating, S.makeRng(webcrypto.getRandomValues(new Uint32Array(1))[0]), ghosts);
+    await db.collection('offers').doc(uid).set({ [M.key]: picked.map(g => g.id) }, { merge: true });
+    return { teams: picked.map(g => ({ id: g.id, nick: typeof g.nick === 'string' ? g.nick : '', rating: g.rating, team: g.team })) };
+});
+
+/**
  * 레이팅 결투 — `{mode, target, mine, fp}`(mine = 결투장 `game.arenaPayload` · 콜로세움 `game.tagExport(공격 순서)`).
+ * **상대는 마지막으로 받은 후보(`offers/{uid}` 의 그 갈래) 안이어야 한다** — 아니면 `offer` 로 거절(R639 · 게임은 후보를 다시 받는다).
  * 상대 방어 편성을 읽어 **판마다 새 시드**(서버 난수 uint32)로 판정 → 내 레이팅(트랜잭션 · 상대 레이팅 = 상대 문서의 서버 값) · 상대 기록함 한 줄 →
  * `{seed, outcome, rating: {before, after, delta}, stats, theirs, repeat}` — 게임은 같은 판정 함수를 `seed` · `theirs` 로 돌려 관전한다.
  * **같은 상대는 24시간에 한 번만 레이팅이 움직인다**(R631 · `REPEAT_MS`) — 그 안의 다시 싸움은 판정 · 관전 · 상대 기록함은 그대로 · 레이팅 · 전적은 그대로(`repeat: true` · `delta` 0) ·
@@ -164,7 +197,9 @@ export const arenaFight = onCall(async req => {
     const S = await setOf(d.fp);
     need(typeof d.target === 'string' && d.target && d.target !== uid, 'invalid-argument', 'target');
     const teams = db.collection(M.teams);
-    const [theirsDoc, mineDoc] = await Promise.all([teams.doc(d.target).get(), teams.doc(uid).get()]);
+    const [theirsDoc, mineDoc, offerDoc] = await Promise.all([teams.doc(d.target).get(), teams.doc(uid).get(), db.collection('offers').doc(uid).get()]);
+    const offered = offerDoc.data()?.[M.key];
+    need(Array.isArray(offered) && offered.includes(d.target), 'failed-precondition', 'offer');
     need(theirsDoc.exists, 'not-found', 'target');
     const t = theirsDoc.data();
     let theirs = null;
@@ -191,8 +226,8 @@ export const arenaFight = onCall(async req => {
         tx.create(hitRef, { by: uid, nick, rating: after.before, result: DEF_RESULT[judged.outcome], at: FieldValue.serverTimestamp() });
         return { ...after, repeat };
     });
-    // 내 방어 편성 문서의 레이팅을 맞춘다 — 남의 후보 자리가 이 값을 본다 · 판정 · 레이팅은 이미 적혔다
-    if (mineDoc.exists && !r.repeat) await teams.doc(uid).update({ rating: r.after }).catch(() => {});
+    // 내 방어 편성 문서의 레이팅 · 정렬 키를 맞춘다 — 남의 후보 자리가 이 값을 본다 · 판정 · 레이팅은 이미 적혔다
+    if (mineDoc.exists && !r.repeat) await teams.doc(uid).update({ rating: r.after, mk: mkOf(r.after) }).catch(() => {});
     return { seed, outcome: judged.outcome, rating: { before: r.before, after: r.after, delta: r.delta }, stats: r.stats, theirs: t.team, repeat: r.repeat };
 });
 

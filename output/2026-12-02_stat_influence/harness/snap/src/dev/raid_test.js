@@ -210,6 +210,8 @@ export function checkRaid(SYS, D) {
     const ownState = () => {
         let g = SYS.game.newGame(81, SYS.hero.rollCandidates(makeRng(81), 9), 0);
         for (const b of SYS.construction.list) g.buildings[b.id] = b.maxRank;
+        // 편성 셋은 건물이 아니라 진행이 연다(노말 2장 · 5장 보스 — balance.csv:preset_unlock_n · R571) — 노말 판을 다 깬 기록을 넣고 불러오기가 편성 수를 맞추게 한다 (R638)
+        g.progress.cleared = D.stageOrder.filter(id => Number(D.stages[id].chapter) <= D.balance.chapter_open_max);
         g = SYS.game.deserialize(SYS.game.serialize(g, 0));
         g.presets.slice(0, 3).forEach((p, i) => {
             p.party = g.heroes.slice(i * 3, i * 3 + 3).map(h => h.uid);
@@ -234,7 +236,7 @@ export function checkRaid(SYS, D) {
         g.presets[1].party[0] = g.heroes[3].uid;
         g.runs[0] = { ...g.runs[0], auto: true };
         if (SYS.raid.readiness(g, 'wrath').err !== 'running') return false;
-        g.runs[0] = null; g.explores.push({ preset: 2, heroes: g.presets[1].party.slice() });
+        g.runs[0] = null; g.exploreRuns[1] = { squad: { party: g.presets[1].party.slice() } };   // 탐험 판 = 편성 자리마다(v54 · R590 — 옛 `explores` 목록) · 점유는 자리와 명단만 본다 (R638)
         return SYS.raid.readiness(g, 'wrath').err === 'exploring';
     });
     check('retreat finishes at the current time and cannot emit duplicate end events', () => {

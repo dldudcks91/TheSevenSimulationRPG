@@ -2,7 +2,7 @@
  * 플레이 기록 어댑터 — **Firebase 를 만지는 유일한 파일** (SCREEN_DESIGN §2-1 · ADR-0633 · ARCHITECTURE §8).
  *
  * 하는 일 — 방문 집계(Analytics 켜기 · ADR-1049) · 익명 계정 확보 · 진행 요약과 세이브 사본을 **한 묶음으로 올리기** · 결투장 · 콜로세움(arena_design §9 · §10 · ADR-1040 · ADR-1042 · ADR-1499)의
- *   방어 편성 올리기 · 지우기 · 레이팅 결투 · 친선전 기록(**서버 함수**에 맡긴다 — R625) · 남의 방어 편성과 내 방어 기록 · 내 레이팅 **받기** · 친구와 전투 목록 한 쪽 받기(찾기) ·
+ *   방어 편성 올리기 · 지우기 · 상대 후보 · 레이팅 결투 · 친선전 기록(**서버 함수**에 맡긴다 — R625 · 후보 R639) · 내 방어 기록 · 내 레이팅 **받기** · 친구와 전투 목록 한 쪽 받기(찾기) ·
  *   이름 뒤 **태그**(`tagOf` — 계정 id 에서 뽑는 네 자리 · 서버 함수도 이 식을 쓴다) ·
  *   **아이디 계정**(2026-11-18 · SCREEN_DESIGN §2-1 「계정」 · ADR-1263) — 익명 계정에 아이디 · 비밀번호 붙이기 · 그 계정으로 로그인 · 사본 받기 · 주인 표식 쓰기 · 로그아웃.
  * **세이브를 받는 것은 아이디 계정뿐이다** — 익명 계정의 세이브 주인은 이 브라우저다. 그 밖에 받는 것은 결투장 · 콜로세움 문서다.
@@ -10,7 +10,7 @@
  *   (Firestore 는 배열 안 배열을 못 담는다 — `formation.ranks`). 방어 편성도 팀 코드 JSON 문자열 하나다(서버 함수가 `arenaTeams/<uid>` 에 쓴다).
  * SDK 는 **처음 부를 때** CDN 에서 불러온다 — 게임은 기다리지 않는다. 개발 주소에서 `?emu=1` 이면 Firebase 에뮬레이터에 붙는다(src/dev/README 「서버 함수」).
  * 결과는 `{ ok: true, … }` / `{ ok: false, err }` — err: 'network' · 'signIn' · 계정 쪽은 아래 `AUTH_ERR` 의 값 · 'read'(사본 받기 거부) ·
- *   'taken'(다른 곳이 이 계정을 열었다) · 'anon'(계정이 없다) · 'version'(서버와 게임의 CSV 판이 다르다 — 서버 함수). 던지지 않는다.
+ *   'taken'(다른 곳이 이 계정을 열었다) · 'anon'(계정이 없다) · 서버 함수의 이름 붙은 거절(`FN_ERRORS` — 'version' 판이 다름 · 'banned' · 'rate' · 'offer' 받은 후보 밖). 던지지 않는다.
  */
 
 import { FIREBASE_CONFIG, FUNCTIONS_REGION } from './firebase_config.js';
@@ -20,7 +20,7 @@ const SDK = 'https://www.gstatic.com/firebasejs/12.19.0';
 // Firestore 문서 하나의 상한은 1MiB — 봉투 필드 몫을 남기고 자른다. 넘으면 세이브 사본만 건너뛴다.
 //   게임 수치가 아니라 저장소 사정이라 CSV 가 아니다 (ADR-0112 선례)
 const MAX_BYTES = 1000 * 1000;
-// 한 번에 받는 방어 편성 · 방어 기록 줄 수 — 무료 한도(하루 읽기)를 아끼는 저장소 사정이라 CSV 가 아니다 (위와 같은 선례)
+// 한 번에 받는 방어 편성(친구와 전투 목록 한 쪽 — 상대 후보는 서버 함수가 고른다 · R639) · 방어 기록 줄 수 — 무료 한도(하루 읽기)를 아끼는 저장소 사정이라 CSV 가 아니다 (위와 같은 선례)
 const PULL_TEAMS = 30;
 const PULL_LOG = 10;
 // 서버 함수 한 번을 기다리는 시간 — 처음 부를 때 서버가 게임 데이터를 세우느라 길다. 저장소 사정이라 CSV 가 아니다 (위와 같은 선례 · R625)
@@ -67,8 +67,8 @@ function functionsSdk() {
         }).catch(e => { fnReady = null; throw e; });
     return fnReady;
 }
-/** 서버가 이름 붙여 돌려주는 거절 — 판이 다름 · 차단 · 요청 제한(R630). 나머지 실패는 'network' */
-const FN_ERRORS = new Set(['version', 'banned', 'rate']);
+/** 서버가 이름 붙여 돌려주는 거절 — 판이 다름 · 차단 · 요청 제한(R630) · 받은 후보 밖의 상대(R639). 나머지 실패는 'network' */
+const FN_ERRORS = new Set(['version', 'banned', 'rate', 'offer']);
 /** 서버 함수 하나 — 계정을 먼저 확보한다 · 서버의 이름 붙은 거절(`FN_ERRORS`)은 그 이름 · 나머지 실패는 'network' */
 async function callFn(name, data) {
     const { fail: f } = await open();
@@ -320,24 +320,26 @@ export async function pullRatings() {
 }
 
 /**
- * 받기 — 최근 방어 편성 묶음과 내 방어 기록 (arena_design §9).
- * `teams` = `[{id, nick, rating, team, at}]`(team = 받은 문자열 그대로 — 검사는 부르는 쪽) · `log` = `[{by, nick, rating, result, friendly, at}]` · `me` = 내 uid
+ * 받기 — **서버가 고른 상대 후보**(서버 함수 `arenaOffer` · R639 — 결투는 이 후보하고만 선다)와 내 방어 기록 (arena_design §9 · §10).
+ * `fp` = 게임의 CSV 지문(후보 규칙을 같은 판으로) · `teams` = `[{id, nick, rating, team}]`(team = 받은 문자열 그대로 — 검사는 부르는 쪽) ·
+ * `log` = `[{by, nick, rating, result, friendly, at}]` · `me` = 내 uid · 후보 쪽 거절은 그 이름(`rate` · `banned` · `version`)
  */
-export async function pullArena(mode = 'arena') {
+export async function pullArena(mode = 'arena', fp = null) {
     const { s, user, fail: f } = await open();
     if (f) return f;
     const { F, db } = s;
+    const offer = callFn('arenaOffer', { mode, fp });
+    let log;
     try {
-        const [teams, log] = await Promise.all([
-            F.getDocs(F.query(F.collection(db, mode === 'tag' ? 'tagTeams' : 'arenaTeams'), F.orderBy('at', 'desc'), F.limit(PULL_TEAMS))),
-            F.getDocs(F.query(F.collection(db, mode === 'tag' ? 'tagLog' : 'arenaLog', user.uid, 'hits'), F.orderBy('at', 'desc'), F.limit(PULL_LOG))),
-        ]);
-        return {
-            ok: true, me: user.uid,
-            teams: teams.docs.map(d => { const v = d.data(); return { id: d.id, nick: v.nick, rating: v.rating, team: v.team, at: ms(v.at) }; }),
-            log: log.docs.map(d => { const v = d.data(); return { by: v.by, nick: v.nick, rating: v.rating, result: v.result, friendly: v.friendly === true, at: ms(v.at) }; }),
-        };
+        log = await F.getDocs(F.query(F.collection(db, mode === 'tag' ? 'tagLog' : 'arenaLog', user.uid, 'hits'), F.orderBy('at', 'desc'), F.limit(PULL_LOG)));
     } catch (e) { return fail('network', e); }
+    const o = await offer;
+    if (!o.ok) return o;
+    return {
+        ok: true, me: user.uid,
+        teams: (Array.isArray(o.teams) ? o.teams : []).map(v => ({ id: v.id, nick: v.nick, rating: v.rating, team: v.team })),
+        log: log.docs.map(d => { const v = d.data(); return { by: v.by, nick: v.nick, rating: v.rating, result: v.result, friendly: v.friendly === true, at: ms(v.at) }; }),
+    };
 }
 
 /**

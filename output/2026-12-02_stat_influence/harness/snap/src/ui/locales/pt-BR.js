@@ -1807,7 +1807,7 @@ export default {
     "tc.name.poison_arrow": "Flecha envenenada",
     "tc.name.fire_arrow": "Flecha de fogo",
     "tc.name.guardian": "Guardião",
-    "tc.desc.guardian": "Se o líder for o único herói aliado vivo na linha de frente, a retaguarda aliada recebe {p1} a menos de dano.",
+    "tc.desc.guardian": "Com um na frente e dois atrás, os dois heróis de trás recebem {p1} a menos de dano.",
     "tc.name.unity": "Frente unida",
     "tc.desc.unity": "Enquanto houver pelo menos {p2} heróis aliados vivos, os heróis aliados causam {p1} a mais de dano direto.",
     "tc.name.dying_curse": "Maldição derradeira",

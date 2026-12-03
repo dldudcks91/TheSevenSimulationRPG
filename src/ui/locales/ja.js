@@ -2427,7 +2427,7 @@ export default {
     "dp.seat.desc.gamble": "毎時ゴールドを稼ぎます",
     "dp.seat.desc.train": "配置された英雄が毎時経験値を得ます",
     "dp.seat.desc.mentor": "遠征・探索・訓練の経験値を増やします",
-    "dp.seat.desc.study": "配置された英雄のスキル本を一定時間ごとに作ります",
+    "dp.seat.desc.study": "配置された英雄のスキルブックを一定時間ごとに作ります",
     "dp.seat.desc.copy": "毎時スキルの欠片を生成します",
     "dp.seat.desc.archive": "図鑑経験値を増やします",
     "dp.seat.desc.temper": "配置された英雄の装備に一定時間ごとに焼き入れを施します",

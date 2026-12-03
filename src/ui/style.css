@@ -5507,14 +5507,13 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .dp-seat-lv { z-index: 1; font-size: calc(var(--fs-2xs) + 1px); }
 .dp-seat-lvn { color: var(--text-muted); font-size: var(--fs-xs); }   /* 고른 줄 「칸 레벨」 줄 — 이름 뒤 `Lv n` */
 /* 고른 칸 (SCREEN_DESIGN §8 「고른 칸」 · ADR-1502) — 머리 그림 = 칸 그림 네모(줄 머리 그림과 같은 테 · 실루엣은 칸에 올렸을 때의 진하기) ·
-   앉은 영웅 = 재료 줄 모양의 그림 자리에 얼굴 · 「레벨별」 표 = 레벨 | 효과 | 누적 앉은 시간 · 지금 행은 밝게 굵게 */
+   앉은 영웅 = 재료 줄 모양의 그림 자리에 얼굴 · 「레벨별」 표 = 레벨 | 효과 · 지금 행은 밝게 굵게 (ADR-1512 — ~~누적 앉은 시간 열~~) */
 .dp-side-orb.dp-seat-orb { width: 80px; height: 80px; border-radius: 2px; background: var(--bg-input); }
 .dp-side-orb.dp-seat-orb img { width: 56%; height: 56%; opacity: .75; }
 .dp-tier > .dp-seat-face { grid-row: 1 / span 2; width: 28px; height: 28px; }
 .dp-seat-face .hero-face { width: 100%; height: 100%; }
-.dp-lvt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; row-gap: 8px; font-size: var(--fs-sm); color: var(--text-secondary); }
+.dp-lvt { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 8px; font-size: var(--fs-sm); color: var(--text-secondary); }
 .dp-lvt-r { display: contents; }
-.dp-lvt-r > span:last-child { text-align: right; color: var(--text-muted); }
 .dp-lvt-r.cur > span { color: var(--text-primary); font-weight: bold; }
 .dp-seat-mark { position: absolute; left: 1px; bottom: 1px; width: 30%; height: 30%; object-fit: contain;   /* 30% (ADR-1503 — ~~40%~~) */ filter: drop-shadow(0 0 1px rgb(var(--shadow-rgb))) drop-shadow(0 0 2px rgb(var(--shadow-rgb))); }
 /* 잠긴 칸 — 그 칸의 줄이 닫혔다 · 자물쇠만(여는 조건은 `title` · 놓으면 플래시) */

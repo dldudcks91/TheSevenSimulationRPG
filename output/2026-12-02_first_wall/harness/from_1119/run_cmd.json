@@ -1,0 +1,5 @@
+{
+ "command": "$S=\"C:\\Users\\user\\AppData\\Local\\Temp\\claude\\161d4b6ce62a422c\\7ee3ca95-ebe8-408d-a324-bdf177fb2f96\\scratchpad\\econ\"\nCopy-Item src/data/main_mission.csv \"$S\\snap\\src\\data\\main_mission.csv\" -Force\ngit diff --no-index --stat -- src/data/main_mission.csv \"$S\\snap\\src\\data\\main_mission.csv\"\n$exe=(Get-Command python).Source; Start-Process -FilePath $exe -ArgumentList \"`\"$S\\harness\\serve_snap.py`\"\",8871 -WindowStyle Hidden; Start-Sleep 2\nnetstat -ano | Select-String -Pattern '127\\.0\\.0\\.1:8871\\s.*LISTENING'\n$env:PYTHONIOENCODING='utf-8'; python \"$S\\harness\\run_page.py\" early1 \"dev/early.html?seeds=1-200\" \"DONE,FAIL\" \"#sim\" 8871 1200\nGet-Content \"$S\\out\\early1.done\" -Encoding UTF8",
+ "description": "Run new-game to 1-1 boss timing for 200 seeds",
+ "timeout": 1300000
+}

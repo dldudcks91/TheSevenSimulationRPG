@@ -1807,7 +1807,7 @@ export default {
     "tc.name.poison_arrow": "Flèche empoisonnée",
     "tc.name.fire_arrow": "Flèche de feu",
     "tc.name.guardian": "Gardien",
-    "tc.desc.guardian": "Si votre chef est le seul héros allié en vie au premier rang, les alliés du rang arrière subissent {p1} de dégâts en moins.",
+    "tc.desc.guardian": "Avec un héros devant et deux derrière, les deux héros arrière subissent {p1} de dégâts en moins.",
     "tc.name.unity": "Front uni",
     "tc.desc.unity": "Tant qu’au moins {p2} héros alliés sont en vie, les héros alliés infligent {p1} de dégâts directs supplémentaires.",
     "tc.name.dying_curse": "Ultime malédiction",

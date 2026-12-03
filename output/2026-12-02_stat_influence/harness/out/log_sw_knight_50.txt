@@ -1,2 +1,2 @@
-sw_knight_50 38 running
-sw_knight_50 DONE 4467.3
+sw_knight_50 4 running
+sw_knight_50 DONE 4049.4
