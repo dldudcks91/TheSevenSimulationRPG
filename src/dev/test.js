@@ -17,6 +17,8 @@ import { bindTipNode, heroTipCard, monsterTipCard, skillTipCard, skillCalcLines,
 import { setLang, t as i18nT, L as i18nL, dictEntries } from '../ui/i18n.js';
 import { createNaming } from '../game_logic/naming.js';
 import { isDevHostname } from '../ui/env.js';
+import { makeClock, SLACK_MS } from '../ui/clock.js';   // 앱 시계 (R644) — 가짜 시계로만 부른다
+import { packSave, unpackSave, SAVE_TAG } from '../ui/storage.js';   // 세이브 문자열화 (R644) — 저장소는 안 건드린다
 import { speedsFor } from '../ui/battle.js';
 import { SPEED_K } from '../ui/fx.js';
 import { paceAt, paceStep, paceCfg, RISE_MS, PEAK_MS, FOCUS_MS, ROUND_GAP_MS } from '../ui/pace.js';
@@ -1633,6 +1635,8 @@ check('balance: 시스템이 쓰는 키가 전부 있다', () => {
         'elite_enchant_cloud_sec', 'elite_enchant_frost_pct', 'elite_enchant_bolt_sec', 'elite_enchant_bolt_mult',   // 정예 강화 (R528)
         'stage_tactic_min_order',
         'proc_hit_attack_chance', 'proc_cast_attack_chance',   // 무기 나태 ① 발동 고정 확률 (R567)
+        'proc_hit_buff_chance', 'proc_struck_defense_chance', 'proc_struck_debuff_chance',   // 장갑 · 갑옷 · 투구 나태 발동 고정 확률 (R643)
+        'lab_seat_offline_cap_hours',   // 칸 레벨 — 정산 한 번에 세는 시간 상한 (R644)
         'depart_level_gap_warn', 'skillbook_learn_level', 'drop_book_pct', 'book_salvage_shard', 'skill_craft_shards', 'skill_craft_shards_t2', 'skill_craft_gold', 'lab_shard_hours',   // 스킬북 (R179) · 책 분해 → 조각 · 조각 제작 (R540 — ~~book_salvage_dust~~ 퇴역 · R543 2티어 값) · 도서관 줄 = 조각 (R546 — ~~lab_book_hours~~ · R504 ~~book_craft_* 셋~~ 퇴역)
         'advance_gold', 'salvage_mat_magic', 'salvage_mat_rare', 'equip_upgrade_mat_base', 'equip_upgrade_mat_step', 'equip_upgrade_dust_base', 'equip_upgrade_dust_step', 'equip_upgrade_gold_ilvl_growth', 'enchant_gold_base', 'enchant_dust_base', 'enchant_cost_mult_rare', 'enchant_cost_mult_epic', 'enchant_cost_mult_legendary', 'equip_upgrade_mat_ilvl_band',   // 재료 · 비용 개편 (R373) · 아이템 레벨 비용 (R419)
         'skillbook_upgrade_books_1', 'skillbook_upgrade_books_2', 'skillbook_upgrade_books_3', 'skillbook_upgrade_books_4', 'skillbook_upgrade_books_5',
@@ -4634,7 +4638,8 @@ check('mastery: 죄종 T3 새 능력치 여덟 — 도감 옵션 칸({flat})으�
     // 발동 확률 — 줄마다 × (1 + 값) · 1 에서 자른다
     const proc = [mkItem('ring', [{ stat: 'proc_hit_attack', skill: 'test_a', v: 0.05, skillLv: 1 }, { stat: 'proc_struck_buff', skill: 'test_b', v: 0.8, skillLv: 1 }])];
     const q0 = cc(h, proc), q1 = cc(h, proc, { gear_proc_amp_pct: 0.6 });
-    if (Math.abs(q1.option_fx.hitProcs[0].chance - 0.05 * 1.6) > 1e-12 || q1.option_fx.struckProcs[0].chance !== 1 || q0.option_fx.hitProcs[0].chance !== 0.05) fail(`발동 확률 ${q1.option_fx.hitProcs[0].chance} · ${q1.option_fx.struckProcs[0].chance}`);
+    const pk = F.skillAttrCoef(h.stats.luck);   // 운 계수(R640) — 발동 줄 확률에 같이 곱한다
+    if (Math.abs(q1.option_fx.hitProcs[0].chance - 0.05 * 1.6 * pk) > 1e-12 || q1.option_fx.struckProcs[0].chance !== Math.min(1, 0.8 * 1.6 * pk) || q0.option_fx.hitProcs[0].chance !== 0.05 * pk) fail(`발동 확률 ${q1.option_fx.hitProcs[0].chance} · ${q1.option_fx.struckProcs[0].chance}`);
     // 색욕 ③ — 시트에는 안 서고 advance_fx 로 전투에 간다
     if (cc(h, [], { overheal_shield_pct: 0.6 }).advance_fx?.overheal_shield_pct !== 0.6) fail('overheal_shield_pct 가 advance_fx 로 안 갔다');
     // 0 이면 시트가 그대로 — 여덟 키를 0 으로 넣어도 같다
@@ -5720,6 +5725,7 @@ check('forge: 장비 · 물약을 만들지 않는다 — 버튼 제작(makeLeve
 });
 
 check('forge: forgeLabState — 새 게임은 닫힘(rows 없음) · 담금질 칸 영웅 한 줄(칸 하나 — 둘째는 full) · hours = lab_forge_temper_hours · free = 붙일 곳 · 정산 전 시계는 등록 시각에서 · 상태 불변 (R612 D4 · R615 D7 · D9)', () => {
+    const SYS = SYS_LV0;   // 칸 레벨 몫 0 — 칸은 처음부터 Lv1(R642)이라 실제 시스템은 지점 값이 Lv1 몫만큼 다르다 · 이 단정이 재는 규칙은 지점 기본값으로 센다(R626 SYS_LV0 와 같은 이유)
     const raw = SYS.game.newGame(7, cands, NOW);
     const s0 = SYS.game.forgeLabState(raw, NOW);
     if (s0.open || s0.rows.length || 'slots' in s0 || 'targets' in s0 || 'making' in s0) fail(`새 게임 ${JSON.stringify(s0)}`);
@@ -5794,13 +5800,13 @@ check('forge: 뜻 있는 담금질만 — 막기는 강등 · 파괴가 있는 �
 });
 
 check('forge: 능력치 단계 꺼 둠 — 힘을 올려도 간격 = lab_forge_temper_hours · 운 몫을 1 로 둔 시스템도 늘 단계 1 몫(위 단계 굴림은 그대로 소비) (R615 · PLAN_lab_seats D9 — ~~R612 D2 힘 단계 간격 · 운 단계 위 단계~~)', () => {
-    const SYS = SYS_UP;   // +3 장비에 붙는다 — 옛 상한 끝의 시스템 (R618 · 위 UP_END)
+    const SYS = buildSystems({ ...D, ...LAB_LV_FROZEN, balance: { ...B, equip_upgrade_max: UP_END } });   // +3 장비에 붙는다 — 옛 상한 끝의 시스템 (R618 · 위 UP_END) · 칸 레벨 몫 0 — 칸은 처음부터 Lv1(R642)이라 실제 시스템은 지점 값이 Lv1 몫만큼 다르다 · 이 단정이 재는 규칙은 지점 기본값으로 센다(R626 SYS_LV0 와 같은 이유)
     const g = forgeFixture(1);
     g.heroes[0].stats.str = 60;
     const s = SYS.game.forgeLabState(g, NOW);
     if (s.rows.some(r => Math.abs(r.hours - B.lab_forge_temper_hours) > 1e-9)) fail(`간격 ${s.rows.map(r => r.hours)} ≠ ${B.lab_forge_temper_hours} — 힘이 간격을 바꿨다`);
     const run = p => {
-        const S = buildSystems({ ...D, balance: { ...B, lab_forge_luck_up_pct: p, equip_upgrade_max: UP_END } });   // +3 장비에 붙는다 — 옛 상한 끝 (R618)
+        const S = buildSystems({ ...D, ...LAB_LV_FROZEN, balance: { ...B, lab_forge_luck_up_pct: p, equip_upgrade_max: UP_END } });   // +3 장비에 붙는다 — 옛 상한 끝 (R618) · 칸 레벨 몫 0 (R642)
         const x = forgeFixture(1, { S });
         forgeWear(x, x.heroes[0], ['weapon', 'helmet', 'armor', 'gloves', 'boots'], 3);
         S.game.labSettle(x, NOW + 5 * forgeStepOf(x, S) + 1);
@@ -7187,10 +7193,10 @@ check('item: 발동 옵션의 스킬 — 공격 = 무기군 직업의 1티어 �
             }
             const def = SYS.skill.defs[a.skill];
             if (!def) fail(`${it.slot} ${a.stat} 스킬 '${a.skill}'`);
-            // 무기 나태 ① 공격 발동은 레벨을 굴린다(R567 — 아래 「발동 레벨 줄」 단정) · 나머지 발동은 초기값 Lv1
+            // 발동 줄은 전부 레벨 줄이다(무기 나태 ① R567 · 방어구 셋 R643 — 아래 「발동 레벨 줄」 단정) · ~~초기값 Lv1(`item_proc_skill_level`)~~ 12-04 키 삭제
             const r = SYS.item.optionRange(it, k);
-            if (r?.level) { if (!Number.isInteger(a.skillLv) || a.skillLv < r.min || a.skillLv > r.max) fail(`${a.stat} 발동 레벨 ${a.skillLv} ∉ [${r.min}, ${r.max}]`); }
-            else if (a.skillLv !== B.item_proc_skill_level || a.skillLv !== 1) fail(`${a.stat} 발동 레벨 ${a.skillLv} — 초기값 Lv1을 저장해야 한다`);
+            if (!r?.level) fail(`${it.slot} ${a.stat} — 발동 줄이 레벨 줄이 아니다`);
+            else if (!Number.isInteger(a.skillLv) || a.skillLv < r.min || a.skillLv > r.max) fail(`${a.stat} 발동 레벨 ${a.skillLv} ∉ [${r.min}, ${r.max}]`);
             const tags = def.tags;
             if (a.stat.endsWith('_attack')) {
                 if (!(Number(def.tier) === 1 && !tags.length && WG[it.group].classes.includes(def.ownerId))) fail(`${it.group} 공격 발동 ${a.skill} — 그 무기군 직업의 1티어 공격이어야 한다`);
@@ -7216,41 +7222,29 @@ check('item: 발동 옵션의 스킬 — 공격 = 무기군 직업의 1티어 �
     const w = mkItem('weapon', [{ stat: 'atk_pct', v: 0.5, src: 'fixed' }, { stat: 'proc_hit_attack', v: 0.1, src: 'wrath', skill: 'war_bash' }], { group: 'axe' });
     const w0 = { ...w, affixes: w.affixes.slice(0, 1) };
     const c = SYS.hero.computeCombat(h, [w]), c0 = SYS.hero.computeCombat(h, [w0]);
-    if (!eq(c.option_fx?.hitProcs, [{ skill: 'war_bash', chance: 0.1, level: 1 }])) fail(`타격 발동 ${JSON.stringify(c.option_fx?.hitProcs)}`);
+    if (!eq(c.option_fx?.hitProcs, [{ skill: 'war_bash', chance: 0.1 * F.skillAttrCoef(h.stats.luck), level: 1 }])) fail(`타격 발동 ${JSON.stringify(c.option_fx?.hitProcs)}`);   // × 운 계수(R640)
     const { option_fx: fx, ...rest } = c, { option_fx: fx0, ...rest0 } = c0;
     if (!eq(rest, rest0)) fail('타격 발동 줄이 다른 전투 능력치를 바꿨다');
     return Object.entries(seen).map(([k, v]) => `${k} ${v.size}`).join(' · ');
 });
-check('item: 발동 스킬의 초기 레벨만 바꿔도 난수 소비와 다른 굴림은 그대로이고 잘못된 초기 레벨은 거절한다', () => {
-    const high = buildSystems({ ...D, balance: { ...B, item_proc_skill_level: 4 } });
-    const plainRng = makeRng(398), highRng = makeRng(398);
-    let plainCalls = 0, highCalls = 0, seen = 0;
-    const strip = item => ({ ...item, affixes: item.affixes.map(a => {
-        const { skillLv, ...rest } = a; return rest;
-    }) });
-    const slots = ['weapon', 'armor', 'helmet', 'gloves', 'boots', 'ring', 'amulet'];
-    const groups = Object.keys(WG).filter(id => WG[id].release === 'main');
-    for (let i = 0; i < 1200; i++) {
-        const slot = slots[i % slots.length];
-        const opts = { slots: [slot], ilvl: 30, rarityWeights: { normal: 0, magic: 0, rare: 1 },
-            ...(slot === 'weapon' ? { weaponGroup: groups[Math.floor(i / slots.length) % groups.length] } : {}) };
-        const a = SYS.item.rollGear(() => { plainCalls++; return plainRng(); }, opts)[0];
-        const b = high.item.rollGear(() => { highCalls++; return highRng(); }, opts)[0];
-        if (!eq(strip(a), strip(b)) || plainCalls !== highCalls) fail(`${slot} 발동 레벨 설정이 다른 굴림 · 난수 소비를 바꿨다`);
-        b.affixes.forEach((affix, k) => {
-            // 무기 나태 ① 공격 발동(발동 레벨 줄 · R567)은 단어 범위로 굴린 레벨이다 — 초기 레벨 키를 안 읽는다
-            if (high.item.optionRange(b, k)?.level) { if (affix.skillLv !== a.affixes[k].skillLv) fail(`${affix.stat} 발동 레벨 줄이 item_proc_skill_level 을 읽었다`); }
-            else if (affix.stat.startsWith('proc_')) { seen++; if (affix.skillLv !== 4) fail(`${affix.stat} 에 Lv4가 저장되지 않았다`); }
-            else if ('skillLv' in affix) fail(`${affix.stat} 일반 옵션에 발동 레벨이 생겼다`);
+check('item: 발동 초기 레벨 키(`item_proc_skill_level`)는 지웠다 — 레벨 줄이 아닌 발동 행(지금 표엔 없다)은 `skillLv` 를 안 박고 전투가 Lv1 로 읽는다 (사용자 12-04 「지워」 · R643 — 옛 R410 단정 대체)', () => {
+    if ('item_proc_skill_level' in B) fail('balance.csv 에 지운 키 item_proc_skill_level 이 남았다');
+    // 방어구 발동 셋을 스케일 flat(옛 표)로 돌린 시스템 — 확률 굴림 줄은 레벨을 안 박는다
+    const flatArmor = buildSystems({ ...D, armorSinOptions: D.armorSinOptions.map(r => (r.scale === 'level' ? { ...r, scale: 'flat', min: 0.05, max: 0.12 } : r)) });
+    const rng = makeRng(398), h = { ...G.heroes[0], mastery: {} };
+    let seen = 0;
+    for (let i = 0; i < 1500 && seen < 20; i++) {
+        const it = flatArmor.item.rollGear(rng, { slots: [['armor', 'helmet', 'gloves'][i % 3]], ilvl: 30, rarityWeights: { rare: 1 } })[0];
+        it.affixes.forEach(a => {
+            if (!a.stat.startsWith('proc_')) return;
+            seen++;
+            if ('skillLv' in a) fail(`${it.slot} ${a.stat} 레벨 줄이 아닌데 skillLv ${a.skillLv} 를 박았다`);
+            const fx = SYS.hero.computeCombat(h, [it]).option_fx ?? {};
+            if (![...(fx.hitProcs ?? []), ...(fx.struckProcs ?? [])].some(p => p.skill === a.skill && p.level === 1)) fail(`${a.stat} 를 전투가 Lv1 로 안 읽는다 ${JSON.stringify(fx)}`);
         });
     }
-    if (!seen) fail('초기 레벨 변경 표본에 발동 옵션이 없다');
-    for (const level of [undefined, null, 0, -1, 1.5, NaN, Infinity, '4', Number.MAX_SAFE_INTEGER + 1]) {
-        let rejected = false;
-        try { buildSystems({ ...D, balance: { ...B, item_proc_skill_level: level } }); } catch { rejected = true; }
-        if (!rejected) fail(`잘못된 발동 초기 레벨 ${String(level)} 을 허용했다`);
-    }
-    return `발동 ${seen}줄 · 난수 ${plainCalls}회 일치`;
+    if (!seen) fail('표본에 발동 줄이 없다');
+    return `레벨 줄이 아닌 발동 ${seen}줄 — 전부 skillLv 없음 · 전투 Lv1`;
 });
 
 check('item: 발동 스킬 레벨은 아이템에 보존되고 옛 줄 · 손상된 레벨은 Lv1 · 특정 스킬 +n과 독립이다', () => {
@@ -7320,12 +7314,13 @@ check('item: 무기 나태 ① 공격 발동 = 확률 고정 · 굴리는 값 = 
     const h = { ...G.heroes[0], mastery: {} };
     const ch = it.affixes[k].stat === 'proc_hit_attack' ? 'hitProcs' : 'castProcs';
     const fx = SYS.hero.computeCombat(h, [it]).option_fx?.[ch] ?? [];
-    if (!fx.some(p => p.skill === it.affixes[k].skill && p.chance === it.affixes[k].v && p.level === it.affixes[k].skillLv)) fail(`전투가 발동 레벨 줄을 못 읽었다 ${JSON.stringify(fx)}`);
+    const pk = F.skillAttrCoef(h.stats.luck);   // 운 계수(R640) — 고정 확률 줄도 같이 곱한다
+    if (!fx.some(p => p.skill === it.affixes[k].skill && p.chance === Math.min(1, it.affixes[k].v * pk) && p.level === it.affixes[k].skillLv)) fail(`전투가 발동 레벨 줄을 못 읽었다 ${JSON.stringify(fx)}`);
     // ④ 옛 줄(확률 굴림 · Lv1) — 범위 · 표 범위가 null(점수에서 빠진다) · 전투는 그대로 읽는다
     const old = { ...it, affixes: it.affixes.map((x, j) => (j === k ? { ...x, v: 0.12, skillLv: 1 } : x)) };
     if (SYS.item.optionRange(old, k) || SYS.item.optionTableRange(old, k)) fail('옛 발동 줄에 레벨 범위가 붙었다');
     const fxOld = SYS.hero.computeCombat(h, [old]).option_fx?.[ch] ?? [];
-    if (!fxOld.some(p => p.chance === 0.12 && p.level === 1)) fail(`옛 발동 줄을 전투가 그대로 안 읽는다 ${JSON.stringify(fxOld)}`);
+    if (!fxOld.some(p => p.chance === 0.12 * pk && p.level === 1)) fail(`옛 발동 줄을 전투가 그대로 안 읽는다 ${JSON.stringify(fxOld)}`);
     // ⑤ 로드 검증 — 발동 밖 행 · 확률 키 · 맨 위 단 레벨
     const throws = (mod, why) => { let t = false; try { buildSystems(mod); } catch { t = true; } if (!t) fail(`${why} 을 허용했다`); };
     throws({ ...D, weaponSinOptions: D.weaponSinOptions.map(r => (r.stat === 'crit_rate' ? { ...r, scale: 'level' } : r)) }, '발동 아닌 행의 level 스케일');
@@ -7353,6 +7348,65 @@ check('item: 무기 나태 ① 공격 발동 = 확률 고정 · 굴리는 값 = 
     if (!codes(a => { a.skillLv = wrg.max + 1; }).includes('option')) fail('범위 밖 발동 레벨을 결투장이 받았다');
     if (codes(a => { a.v = 0.12; a.skillLv = 1; }).includes('option')) fail('옛 발동 줄(확률 굴림 · Lv1)을 결투장이 거절했다');
     return `발동 줄 ${lines} · Lv1 메인 ${[...mainLv[1]].sort()} · Lv50 메인 ${[...mainLv[50]].sort()}`;
+});
+check('item: 방어구 발동 셋(장갑 나태 ① 타격 시 버프 · 갑옷 나태 ② 피격 시 방어 · 투구 나태 ① 피격 시 디버프) = 확률 고정(무기 물리와 같은 값) · 굴리는 값 = 스킬 레벨(무기와 같은 단어 범위) · 난수 소비는 확률을 굴리던 표와 같다 · 옛 줄은 범위 밖 · 전투는 그대로 읽는다 (사용자 12-04 「다른것들도 바꿔야지」 · R643 · item_design §1)', () => {
+    const LV = { gloves: 'proc_hit_buff', armor: 'proc_struck_defense', helmet: 'proc_struck_debuff' };
+    const stats = new Set(Object.values(LV));
+    const rows = D.armorSinOptions.filter(r => stats.has(r.stat));
+    if (rows.length !== 3 || rows.some(r => r.scale !== 'level' || LV[r.slot] !== r.stat)) fail(`발동 레벨 행 ${rows.map(r => `${r.slot}:${r.stat}:${r.scale}`)}`);
+    if (D.armorSinOptions.some(r => r.stat.startsWith('proc_') && r.scale !== 'level')) fail('확률을 굴리는 방어구 발동 행이 남았다');
+    // 고정 확률 = 무기 물리 타격 시와 같은 값(질문 창 「5%」 · 「둘 다 5%」 — 직격마다 굴리는 줄은 같은 값)
+    for (const s of stats) if (B[`${s}_chance`] !== B.proc_hit_attack_chance) fail(`${s}_chance ${B[`${s}_chance`]} ≠ 무기 물리 ${B.proc_hit_attack_chance}`);
+    // ① 확률을 굴리던 표(스케일 flat · 옛 범위)와 같은 시드 — 난수 소비 · 발동 줄 밖 · 스킬 id 가 같고 발동 줄만 확률 고정 + 레벨이다
+    const asFlat = buildSystems({ ...D, armorSinOptions: D.armorSinOptions.map(r => (stats.has(r.stat) ? { ...r, scale: 'flat', min: 0.05, max: 0.12 } : r)) });
+    const plain = it => ({ ...it, affixes: it.affixes.map(x => (stats.has(x.stat) ? { stat: x.stat, src: x.src, skill: x.skill } : x)) });
+    const seen = {}, mainTop = new Set();
+    let sample = null;
+    for (let i = 0; i < 3000; i++) {
+        const slot = Object.keys(LV)[i % 3], ilvl = i % 2 ? 50 : 1;
+        const opts = { slots: [slot], ilvl, rarityWeights: { legendary: 1 } };
+        let nA = 0, nB = 0;
+        const rA = makeRng(6430 + i), rB = makeRng(6430 + i);
+        const a = SYS.item.rollGear(() => { nA++; return rA(); }, opts)[0];
+        const b = asFlat.item.rollGear(() => { nB++; return rB(); }, opts)[0];
+        if (nA !== nB) fail(`${slot} Lv${ilvl} 난수 소비 ${nA} ≠ ${nB}`);
+        if (!eq(plain(a), plain(b))) fail(`${slot} Lv${ilvl} 발동 줄 밖이 달라졌다`);
+        a.affixes.forEach((x, k) => {
+            if (!stats.has(x.stat)) return;
+            seen[x.stat] = (seen[x.stat] ?? 0) + 1;
+            if (x.v !== B[`${x.stat}_chance`]) fail(`${slot} ${x.stat} 확률 ${x.v} ≠ 고정 ${B[`${x.stat}_chance`]}`);
+            const r = SYS.item.optionRange(a, k);
+            if (!r?.level || !Number.isInteger(x.skillLv) || x.skillLv < r.min || x.skillLv > r.max) fail(`${slot} ${x.stat} Lv${x.skillLv} ∉ ${JSON.stringify(r)}`);
+            if (ilvl === 50 && SYS.item.optionSources(a)[k] !== 'random') mainTop.add(x.skillLv);
+            sample ??= { item: a, k };
+        });
+    }
+    if (Object.keys(seen).length !== 3 || !sample) fail(`굴림에 안 뜬 발동 줄 — ${JSON.stringify(seen)}`);
+    // ② 도감 표 — 세 행 모두 level 표지 · 단어마다 무기 나태 ① 과 같은 레벨 범위(질문 창 「무기와 같게」 — 분노 Lv5 ~ 7)
+    const tbl = SYS.item.sinOptionTable('sloth');
+    const wRanges = tbl.slots.find(s => s.slot === 'weapon').rows.find(r => r.stat === 'proc_hit_attack').ranges;
+    for (const [slot, stat] of Object.entries(LV)) {
+        const row = tbl.slots.find(s => s.slot === slot)?.rows.find(r => r.stat === stat);
+        if (!row?.level || !eq(row.ranges, wRanges)) fail(`${slot} ${stat} 도감 범위 ${JSON.stringify(row?.ranges)} ≠ 무기 ${JSON.stringify(wRanges)}`);
+    }
+    // 맨 위 레벨은 나태 단어 메인 줄의 위쪽 일부라 드물다 — 닿을 때까지 Lv50 을 더 굴린다(상한 있음)
+    const topRng = makeRng(6439), top = wRanges.at(-1).max;
+    for (let i = 0; i < 20000 && !mainTop.has(top); i++) {
+        const it = SYS.item.rollGear(topRng, { slots: [Object.keys(LV)[i % 3]], ilvl: 50, rarityWeights: { legendary: 1 } })[0];
+        it.affixes.forEach((x, k) => { if (stats.has(x.stat) && SYS.item.optionSources(it)[k] !== 'random') mainTop.add(x.skillLv); });
+    }
+    if (!mainTop.has(top)) fail(`Lv50 메인 줄이 맨 위 레벨 ${top} 에 한 번도 안 닿았다 (${[...mainTop]})`);
+    // ③ 전투는 줄의 확률 · 레벨을 그대로 읽는다(× 운 계수 R640) · ④ 옛 줄(확률 굴림 · Lv1)은 범위 · 표 범위가 null 이고 전투는 그대로 읽는다
+    const { item: it, k } = sample, x = it.affixes[k];
+    const h = { ...G.heroes[0], mastery: {} }, pk = F.skillAttrCoef(h.stats.luck);
+    const ch = x.stat === 'proc_hit_buff' ? 'hitProcs' : 'struckProcs';
+    const fx = SYS.hero.computeCombat(h, [it]).option_fx?.[ch] ?? [];
+    if (!fx.some(p => p.skill === x.skill && p.chance === Math.min(1, x.v * pk) && p.level === x.skillLv)) fail(`전투가 발동 레벨 줄을 못 읽었다 ${JSON.stringify(fx)}`);
+    const old = { ...it, affixes: it.affixes.map((y, j) => (j === k ? { ...y, v: 0.12, skillLv: 1 } : y)) };
+    if (SYS.item.optionRange(old, k) || SYS.item.optionTableRange(old, k)) fail('옛 발동 줄에 레벨 범위가 붙었다');
+    const fxOld = SYS.hero.computeCombat(h, [old]).option_fx?.[ch] ?? [];
+    if (!fxOld.some(p => p.chance === Math.min(1, 0.12 * pk) && p.level === 1)) fail(`옛 발동 줄을 전투가 그대로 안 읽는다 ${JSON.stringify(fxOld)}`);
+    return `${Object.entries(seen).map(([s, n]) => `${s} ${n}`).join(' · ')} · Lv50 메인 ${[...mainTop].sort()}`;
 });
 
 check('dropSig: 발동 옵션의 스킬 id와 실제 레벨이 드롭 지문에 들어가며 옛 레벨 누락은 Lv1과 같다', () => {
@@ -12344,24 +12398,44 @@ check('ring tags: 정신 집중 추가타도 시전마다 한 번 · 태그 누�
         if (!rejected) fail('잘못된 반지 베이스 표를 허용');
     }
 });
+check('combat: 장비 발동 확률 × 운 계수 — 스킬 계수와 같은 3% 복리 · 운 10 = 줄 값 · 10 아래면 줄어든다 · 1 에서 자른다 · 전투 중 운이 바뀌면 다시 잰다 (R640 · INTERFACE §2-4)', () => {
+    const at = luck => ({ ...G.heroes[0], stats: { ...G.heroes[0].stats, luck }, mastery: {} });
+    const item = mkItem('ring', [{ stat: 'proc_hit_attack', skill: 'war_bash', v: 0.05 }, { stat: 'proc_cast_buff', skill: 'war_ironskin', v: 0.9 }, { stat: 'proc_struck_buff', skill: 'pri_grace', v: 0.1 }]);
+    const fxOf = luck => SYS.hero.computeCombat(at(luck), [item]).option_fx;
+    const p10 = fxOf(B.attr_dmg_pivot), p20 = fxOf(20), p1 = fxOf(1);
+    if (p10.hitProcs[0].chance !== 0.05 || p10.castProcs[0].chance !== 0.9 || p10.struckProcs[0].chance !== 0.1) fail(`운 ${B.attr_dmg_pivot} 이 줄 값을 바꿨다 ${JSON.stringify(p10)}`);
+    const k20 = (1 + B.skill_attr_step_pct) ** (20 - B.attr_dmg_pivot), k1 = (1 + B.skill_attr_step_pct) ** (1 - B.attr_dmg_pivot);
+    if (Math.abs(p20.hitProcs[0].chance - 0.05 * k20) > 1e-12 || Math.abs(p20.struckProcs[0].chance - 0.1 * k20) > 1e-12) fail(`운 20 타격 ${p20.hitProcs[0].chance} ≠ 0.05 × ${k20}`);
+    if (p20.castProcs[0].chance !== 1) fail(`0.9 × ${k20} 가 1 에서 안 잘렸다 (${p20.castProcs[0].chance})`);
+    if (Math.abs(p1.hitProcs[0].chance - 0.05 * k1) > 1e-12 || !(p1.hitProcs[0].chance < 0.05)) fail(`운 1 이 발동 확률을 안 깎았다 (${p1.hitProcs[0].chance})`);
+    // 전투 중 능력치 변화(거인 카드) — 운 비율만큼 · 1 에서 자른다 · 운이 그대로면 fx 를 안 낸다 · 원본은 안 고친다
+    const fx = { hitProcs: [{ skill: 'war_bash', chance: 0.5, level: 1 }], castProcs: [{ skill: 'war_ironskin', chance: 0.9, level: 1 }] };
+    const u = { stats: { ...at(B.attr_dmg_pivot).stats }, periodRaw: 2, speedBase: 0, critDmg: 1.5, ddr: 0, mainMult: 1, hpMaxBase: 100, hpPerVit: 1, fx };
+    const up = SYS.hero.withBattleStats(u, { ...u.stats, luck: 20 });
+    if (Math.abs(up.fx?.hitProcs?.[0].chance - 0.5 * k20) > 1e-12 || up.fx.castProcs[0].chance !== 1) fail(`거인 카드 운 20 발동 ${JSON.stringify(up.fx)}`);
+    if (fx.hitProcs[0].chance !== 0.5 || u.fx !== fx) fail('withBattleStats 가 원본 발동 줄을 고쳤다');
+    if ('fx' in SYS.hero.withBattleStats(u, { ...u.stats, str: 15 })) fail('운이 그대로인데 fx 를 냈다');
+    if ('fx' in SYS.hero.withBattleStats({ ...u, fx: null }, { ...u.stats, luck: 20 })) fail('발동 줄이 없는데 fx 를 냈다');
+});
 check('combat: 타격 · 시전 · 피격 발동은 목걸이 · 반지 포함 모든 착용 부위에서 줄 순서대로 모으고 미적용 표시가 없다', () => {
     const h = { ...G.heroes[0], mastery: {} };
     const line = { stat: 'proc_hit_attack', skill: 'war_bash', v: 0.12 };
     const weapon = mkItem('weapon', [line, { stat: 'proc_hit_buff', skill: 'war_ironskin', v: 0.07 }], { group: 'axe' });
     const got = SYS.hero.computeCombat(h, [weapon]).option_fx?.hitProcs;
-    if (!eq(got, [{ skill: 'war_bash', chance: 0.12, level: 1 }, { skill: 'war_ironskin', chance: 0.07, level: 1 }])) fail(`무기 발동 ${JSON.stringify(got)}`);
+    const pk = F.skillAttrCoef(h.stats.luck);   // 운 계수(R640) — 줄마다 곱한다
+    if (!eq(got, [{ skill: 'war_bash', chance: 0.12 * pk, level: 1 }, { skill: 'war_ironskin', chance: 0.07 * pk, level: 1 }])) fail(`무기 발동 ${JSON.stringify(got)}`);
     const lines = [line, { stat: 'proc_cast_attack', skill: 'mag_fireball', v: 0.08 },
         { stat: 'proc_cast_buff', skill: 'war_ironskin', v: 0.06 }, { stat: 'proc_cast_debuff', skill: 'pri_bind', v: 0.04 },
         { stat: 'proc_struck_debuff', skill: 'war_warcry', v: 0.09 }, { stat: 'proc_struck_buff', skill: 'pri_grace', v: 0.05 }];
     for (const slot of ['weapon', 'armor', 'helmet', 'gloves', 'boots', 'ring', 'amulet']) {
         const item = mkItem(slot, lines, slot === 'weapon' ? { group: 'axe' } : {});
         const fx = SYS.hero.computeCombat(h, [item]).option_fx;
-        if (!eq(fx?.hitProcs, [{ skill: 'war_bash', chance: 0.12, level: 1 }])) fail(`${slot} 타격 발동 누락`);
-        if (!eq(fx?.castProcs, lines.slice(1, 4).map(a => ({ skill: a.skill, chance: a.v, level: 1 })))) fail(`${slot} 시전 발동 종류 · 순서 누락`);
-        if (!eq(fx?.struckProcs, lines.slice(4).map(a => ({ skill: a.skill, chance: a.v, level: 1 })))) fail(`${slot} 피격 발동 종류 · 순서 누락`);
+        if (!eq(fx?.hitProcs, [{ skill: 'war_bash', chance: 0.12 * pk, level: 1 }])) fail(`${slot} 타격 발동 누락`);
+        if (!eq(fx?.castProcs, lines.slice(1, 4).map(a => ({ skill: a.skill, chance: a.v * pk, level: 1 })))) fail(`${slot} 시전 발동 종류 · 순서 누락`);
+        if (!eq(fx?.struckProcs, lines.slice(4).map(a => ({ skill: a.skill, chance: a.v * pk, level: 1 })))) fail(`${slot} 피격 발동 종류 · 순서 누락`);
     }
     const stacked = SYS.hero.computeCombat(h, [mkItem('amulet', [lines[1]]), mkItem('ring', [lines[2], lines[1]])]).option_fx?.castProcs;
-    if (!eq(stacked, [lines[1], lines[2], lines[1]].map(a => ({ skill: a.skill, chance: a.v, level: 1 })))) fail('다른 장비의 같은 발동을 합치거나 순서를 바꿨다');
+    if (!eq(stacked, [lines[1], lines[2], lines[1]].map(a => ({ skill: a.skill, chance: a.v * pk, level: 1 })))) fail('다른 장비의 같은 발동을 합치거나 순서를 바꿨다');
     for (const stat of lines.map(a => a.stat)) {
         for (const a of [{ stat, v: 0, skill: 'war_bash' }, { stat, v: 0.1 }, { stat, v: Infinity, skill: 'war_bash' }]) {
             const fx = SYS.hero.computeCombat(h, [mkItem('weapon', [a], { group: 'axe' })]).option_fx;
@@ -18729,6 +18803,7 @@ check('dispatch: 창고 건설 시점부터 재료 셋(철광 · 약초 · 목�
     return `건설 시각부터 ${D.labMaterials.map(m => m.id).join(' · ')} · 장 · 랭크와 무관`;
 });
 check('dispatch: 옛 세이브의 자리(dispatch)는 로드가 지운다 · 앉아 있던 영웅은 대기 · 생산 진행도는 남는다 · 시계 없던 세이브는 옛 자리 진행도를 환산 (INTERFACE §4 · R283)', () => {
+    const SYS = SYS_LV0;   // 칸 레벨 몫 0 — 칸은 처음부터 Lv1(R642)이라 실제 시스템은 지점 값이 Lv1 몫만큼 다르다 · 이 단정이 재는 규칙은 지점 기본값으로 센다(R626 SYS_LV0 와 같은 이유)
     const g = newGameS(42);
     const a = g.heroes[0].uid;
     g.buildings.resource = 2; g.resourceProduction = [];
@@ -18906,6 +18981,7 @@ const libFixture = (seed = 42) => {
 };
 // ~~libSureSys 도서관 책 확률 1 인 시스템~~ — 2026-12-02 · R626 D9 걷음(lib,burst 행이 없다 · 책 = 서재 시계)
 check('lab library: 도서관 r2(lab_library)가 여는 줄 · **필사 칸이 비면 안 돈다**(서재만 앉아도 0) · 앉으면 속도 = 「간격」 ÷ lab_shard_hours · 책 확률 = 「대박」 지점(단계 몫 꺼 둠) · state.skillShards 에 더하고 정산 shards 에 실린다 · 책은 조각 하나에 한 번만 굴린다 (R399 · R504 · R546 · R574 D16 · R615 D7 · D9)', () => {
+    const SYS = SYS_LV0, labLine = (g, line, t = NOW) => SYS.game.labState(g, t).lines.find(l => l.line === line);   // 칸 레벨 몫 0 — 칸은 처음부터 Lv1(R642)이라 실제 시스템은 지점 값이 Lv1 몫만큼 다르다 · 이 단정이 재는 규칙은 지점 기본값으로 센다(R626 SYS_LV0 와 같은 이유)
     const g = newGameS(42), hour = 3600_000;
     const gate = SYS.game.needOf('lab_library');
     if (!gate || gate.id !== 'library' || gate.rank !== 2) fail(`도서관 줄을 여는 랭크 ${JSON.stringify(gate)} — 도서관 r2 (R504)`);
@@ -19023,43 +19099,52 @@ const SEAT_TOP = D.labSeatLevels.length;
 const seatCumMs = n => { let s = 0; for (let k = 1; k <= n; k++) s += D.labSeatLevels[k - 1].sec * 1000; return s; };
 const seatOf = (g, id, t = NOW) => SYS.game.labState(g, t).seats.find(x => x.seat === id);
 const fxOf = (g, id, node, t = NOW) => seatOf(g, id, t).fx.find(f => f.node === node)?.value;
-check('lab seat level: 곡선 — 레벨 n 한 칸 = lab_seat_level.csv 그 행의 초 · Lv40 한 달 · Lv50 1년 · 한 칸은 뒤로 갈수록 길다 · 끝에서 멈춘다(누적 · frac 1 · remainMs null) · 앉아 있을 때만 쌓인다 · 빼도 레벨은 칸에 남는다 · 꺼진 동안도 상한 없이 센다 · 정산 사이 시간도 앉아 있으면 보인다 (사용자 12-01 「50레벨」 · 12-02 「40레벨기준 한달로하고 50레벨은 1년으로」 · 질문 창 「전부 센다」 · 「레벨 표」 · 「뒤로 갈수록 길게」 · R626 D1 ~ D3)', () => {
+check('lab seat level: 곡선 — 칸은 처음부터 Lv1(Lv1 행 0 초 · R642) · 레벨 n 한 칸 = lab_seat_level.csv 그 행의 초 · Lv40 한 달 · Lv50 1년 · 한 칸은 뒤로 갈수록 길다 · 끝에서 멈춘다(누적 · frac 1 · remainMs null) · 앉아 있을 때만 쌓인다 · 빼도 레벨은 칸에 남는다 · 꺼진 동안은 한 번 정산에 lab_seat_offline_cap_hours 까지(켜 둔 동안 눈금 정산은 전부) · 정산 사이 시간도 앉아 있으면 보인다(같은 상한) (사용자 12-01 「50레벨」 · 12-02 「40레벨기준 한달로하고 50레벨은 1년으로」 · 「레벨 표」 · 「뒤로 갈수록 길게」 · R626 D1 ~ D3 · 12-04 질문 창 「24시간 상한 (Melvor)」 R644 — ~~「전부 센다」~~)', () => {
     const g = newGameS(42), h = g.heroes[0];
     if (SEAT_TOP !== 50) fail(`칸 레벨 끝 ${SEAT_TOP} ≠ 50(사용자 12-01)`);
     const monthDays = seatCumMs(40) / 86400_000, yearDays = seatCumMs(SEAT_TOP) / 86400_000;
     if (Math.abs(monthDays - 30) > 0.5) fail(`Lv40 누적 ${monthDays.toFixed(2)}일 ≠ 30일(사용자 12-02)`);
     if (Math.abs(yearDays - 365) > 0.5) fail(`Lv${SEAT_TOP} 누적 ${yearDays.toFixed(2)}일 ≠ 365일(사용자 12-02)`);
     D.labSeatLevels.forEach((r, i) => { if (i && !(r.sec > D.labSeatLevels[i - 1].sec)) fail(`Lv${r.level} 한 칸 ${r.sec}초 — 앞 레벨보다 길어야 한다`); });
+    // 처음부터 Lv1 — Lv1 행이 0 초라 앉은 적 없는 칸도 Lv1 (사용자 12-04 「영웅이 없어도 Lv1로」 → 질문 창 「칸은 처음부터 Lv1」 · R642)
+    if (seatCumMs(1) !== 0 || seatOf(g, 'res_mine').lv !== 1) fail(`처음 칸 Lv${seatOf(g, 'res_mine').lv} · Lv1 누적 ${seatCumMs(1)}ms — 칸은 처음부터 Lv1`);
     if (!SYS.game.labRegister(g, h.uid, 'res_mine', NOW).ok) fail('채광 칸 앉히기');
     SYS.game.labSettle(g, NOW);   // 칸 시계를 세운다
-    const L1 = seatCumMs(1);
-    SYS.game.labSettle(g, NOW + L1 - 1);
-    if (seatOf(g, 'res_mine', NOW + L1 - 1).lv !== 0) fail('Lv1 누적 전에 올랐다');
+    const L2 = seatCumMs(2);
+    SYS.game.labSettle(g, NOW + L2 - 1);
+    if (seatOf(g, 'res_mine', NOW + L2 - 1).lv !== 1) fail('Lv2 누적 전에 올랐다');
     // 정산 사이 — 앉아 있으면 흐른 시간이 더해 보인다(상태는 안 바뀐다)
-    const peek = seatOf(g, 'res_mine', NOW + L1);
-    if (peek.lv !== 1 || g.labSeatMs.res_mine !== L1 - 1) fail(`정산 전 보기 Lv${peek.lv} · 저장 ${g.labSeatMs.res_mine}`);
-    const r1 = SYS.game.labSettle(g, NOW + L1);
-    if (!eq(r1.seatUps, [{ seat: 'res_mine', from: 0, to: 1 }])) fail(`레벨 오름 ${JSON.stringify(r1.seatUps)}`);
-    // 꺼진 동안 — 한 번에 30일도 그대로 센다(생산 상한과 무관)
-    const T30 = NOW + L1 + 30 * 86400_000;
-    SYS.game.labSettle(g, T30);
-    if (g.labSeatMs.res_mine !== L1 + 30 * 86400_000) fail(`30일 공백 ${g.labSeatMs.res_mine} — 상한 없이 센다`);
+    const peek = seatOf(g, 'res_mine', NOW + L2);
+    if (peek.lv !== 2 || g.labSeatMs.res_mine !== L2 - 1) fail(`정산 전 보기 Lv${peek.lv} · 저장 ${g.labSeatMs.res_mine}`);
+    const r1 = SYS.game.labSettle(g, NOW + L2);
+    if (!eq(r1.seatUps, [{ seat: 'res_mine', from: 1, to: 2 }])) fail(`레벨 오름 ${JSON.stringify(r1.seatUps)}`);
+    // 꺼진 동안 — 한 번 정산에 lab_seat_offline_cap_hours 까지만 센다 · 넘는 몫은 버리고 labSeatAt 은 now 로(PC 시계를 당겨 칸 레벨 올리기를 묶는다 · R644 · ~~상한 없이 — D3~~)
+    const CAP = D.balance.lab_seat_offline_cap_hours * 3600_000;
+    const TA = NOW + L2 + 30 * 86400_000;
+    SYS.game.labSettle(g, TA);
+    if (g.labSeatMs.res_mine !== L2 + CAP || g.labSeatAt !== TA) fail(`30일 공백 ${g.labSeatMs.res_mine} ≠ ${L2 + CAP} — 상한만 센다 · labSeatAt ${g.labSeatAt}`);
+    if (seatOf(g, 'res_mine', TA + 30 * 86400_000).lv !== seatOf(g, 'res_mine', TA + CAP).lv) fail('정산 전 보기가 상한을 넘겨 센다');
+    // 켜 둔 동안 — 정산 사이가 상한 안이면 전부 센다(앱 시계는 눈금마다 정산한다) · 29일을 한 시간씩
+    let T30 = TA;
+    for (let i = 0; i < 29 * 24; i++) { T30 += 3600_000; SYS.game.labSettle(g, T30); }
+    const SEAT30 = L2 + CAP + 29 * 86400_000;
+    if (g.labSeatMs.res_mine !== SEAT30) fail(`켜 둔 29일 ${g.labSeatMs.res_mine} ≠ ${SEAT30}`);
     const lv30 = seatOf(g, 'res_mine', T30).lv;
     if (!(seatCumMs(lv30) <= g.labSeatMs.res_mine && g.labSeatMs.res_mine < seatCumMs(lv30 + 1))) fail(`30일 레벨 ${lv30}`);
-    // 안 앉은 칸은 안 쌓인다 · 빼도 레벨이 남는다 · 뺀 뒤엔 안 쌓인다
-    if (g.labSeatMs.res_gather || seatOf(g, 'res_gather', T30).lv !== 0) fail('빈 칸이 쌓였다');
+    // 안 앉은 칸은 안 쌓인다(처음 Lv1 그대로) · 빼도 레벨이 남는다 · 뺀 뒤엔 안 쌓인다
+    if (g.labSeatMs.res_gather || seatOf(g, 'res_gather', T30).lv !== 1) fail('빈 칸이 쌓였다');
     if (!SYS.game.labUnregister(g, h.uid, T30).ok) fail('빼기');
     SYS.game.labSettle(g, T30 + 86400_000);
     const s = seatOf(g, 'res_mine', T30 + 86400_000);
-    if (s.lv !== lv30 || g.labSeatMs.res_mine !== L1 + 30 * 86400_000 || s.remainMs !== null) fail(`뺀 칸 Lv${s.lv} · ${g.labSeatMs.res_mine} · remain ${s.remainMs}`);
+    if (s.lv !== lv30 || g.labSeatMs.res_mine !== SEAT30 || s.remainMs !== null) fail(`뺀 칸 Lv${s.lv} · ${g.labSeatMs.res_mine} · remain ${s.remainMs}`);
     // 다른 영웅이 앉아도 칸 레벨을 잇는다
     if (!SYS.game.labRegister(g, g.heroes[1].uid, 'res_mine', T30 + 86400_000).ok || seatOf(g, 'res_mine', T30 + 86400_000).lv !== lv30) fail('바꿔 앉힌 칸이 레벨을 안 이었다');
-    // 끝 — 400일이면 끝 레벨에서 멈춘다
-    const TE = T30 + 401 * 86400_000;
-    SYS.game.labSettle(g, TE);
+    // 끝 — 상한씩 끊어 401일을 정산하면 끝 레벨에서 멈춘다
+    let TE = T30 + 86400_000;
+    for (let i = 0; i * CAP < 401 * 86400_000; i++) { TE += CAP; SYS.game.labSettle(g, TE); }
     const e = seatOf(g, 'res_mine', TE);
     if (e.lv !== SEAT_TOP || g.labSeatMs.res_mine !== seatCumMs(SEAT_TOP) || e.frac !== 1 || e.remainMs !== null) fail(`끝 ${JSON.stringify(e)}`);
-    return `Lv1 ${L1 / 1000}초 · Lv10 ${(seatCumMs(10) / 3600_000).toFixed(1)}시간 · Lv40 ${monthDays.toFixed(1)}일 · Lv50 ${yearDays.toFixed(1)}일 · 30일 = Lv${lv30}`;
+    return `처음 Lv1 · Lv2 ${L2 / 1000}초 · Lv10 ${(seatCumMs(10) / 3600_000).toFixed(1)}시간 · Lv40 ${monthDays.toFixed(1)}일 · Lv50 ${yearDays.toFixed(1)}일 · 꺼진 30일 = ${CAP / 3600_000}시간만 · 그 뒤 켜 둔 29일 = Lv${lv30}`;
 });
 check('lab seat level: 레벨별 표(labSeatLevels) — 레벨 0 ~ 끝 한 행씩 · 누적 시간 = 표의 합 · 효과 = 그 레벨에 앉은 칸의 labState fx 와 같다 · 의뢰 칸만 칸 레벨이 여는 의뢰 레벨 상한(수령 수 안 봄) · 모르는 칸 = null · 상태 불변 (R632 · SCREEN_DESIGN §8 「고른 칸」)', () => {
     const g = newGameS(42), CR = D.commissionFameRows;
@@ -19072,7 +19157,9 @@ check('lab seat level: 레벨별 표(labSeatLevels) — 레벨 0 ~ 끝 한 행�
     for (const s of SYS.game.labState(g, NOW).seats) {
         const T = SYS.game.labSeatLevels(g, s.seat);
         if (T.seat !== s.seat || T.kind !== s.kind || T.max !== SEAT_TOP || T.rows.length !== SEAT_TOP + 1) fail(`${s.seat} 표 머리 ${JSON.stringify({ ...T, rows: T.rows.length })}`);
-        for (const lv of [0, 1, 10, 25, 40, SEAT_TOP]) {
+        // 0 행은 표의 바닥(누적 0) — 칸은 처음부터 Lv1 이라 그 효과로 앉은 칸은 없다 (R642)
+        if (T.rows[0].lv !== 0 || T.rows[0].ms !== 0) fail(`${s.seat} 0 행 ${JSON.stringify(T.rows[0])}`);
+        for (const lv of [1, 10, 25, 40, SEAT_TOP]) {
             const r = T.rows[lv];
             if (r.lv !== lv || r.ms !== seatCumMs(lv)) fail(`${s.seat} Lv${lv} 행 ${r.lv} · ${r.ms} ≠ ${seatCumMs(lv)}`);
             const h = JSON.parse(before);
@@ -19084,7 +19171,7 @@ check('lab seat level: 레벨별 표(labSeatLevels) — 레벨 0 ~ 끝 한 행�
     const cm = SYS.game.labSeatLevels(g, 'visit_commission');
     if (cm && cm.rows[SEAT_TOP].fx.find(f => f.node === 'commission')?.value !== CR.length - 1) fail('의뢰 칸 끝 레벨의 상한이 의뢰 레벨 끝이 아니다');
     if (JSON.stringify(g) !== before) fail('상태가 바뀌었다');
-    return `칸 ${SYS.game.labState(g, NOW).seats.length} × 레벨 6 = ${n} 행 대조 · 의뢰 칸 Lv${SEAT_TOP} 상한 = 의뢰 Lv${CR.length - 1}`;
+    return `칸 ${SYS.game.labState(g, NOW).seats.length} × 레벨 5 = ${n} 행 대조 · 의뢰 칸 Lv${SEAT_TOP} 상한 = 의뢰 Lv${CR.length - 1}`;
 });
 check('lab seat level: 효과 —지점 값 = 그 칸 레벨 · 생산은 정산 앞 레벨로(소급 안 함) · 수색 · 훈련 · 서재는 칸마다 제 레벨 · 훈련 범위는 고비마다 · 증축 · 의뢰는 비어도 남고 교관은 앉아 있을 때만 · 강화 · 대기소 · 인챈트 · 분해는 칸이 없어 레벨 0 (R626 D4 ~ D10 · D12)', () => {
     const g = newGameS(42), hour = 3600_000;
@@ -19102,13 +19189,13 @@ check('lab seat level: 효과 —지점 값 = 그 칸 레벨 · 생산은 정산
     const o0 = g.materials[ore.id] ?? 0;
     SYS.game.labSettle(g, NOW + 3 * hour);   // 이 정산 안에서 레벨이 올라도 생산은 Lv10 값
     if ((g.materials[ore.id] ?? 0) - o0 !== Math.floor(3 * want + 1e-9)) fail(`3시간 철광 ${(g.materials[ore.id] ?? 0) - o0} ≠ ${Math.floor(3 * want)}(정산 앞 레벨)`);
-    // 수색 — 칸마다 제 레벨: 첫 칸 Lv20 · 둘째 칸 Lv0
+    // 수색 — 칸마다 제 레벨: 첫 칸 Lv20 · 둘째 칸 Lv1(처음 레벨 — R642)
     if (!SYS.game.labRegister(g, v1.uid, 'visit_1', NOW + 3 * hour).ok || !SYS.game.labRegister(g, v2.uid, 'visit_2', NOW + 3 * hour).ok) fail('수색 칸');
     g.labSeatMs.visit_1 = seatCumMs(20);
     const vs = SYS.game.visitState(g, NOW + 3 * hour), c1 = vs.clocks.find(c => c.uid === v1.uid), c2 = vs.clocks.find(c => c.uid === v2.uid);
-    const iv20 = row('visit', 'interval').base + 20 * row('visit', 'interval').perLv;
-    if (Math.abs(c1.hours - B.visit_hours / iv20) > 1e-9 || Math.abs(c2.hours - B.visit_hours) > 1e-9) fail(`수색 간격 ${c1.hours} · ${c2.hours} — Lv20 ${B.visit_hours / iv20} · Lv0 ${B.visit_hours}`);
-    if (Math.abs(fxOf(g, 'visit_1', 'quality', NOW + 3 * hour) - 20 * row('visit', 'quality').perLv) > 1e-12 || fxOf(g, 'visit_2', 'quality', NOW + 3 * hour) !== 0) fail('수색 품질이 칸마다 아니다');
+    const iv20 = row('visit', 'interval').base + 20 * row('visit', 'interval').perLv, iv1 = row('visit', 'interval').base + row('visit', 'interval').perLv;
+    if (Math.abs(c1.hours - B.visit_hours / iv20) > 1e-9 || Math.abs(c2.hours - B.visit_hours / iv1) > 1e-9) fail(`수색 간격 ${c1.hours} · ${c2.hours} — Lv20 ${B.visit_hours / iv20} · Lv1 ${B.visit_hours / iv1}`);
+    if (Math.abs(fxOf(g, 'visit_1', 'quality', NOW + 3 * hour) - 20 * row('visit', 'quality').perLv) > 1e-12 || Math.abs(fxOf(g, 'visit_2', 'quality', NOW + 3 * hour) - row('visit', 'quality').perLv) > 1e-12) fail('수색 품질이 칸마다 아니다');
     // 훈련 범위 — Lv9 거리 4 · Lv10 거리 3 · Lv40 거리 0 · 칸마다
     for (const [lv, gap] of [[9, 4], [10, 3], [39, 1], [40, 0], [50, 0]]) {
         g.labSeatMs.train_2 = seatCumMs(lv);
@@ -19117,7 +19204,7 @@ check('lab seat level: 효과 —지점 값 = 그 칸 레벨 · 생산은 정산
     if (fxOf(g, 'train_1', 'range') !== row('train', 'range').base) fail('훈련 범위가 다른 칸 레벨을 읽었다');
     // 서재 · 담금질 — 간격 배수 · 칸마다
     g.labSeatMs.lib_study_3 = seatCumMs(50); g.labSeatMs.forge_temper = seatCumMs(25);
-    if (Math.abs(fxOf(g, 'lib_study_3', 'study') - (1 + 50 * row('lib', 'study').perLv)) > 1e-12 || fxOf(g, 'lib_study_1', 'study') !== 1) fail('서재 배수');
+    if (Math.abs(fxOf(g, 'lib_study_3', 'study') - (1 + 50 * row('lib', 'study').perLv)) > 1e-12 || Math.abs(fxOf(g, 'lib_study_1', 'study') - (1 + row('lib', 'study').perLv)) > 1e-12) fail('서재 배수');
     if (!SYS.game.labRegister(g, st.uid, 'forge_temper', NOW + 3 * hour).ok) fail('담금질 칸');
     const fh = SYS.game.forgeLabState(g, NOW + 3 * hour).rows[0].hours;
     if (Math.abs(fh - B.lab_forge_temper_hours / (1 + 25 * row('forge', 'temper').perLv)) > 1e-9) fail(`담금질 Lv25 간격 ${fh}`);
@@ -19138,7 +19225,8 @@ check('lab seat level: 효과 —지점 값 = 그 칸 레벨 · 생산은 정산
         return tt.xp;
     };
     const x0 = xpRun(false), x1 = xpRun(true), k = 1 + 25 * row('train', 'mentor').perLv;
-    const base = SYS.hero.xpNeeded(1) * B.train_level_per_hour * 2;
+    // 훈련 칸은 처음 Lv1 — 「속도」 Lv1 배수가 곱한다 (R642)
+    const base = SYS.hero.xpNeeded(1) * B.train_level_per_hour * 2 * (row('train', 'speed').base + row('train', 'speed').perLv);
     if (x0 !== Math.floor(base + 1e-9) || x1 !== Math.floor(base * k + 1e-9)) fail(`교관 — 빈 칸 ${x0}(${base}) · Lv25 앉음 ${x1}(${base * k})`);
     if (!(x1 > x0)) fail(`교관 Lv25 가 경험치를 안 올렸다 ${x0} · ${x1}`);
     // 칸 없는 지점 — 레벨 0
@@ -19188,7 +19276,7 @@ check('lab seat level: 의뢰 레벨 = 의뢰 칸 레벨 고비 + 누적 수령 
     if (!rc.ok || lvOf() !== 2 || !(rc.rerolled > 0) || F(g).cards.some(c => before2.includes(c.no))) fail(`수령 다시 굴림 — Lv${lvOf()} · ${rc.rerolled}`);
     return `Lv1 = 칸 Lv${row[1].seat_lv} + 수령 ${row[1].claims_total} · 끝 Lv${row.length - 1} · 정산 다시 굴림 ${r.rerolled} · 수령 다시 굴림 ${rc.rerolled}`;
 });
-check('lab seat level: 세이브 v59 — v58 은 모든 칸 Lv0 · labSeatAt = savedAt(저장 뒤 꺼진 시간도 센다) · 옛 지점 레벨은 안 옮긴다 · 로드는 표에 없는 칸 · 0 이하 · NaN 을 지우고 끝에서 자른다 · 왕복 (R626 D11 · INTERFACE §4)', () => {
+check('lab seat level: 세이브 v59 — v58 은 모든 칸 시간 0(= 처음 레벨 Lv1 · R642) · labSeatAt = savedAt(저장 뒤 꺼진 시간도 센다) · 옛 지점 레벨은 안 옮긴다 · 로드는 표에 없는 칸 · 0 이하 · NaN 을 지우고 끝에서 자른다 · 왕복 (R626 D11 · INTERFACE §4)', () => {
     const g = newGameS(42);
     if (!eq(g.labSeatMs, {}) || g.labSeatAt !== null) fail(`새 게임 ${JSON.stringify([g.labSeatMs, g.labSeatAt])}`);
     if (!SYS.game.labRegister(g, g.heroes[0].uid, 'res_mine', NOW).ok) fail('채광');
@@ -19210,6 +19298,95 @@ check('lab seat level: 세이브 v59 — v58 은 모든 칸 Lv0 · labSeatAt = s
     const fix = SYS.game.deserialize(bad);
     if (!eq(fix.labSeatMs, { visit_1: seatCumMs(SEAT_TOP), res_gather: 5000 }) || fix.labSeatAt !== null) fail(`로드 정리 ${JSON.stringify([fix.labSeatMs, fix.labSeatAt])}`);
     return 'v58 → v59 · 왕복 · 정리';
+});
+check('clock: 시계 이상 기록 clockLog — 새 게임 전부 0 · clockNote 는 0 보다 큰 유한수만 정수로 내려 더한다 · 로드는 0 이상 정수가 아닌 칸을 0 · 모르는 칸은 버린다 · 칸이 없는 옛 세이브는 0 · 왕복 · 버전 무변경 (R644 · INTERFACE §4 · §2-7)', () => {
+    const Z = { back: 0, backMs: 0, skip: 0, skipMs: 0 };
+    const g = newGameS(42);
+    if (!eq(g.clockLog, Z)) fail(`새 게임 ${JSON.stringify(g.clockLog)}`);
+    const r = SYS.game.clockNote(g, { back: 1, backMs: 3600_000.7, skip: -2, skipMs: NaN, extra: 5 });
+    if (!eq(r, { back: 1, backMs: 3600_000, skip: 0, skipMs: 0 }) || !eq(g.clockLog, r)) fail(`더하기 ${JSON.stringify([r, g.clockLog])}`);
+    SYS.game.clockNote(g, { skip: 2, skipMs: 90_000 });
+    SYS.game.clockNote(g, null);
+    if (!eq(g.clockLog, { back: 1, backMs: 3600_000, skip: 2, skipMs: 90_000 })) fail(`쌓기 ${JSON.stringify(g.clockLog)}`);
+    const raw = SYS.game.serialize(g, NOW);
+    if (raw.version !== SAVE_VERSION) fail(`버전 ${raw.version} ≠ ${SAVE_VERSION}`);
+    if (!eq(SYS.game.deserialize(JSON.parse(JSON.stringify(raw))).clockLog, g.clockLog)) fail('왕복');
+    const old = JSON.parse(JSON.stringify(raw));
+    delete old.clockLog;
+    if (!eq(SYS.game.deserialize(old).clockLog, Z)) fail('칸이 없는 옛 세이브');
+    const bad = JSON.parse(JSON.stringify(raw));
+    bad.clockLog = { back: -1, backMs: 1.5, skip: '3', skipMs: 7, nope: 9 };
+    const fix = SYS.game.deserialize(bad).clockLog;
+    if (!eq(fix, { back: 0, backMs: 0, skip: 0, skipMs: 7 })) fail(`로드 정리 ${JSON.stringify(fix)}`);
+    return `쌓은 기록 ${JSON.stringify(g.clockLog)} · 정리 ${JSON.stringify(fix)}`;
+});
+check('clock: 앱 시계 — 켜 둔 동안은 단조 시계 몫만(PC 시계를 당기거나 되감아도) · SLACK_MS 안이면 PC 시계 몫 · 둘이 같이 흐르면(절전 · 숨긴 탭) 그대로 · 게임 시간 = 서버 시각(R645) — 못 받은 채 열면 꺼진 시간 0 · 받으면 앞으로만 민다(판을 열기 전이면 뒤로도) · PC 시계를 당겨 켜도 꺼진 시간이 안 생긴다 · 저장 시각이 뒤면 거기서 이어 간다 · 어긋남 · 되감기를 세고 take 가 비운다 (R644 · R645 · ui/clock.js · INTERFACE §4 「앱 시계」)', () => {
+    const DAY = 86400_000;
+    let w = NOW, m = 1000;
+    const c = makeClock(() => w, () => m);
+    if (c.now() !== NOW) fail('시작 = PC 시계');
+    w += 5000; m += 5000;
+    if (c.now() !== NOW + 5000) fail('같이 흐름');
+    w += 3 * 3600_000; m += 3 * 3600_000;   // 숨긴 탭 · 절전 — 두 시계가 같이 흐른다
+    let t = NOW + 5000 + 3 * 3600_000;
+    if (c.now() !== t) fail('같이 흐른 공백이 안 들어왔다');
+    w += 365 * DAY; m += 200;   // 켜 둔 채 PC 시계 +1년
+    t += 200;
+    if (c.now() !== t) fail(`당긴 시계 — 게임 시간 ${c.now() - (t - 200)}ms 흐름 ≠ 단조 200ms`);
+    w -= 400 * DAY; m += 300;   // 켜 둔 채 되감기
+    t += 300;
+    if (c.now() !== t) fail('되감은 시계 — 단조 몫만 · 뒤로 안 간다');
+    w += SLACK_MS - 1 + 100; m += 100;   // 동기화가 조금 고친 몫 — SLACK_MS 안이면 PC 시계 몫
+    t += SLACK_MS - 1 + 100;
+    if (c.now() !== t) fail('SLACK_MS 안의 어긋남은 PC 시계 몫이어야 한다');
+    const k = c.take();
+    if (!eq(k, { back: 0, backMs: 0, skip: 2, skipMs: (365 * DAY - 200) + (400 * DAY + 300) })) fail(`센 몫 ${JSON.stringify(k)}`);
+    if (!eq(c.take(), { back: 0, backMs: 0, skip: 0, skipMs: 0 })) fail('take 가 안 비웠다');
+    // ── 켤 때 (R645 — 게임 시간 = 서버 시각) — 켤 때마다 새 시계 · REAL = 실제 시각 · 저장은 실제로 1시간 전
+    const REAL = NOW + 30 * DAY, SAVED = REAL - 3600_000;
+    // ① PC 시계를 하루 당기고 켰다 · 서버 시각을 아직 못 받았다 → 저장 시각에서 이어 간다(꺼진 시간 0)
+    let w1 = REAL + DAY, m1 = 0;
+    const c1 = makeClock(() => w1, () => m1);
+    if (c1.trusted()) fail('서버 시각 전인데 믿는다');
+    if (c1.resume(SAVED) !== SAVED) fail(`못 받은 채 열기 = 저장 시각이어야 한다 (${c1.now() - SAVED}ms 생김)`);
+    // 판을 연 뒤 서버 시각을 받았다 → 앞으로만 민다 — 실제로 꺼져 있던 1시간만(당긴 하루는 안 생긴다) · PC 시계가 하루 어긋난 것을 센다
+    w1 += 100; m1 += 100;
+    const j1 = c1.sync(REAL + 100, m1, false).jump;
+    if (!c1.trusted() || c1.now() !== REAL + 100 || j1 !== 3600_000) fail(`늦게 받은 서버 시각 — 게임 ${c1.now() - SAVED}ms · 민 몫 ${j1}`);
+    const k1 = c1.take();
+    if (k1.skip !== 1 || Math.abs(k1.skipMs - DAY) > 1) fail(`서버 시각과 어긋난 PC 시계 기록 ${JSON.stringify(k1)}`);
+    // ② 판을 열기 전에 서버 시각을 받았다(rewind) → PC 시계가 하루 앞이어도 서버 시각으로 맞춘다 · 열면 실제 꺼진 1시간
+    let w2 = REAL + DAY, m2 = 0;
+    const c2 = makeClock(() => w2, () => m2);
+    if (c2.sync(REAL, 0, true).jump !== -DAY || c2.now() !== REAL) fail('열기 전 서버 시각 — 뒤로도 맞춘다');
+    if (c2.resume(SAVED) !== REAL) fail('서버 시각을 받은 뒤 열기 = 서버 시각');
+    // 저장 시각이 서버 시각보다 뒤(그 판이 앞선 시계로 돌았다) → 저장 시각에서 이어 간다 · 센다
+    if (c2.resume(REAL + 5 * DAY) !== REAL + 5 * DAY) fail('저장 시각이 뒤 — 거기서 이어 가야 한다');
+    const k2 = c2.take();
+    if (k2.back !== 1 || k2.backMs !== 5 * DAY) fail(`되감기 기록 ${JSON.stringify(k2)}`);
+    // ③ 판을 연 뒤 받은 서버 시각이 게임 시간보다 앞이 아니면 그대로(뒤로 안 간다)
+    let w3 = REAL + DAY, m3 = 0;
+    const c3 = makeClock(() => w3, () => m3);
+    if (c3.sync(REAL, 0, false).jump !== 0 || c3.now() !== REAL + DAY) fail('판을 연 뒤 서버 시각이 뒤 — 게임 시간을 되돌렸다');
+    // SLACK_MS 안의 되감기는 안 센다(기기끼리 시계가 조금 다르다)
+    const t1 = c3.now();
+    c3.take();
+    if (c3.resume(t1 + SLACK_MS) !== t1 + SLACK_MS || c3.take().back !== 0) fail('SLACK_MS 안의 되감기를 셌다');
+    return `켜 둔 채 당김 +1년 → 게임 +200ms · 되감기 −400일 → 게임 +300ms · PC 시계 +1일로 켬 → 못 받은 동안 꺼진 시간 0 · 받은 뒤 실제 1시간만 · SLACK ${SLACK_MS}ms`;
+});
+check('storage: 세이브 문자열화 — 자동 저장 글 = 머리표 + Base64(UTF-8) · 왕복(한글 · 이모지) · 숫자 · 키가 글에 그대로 안 보인다 · 옛 JSON 도 읽는다 · 모르는 글은 null · 깨진 글은 던진다 (R644 · INTERFACE §4 「저장소 안의 모양」)', () => {
+    const obj = { ...SYS.game.serialize(newGameS(42), NOW), memo: '한글 🗡 테스트' };
+    obj.resources = { ...obj.resources, gold: 987654321 };
+    const s = packSave(obj);
+    if (!s.startsWith(SAVE_TAG)) fail('머리표');
+    if (s.includes('987654321') || s.includes('"gold"')) fail('숫자 · 키가 글에 그대로 보인다');
+    if (!eq(unpackSave(s), obj)) fail('왕복');
+    if (!eq(unpackSave(JSON.stringify(obj)), obj)) fail('옛 JSON');
+    if (unpackSave('garbage') !== null) fail('모르는 글이 null 이 아니다');
+    let threw = false;
+    try { unpackSave(SAVE_TAG + '@@@'); } catch { threw = true; }
+    if (!threw) fail('깨진 글이 안 던졌다');
+    return `세이브 JSON ${JSON.stringify(obj).length} 자 → 저장 글 ${s.length} 자`;
 });
 check('lab: 지점 — 줄 · 지점이 표 그대로 · 연구소 랭크가 지점을 연다 · 훈련은 지점이 처음 열리는 랭크 · 도박장은 선술집 도박장(r3 — R363) 뒤 · 자원 줄의 지점 셋 = 재료 표 (R298 · R356)', () => {
     const lines = SYS.game.labState(newGameS(42), NOW).lines;
@@ -19275,6 +19452,7 @@ check('lab: 지점 — 줄 · 지점이 표 그대로 · 연구소 랭크가 지
     return `줄 ${lines.length} · 지점 ${D.labNodes.length} · 자원 ${res.nodes.map(n => n.node).join(' → ')} · 훈련 r${trainRank} · 수색 선술집 r${hr.rank} · 도박장 선술집 r${gr.rank}`;
 });
 check('lab: 연구 걷음 — 연구 함수(labResearchStart · labResearchCancel)가 없다 · labState 에 research · 지점 레벨 목록 · 비용 칸이 없다 · 정산 · 재접속 결과에 done 이 없다 · 세이브에 지점 레벨이 있어도 효과는 레벨 0(재료 · 오프라인 · 수익 · 간격 · 품질 · 의뢰 레벨 · 대기 칸 · 거르기 · 훈련 · 도박 · 도서관 · 강화 상한) · 로드는 labNodes 를 보관만(표에 없는 지점 · 최대를 넘는 값도 · 1 이상 정수 · "줄:지점" 키만) · 남은 labResearch 는 지운다 · 새 게임엔 없다 (R618 · PLAN_lab_seats D13 ~ D15 · D17)', () => {
+    const SYS = SYS_LV0, labLine = (g, line, t = NOW) => SYS.game.labState(g, t).lines.find(l => l.line === line), labNode = (g, line, id, t = NOW) => labLine(g, line, t).nodes.find(n => n.node === id);   // 칸 레벨 몫 0 — 칸은 처음부터 Lv1(R642)이라 실제 시스템은 지점 값이 Lv1 몫만큼 다르다 · 이 단정이 재는 규칙은 지점 기본값으로 센다(R626 SYS_LV0 와 같은 이유)
     const sameKeys = (x, y) => eq(Object.entries(x ?? {}).sort(), Object.entries(y ?? {}).sort());
     for (const k of ['labResearchStart', 'labResearchCancel']) if (k in SYS.game) fail(`${k} 가 남았다`);
     if (D.labNodes.some(n => n.node === 'relief')) fail('lab_node.csv 에 비상 보급 res,relief 가 남았다 (D17)');
@@ -19500,6 +19678,7 @@ check('lab: 인원 상한 = 연구소 랭크 — lab_hero_base + 랭크마다 la
     return `상한 ${caps.join(' · ')}`;
 });
 check('lab: 재료 칸 하나 = 그 재료만 × lab_hero_mult × lab_seat_share · 도박장 칸도 같은 몫 · 비면 0 · 자리만인 칸(증축 · 의뢰 · 교관 · 기록관)은 아무것도 안 낸다(수색 시계 · 이야기 · 경험치 · 조각 없음) (R615 · PLAN_lab_seats D6 · D7 · D8)', () => {
+    const SYS = SYS_LV0, labLine = (g, line, t = NOW) => SYS.game.labState(g, t).lines.find(l => l.line === line);   // 칸 레벨 몫 0 — 칸은 처음부터 Lv1(R642)이라 실제 시스템은 지점 값이 Lv1 몫만큼 다르다 · 이 단정이 재는 규칙은 지점 기본값으로 센다(R626 SYS_LV0 와 같은 이유)
     const g = newGameS(42);
     padHeroes(g, 7);
     for (const h of g.heroes) setStats(h, {});
@@ -19525,6 +19704,7 @@ check('lab: 재료 칸 하나 = 그 재료만 × lab_hero_mult × lab_seat_share
     return `칸 하나 ×${share} · 철광석 ${r.gained[ore.id]}/시간`;
 });
 check('lab: 능력치 단계 효과 꺼 둠 — 앉은 영웅의 능력치를 바꿔도 재료 · 오프라인 상한 · 수색 간격 · 레어 · 도서관 조각 · 책 확률 · 대장간 간격이 그대로 · 재료 하나 더를 안 굴린다(counters.lab 그대로) · labEffectsFor 걷음 · 연구 비용 · 시간도 능력치와 무관 (R615 · PLAN_lab_seats D9 — R612 단계 대체)', () => {
+    const SYS = SYS_LV0, labLine = (g, line, t = NOW) => SYS.game.labState(g, t).lines.find(l => l.line === line), labNode = (g, line, id, t = NOW) => labLine(g, line, t).nodes.find(n => n.node === id);   // 칸 레벨 몫 0 — 칸은 처음부터 Lv1(R642)이라 실제 시스템은 지점 값이 Lv1 몫만큼 다르다 · 이 단정이 재는 규칙은 지점 기본값으로 센다(R626 SYS_LV0 와 같은 이유)
     if ('labEffectsFor' in SYS.game) fail('labEffectsFor 가 남았다');
     const g = newGameS(42);
     padHeroes(g, 8);
@@ -19696,6 +19876,7 @@ check('lab: 훈련 — 그 줄에 등록한 영웅이 시간마다 경험치를 
     return `상한 = 최고 레벨 − ${gap} · ${B.dispatch_offline_cap_hours}시간 공백 → Lv${lv}`;
 });
 check('lab: 훈련 「속도」 지점 — 세이브의 지점 레벨이 있어도 고정 XP 는 레벨 0 값(영웅 레벨 · 능력치와 무관 · R618 D14 — ~~연구 단계별 고정 XP 가산~~)', () => {
+    const SYS = SYS_LV0, labLine = (g, line, t = NOW) => SYS.game.labState(g, t).lines.find(l => l.line === line), labNode = (g, line, id, t = NOW) => labLine(g, line, t).nodes.find(n => n.node === id);   // 칸 레벨 몫 0 — 칸은 처음부터 Lv1(R642)이라 실제 시스템은 지점 값이 Lv1 몫만큼 다르다 · 이 단정이 재는 규칙은 지점 기본값으로 센다(R626 SYS_LV0 와 같은 이유)
     const g = newGameS(42);
     const [leader, low, high] = g.heroes;
     leader.level = 35;
@@ -19716,6 +19897,7 @@ check('lab: 훈련 「속도」 지점 — 세이브의 지점 레벨이 있어�
     return `고정 XP ${speed.value}/시간(레벨 0)`;
 });
 check('lab: 도박장 줄 — 시간당 골드(단위로 쌓인다) · 대박은 연구소 수열(같은 세이브 = 같은 골드) · 원정 수열 무변동 (R298 · INTERFACE §5-2)', () => {
+    const SYS = SYS_LV0, labLine = (g, line, t = NOW) => SYS.game.labState(g, t).lines.find(l => l.line === line);   // 칸 레벨 몫 0 — 칸은 처음부터 Lv1(R642)이라 실제 시스템은 지점 값이 Lv1 몫만큼 다르다 · 이 단정이 재는 규칙은 지점 기본값으로 센다(R626 SYS_LV0 와 같은 이유)
     // 영웅이 있어야 돈다 — 능력치 0 영웅 하나(속도 = 인원 한 몫 · 2026-11-24 · R574 D16)
     const mk = () => { const g = newGameS(42); g.buildings.tavern = 4; for (const h of g.heroes) setStats(h, {}); crewLab(g, 'gamble', NOW); SYS.game.labSettle(g, NOW); return g; };
     const g = mk();
@@ -19736,7 +19918,7 @@ check('lab: 도박장 줄 — 시간당 골드(단위로 쌓인다) · 대박은
     SYS.game.labSettle(z, NOW + HRS * 3600_000);
     if ((z.resources.gold - z0.gold) / B.gamble_gold_unit !== units || (z.counters.lab ?? 0) !== z0.lab) fail(`레벨 0 대박 — ${(z.resources.gold - z0.gold) / B.gamble_gold_unit} 단위 ≠ ${units} · 회차 ${z.counters.lab}`);
     // 대박 굴림 자체 — 「대박」 지점 값이 옛 끝(base + max × per_lv)인 시스템으로: 같은 세이브는 같은 골드 · 단위 수보다 많다 · 원정 카운터는 그대로
-    const SB = buildSystems({ ...D, labNodes: D.labNodes.map(n => (n.line === 'gamble' && n.node === 'burst' ? { ...n, base: n.base + n.max * n.perLv } : n)) });
+    const SB = buildSystems({ ...D, ...LAB_LV_FROZEN, labNodes: D.labNodes.map(n => (n.line === 'gamble' && n.node === 'burst' ? { ...n, base: n.base + n.max * n.perLv } : n)) });   // 칸 레벨 몫 0 (R642)
     const p = mk(), q = mk();
     const before = { battle: p.counters.battle, gold: p.resources.gold };
     for (const s of [p, q]) SB.game.labSettle(s, NOW + HRS * 3600_000);
@@ -19750,6 +19932,7 @@ check('lab: 도박장 줄 — 시간당 골드(단위로 쌓인다) · 대박은
     return `${B.gamble_gold_per_hour}G/시간 × 칸 한 몫 ${crew} · ${B.gamble_gold_unit}G 단위`;
 });
 check('lab: 연구소는 칸에 영웅이 있어야 돈다 — 아무도 없으면 자원 · 도박장 · 도서관 산출 0 · 시계는 now 로 옮겨 영웅이 없던 시간을 소급하지 않는다 · 재료 칸마다 그 재료 한 몫(lab_hero_mult × lab_seat_share · 기본 1 없음) · 도박장 칸 한 몫 · 필사 칸이면 조각 지금 값 (2026-11-24 사용자 「영웅이 있어야 적용가능하다로 모두 수정하자」 · R574 D16 · R615 D6 · D7)', () => {
+    const SYS = SYS_LV0, labLine = (g, line, t = NOW) => SYS.game.labState(g, t).lines.find(l => l.line === line);   // 칸 레벨 몫 0 — 칸은 처음부터 Lv1(R642)이라 실제 시스템은 지점 값이 Lv1 몫만큼 다르다 · 이 단정이 재는 규칙은 지점 기본값으로 센다(R626 SYS_LV0 와 같은 이유)
     const g = newGameS(31);
     for (const h of g.heroes) setStats(h, {});
     SYS.game.labSettle(g, NOW);
@@ -20436,7 +20619,7 @@ check('visit: 등급 분포가 세 확률을 따른다 — 레어(기준 + 품�
     const I = VISIT_MS(), N = 600, T3 = ['normal', 'magic', 'rare'];
     const Q = labRow('visit', 'quality');
     // 「품질」 값을 옛 끝(base + max × per_lv)으로 둔 시스템 — 레벨 대신 표 값으로 민다 (R618 D14)
-    const SQ = buildSystems({ ...D, balance: { ...B, ...Object.fromEntries(LAB_TIER_FX_KEYS.map(k => [k, 0])) },
+    const SQ = buildSystems({ ...D, ...LAB_LV_FROZEN, balance: { ...B, ...Object.fromEntries(LAB_TIER_FX_KEYS.map(k => [k, 0])) },   // 칸 레벨 몫 0 (R642)
         labNodes: D.labNodes.map(n => (n.line === 'visit' && n.node === 'quality' ? { ...n, base: n.base + n.max * n.perLv } : n)) });
     const sample = lv => {
         const S = lv ? SQ : SYS;
@@ -27483,6 +27666,19 @@ function tacticCardBattleChecks(RULES) {
         if (from('p0', 'tactic:vanguard_barrier').length) fail('소진된 보호막');
         advance(1);
         if (from('e2', 'tactic:turtle').length || from('p1', 'kni_offenseaura').length !== 2) fail('유한 효과 만료와 오오라 유지');
+        return true;
+    });
+    // 최종 데미지는 출처마다 따로 곱한다 [2026-12-04 · R641 — 옛 R634 = 크루세이더 1 · 깊은 잠 · 호령 한 괄호 합] — 두 출처 모두 rng 0 이라 같은 시드의 첫 직격끼리 견준다
+    check('최종 데미지 — 크루세이더 공통 줄 1 과 호령이 따로 곱해진다(R641)', () => {
+        const first = fx => {
+            const pa = team([0, 1, 1], { atk_physical: { min: 600, max: 600 } });
+            pa[0].combat.advance_fx = fx;
+            return arena(pa, team(), null, 7).timeline.find(ev => ev.e === 'hit' && ev.a === 'p0')?.dmg ?? 0;
+        };
+        const base = first({}), both = first({ final_dmg_bonus: 0.2, pride_command: 0.2 });
+        if (!(base > 0)) fail('기준 직격이 없다');
+        const ratio = both / base;
+        if (Math.abs(ratio - 1.44) > 0.01) fail(`배율 ${ratio.toFixed(3)} — 기대 1.44(1.2 × 1.2) · 한 괄호 합이면 1.40`);
         return true;
     });
     /** 처음 행동한 시각 — 평타만 치므로 차례마다 그 유닛이 때린 직격(`hit` · `dodge` · `evade`)이 선다 */

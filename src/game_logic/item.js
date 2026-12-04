@@ -70,8 +70,8 @@
  * ⚠ 접사 종류·수치 범위·희귀도 가중치는 전부 프로토타입 임시값 — balance.csv ⚠제안 키와
  *   주입된 무기 · 방어구 · 장신구 옵션 표에서 온다.
  *   ⚠ 장갑의 공통옵션 풀은 옛 `affix.csv` 장갑 풀을 옮긴 임시다(기획 미정 · 2026-09-18 사용자 보류) · 장갑 갈래 고정값도 보류다.
- *   **타격 · 시전 · 피격 발동은 전투에 적용한다** [2026-10-30] — 저장한 skillLv · 현재 능력치 · 내부 쿨 없음 · 발동으로 추가 발동 금지. 새 발동 레벨은 balance.item_proc_skill_level(현재 Lv1)이고 퇴역한 옛 목걸이 `item.proc` 은 설명에만 나온다(GAME_DESIGN §10).
- *   **무기 나태 ① 공격 발동은 확률이 고정이고 레벨을 굴린다** [2026-11-24 · R567] — 표 스케일 `level` · `v` = [balance.csv:<stat>_chance] · `skillLv` = 단어 범위 굴림(INTERFACE §2-5 「발동 레벨 줄」).
+ *   **타격 · 시전 · 피격 발동은 전투에 적용한다** [2026-10-30] — 저장한 skillLv · 현재 능력치 · 내부 쿨 없음 · 발동으로 추가 발동 금지. 새 발동 레벨은 아래 「발동 레벨 줄」의 굴림이고 퇴역한 옛 목걸이 `item.proc` 은 설명에만 나온다(GAME_DESIGN §10).
+ *   **발동 줄은 확률이 고정이고 레벨을 굴린다** [무기 나태 ① 2026-11-24 · R567 · 장갑 · 갑옷 · 투구 나태 2026-12-04 · R643] — 표 스케일 `level` · `v` = [balance.csv:<stat>_chance] · `skillLv` = 단어 범위 굴림(INTERFACE §2-5 「발동 레벨 줄」).
  */
 
 import { createFormula } from './formula.js';
@@ -122,8 +122,7 @@ export const procSkillLevel = value => Number.isSafeInteger(value) && value > 0 
 
 export function createItemSystem(data) {
     const B = data.balance;
-    if (!Number.isSafeInteger(B.item_proc_skill_level) || B.item_proc_skill_level < 1)
-        throw new Error(`item: balance.csv item_proc_skill_level '${B.item_proc_skill_level}' — 양의 안전한 정수여야 한다`);
+    // ~~item_proc_skill_level~~(새 발동 줄의 고정 레벨 · R410) — 2026-12-04 사용자 「지워」 · R643: 발동 행은 전부 레벨 줄이라 읽는 곳이 없었다
     if (!(Number.isFinite(B.start_weapon_atk_pct) && B.start_weapon_atk_pct >= 0))
         throw new Error(`item: balance.csv start_weapon_atk_pct '${B.start_weapon_atk_pct}' — 0 이상 유한한 비율이어야 한다`);
     // 랜덤 줄 수 · 베이스 옵션 분포 키 (R342 · R551) — 줄 수는 희귀도마다 0 이상 정수 · 표준편차 비율 > 0 · 만렙 > 1
@@ -687,7 +686,7 @@ export function createItemSystem(data) {
             if (isProc(d.stat)) {
                 const pool = procPool(d.stat, classes);
                 a.skill = pool.length ? pool[Math.floor(kr * pool.length)] : null;
-                if (a.skill) a.skillLv = lvRow ? rolled : B.item_proc_skill_level;
+                if (a.skill && lvRow) a.skillLv = rolled;   // 레벨 줄이 아닌 발동 행(지금 표엔 없다)은 `skillLv` 를 안 박는다 — 읽을 때 Lv1(`procSkillLevel`)
             }
             if (d.stat === SKILL_PLUS) a.skill = plusPool[Math.floor(kr * plusPool.length)];   // 풀이 비면 `open` 이 이미 뺐다
             out.push(a);

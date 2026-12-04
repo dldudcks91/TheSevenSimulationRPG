@@ -36,7 +36,7 @@ try {
         stall: +(q.get('stall') ?? 1500), cap: +(q.get('cap') ?? 20000), up: +(q.get('up') ?? 0), upAll: q.get('upAll') === '1',
         build: q.get('build') ?? 'max', potion: q.get('potion') !== '0', mastery: q.get('mastery') !== '0',
         log: (q.get('log') ?? '').split(',').filter(Boolean).map(Number),
-        shop: q.get('shop') === '1', pcap: +(q.get('pcap') ?? 0), mm: q.get('mm') !== '0', books: q.get('books') !== '0', box: q.get('box') !== '0',
+        shop: q.get('shop') === '1', pcap: +(q.get('pcap') ?? 0), mm: q.get('mm') !== '0', books: q.get('books') !== '0', skup: q.get('skup') !== '0', box: q.get('box') !== '0',
     };
     // 게임 자동 장착(state.js autoEquip · R313)의 세기 잣대를 그대로 옮긴다
     const F = createFormula(B);
@@ -115,7 +115,8 @@ try {
         const defs = SYS.skill?.defs;
         if (!defs) throw new Error('SYS.skill.defs 없음');
         for (const h of partyHeroes(G)) {
-            for (const id of [h.innate, h.bookSkill]) {
+            // skup=0 (12-04 사용자 지시 「노말에서 스킬레벨은 1로」) — 같은 책으로 올리지 않는다
+            if (opt.skup) for (const id of [h.innate, h.bookSkill]) {
                 if (!id) continue;
                 for (let g = 0; g < 20 && SYS.game.learnBook(G, h.uid, id).ok; g++) CNT.bookUp++;
             }
@@ -123,6 +124,7 @@ try {
             const own = Object.keys(G.books ?? {}).filter(id => G.books[id] > 0 && defs[id]?.ownerKind === 'job' && defs[id]?.ownerId === h.cls && id !== h.innate)
                 .sort((a, b) => (defs[b].tier ?? 0) - (defs[a].tier ?? 0));
             for (const id of own) if (SYS.game.learnBook(G, h.uid, id).ok) { CNT.bookLearn++; break; }
+            if (!h.bookSkill) CNT.bookMiss++;   // 「Lv10 이상은 무조건 하나 배운다」가 깨진 순간 — 0 이어야 한다
         }
     }
     function botShop(G, now) {
@@ -182,7 +184,7 @@ try {
     function runSeed(seed) {
         LOG = []; LOGN = {};
         CNT = { box: 0, boxFail: 0, autoMoves: 0, accSwap: 0, salvage: 0, mastery: 0, potionBuy: 0, potionUsed: 0, fallback: 0, farm: 0,
-            shopBuy: 0, shopWeapon: 0, shopGold: 0, shopReroll: 0, shopUnused: 0, shopFail: 0, mmClaim: 0, mail: 0, bookUp: 0, bookLearn: 0 };
+            shopBuy: 0, shopWeapon: 0, shopGold: 0, shopReroll: 0, shopUnused: 0, shopFail: 0, mmClaim: 0, mail: 0, bookUp: 0, bookLearn: 0, bookMiss: 0 };
         const G = SYS.game.newGame(seed, SYS.hero.rollStartParty(makeRng(1000 + seed), B.party_size_max), NOW);
         for (const b of SYS.construction.list) if (opt.build === 'max' || opt.build.split(',').includes(b.id)) G.buildings[b.id] = b.maxRank;
         if (!Object.keys(TIER).length) for (const p of SYS.game.shopState(G, NOW)?.potions ?? []) TIER[p.id] = p.tier;
@@ -265,7 +267,7 @@ try {
         await new Promise(r => setTimeout(r, 0));
     }
     const meta = { opt, ms: Math.round(performance.now() - t0), restart: B.repeat_restart_sec, order,
-        bot: (opt.mm ? '판마다 메인미션 받기 + 우편 받기 · ' : '') + (opt.books ? '책 — 고유 · 배운 칸은 책이 차면 올리고 배운 칸이 비면 제 직업 책 중 티어 높은 것을 배운다 · ' : '책 안 읽음 · ') + '게임 자동 장착(autoEquip · 파티 영웅마다) + 반지 · 목걸이는 아이템 레벨 → 등급이 높으면 교체 · 상자를 무기(방어구) 아이템 레벨이 가장 낮은 영웅에게 · 남은 가방 분해' + (opt.mastery ? ' · 마스터리 첫 칸 몰아 찍기' : '') + (opt.potion ? ' · 상단 물약을 남은 골드로 높은 단계부터 사서 칸에 꽂는다' : '') + (opt.pcap ? ` (재고 ${opt.pcap} 까지만)` : '') + (opt.shop ? ' · 상단 장비 — 끼면 세기(자동 장착 잣대)가 오르는 것만 실제 골드로 산다 · 무료 교체가 열리면 최고 레벨 영웅으로 교체' : '') + ' · 건물 ' + opt.build + (opt.up ? ` · 늘 +${opt.up}강(${opt.upAll ? '다섯 부위' : '무기 · 갑옷'} · 비용 · 실패 무시)` : ''),
+        bot: (opt.mm ? '판마다 메인미션 받기 + 우편 받기 · ' : '') + (opt.books ? (opt.skup ? '책 — 고유 · 배운 칸은 책이 차면 올리고 배운 칸이 비면 제 직업 책 중 티어 높은 것을 배운다 · ' : '책 — Lv10 이상은 배운 칸이 비면 제 직업 책 중 티어 높은 것을 하나 배운다 · 스킬 레벨은 1 그대로(올리지 않는다) · ') : '책 안 읽음 · ') + '게임 자동 장착(autoEquip · 파티 영웅마다) + 반지 · 목걸이는 아이템 레벨 → 등급이 높으면 교체 · 상자를 무기(방어구) 아이템 레벨이 가장 낮은 영웅에게 · 남은 가방 분해' + (opt.mastery ? ' · 마스터리 첫 칸 몰아 찍기' : '') + (opt.potion ? ' · 상단 물약을 남은 골드로 높은 단계부터 사서 칸에 꽂는다' : '') + (opt.pcap ? ` (재고 ${opt.pcap} 까지만)` : '') + (opt.shop ? ' · 상단 장비 — 끼면 세기(자동 장착 잣대)가 오르는 것만 실제 골드로 산다 · 무료 교체가 열리면 최고 레벨 영웅으로 교체' : '') + ' · 건물 ' + opt.build + (opt.up ? ` · 늘 +${opt.up}강(${opt.upAll ? '다섯 부위' : '무기 · 갑옷'} · 비용 · 실패 무시)` : ''),
         route: '게임의 이어 가기(R417 — 이기면 다음 칸 · 지면 같은 칸 · 챕터보스에게 지면 앞 칸 · 앞 칸 이기면 다시 보스)' + (opt.farm ? ` + 보스 아닌 칸에서 ${opt.patience}판 연속 지면 앞 칸 ${opt.farm}판` : ''),
         assume: ['시작 파티 그대로 — 고용 · 해고 · 수색 없음 · 한 부대', (opt.shop ? '' : '상단 장비 · ') + (opt.up ? '' : '강화 · ') + '제작 · 책 · 전직 · 전술 · 진형 바꾸기 없음', '판마다 즉시 정산 — 라운드 사이에 장비를 안 바꾼다'] };
     document.getElementById('sim').textContent = JSON.stringify({ meta, rows });

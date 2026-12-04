@@ -35,9 +35,16 @@ def endh(r, sid):
 def first(rows, ss): return [r['cm'][s]['first'] for r in rows for s in ss if s in r['cm'] and r['cm'][s].get('first') is not None]
 
 SETS = [('Q', OUT, 'Q 책 + 메인미션'), ('B0', OUT, 'B0 책 + 메인미션 · 상자 안 깜'), ('M0', OUT, 'M0 책 · 메인미션 안 받음'),
-        ('P', OUT, 'P 메인미션 · 책 안 읽음'), ('P', OLD, '11-06 책 안 읽음 · 첫 클리어 상자')]
+        ('P', OUT, 'P 메인미션 · 책 안 읽음'), ('X0', OUT, 'X0 Q 에서 마스터리 안 찍음'), ('A0', OUT, 'A0 Q 에서 능력치 스킬 계수 0(R622 끔)'),
+        ('P', OLD, '11-06 책 안 읽음 · 첫 클리어 상자')]
+ONLY = sys.argv[1].split(',') if len(sys.argv) > 1 else None   # 예: Q,X0,A0 — 공통 시드를 이 갈래들로만 맞춘다
+if ONLY: SETS = [s for s in SETS if s[0] in ONLY or s[1] == OLD]
 data = [(nm, *load(tag, d)) for tag, d, nm in SETS]
 data = [x for x in data if x[1]]
+# 지금 갈래들은 모두 끝난 시드만(묶음이 덜 돈 갈래가 있으면 공통 시드로 맞춘다) · 11-06 은 600시드 그대로
+common = set.intersection(*[{r['seed'] for r in rows} for nm, rows, meta in data if not nm.startswith('11-06')])
+data = [(nm, rows if nm.startswith('11-06') else [r for r in rows if r['seed'] in common], meta) for nm, rows, meta in data]
+print(f'지금 갈래 공통 시드 {len(common)}개 ({min(common)} ~ {max(common)})\n')
 order = data[0][2]['order']; CH = sorted({s // 1000 for s in order})
 boss = {c: [s for s in order if s // 1000 == c and s % 100 == 51][0] for c in CH}
 nor = {c: [s for s in order if s // 1000 == c and s % 100 != 51 and s % 10 in (1, 2)] for c in CH}

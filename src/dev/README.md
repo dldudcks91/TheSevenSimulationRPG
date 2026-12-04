@@ -32,7 +32,7 @@
 
 `--compare-previous`는 브라우저에서 새 시전/피격 발동만 끈 판을 비교한다(파일은 바꾸지 않는다). R409 검증은 기존 60런 일치 · 적용 시 45런 변화 · 시작 파티 불변 · 끈 판에서 새 단정 6개 실패를 확인했다. 비교는 `comparison.json`, 최종 회귀는 PASS 801/801이며 브라우저 예외는 없다.
 
-발동 스킬 레벨 검증은 `python scripts/verify_equipment_procs.py --port 8824 --output-dir output/2026-10-30_equipment_skill_levels`를 사용한다(별도 서버 `python serve.py 8824`). 생성 초기 레벨은 `balance.csv:item_proc_skill_level`, 접사에는 `skillLv`로 저장한다. 한영 Lv.1/Lv.4 · 옛 레벨 누락 · 특정 스킬 +n 구분을 확인하며 현재 PASS 806/806이다. `--compare-levels`는 레벨 표기를 제외한 기존 전투 요약·드롭·시작 파티를 비교하고 `level_comparison.json`을 남긴다; 타임라인 해시는 레벨 메타데이터를 포함하므로 이 요약 비교에서 제외한다.
+발동 스킬 레벨 검증은 `python scripts/verify_equipment_procs.py --port 8824 --output-dir output/2026-10-30_equipment_skill_levels`를 사용한다(별도 서버 `python serve.py 8824`). 접사에는 `skillLv`로 저장한다(생성 레벨은 발동 레벨 줄의 굴림 — 옛 `item_proc_skill_level` 은 2026-12-04 삭제). 한영 Lv.1/Lv.4 · 옛 레벨 누락 · 특정 스킬 +n 구분을 확인하며 현재 PASS 806/806이다. `--compare-levels`는 레벨 표기를 제외한 기존 전투 요약·드롭·시작 파티를 비교하고 `level_comparison.json`을 남긴다; 타임라인 해시는 레벨 메타데이터를 포함하므로 이 요약 비교에서 제외한다.
 
 ## 원정 시드 검증
 
@@ -309,4 +309,4 @@ $h = Get-Content "$env:TEMP\dom.html" -Raw -Encoding UTF8; if ($h -match '<title
 옛 측정표(2026-08-27 ~ 09-10)는 [DEV_LOG.md §3](../../docs/client/DEV_LOG.md) 로 옮겼다 — 새로 재면 이 절을 **갈아 끼운다**(옛 표를 「직전 측정」으로 남기지 않는다 · [DEV_PLAN.md §7](../../docs/client/DEV_PLAN.md)).
 
 ---
-*마지막 업데이트: 2026-12-03*
+*마지막 업데이트: 2026-12-04*

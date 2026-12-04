@@ -296,6 +296,35 @@ export const MASTERY_LABELS = {
 };
 
 /**
+ * 죄종 T4 칸 문장의 고정 몫 [2026-12-04 · R641 · ADR-1514 — 옛 ADR-1510 「고정 몫은 숫자로 안 적는다」] — 랭크가 안 키우는 숫자(초 · 겹 · 상한 · 몫)를
+ *   `balance.csv` 키에서 읽어 `sk.masteryEffect.<stat>` 의 자리표에 넣는다: {s} 초 · {w} 받는 피해 · {p} 몫 · 상한 · {c} 상한 · {m} 최대 겹 · {h} 시작 HP · {d} 닳는 HP · {a} 같은 편 몫.
+ *   `fmt` — `pct` = 비율 → n% · `n` = 그대로 · `ofV` = 그 칸의 지금 값 × 키(호령의 같은 편 몫 = 내 몫 × 비율)
+ */
+const T4_AUX = {
+    wrath_frenzy: { s: ['mastery_t4_frenzy_sec', 'n'], w: ['mastery_t4_frenzy_taken_pct', 'pct'] },
+    envy_snatch: { p: ['mastery_t4_snatch_pct', 'pct'], s: ['mastery_t4_snatch_sec', 'n'] },
+    envy_covet: { p: ['mastery_t4_covet_pct', 'pct'], s: ['mastery_t4_covet_sec', 'n'] },
+    envy_hamstring: { s: ['mastery_t4_hamstring_sec', 'n'], p: ['mastery_t4_hamstring_cap_pct', 'pct'] },
+    sloth_deferpain: { s: ['mastery_t4_deferpain_sec', 'n'] },
+    sloth_slumber: { s: ['mastery_t4_slumber_max_sec', 'n'] },
+    sloth_deferdeath: { h: ['mastery_t4_deferdeath_start_pct', 'pct'], d: ['mastery_t4_deferdeath_drain_pct', 'pct'] },
+    glut_hunger: { c: ['mastery_t4_hunger_cap_pct', 'pct'] },
+    glut_chew: { m: ['mastery_t4_chew_max', 'n'] },
+    glut_digest: { m: ['mastery_t4_digest_max', 'n'] },
+    lust_intoxicate: { s: ['mastery_t4_intoxicate_sec', 'n'] },
+    pride_command: { a: ['mastery_t4_command_ally_ratio', 'ofV'] },
+};
+/** 그 칸의 고정 몫 자리표 값 — `v` = 칸의 지금 값(비율) · `bal` = 로드한 `balance.csv` · `wrap` = 숫자를 감쌀 함수(툴팁 강조) · T4 칸이 아니면 빈 객체 */
+export function masteryAux(stat, v, bal = {}, wrap = s => s) {
+    const spec = T4_AUX[stat];
+    if (!spec) return {};
+    return Object.fromEntries(Object.entries(spec).map(([k, [key, fmt]]) => {
+        const x = Number(bal[key] ?? 0);
+        return [k, wrap(fmt === 'pct' ? pctText(x) : fmt === 'ofV' ? pctText((Number(v) || 0) * x) : `${x}`)];
+    }));
+}
+
+/**
  * 제 그림이 아직 없는 마스터리 칸 → 그림을 빌리는 칸의 노드 ID [2026-12-02 · 죄종 T3 개편 R627 · SCREEN_DESIGN §7 · ADR-1501].
  *   새 칸은 **같은 죄종의 걷은 칸 그림**(`icons/mastery/sin/<옛 노드 ID>`)을 쓴다 — 죄종마다 걷은 수 = 새 수 · 새 그림은 그리지 않았다.
  *   그림이 서면(`icons_source/mastery/sin/<새 노드 ID>.png` → `build_icons.py`) 그 줄을 지운다

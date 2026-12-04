@@ -927,10 +927,12 @@ export function createHeroSystem(data) {
         };
         // 죄종 T3 나태 ② 장비 발동 확률 +% [2026-12-01 · PLAN_sin_t3 §3-2 · R627] — 발동 줄은 장비에서만 나오므로 그 확률(발동 레벨 줄의 고정 확률도 `v`)에 바로 곱한다 · 0 이면 종전 값
         const procAmp = f('gear_proc_amp_pct');
+        // 운 계수 [2026-12-04 사용자 「n%확률로 스킬 발동에도 luck을 살짝」 · 질문 창 「3% 복리」 · 「깎는다」 · R640] — 스킬 계수와 같은 `skillAttrCoef`(운 10 에서 1 · 아래면 줄어든다) · 줄마다 곱하고 1 에서 자른다
+        const procLuck = F.skillAttrCoef(A?.luck);
         for (const it of items) for (const a of it.affixes ?? []) {
             const channel = procChannels[a.stat];
             if (channel && typeof a.skill === 'string' && a.skill.length > 0 && Number.isFinite(a.v) && a.v > 0)
-                procs[channel].push({ skill: a.skill, chance: Math.min(1, procAmp ? a.v * (1 + procAmp) : a.v), level: procSkillLevel(a.skillLv) });
+                procs[channel].push({ skill: a.skill, chance: Math.min(1, (procAmp ? a.v * (1 + procAmp) : a.v) * procLuck), level: procSkillLevel(a.skillLv) });
         }
         // 무기군 × **계보 배율**(그 무기의 베이스 행 — 주기와 한 방에 같은 배율 · 평타 DPS 불변 · 2026-11-11 · R445). 배율이 1 이면 무기군 그대로다
         const group = weapon ? F.weaponLine(data.weaponGroups[weapon.group] ?? null, weaponBaseById[weapon.baseId] ?? null) : null;
@@ -1197,7 +1199,14 @@ export function createHeroSystem(data) {
         const find = attrMult('luck', stats.luck) / attrMult('luck', old.luck);
         const duration = cha => Number.isFinite(cha) ? 1 - B.cha_debuff_dur_step_pct * (cha - B.attr_dmg_pivot) : 1;
         const perVit = u.hpPerVit ?? (hpUnitSum[u.lvl] ?? 0) * attrCoef.vit.per;
+        // 장비 발동 확률의 운 계수(R640) — 줄마다 × 새 계수 ÷ 옛 계수 · 1 에서 자른다(이미 1 에 걸린 줄은 1 그대로 — 거인 카드는 능력치를 올리기만 한다) · 발동 줄이 없거나 운이 그대로면 `fx` 를 안 건드린다
+        const procLuck = F.skillAttrCoef(stats.luck) / F.skillAttrCoef(old.luck);
+        const procKeys = ['hitProcs', 'castProcs', 'struckProcs'].filter(k => u.fx?.[k]?.length);
+        const fx = procKeys.length && procLuck !== 1
+            ? { fx: { ...u.fx, ...Object.fromEntries(procKeys.map(k => [k, u.fx[k].map(p => ({ ...p, chance: Math.min(1, p.chance * procLuck) }))])) } }
+            : {};
         return {
+            ...fx,
             stats, mainMult: u.mainMult * F.statCoef(stats.str) / F.statCoef(old.str),
             hpMaxBase: Math.round(u.hpMaxBase + ((stats.vit ?? 0) - (old.vit ?? 0)) * perVit),
             periodRaw, basePeriod: Number(Math.max(B.period_floor_sec, periodRaw / (1 + u.speedBase)).toFixed(3)),

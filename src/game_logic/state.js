@@ -352,9 +352,26 @@ export function createGameSystem(deps) {
         };
     }
 
+    /* ── 시계 이상 기록 [신설 2026-12-04 · R644 · INTERFACE §4 `clockLog` · §2-7 `clockNote`] ──
+       앱 시계(`ui/clock.js`)가 센 PC 시계 되감기 · 어긋남을 세이브에 모은다 — 게임 규칙은 읽지 않는다(분석 재료 · 퍼널 [세이브] 받기로 본다) */
+    const CLOCK_LOG_KEYS = ['back', 'backMs', 'skip', 'skipMs'];
+    /** 네 칸 · 0 이상 정수만 — 없거나 틀린 칸은 0 · 모르는 칸은 버린다 */
+    function clockLogOf(v) {
+        const out = {};
+        for (const k of CLOCK_LOG_KEYS) { const n = v && typeof v === 'object' ? v[k] : 0; out[k] = Number.isInteger(n) && n >= 0 ? n : 0; }
+        return out;
+    }
+    /** 더한다 — in-place · rng 0 · `d` 의 네 칸 중 0 보다 큰 유한수만(정수로 내려) · 반환 = 더한 뒤의 기록(사본) */
+    function clockNote(state, d) {
+        const log = (state.clockLog = clockLogOf(state.clockLog));
+        for (const k of CLOCK_LOG_KEYS) { const n = d?.[k]; if (Number.isFinite(n) && n > 0) log[k] += Math.floor(n); }
+        return { ...log };
+    }
+
     function newGame(seed, candidates, now) {
         const state = {
             version: SAVE_VERSION, seed: seed >>> 0, createdAt: now, savedAt: now,
+            clockLog: clockLogOf(null),   // 시계 이상 기록 — 앱 시계가 세어 `clockNote` 로 더한다 · 게임은 안 읽는다 (2026-12-04 · R644)
             expMs: 0,        // 누적 원정 플레이 시간 — 원정의 재생 시각이 나아간 만큼 화면이 더한다(`addExpTime` · ADR-0514)
             resources: { gold: B.start_gold, stigma: B.start_stigma },
             materials: B.start_dust > 0 ? { [DUST_ID]: B.start_dust } : {},   // 재료 사다리 — 연구소 · 분해 · 도박장 · 합성이 채운다 · 가루도 여기(v43 · R373)
@@ -832,8 +849,8 @@ export function createGameSystem(deps) {
 
     /**
      * v58 → v59 [2026-12-02 · R626 · PLAN_lab_seat_levels D11 · INTERFACE §4] — 연구소 칸 레벨(앉아 있던 누적 시간 `labSeatMs` · `labSeatAt`).
-     *   **모든 칸 Lv0 에서 시작한다** — 옛 연구 지점 레벨(`labNodes`)은 칸 레벨로 옮기지 않는다(보관만 그대로) ·
-     *   `labSeatAt = savedAt` — 저장한 뒤 꺼져 있던 시간도 그때 앉아 있던 칸의 시간이다(D3 「전부 센다」) · rng 0
+     *   **모든 칸 시간 0 에서 시작한다**(= Lv1 — 칸은 처음부터 Lv1 · 2026-12-04 · R642) — 옛 연구 지점 레벨(`labNodes`)은 칸 레벨로 옮기지 않는다(보관만 그대로) ·
+     *   `labSeatAt = savedAt` — 저장한 뒤 꺼져 있던 시간도 그때 앉아 있던 칸의 시간이다(D3 · 첫 정산이 세는 것은 `lab_seat_offline_cap_hours` 까지 — R644) · rng 0
      */
     function upgradeV58(s) {
         s.labSeatMs = {};
@@ -1242,6 +1259,8 @@ export function createGameSystem(deps) {
         s.labSeatMs = {};
         for (const [seat, v] of Object.entries(seatMsIn)) if (seatRow(seat) && Number.isFinite(v) && v > 0) s.labSeatMs[seat] = Math.min(v, SEAT_MS_CAP);
         s.labSeatAt = Number.isFinite(s.labSeatAt) ? s.labSeatAt : null;
+        // 시계 이상 기록 (2026-12-04 · R644 · 버전 무변경 — 없으면 전부 0 · INTERFACE §4 `clockLog`) — 네 칸만 · 0 이상 정수가 아니면 0
+        s.clockLog = clockLogOf(s.clockLog);
         // 연구소 대장간 줄 (v51 · R574 · 2026-11-29 · R612 버전 무변경 · INTERFACE §4) — 등록을 맞춘 **뒤에** 본다(시계는 등록한 영웅만) · 가방 · 창고를 맞춘 뒤라 주인 겹침을 본다 ·
         //   옛 칸 장비는 여기서 창고 끝으로 간다(잃지 않는다)
         s.labForge = fitForge(s, s.labForge);
@@ -3706,14 +3725,17 @@ export function createGameSystem(deps) {
     const labLineNodes = line => LAB_NODES.filter(n => n.line === line).sort((a, b) => a.ord - b.ord);
     const labNodeKey = (line, node) => `${line}:${node}`;
     /* ── 칸 레벨 [신설 2026-12-02 · R626 · PLAN_lab_seat_levels D1 ~ D6 · INTERFACE §4 v59 · §5-3 `NODE_SEAT`] ──
-       칸에 앉아 있던 누적 시간(`labSeatMs[칸]`)이 칸 레벨 0 ~ 끝을 올린다 — 레벨 n 한 칸 = `lab_seat_level.csv` 그 행의 `sec` 초 · 끝 = 마지막 행
+       칸에 앉아 있던 누적 시간(`labSeatMs[칸]`)이 칸 레벨을 끝까지 올린다 — 레벨 n 한 칸 = `lab_seat_level.csv` 그 행의 `sec` 초 · 끝 = 마지막 행 ·
+       **Lv1 행이 0 초라 칸은 처음부터 Lv1** (2026-12-04 · R642 — ~~칸 레벨 0 ~ 끝 · Lv1 = 4 초~~ · 표가 Lv1 에 초를 주면 다시 Lv0 부터 돈다 — 단정 `lab seat level: 처음부터 Lv1` 이 지킨다)
        (사용자 12-02 「40레벨기준 한달로하고 50레벨은 1년으로」 · ~~n^`lab_seat_lv_pow` × `lab_seat_lv_sec` · 끝 `lab_seat_lv_max`~~) · **레벨은 칸에 남는다**(영웅을 빼도 · 바꿔 앉혀도 — 11-30 「모든 레벨은 슬롯에 남는거야」) ·
-       시간은 `labSettle` 끝에서 센다(`seatLvSettle` — 생산은 옛 레벨로 · 꺼져 있던 시간도 상한 없이 · D3) */
+       시간은 `labSettle` 끝에서 센다(`seatLvSettle` — 생산은 옛 레벨로 · 한 번 정산에 `[balance.csv:lab_seat_offline_cap_hours]` 까지 —
+       2026-12-04 · R644 사용자 질문 창 「24시간 상한 (Melvor)」 · ~~꺼져 있던 시간도 상한 없이 · D3~~) */
     const SEAT_LV_ROWS = deps.labSeatLevels ?? [];
     if (!SEAT_LV_ROWS.length) throw new Error('state: lab_seat_level.csv — 행이 없다 (R626)');
     SEAT_LV_ROWS.forEach((r, i) => {
         if (r.level !== i + 1) throw new Error(`state: lab_seat_level.csv ${i + 2}행 level '${r.level}' — 1 부터 빈틈없이 오른다 (R626)`);
-        if (!(Number.isInteger(r.sec) && r.sec >= 1)) throw new Error(`state: lab_seat_level.csv Lv${r.level} sec '${r.sec}' — 1 이상 정수(초)다 (R626)`);
+        // Lv1 은 0 초여도 된다 — 0 이면 칸은 처음부터 Lv1 (2026-12-04 · R642 사용자 「영웅이 없어도 Lv1로」) · Lv2 부터는 1 이상
+        if (!(Number.isInteger(r.sec) && r.sec >= (i === 0 ? 0 : 1))) throw new Error(`state: lab_seat_level.csv Lv${r.level} sec '${r.sec}' — ${i === 0 ? '0' : '1'} 이상 정수(초)다 (R626 · R642)`);
     });
     const SEAT_LV_MAX = SEAT_LV_ROWS.length;
     /** 레벨 n 에 닿는 누적 ms — `[0, 레벨 1 …, 끝]` */
@@ -3723,6 +3745,10 @@ export function createGameSystem(deps) {
         return out;
     })();
     const SEAT_MS_CAP = SEAT_LV_CUM_MS[SEAT_LV_MAX];
+    /** 정산 한 번에 세는 칸 시간의 상한(ms) — 꺼져 있던 시간 중 이만큼만 센다 · 넘는 몫은 버린다(시계를 당겨 칸 레벨을 올리는 것을 묶는다 · R644) */
+    if (!(Number.isFinite(B.lab_seat_offline_cap_hours) && B.lab_seat_offline_cap_hours > 0))
+        throw new Error(`state: balance.csv 의 lab_seat_offline_cap_hours 가 없거나 0 이하다 (${B.lab_seat_offline_cap_hours} · R644)`);
+    const SEAT_AWAY_CAP_MS = B.lab_seat_offline_cap_hours * 3600 * 1000;   // 단위 변환(시간 → ms) — 값이 아니다
     const seatMsOf = (state, seat) => { const v = state.labSeatMs?.[seat]; return Number.isFinite(v) && v > 0 ? Math.min(v, SEAT_MS_CAP) : 0; };
     /** 누적 ms → 레벨 (끝에서 멈춘다) */
     function lvOfMs(ms) { let lv = 0; while (lv < SEAT_LV_MAX && SEAT_LV_CUM_MS[lv + 1] <= ms) lv++; return lv; }
@@ -3771,7 +3797,8 @@ export function createGameSystem(deps) {
     /** 도감 경험치 한 몫 × 기록관 배수 — 배수 1 이면 그 값 그대로(옛 결과와 같다) · 아니면 반올림 (R626) */
     const codexGain = (mult, v) => (mult === 1 ? v : Math.round(v * mult));
     /**
-     * 칸 시간 정산 — in-place · rng 0 · `labSeatAt` → `now` 를 **그때 앉아 있고 줄이 열린 칸**에 더한다(끝 레벨의 누적에서 자른다 · 꺼져 있던 시간도 상한 없이 — D3) ·
+     * 칸 시간 정산 — in-place · rng 0 · `labSeatAt` → `now` 를 **그때 앉아 있고 줄이 열린 칸**에 더한다(끝 레벨의 누적에서 자른다 ·
+     *   한 번에 `SEAT_AWAY_CAP_MS` 까지 — 넘는 몫은 버리고 `labSeatAt` 은 `now` 로 옮긴다 · R644 · ~~꺼져 있던 시간도 상한 없이 — D3~~) ·
      *   `labSeatAt` 이 없으면 세우기만 한다 · 반환 = 레벨이 오른 칸 `[{seat, from, to}]` (2026-12-02 · R626)
      */
     function seatLvSettle(state, now) {
@@ -3780,12 +3807,13 @@ export function createGameSystem(deps) {
         const at = state.labSeatAt;
         state.labSeatAt = Number.isFinite(at) ? Math.max(at, now) : now;
         if (!Number.isFinite(at) || !(now > at)) return ups;
+        const dt = Math.min(now - at, SEAT_AWAY_CAP_MS);
         const ms = (state.labSeatMs ??= {});
         for (const x of LAB_SEATS) {
             if (!seatUid(state, x.seat) || !labLineOpen(state, x.line)) continue;
             const before = seatMsOf(state, x.seat);
             if (before >= SEAT_MS_CAP) continue;
-            const after = Math.min(SEAT_MS_CAP, before + (now - at));
+            const after = Math.min(SEAT_MS_CAP, before + dt);
             ms[x.seat] = after;
             const from = lvOfMs(before), to = lvOfMs(after);
             if (to > from) ups.push({ seat: x.seat, from, to });
@@ -3797,7 +3825,7 @@ export function createGameSystem(deps) {
         const live = !!seatUid(state, x.seat) && labLineOpen(state, x.line);
         const at = state.labSeatAt;
         let ms = seatMsOf(state, x.seat);
-        if (live && Number.isFinite(at) && Number.isFinite(now) && now > at) ms = Math.min(SEAT_MS_CAP, ms + (now - at));
+        if (live && Number.isFinite(at) && Number.isFinite(now) && now > at) ms = Math.min(SEAT_MS_CAP, ms + Math.min(now - at, SEAT_AWAY_CAP_MS));   // 정산과 같은 상한 (R644)
         const lv = lvOfMs(ms), top = lv >= SEAT_LV_MAX;
         const lo = SEAT_LV_CUM_MS[lv], hi = top ? lo : SEAT_LV_CUM_MS[lv + 1];
         return { lv, max: SEAT_LV_MAX, frac: top ? 1 : Math.min(1, Math.max(0, (ms - lo) / (hi - lo))), remainMs: live && !top ? hi - ms : null, ms };
@@ -4131,7 +4159,7 @@ export function createGameSystem(deps) {
         return LAB_NODES.filter(n => NODE_SEAT[labNodeKey(n.line, n.node)] === x.kind).sort((a, b) => a.ord - b.ord)
             .map(n => ({ node: n.node, value: n.node === 'commission' ? commissionLevelAt(state, lv) : nodeValue(n, Math.min(n.max, lv)) }));
     }
-    /** 칸 하나의 레벨별 표 — 레벨 0 ~ 끝마다 누적 앉은 시간 · 그 레벨의 효과 · 상태 불변 · rng 0 (2026-12-02 · R632 · INTERFACE §2-7 · SCREEN_DESIGN §8 「고른 칸」) ·
+    /** 칸 하나의 레벨별 표 — 레벨 0 ~ 끝마다 누적 앉은 시간 · 그 레벨의 효과(0 행은 표의 바닥 — 칸은 처음부터 Lv1 · R642) · 상태 불변 · rng 0 (2026-12-02 · R632 · INTERFACE §2-7 · SCREEN_DESIGN §8 「고른 칸」) ·
      *  **의뢰 칸은 그 칸 레벨이 여는 의뢰 레벨 상한**(`commission_level.csv:seat_lv` 고비만 — 누적 수령 수는 안 본다 · 실제 의뢰 레벨은 `labState` 의 `fx`) —
      *  수령 수까지 보면 아직 의뢰를 안 받은 판에선 모든 행이 0 이라 「레벨이 무엇을 여는가」가 안 읽힌다 */
     function labSeatLevels(state, seat) {
@@ -8085,6 +8113,7 @@ export function createGameSystem(deps) {
         // 탐험 판 (2026-11-26 · R590 · INTERFACE §2-7 「탐험 판」 — ~~exploreTake · exploreDrop~~ 옛 시간제)
         exploreState, exploreRefresh, exploreErr, exploreSend, exploreAdvance, exploreFight, exploreFightEnd, exploreRecall, exploreFinish, exploreSeen,
         exploreAddTickets, exploreTicketKey: ticketKey, exploreTicketParse: ticketParse, explorePlanOf, exploreJump,
+        clockNote,   // 시계 이상 기록 (R644)
         dispatchSettle, dispatchProgress, labState, labSeatLevels, labSettle, labResume, labRegOf, labSeatOf, labRegList, labRegister, labUnregister, labRegLoss, materialsState,
         materialLadder, synthState, synthesize,   // 재료 단계 · 대장간 합성 (2026-10-27 · R359)
         mgRound, mgJudge, mgClaim,

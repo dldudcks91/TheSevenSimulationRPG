@@ -44,7 +44,8 @@ def endh(r, sids):
 def first(rows, ss): return [r['cm'][s]['first'] for r in rows for s in ss if s in r['cm'] and r['cm'][s].get('first') is not None]
 def cleared(r, s): return s in r['cm'] and r['cm'][s].get('ec') is not None
 
-SETS = [('Q', OUT, '지금 · 책 배움 (12-03 사본 · 메인미션 받기 + 상자 + 책)'),
+SETS = [('S', OUT, '지금 · Lv10 책 스킬 하나 · 스킬 레벨 1 (12-03 사본 · 메인미션 받기 + 상자)'),
+        ('Q', OUT, '참고 — 지금 · 책 배움 + 같은 책으로 스킬 레벨 올림'),
         ('P', OUT, '참고 — 지금 · 책 안 읽음 (메인미션 받기 + 상자)'),
         ('P', OLD, '참고 — 11-06 P (책 안 읽음 · 첫 클리어 상자)')]
 for tag, d, nm in SETS:
@@ -75,7 +76,8 @@ for tag, d, nm in SETS:
     if stuck: print(f'멈춤 {len(stuck)} — ' + ', '.join(f"{s['why']}@{s['stageId']}" for s in stuck[:12]))
     if any('bookLearn' in r['cnt'] for r in rows):
         print(f"책 — 배움 중앙 {med([r['cnt'].get('bookLearn', 0) for r in rows])} · 올림 중앙 {med([r['cnt'].get('bookUp', 0) for r in rows])} · "
-              f"끝에 배운 칸이 빈 영웅(Lv10 넘음) {sum(r.get('noBook', 0) for r in rows)}명 / {sum(1 for r in rows if r.get('noBook'))}시드")
+              f"끝에 배운 칸이 빈 영웅(Lv10 넘음) {sum(r.get('noBook', 0) for r in rows)}명 / {sum(1 for r in rows if r.get('noBook'))}시드"
+              + (f" · 판 사이에 Lv10 넘고 칸이 빈 채 남은 횟수 {sum(r['cnt']['bookMiss'] for r in rows)}" if any('bookMiss' in r['cnt'] for r in rows) else ''))
     print('\n장소별 첫 도전 승 I / II / III · 장소에 머문 분 중앙:')
     for c in CH:
         cs = chap(order, c); parts = []

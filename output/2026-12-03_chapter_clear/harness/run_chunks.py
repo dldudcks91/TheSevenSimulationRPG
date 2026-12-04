@@ -13,9 +13,12 @@ def one(c):
     if (HERE.parent / 'out' / (name + '.done')).exists() and 'DONE' in (HERE.parent / 'out' / (name + '.done')).read_text(encoding='utf-8'):
         return name, 'skip'
     t0 = time.time()
-    r = subprocess.run(['python', str(HERE / 'run_page.py'), name, f'dev/normal.html?seeds={c[0]}-{c[1]}&{extra}', 'DONE,FAIL', '#sim', port, '5400'],
-                       capture_output=True, text=True, encoding='utf-8', errors='replace')
-    return name, round(time.time() - t0), (r.stdout.strip().splitlines() or [''])[-1], r.stderr.strip()[-300:]
+    for k in range(3):   # 요청이 걸려 끊긴 묶음(HARNESS STALL)은 두 번까지 다시 연다 (12-04)
+        r = subprocess.run(['python', str(HERE / 'run_page.py'), name, f'dev/normal.html?seeds={c[0]}-{c[1]}&{extra}', 'DONE,FAIL', '#sim', port, '5400'],
+                           capture_output=True, text=True, encoding='utf-8', errors='replace')
+        last = (r.stdout.strip().splitlines() or [''])[-1]
+        if 'HARNESS STALL' not in last: break
+    return name, round(time.time() - t0), f'try {k + 1}', last, r.stderr.strip()[-300:]
 with ThreadPoolExecutor(par) as ex:
     for res in ex.map(one, chunks):
         print(*res, flush=True)

@@ -2281,6 +2281,8 @@ img[src*="/art/faces/"] { background: url('../assets/art/faces/backdrop.webp') c
    아레나 직속이라 `.arena > *` 의 relative 를 여기서 되돌린다 · 자리는 `battle.js:placeLesson` 이 밝은 카드 옆에 맞춘다 ·
    선 장면(`.held`)만 누름을 받는다 — [다음] · 아레나 아무 곳 */
 .arena > .battle-lesson { position: absolute; z-index: 36; word-break: keep-all; overflow-wrap: anywhere; }
+/* 폭 = 가장 긴 줄 — 문장마다 한 줄 · 아레나보다 길면 그때만 접힌다(양옆 8px = `placeLesson` 의 edge) · 1장 튜토리얼 말풍선의 300px 은 그대로 */
+.arena > .battle-lesson { width: max-content; max-width: calc(100% - 16px); }
 .arena > .battle-lesson.held { pointer-events: auto; }
 .battle-lesson > div + div { margin-top: 6px; }
 .battle-lesson > .lesson-next { display: block; margin: 8px 0 0 auto; }
@@ -5465,6 +5467,14 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 /*   게이지 높이 = 재료 · 영웅 · 도서관 같은 값(`--dp-gauge-h`) (ADR-1121) — 막대는 낮고 가운데 % 글자가 위아래로 넘친다 (ADR-1136) */
 .dp-side-line { --dp-gauge-h: 8px; display: flex; flex-direction: column; gap: 10px; }
 .dp-side-line > .dp-gauge { height: var(--dp-gauge-h); }
+/* 오른쪽 판 높이 고정 (ADR-1515) — 고른 줄의 위 영역(소제목 + 지금 내는 것)은 한 덩어리 · 데스크톱은 줄마다 같은 높이라 아래 「칸 레벨」이 줄을 바꿔도 같은 자리 ·
+   고른 칸의 빈 자리(앉은 영웅 · 다음 레벨까지)는 안 보이고 자리만 차지한다 */
+.dp-side-out { display: flex; flex-direction: column; gap: 10px; }
+/*   높이 215 = 자원 줄에 아무도 없을 때(소제목 + 「영웅을 등록해야 합니다」 + 재료 셋)의 높이 — 다섯 줄 중 가장 길다 · 칸 다섯인 줄도 판 안에 든다(1600×800 실측) · 줄 내용이 늘면 다시 잰다 */
+:root:not([data-mobile]) .dp-side-out { min-height: 215px; }
+/*   오른쪽 판 목록(재료 · 칸 레벨 …) 줄 사이 8 — 위 영역을 가장 긴 줄에 맞춰도 칸 다섯인 줄(도서관)이 판에 든다(1600×800 · ~~16~~) */
+.dp-side-line .dp-tiers { gap: 8px; }
+.dp-slot-off { visibility: hidden; }
 /* 「이 줄」 목록 — 줄 사이 16 · 이름과 게이지 사이 4 (2026-10-27 사용자 「각 줄의 거리를 좀 띄워봐」) */
 .dp-tiers { display: flex; flex-direction: column; gap: 16px; }
 .dp-tier { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 8px; row-gap: 4px; align-items: center; font-size: var(--fs-sm); }
@@ -5507,11 +5517,17 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 .dp-seat-lv { z-index: 1; font-size: calc(var(--fs-2xs) + 1px); }
 .dp-seat-lvn { color: var(--text-muted); font-size: var(--fs-xs); }   /* 고른 줄 「칸 레벨」 줄 — 이름 뒤 `Lv n` */
 /* 고른 칸 (SCREEN_DESIGN §8 「고른 칸」 · ADR-1502) — 머리 그림 = 칸 그림 네모(줄 머리 그림과 같은 테 · 실루엣은 칸에 올렸을 때의 진하기) ·
-   앉은 영웅 = 재료 줄 모양의 그림 자리에 얼굴 · 「레벨별」 표 = 레벨 | 효과 · 지금 행은 밝게 굵게 (ADR-1512 — ~~누적 앉은 시간 열~~) */
+   앉은 영웅 = 큰 얼굴 네모(아래 · ADR-1518) · 「레벨별」 표 = 레벨 | 효과 · 지금 행은 밝게 굵게 (ADR-1512 — ~~누적 앉은 시간 열~~) */
 .dp-side-orb.dp-seat-orb { width: 80px; height: 80px; border-radius: 2px; background: var(--bg-input); }
 .dp-side-orb.dp-seat-orb img { width: 56%; height: 56%; opacity: .75; }
-.dp-tier > .dp-seat-face { grid-row: 1 / span 2; width: 28px; height: 28px; }
-.dp-seat-face .hero-face { width: 100%; height: 100%; }
+/* 앉은 영웅 = 큰 얼굴 네모 + 오른쪽 이름 · Lv — 빈 칸이면 빈 네모만(글 없음) · 「레벨별」은 데스크톱에서 판 아래에 붙는다 — 판 몸이 남은 높이를 채우고 소제목이 위 여백을 먹는다
+   (ADR-1518 — ~~재료 줄 모양 한 줄 · 얼굴 28~~ ADR-1502 · ~~빈 칸이면 자리만~~ ADR-1515) */
+.dp-seat-big { flex: none; width: var(--dp-seat-big, 112px); height: var(--dp-seat-big, 112px); }
+.dp-seat-big .hero-face { width: 100%; height: 100%; }
+.dp-seat-hero-n { font-size: var(--fs-md); font-weight: bold; color: var(--text-primary); }
+.dp-seat-hero-lv { font-size: var(--fs-sm); color: var(--text-muted); }
+:root:not([data-mobile]) .dp-seat-body { flex: 1 0 auto; }
+:root:not([data-mobile]) .dp-seat-body > .dp-seatlv-h { margin-top: auto; }
 .dp-lvt { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 8px; font-size: var(--fs-sm); color: var(--text-secondary); }
 .dp-lvt-r { display: contents; }
 .dp-lvt-r.cur > span { color: var(--text-primary); font-weight: bold; }
@@ -5543,6 +5559,14 @@ html[lang="en"] .ng-role { line-height: 1.2; }
 :root:not([data-mobile]) .dp-card-lv { text-align: center; }
 :root:not([data-mobile]) .dp-reg-row { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 6px; }
 :root:not([data-mobile]) .dp-reg-face { width: var(--dp-seat); height: var(--dp-seat); }
+/* 열 뒤판 (ADR-1516 — ~~열을 두르는 상자는 없다~~ ADR-1493 · 1503) — 머리 그림 · 이름 · 칸을 돌 판 하나가 받친다(모바일 행 카드 · 옛 열 카드와 같은 돌 바탕 · 밝은 턱 · 그림자) ·
+   **칸이 끝나는 곳까지** — 격자 높이를 채우지 않는다(칸 적은 열은 판도 짧다) · 판은 열 둘레 6 밖에 그려 머리 · 칸의 자리 · 크기를 안 바꾼다 · 격자 여백 10 = 판이 안 잘린다 */
+:root:not([data-mobile]) .dp-tree-grid { padding: 10px; }
+:root:not([data-mobile]) .dp-card-h { position: relative; isolation: isolate; }
+:root:not([data-mobile]) .dp-card-h::before {
+    content: ''; position: absolute; inset: -6px; z-index: -1; pointer-events: none;
+    background: var(--sk-fill, none), #121212; box-shadow: inset 0 0 0 1px var(--sk-lip, var(--border-secondary)), 0 3px 8px rgba(0, 0, 0, .7);
+}
 /* 수색 손실 확인 창의 줄 — 바뀌는 것 + 잃는 것(빨강)이 한 줄에 띄어 선다(옛 등록 창 아래 줄 `.lr-chg` 와 같은 모양 · ADR-1456) */
 .lab-loss-row { display: flex; flex-wrap: wrap; gap: 0 10px; }
 .lab-loss-row .down { color: var(--color-error); }

@@ -10,6 +10,8 @@
  * 2026-10-23 — **세이브 슬롯 셋**(개발 장치 · SCREEN_DESIGN §10-4 · ADR-0738). 자동 저장과 같은 JSON 을 따로 든다.
  *
  * 2026-11-18 — **브라우저 표식**(`loadDevice` — 아이디 계정의 주인 가르기 · SCREEN_DESIGN §2-1 · ADR-1263).
+ *
+ * 2026-12-04 — **자동 저장은 머리표 + Base64 로 든다**(아래 `SAVE_TAG` · R644). 위 「문자열을 넣고 빼기만」은 그대로 — 바꾸는 것은 저장소 안의 모양뿐이다.
  */
 
 const KEY = 'thesevensim.save';
@@ -49,10 +51,35 @@ export function writeMissionDim(on) {
     try { localStorage.setItem(MISSION_DIM_KEY, on ? 'on' : 'off'); } catch {}
 }
 
+/*
+ * 2026-12-04 — **세이브 문자열화** (INTERFACE §4 「저장소 안의 모양」 · R644 · 사용자 질문 창 「세이브 문자열화」 — Melvor 의 세이브 문자열 선례).
+ *   자동 저장은 JSON 을 UTF-8 바이트의 Base64 로 바꾸고 앞에 머리표를 붙여 든다 — F12 에서 숫자를 바로 못 고치게 할 뿐 암호가 아니다(무결성 검사 없음).
+ *   읽기는 머리표가 있으면 풀고 · `{` 로 시작하면 옛 JSON 그대로 · 둘 다 아니면 없는 세이브. 슬롯 · 클라우드 사본은 JSON 그대로다
+ */
+export const SAVE_TAG = 'TS7:';
+const CHUNK = 0x8000;   // 바이트 → 글자 한 번에 옮기는 양(호출 인자 상한 회피) — 저장소 사정이라 CSV 가 아니다
+/** 세이브 → 저장소 글(머리표 + Base64) — 단정이 저장소를 안 건드리고 왕복을 본다 */
+export function packSave(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += CHUNK) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+    return SAVE_TAG + btoa(bin);
+}
+/** 저장소 글 → 세이브 — 머리표면 풀고 · `{` 로 시작하면 옛 JSON · 아니면 null · 깨진 글은 던진다(`loadSave` 가 받아 null) */
+export function unpackSave(raw) {
+    if (raw.startsWith(SAVE_TAG)) {
+        const bin = atob(raw.slice(SAVE_TAG.length));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+    }
+    return raw.trimStart().startsWith('{') ? JSON.parse(raw) : null;
+}
+
 export function loadSave() {
     try {
         const raw = localStorage.getItem(KEY);
-        return raw ? JSON.parse(raw) : null;
+        return raw ? unpackSave(raw) : null;
     } catch (e) {
         console.warn('save: load failed', e);
         return null;
@@ -61,7 +88,7 @@ export function loadSave() {
 
 export function writeSave(obj) {
     try {
-        localStorage.setItem(KEY, JSON.stringify(obj));
+        localStorage.setItem(KEY, packSave(obj));
         return true;
     } catch (e) {
         console.warn('save: write failed', e);

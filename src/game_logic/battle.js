@@ -4635,9 +4635,12 @@ export function createBattleSystem(data) {
             for (const b of Object.values(u.buffs ?? {})) {
                 if (b.stat === 'final_dmg_pct' || (b.stat === 'final_phys_pct' && hitType === 'physical')) dealt *= Math.max(0, 1 + b.v);
             }
-            // 최종 데미지 곱 칸 하나 — 공통 줄 크루세이더 1(R471) + 깊은 잠이 쌓은 몫(나태 T4 ②) + 호령(오만 T4 ② · 상대 편 직격만) — 한 괄호에 더한다(R634) · 셋 다 0 이면 안 곱한다
-            const fin = (u.adv?.final_dmg_bonus ?? 0) + (u.t4SlumberBonus ?? 0) + (u.side !== target.side ? t4Command(u) : 0);
-            if (fin) dealt *= 1 + fin;
+            // 최종 데미지는 출처마다 따로 곱한다 [2026-12-04 · R641 · 사용자 「최종데미지라고 언급되있는건 모두 개별적인 곱연산으로」 — 옛 R634 = 한 괄호 합] —
+            //   공통 줄 크루세이더 1(R471) · 깊은 잠이 쌓은 몫(나태 T4 ②) · 호령(오만 T4 ② · 상대 편 직격만) · 0 인 출처는 안 곱한다
+            const finCrusader = u.adv?.final_dmg_bonus ?? 0, finSlumber = u.t4SlumberBonus ?? 0, finCommand = u.side !== target.side ? t4Command(u) : 0;
+            if (finCrusader) dealt *= 1 + finCrusader;
+            if (finSlumber) dealt *= 1 + finSlumber;
+            if (finCommand) dealt *= Math.max(0, 1 + finCommand);
             if (dealt !== 1) target.dr = 1 - (1 - target.dr) * dealt;
             // 고정 피해 몫(공통 줄 크루세이더 3 · `adv.fixed_dmg_share` · R471) — 그 몫은 방어 · 저항 · 피해 감소를 안 받는다(`formula.strike` 의 `fixedShare`)
             // 전직 장치의 타격 직전 몫 — 노바 · 천둥신의 분노 세지기 · 반드시 터짐 (R471) · 없으면 null

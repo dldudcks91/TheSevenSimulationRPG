@@ -73,6 +73,7 @@ import { mountAdmin, adminOn } from './devadmin.js';   // 개발 장치 — 관�
 import { saveSlotsTab } from './devsave.js';   // 개발 장치 — ⚙ 판 Save 탭 · 세이브 슬롯 셋(SCREEN_DESIGN §10-4 · ADR-0738). 걷어내려면 이 줄 · mountDevPalette 의 셋째 인자 · devsave.js · storage.js 슬롯 함수
 import { startPreload, preloadState } from './preload.js';   // 켜면 기본 화면 그림을 미리 받는다 — 메뉴는 1차(첫 화면 그림)만 막대를 세우고 나머지는 뒤에서 (SCREEN_DESIGN §3 · ADR-1080 · ADR-1097)
 import { DEV_HOST } from './env.js';   // 개발 환경인가 — 아니면(배포판) 개발 장치 · 개발용 URL 이 안 선다 (SCREEN_DESIGN §10 머리 · ADR-0751)
+import { now as clockNow, resume as clockResume, take as clockTake, sync as clockSync, fetchServerTime } from './clock.js';   // 앱 시계 — 게임 시간 = 서버 시각 · 켜 둔 동안은 단조 시계 (INTERFACE §4 「앱 시계」 · R644 · R645)
 
 /* @include raid */
 import { createRaidSession, mountRaid } from './raid.js';
@@ -93,10 +94,20 @@ const helpHeading = (tag, cls, html, topic, params = {}) => headingHelp(el(tag, 
 /* ═══════════ 게임 상태 · 저장 ═══════════ */
 
 let G = null;                          // 세이브의 실체. null 이면 시작 화면
-const now = () => Date.now();          // 시계는 UI 층에서만 읽는다
+const now = clockNow;                  // 시계는 UI 층에서만 읽는다 — 켜 둔 동안 PC 시계를 바꿔도 게임 시간은 실제 흐른 만큼만 (clock.js · R644)
 // 다른 탭이 세이브를 썼다 — 이 탭은 저장 · 원정 시계 · 기록 올리기를 멈춘다(멈춤 창 · SCREEN_DESIGN §2-1)
 let frozen = false;
-function save(at = now()) { if (G && !frozen) { writeSave(SYS.game.serialize(G, at)); trackClears(); } }
+// 저장할 때마다 앱 시계가 센 되감기 · 어긋남을 세이브 `clockLog` 에 더한다 (R644 · INTERFACE §4)
+function save(at = now()) { if (G && !frozen) { SYS.game.clockNote(G, clockTake()); writeSave(SYS.game.serialize(G, at)); trackClears(); } }
+/* 서버 시각 맞추기 [2026-12-04 · R645 · INTERFACE §4 「앱 시계」] — 켤 때 한 번 · 못 받으면 `CLOCK_RETRY_MS` 마다 다시.
+   판을 아직 안 열었으면 서버 시각으로 바로 맞추고(뒤로도) · 판을 연 뒤에 받았으면 앞으로만 민다 — 민 몫은 앱 시계 눈금이 큰 공백으로 받아
+   꺼져 있던 시간처럼 정산한다(`expTick` → `closeFrozenRun` · 연구소 정산의 꺼진 동안 상한). 못 받은 동안 연 판은 꺼진 시간 0 으로 열린다(`clockResume`) */
+const CLOCK_RETRY_MS = 60 * 1000;   // 기기 · 네트워크 사정이라 CSV 가 아니다
+async function clockSyncLoop() {
+    const r = await fetchServerTime();
+    if (!r) { setTimeout(clockSyncLoop, CLOCK_RETRY_MS); return; }
+    clockSync(r.serverMs, r.monoAt, !G);
+}
 
 // 마지막 온라인 생산까지 반영한 시각이 다음 접속의 기준이다 (ADR-1296).
 function saveBeforeLeaving() {
@@ -1775,7 +1786,8 @@ function continueGame(saved = loadSave()) {
     try { G = SYS.game.deserialize(saved); }
     catch (e) { console.warn(e); G = null; return false; }
     // 반복 원정은 게임이 켜져 있는 동안만 — 꺼진 사이의 런은 마무리하고, 그것이 곧 귀환이라 전원 회복한다 (08-25 · 09-03)
-    const at = now();
+    //   꺼진 시간은 서버 시각으로 잰다 — 아직 못 받았으면 저장 시각에서 이어 간다(꺼진 시간 0 · 받는 순간 민다) · 게임 시간은 저장 시각보다 앞이 아니다 (clock.js · R644 · R645)
+    const at = clockResume(G.savedAt);
     // 탐험 판 — 원정을 끊기 **직전**에 하던 판을 화면 없이 끝까지 계산해 결과만 준다(하던 전투는 처음부터 · 이어 돌기 없음 · R590 D17 · INTERFACE §2-7)
     const exEnded = SYS.game.exploreFinish(G, at);
     SYS.game.closeRun(G, at);
@@ -7494,9 +7506,12 @@ function masteryTipCard(node, rankLabel = t('sk.tip.rank', { n: node.rank, max: 
     const shown = masteryShownValue(node.stat, one ? node.value : total, owner.level ?? node.unlockLevel ?? 1);
     // 끝 랭크에서 문장이 바뀌는 칸은 `<key>_max`(죄종 T4 전리품 5랭크 = 그 라운드 끝까지 · R634 · ADR-1510) — 사전에 `_max` 가 없는 칸은 그대로
     const atMax = node.rank > 0 && node.rank >= node.maxRank && has(`${key}_max`);
+    // 죄종 T4 칸은 고정 몫(초 · 겹 · 상한 · 몫)도 숫자로 채운다 — `balance.csv` 키 · 칸이 아니면 빈 객체 (R641 · ADR-1514)
+    const hl = s => `<span class="tip-hl">${s}</span>`;
     const effect = t(atMax ? `${key}_max` : has(key) ? key : 'sk.masteryEffect', {
         stat: L(M.statLabel(node.stat, fb)),
-        v: `<span class="tip-hl">${M.baseValue(node.stat, shown, fb)}</span>`,
+        v: hl(M.baseValue(node.stat, shown, fb)),
+        ...M.masteryAux(node.stat, shown, D.balance, hl),
     });
     const card = el('div', 'tip-card skill mastery');
     const color = masteryAccent(owner);
@@ -9079,10 +9094,13 @@ const dpKv = (name, val, src = '', dim = false, cls = '') => `<div class="dp-kv$
  *  **고른 줄에만 선다**(행 카드 · 칸을 눌렀을 때 · 2026-10-27 · ADR-0889) */
 function dpSideLine(post, line, S) {
     const box = el('div', 'dp-side-line');
-    box.appendChild(helpHeading('div', 'sub-h dp-side-sub', t(`dp.out.h.${post.id}`), 'resource_lines'));
+    // 위 영역 = 소제목 + 지금 내는 것 — 줄마다 높이가 같다(아래 「칸 레벨」이 줄을 바꿔도 같은 자리 · ADR-1515 · 높이는 CSS `.dp-side-out`)
+    const out = el('div', 'dp-side-out');
+    box.appendChild(out);
+    out.appendChild(helpHeading('div', 'sub-h dp-side-sub', t(`dp.out.h.${post.id}`), 'resource_lines'));
     // 생산하는 칸(재료 셋 · 도박장 · 필사 · 담금질)에 아무도 없다 — 소제목 아래 한 줄 · 시간당 값은 「—」 · 게이지 없음 (R574 D16 · ADR-1375 · R615 칸 기준)
     const idle = dpIdle(S, post.id);
-    if (idle) box.appendChild(el('div', 'dp-side-idle muted', t('dp.out.needHero')));
+    if (idle) out.appendChild(el('div', 'dp-side-idle muted', t('dp.out.needHero')));
     if (post.res) {
         const list = el('div', 'dp-tiers');
         for (const m of D.labMaterials ?? []) {
@@ -9090,22 +9108,22 @@ function dpSideLine(post, line, S) {
             const gauge = p ? dpSeg(p.frac, `data-dpbar="${m.post}"`) : '';
             list.appendChild(el('div', 'dp-tier', `<img src="${M.materialIcon(m.id)}" alt="" draggable="false"><span class="dp-tier-n">${L({ ko: m.ko, en: m.en, zh: m.zh })}</span><b data-dp-rate>${p ? dpRate(p.perHour) : '—'}</b>${gauge}`));
         }
-        box.appendChild(list);
+        out.appendChild(list);
     } else if (post.visit) {
         const v = SYS.game.visitState(G, now());
         // 줄이 열리면 「간격」 레벨과 무관하게 돈다 — 자물쇠 줄 없음 (ADR-1115) · 맨 위 = 자원 줄과 같은 모양의 영웅 한 줄(시간당 + 다음 1명 게이지 · ADR-1121)
         const list = el('div', 'dp-tiers');
         list.appendChild(el('div', 'dp-tier', `<img src="${M.NAV_ICON('character')}" alt="" draggable="false"><span class="dp-tier-n">${t('dp.out.hero')}</span><b>${v.open ? dpRate(v.perHour) : '—'}</b>`
             + (v.open ? dpSeg(v.frac, 'data-visitbar="1"') : '')));
-        box.appendChild(list);
-        box.insertAdjacentHTML('beforeend', dpKv(t('dp.out.rare'), `${M.pctNum(v.rarePct)}%`) + dpKv(t('dp.out.waiting'), `${v.used} / ${v.slots}`));
+        out.appendChild(list);
+        out.insertAdjacentHTML('beforeend', dpKv(t('dp.out.rare'), `${M.pctNum(v.rarePct)}%`) + dpKv(t('dp.out.waiting'), `${v.used} / ${v.slots}`));
     } else if (post.id === 'train') {
         // 상한 = 로스터 최고 레벨 − 「범위」 — 1 아래면 아무도 못 받는다(「—」 · 음수 레벨을 안 찍는다) · 아래 줄이 그 차이
         const range = line.nodes.find(n => n.node === 'range');
-        box.insertAdjacentHTML('beforeend', dpKv(t('dp.out.cap'), line.cap >= 1 ? t('dp.lv', { n: line.cap }) : '—')
+        out.insertAdjacentHTML('beforeend', dpKv(t('dp.out.cap'), line.cap >= 1 ? t('dp.lv', { n: line.cap }) : '—')
             + (range ? dpKv(labNodeName('range'), t('dp.val.range', { n: range.value })) : ''));
     }
-    else if (post.id === 'gamble') box.insertAdjacentHTML('beforeend', dpKv(t('dp.out.gold'), idle ? '—' : dpRate(line.perHour)));
+    else if (post.id === 'gamble') out.insertAdjacentHTML('beforeend', dpKv(t('dp.out.gold'), idle ? '—' : dpRate(line.perHour)));
     else if (post.id === 'lib') {
         // 스킬 조각 한 줄(수색 줄과 같은 모양 — 필사 칸이 있어야 돈다 · R574 D16 · R615) · 스킬북 확률 · 후보 스킬(서재 칸 영웅의 고유 · 배운 칸) (R546 · ADR-1273)
         const p = line.production ?? { perHour: 0, frac: 0, chance: 0, skills: [] };
@@ -9114,16 +9132,16 @@ function dpSideLine(post, line, S) {
         // 그림 = 도서관 메뉴 그림(조각 그림은 아직 없다 — 수색 줄이 캐릭터 메뉴 그림을 쓰는 것과 같은 자리)
         list.appendChild(el('div', 'dp-tier', `<img src="${M.NAV_ICON('library')}" alt="" draggable="false"><span class="dp-tier-n">${t('dp.out.shard')}</span><b>${live ? dpRate(p.perHour) : '—'}</b>`
             + (live ? dpSeg(p.frac, 'data-libbar="1"') : '')));
-        box.appendChild(list);
+        out.appendChild(list);
         // 후보 스킬 — ~~스킬북 확률~~(R626 D9 — 책은 서재 칸마다 자기 시계 · 속도는 아래 「칸 레벨」 · ADR-1500)
-        box.insertAdjacentHTML('beforeend', dpKv(t('dp.out.cand'), p.skills.length ? p.skills.map(id => L(SYS.skill.defs[id].name)).join(' · ') : '—'));
+        out.insertAdjacentHTML('beforeend', dpKv(t('dp.out.cand'), p.skills.length ? p.skills.map(id => L(SYS.skill.defs[id].name)).join(' · ') : '—'));
     }
     else if (post.make) {
         // 대장간 = 담금질 — 담금질 칸 영웅마다 이름 | 붙일 곳 n(가운데 흐린 칸) | 간격 · 붙일 곳이 없어 쉬면 「붙일 곳 없음」 · 강화 상한(「강화」 지점 값과 같은 꼴) (R612 · ADR-1446)
         const F = SYS.game.forgeLabState(G, now());
         const rows = F.rows.map(r => dpKv(L(heroById(r.uid)?.name ?? { ko: r.uid, en: r.uid }),
             r.clock.rest ? t('lf.rest.nowhere') : t('lf.every', { h: dpRateNumber(r.hours) }), t('lf.free', { n: r.free })));
-        box.insertAdjacentHTML('beforeend', rows.join('') + dpKv(t('dp.out.upMax'), t('dp.val.upgrade', { n: SYS.game.limitsOf(G).upgrade })));
+        out.insertAdjacentHTML('beforeend', rows.join('') + dpKv(t('dp.out.upMax'), t('dp.val.upgrade', { n: SYS.game.limitsOf(G).upgrade })));
     }
     // 칸 레벨 (R626 · ADR-1500) — 그 줄의 열린 칸마다 한 줄(재료 줄과 같은 모양): 칸 그림 · 이름(+ 번호) · Lv · 지금 효과 + 다음 레벨까지 게이지
     const seats = S.seats.filter(s => s.line === post.id && s.open);
@@ -9135,10 +9153,10 @@ function dpSideLine(post, line, S) {
     }
     return box;
 }
-/** 칸 이름 — 같은 일의 칸이 여럿이면 뒤에 번호(표 순 · 수색 · 훈련 · 서재) (ADR-1500) */
+/** 칸 이름 — 같은 일의 칸이 여럿이면 뒤에 로마 숫자 번호(표 순 · 수색 · 훈련 · 서재) (ADR-1500 · ADR-1519 — ~~아라비아 숫자~~) */
 const dpSeatLabel = (S, s) => {
     const same = S.seats.filter(x => x.kind === s.kind);
-    return same.length > 1 ? `${t(`dp.seat.${s.kind}`)} ${same.findIndex(x => x.seat === s.seat) + 1}` : t(`dp.seat.${s.kind}`);
+    return same.length > 1 ? `${t(`dp.seat.${s.kind}`)} ${M.roman(same.findIndex(x => x.seat === s.seat) + 1)}` : t(`dp.seat.${s.kind}`);   // 번호는 로마 숫자 — 파티 I · II · III 와 같은 꼴 (ADR-1519)
 };
 /** 배수(1 + n) → `+n%` 의 n · 비율 → % 의 수 — 찍는 모양만 (값은 `labState.seats[].fx` · ADR-1302 와 같은 꼴) */
 const dpUp = v => M.pctNum(v - 1);
@@ -9165,8 +9183,8 @@ const DP_SEAT_LV_STEP = 10;
 /** 다음 레벨까지 남은 시간 한 줄(앱 시계가 `data-seatleft` 를 갈아 끼운다) */
 const dpSeatLeft = s => t('dp.seat.left', { t: fmtSpan(s.remainMs) });
 /**
- * 고른 칸 (SCREEN_DESIGN §8 「고른 칸」 · ADR-1502) — 오른쪽 판 · 위에서부터: 머리(칸 그림 네모 · 하는 일 한 줄) → 앉은 영웅 한 줄(빈 칸이면 없다) →
- * 「칸 레벨」 한 줄(고른 줄의 그 줄 그대로) + 앉아 있으면 다음 레벨까지 남은 시간 → 「레벨별」 표(1 · 10 단위 · 끝 + 지금 레벨 — 레벨 | 효과 · ADR-1512 — ~~누적 앉은 시간 열~~).
+ * 고른 칸 (SCREEN_DESIGN §8 「고른 칸」 · ADR-1502) — 오른쪽 판 · 위에서부터: 머리(칸 그림 네모 · 하는 일 한 줄) → 앉은 영웅(큰 얼굴 네모 + 이름 · Lv · 빈 칸이면 빈 네모만 · ADR-1518) →
+ * 칸 레벨 한 줄(고른 줄의 그 줄 그대로 · 소제목 띠 없음 · ADR-1519) + 앉아 있으면 다음 레벨까지 남은 시간(아니면 자리만) → 「레벨별」 표(1 · 10 단위 · 끝 + 지금 레벨 — 레벨 | 효과 · ADR-1512 — ~~누적 앉은 시간 열~~ · 데스크톱은 판 아래에 붙는다 · ADR-1518).
  * 잠긴 칸은 머리 아래 무엇이 여는지만. 판 제목(칸 이름)은 `renderResource` 가 단다. 능력치 보너스는 꺼 둔 동안 자리가 없다(PLAN_lab_seats D9)
  */
 function dpSeatSide(S, s) {
@@ -9179,14 +9197,16 @@ function dpSeatSide(S, s) {
         if (line) box.insertAdjacentHTML('beforeend', `<span class="dp-side-end"><span class="lock-ico">${lockIcon(true)}</span><span>${dpNeedFull(line, line.nodes[0])}</span></span>`);
         return box;
     }
-    const body = el('div', 'dp-side-line');
-    // 앉은 영웅 — 재료 줄과 같은 모양(그림 자리에 얼굴 · 이름 · Lv)
+    const body = el('div', 'dp-side-line dp-seat-body');
+    // 앉은 영웅 — 큰 얼굴 네모 + 오른쪽에 이름 · Lv · 빈 칸이면 빈 네모만(글 없음 · 아래 칸 레벨 줄이 칸마다 같은 자리) (ADR-1518 — ~~재료 줄 모양 한 줄 · 빈 칸이면 자리만~~ ADR-1515)
     const h = s.uid ? heroById(s.uid) : null;
-    if (h) body.appendChild(el('div', 'dp-tiers', `<div class="dp-tier dp-seat-hero"><span class="dp-seat-face">${heroFace(h)}</span><span class="dp-tier-n">${L(h.name)}</span><b>${t('dp.lv', { n: h.level })}</b></div>`));
-    // 칸 레벨 — 고른 줄의 「칸 레벨」 줄 그대로 + 남은 시간
-    body.appendChild(helpHeading('div', 'sub-h dp-side-sub', t('dp.seats.h'), 'resource_lines'));
+    body.appendChild(el('div', 'dp-side-h dp-seat-hero', h
+        ? `<span class="dp-seat-big">${heroFace(h)}</span><span class="dp-side-t"><span class="dp-seat-hero-n">${L(h.name)}</span><span class="dp-seat-hero-lv">${t('dp.lv', { n: h.level })}</span></span>`
+        : '<span class="dp-seat-big"><span class="hero-face"></span></span>'));
+    // 칸 레벨 — 고른 줄의 「칸 레벨」 줄 그대로 + 남은 시간 · 소제목 띠 없이 줄만 (ADR-1519 — ~~「칸 레벨」 소제목~~ ADR-1502)
     body.appendChild(el('div', 'dp-tiers dp-seat-lvs', `<div class="dp-tier">${dpSeatLvRow(S, s)}</div>`));
-    if (s.remainMs != null) body.appendChild(el('div', 'dp-side-idle muted', `<span data-seatleft="${s.seat}">${dpSeatLeft(s)}</span>`));
+    // 다음 레벨까지 — 비었거나 끝 레벨이면 자리만(안 보인다 · ADR-1515)
+    body.appendChild(s.remainMs != null ? el('div', 'dp-side-idle muted', `<span data-seatleft="${s.seat}">${dpSeatLeft(s)}</span>`) : el('div', 'dp-side-idle muted dp-slot-off', '&nbsp;'));
     // 레벨별 — 1 · 10 · 20 … 끝 + 지금 레벨(Lv0 은 안 낀다) · 지금 행 강조
     const T = SYS.game.labSeatLevels(G, s.seat);
     if (T) {
@@ -9194,7 +9214,7 @@ function dpSeatSide(S, s) {
         for (let n = DP_SEAT_LV_STEP; n < T.max; n += DP_SEAT_LV_STEP) lvs.add(n);
         lvs.add(T.max);
         if (s.lv >= 1) lvs.add(s.lv);
-        body.appendChild(helpHeading('div', 'sub-h dp-side-sub', t('dp.seatlv.h'), 'resource_lines'));
+        body.appendChild(helpHeading('div', 'sub-h dp-side-sub dp-seatlv-h', t('dp.seatlv.h'), 'resource_lines'));   // 데스크톱은 이 소제목부터 판 아래에 붙는다(ADR-1518)
         const tbl = el('div', 'dp-lvt');
         for (const n of [...lvs].sort((a, b) => a - b)) {
             const r = T.rows[n];
@@ -14621,6 +14641,8 @@ function startClocks() {
     for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ev, () => { pointerHeld = false; }, true);
     // 브라우저 탭을 숨기고 돌아올 때 — 숨긴 탭의 시계는 앱 시계 하나다 (ADR-0102)
     document.addEventListener('visibilitychange', onVisibility);
+    // 앱 시계 — 서버 시각을 받아 맞춘다(꺼진 시간은 서버 시각으로 잰다 · R645)
+    clockSyncLoop();
     // 플레이 기록 — 켠 횟수를 세고 · 켤 때 · 닫힐 때 올린다 · 간격마다는 안 올린다 (SCREEN_DESIGN §2-1 · ADR-0633 · ADR-1377)
     trackSession();
     window.addEventListener('pagehide', event => {

@@ -190,12 +190,14 @@ const runBuffName = (key, b) => {
     const shrine = key === 'shrine' ? shrineInfo(b.shrine) : null;
     return t(`bt.buff.${key}`) + (shrine ? ` · ${L(shrine.name)}` : '');
 };
+/** 아군 카드 칩 줄의 그 런 버프 — 출처마다 칩 하나 · 효과가 없는 출처는 안 선다 · 효과가 전부 음수일 때만 해로운 색 (ADR-1520) */
 function setPartyRunEffects(party, opts) {
     if (!opts.buffsOf && !opts.shrine) return;
     const buffs = opts.buffsOf?.() ?? { shrine: opts.shrine };
-    const rows = RUN_BUFF_KEYS.flatMap(key => runBuffEntries(key, buffs).map(f => ({
-        id: key + ':' + f.k, key, name: runBuffName(key, buffs), summary: f.text, bad: f.v < 0,
-    })));
+    const rows = RUN_BUFF_KEYS.flatMap(key => {
+        const fx = runBuffEntries(key, buffs);
+        return fx.length ? [{ id: key, key, name: runBuffName(key, buffs), lines: fx.map(f => f.text), bad: fx.every(f => f.v < 0) }] : [];
+    });
     for (const u of party) u.runEffects = rows;
 }
 /**
@@ -237,13 +239,13 @@ function curseTipCard(curse) {
     return c;
 }
 /* @end */
-/** 기존 효과 카드의 틀 — 이름 아래 효과마다 한 줄, 조건·남은 시간은 적지 않는다. */
-function runBuffTipCard(key, b) {
+/** 기존 효과 카드의 틀 — 이름 아래 효과마다 한 줄, 조건·남은 시간은 적지 않는다. 아레나 아이콘과 아군 카드 칩이 같이 쓴다 (ADR-0992 · ADR-1520) */
+const runBuffTipCard = (key, b) => runBuffCard(key, runBuffName(key, b), runBuffParts(key, b));
+function runBuffCard(key, name, parts) {
     const c = document.createElement('div');
     c.className = 'tip-card effect-tip run-buff-tip';
     c.innerHTML = `<div class="tip-effect-head"><div class="tip-name"><span class="tip-sk-ico"><img src="${M.RUN_BUFF_ART[key]}" alt=""></span><span class="tip-name-text"></span></div></div><div class="tip-effect-summary"></div>`;
-    c.querySelector('.tip-name-text').textContent = runBuffName(key, b);
-    const parts = runBuffParts(key, b);
+    c.querySelector('.tip-name-text').textContent = name;
     if (parts.length > 14) {
         c.classList.add('many');
         c.style.setProperty('--buff-rows', Math.ceil(parts.length / 2));
@@ -1479,7 +1481,7 @@ function traitEffectText(f, u = null) {
     const greed = { gold_find: 'bt.trait.gold', xp_gain_pct: 'bt.trait.xp', magic_find: 'bt.trait.magic' }[f.stat];
     if (greed) return t(greed, { v });
     const key = `sk.masteryEffect.${f.stat}`;
-    return t(has(key) ? key : 'sk.masteryEffect', { stat: L(M.statLabel(f.stat, fb)), v });
+    return t(has(key) ? key : 'sk.masteryEffect', { stat: L(M.statLabel(f.stat, fb)), v, ...M.masteryAux(f.stat, f.v, D.balance, hl) });
 }
 
 // Keep each applied effect on its recipient, with stagger last so brief hits
@@ -1506,7 +1508,7 @@ export function refreshBuffs(u, now) {
     // Keep focus, touch tooltips and scroll position when another effect changes.
     const chips = new Map(Array.from(row.children, chip => [chip.dataset.chip, chip]));
     let next = row.firstElementChild;
-    function paint(id, cls, icon, name, summary, until, data, count) {
+    function paint(id, cls, icon, name, summary, until, data, count, tipOf = null) {
         let chip = chips.get(id);
         if (!chip) {
             chip = document.createElement('span');
@@ -1523,8 +1525,10 @@ export function refreshBuffs(u, now) {
         const label = [name, summary, count > 1 ? '×' + count : null].filter(Boolean).join(' · ');
         chip.setAttribute('aria-label', label.replace(/<[^>]+>/g, ''));
         const build = () => {
-            const tip = effectTipCard({ owner: u.key, name, summaryHtml: summary, iconHtml: icon || null,
+            // `tipOf` — 그 런 버프 칩은 아레나 버프 아이콘과 같은 여러 줄 설명창 (ADR-1520)
+            const tip = tipOf?.() ?? effectTipCard({ owner: u.key, name, summaryHtml: summary, iconHtml: icon || null,
                 until, now: u.buffTipNow, stagger: data.stagger, active: !!data.effect });
+            tip.dataset.effectOwner = String(u.key);
             tip.dataset.chip = id;
             return tip;
         };
@@ -1545,7 +1549,8 @@ export function refreshBuffs(u, now) {
         const bad = b.bad ?? (!!b.k || b.v < 0);
         paint('effect:' + id, bad ? 'bad' : 'good', icon, name, summary, b.until, { effect: id }, b.n);
     }
-    for (const r of runEffects) paint('run:' + r.id, r.bad ? 'bad' : 'good', effectImage(M.RUN_BUFF_ART[r.key]), r.name, r.summary, null, { runEffect: r.id });
+    for (const r of runEffects) paint('run:' + r.id, r.bad ? 'bad' : 'good', effectImage(M.RUN_BUFF_ART[r.key]), r.name, r.lines.join(' · '), null,
+        { runEffect: r.id }, 0, () => runBuffCard(r.key, r.name, r.lines));
     if (stagger != null) paint('stagger', 'stagger', '', t('bt.stagger'), t('bt.effect.stagger'), stagger, { stagger: '1' });
     for (const [id, chip] of chips) {
         const tip = document.querySelector('#tooltip .effect-tip');
@@ -1640,7 +1645,7 @@ function effectAppearance(id, b) {
         if (r) {
             name = rowText(r);
             icon = effectImage(M.packed(`./assets/art/icons/mastery/${r.tree_kind}/${M.MASTERY_ICON_STAND_IN[source] ?? source}${M.ICON_EXT}`));
-            if (summary === t('bt.effect.active') && has('sk.masteryEffect.' + r.stat)) summary = t('sk.masteryEffect.' + r.stat, { v: M.pctText(b.v) });
+            if (summary === t('bt.effect.active') && has('sk.masteryEffect.' + r.stat)) summary = t('sk.masteryEffect.' + r.stat, { v: M.pctText(b.v), ...M.masteryAux(r.stat, b.v, D.balance) });
         }
     } else if (source.startsWith('common:')) {
         const r = D.advanceCommonRows.find(x => x.stat === source.slice(7));
@@ -2187,14 +2192,14 @@ function paintLesson(state) {
         const slot = sk ? cdSlots(anchor).indexOf(sk) : -1;
         lit = [anchor, U(to)];
         marks = [anchor?.node?.querySelector('.act-row'), slot >= 0 ? anchor?.node?.querySelectorAll('.cd-slot')[slot] : null, U(to)?.node];
-        head = sk ? L(sk.name) : t('bt.basicAttack');
-        lines = [t('bt.lesson.gauge'), t('bt.lesson.front'), ...(sk ? [t('bt.lesson.skill')] : [])];
+        head = t('bt.lesson.physical');   // 머리 = 규칙 이름 — 스킬 이름은 짚은 칸이 보인다 (ADR-1521)
+        lines = [t('bt.lesson.gauge'), ...(sk ? [t('bt.lesson.skill')] : []), t('bt.lesson.front')];
     } else {   // cast — 적 마법 유닛의 시전(소환) · 차징 칸 · 쓴 칸 · 이름 · 마법 무기 · 시전 두 규칙 (ADR-1496)
         const c = held.cast;
         anchor = U(ev.u);
         lit = [anchor, ...(c?.targets ?? []).map(x => U(x.key))];
         marks = [anchor?.node?.querySelector('.act-row'), c && c.slot >= 0 ? anchor?.node?.querySelectorAll('.cd-slot')[c.slot] : null];
-        head = c ? L(c.skill.name) : t('bt.logh.skill');
+        head = t('bt.lesson.magicAttack');   // 머리 = 규칙 이름 — ① 의 「물리 공격」과 짝 (ADR-1522)
         lines = [t('bt.lesson.charge'), t('bt.lesson.cast')];   // 규칙 둘 — 그 스킬의 효과는 칸 툴팁의 몫 (ADR-1460)
     }
     const b = document.createElement('b');

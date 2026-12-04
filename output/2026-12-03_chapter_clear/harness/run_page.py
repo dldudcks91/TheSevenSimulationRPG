@@ -22,12 +22,27 @@ with sync_playwright() as pw:
     p = b.new_page()
     p.set_default_timeout(0)
     p.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)[:500]))
+    # 렌더러가 죽으면 제목이 안 바뀌고 CPU 0 으로 멈춘 채 남는다(12-04 S 101 ~ 140) — 크래시를 잡아 바로 끝낸다
+    p.on('crash', lambda *_: errs.append('crash'))
     # 'Failed to load resource' carries no URL — the response hook below reports those with the URL (favicon filtered)
     p.on('console', lambda m: errs.append('console.' + m.type + ': ' + m.text[:500]) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
     p.on('response', lambda r: errs.append(f'http {r.status}: {r.url}') if r.status >= 400 and 'favicon' not in r.url and '/assets/' not in r.url else None)
-    p.goto(f'http://127.0.0.1:{port}/' + path)
+    # 요청 하나가 응답 없이 걸리면 load 가 안 와 goto 가 영영 안 돌아오고 계산도 시작을 안 한다(12-04 S 61 ~ 160 · CPU 0) —
+    # commit 에서 돌아오고, 60초 넘게 걸린 요청이 있으면 끊는다(run_chunks 가 다시 돌린다)
+    pend = {}
+    p.on('request', lambda r: pend.__setitem__(r.url, time.time()))
+    p.on('requestfinished', lambda r: pend.pop(r.url, None))
+    p.on('requestfailed', lambda r: pend.pop(r.url, None))
+    p.goto(f'http://127.0.0.1:{port}/' + path, wait_until='commit')
     last = ''
     while True:
+        if 'crash' in errs:
+            tl = 'HARNESS ABORT (crash)'
+            break
+        stuck = [u for u, t in list(pend.items()) if time.time() - t > 60]
+        if stuck:
+            tl = 'HARNESS STALL (request) ' + stuck[0]
+            break
         tl = p.title()
         if any(tl.startswith(x) for x in prefixes):
             break
@@ -40,7 +55,7 @@ with sync_playwright() as pw:
         if tl != last:
             print(round(time.time() - t0), tl, flush=True)
             last = tl
-        time.sleep(3)
+        p.wait_for_timeout(3000)   # time.sleep 은 Playwright 이벤트(crash)를 안 돌린다
     if sel == 'fails':
         data = '\n'.join(x[:400] for x in p.locator('li.fail').all_inner_texts())
     else:
